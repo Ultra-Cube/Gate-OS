@@ -1,0 +1,89 @@
+{
+ "url": "https://www.windows93.net/",
+ "captures": [
+  {
+   "width": 1440,
+   "screenshot": "/work/captures/w93-1440.png",
+   "bg": "rgba(0, 0, 0, 0)",
+   "color": "rgb(0, 0, 0)",
+   "font": "\"Times New Roman\"",
+   "fonts": [
+    "\"Times New Roman\"",
+    "TomoBios"
+   ],
+   "colors": [
+    "rgb(0, 0, 0)",
+    "rgb(195, 255, 0)",
+    "rgb(255, 92, 87)"
+   ],
+   "sizes": [
+    "16px",
+    "10px"
+   ],
+   "radii": [
+    "0px"
+   ],
+   "heads": [],
+   "navs": [],
+   "taskbarLike": [],
+   "scrollW": 1440,
+   "scrollH": 900
+  },
+  {
+   "width": 768,
+   "screenshot": "/work/captures/w93-768.png",
+   "bg": "rgba(0, 0, 0, 0)",
+   "color": "rgb(0, 0, 0)",
+   "font": "\"Times New Roman\"",
+   "fonts": [
+    "\"Times New Roman\"",
+    "TomoBios"
+   ],
+   "colors": [
+    "rgb(0, 0, 0)",
+    "rgb(195, 255, 0)",
+    "rgb(255, 92, 87)"
+   ],
+   "sizes": [
+    "16px",
+    "10px"
+   ],
+   "radii": [
+    "0px"
+   ],
+   "heads": [],
+   "navs": [],
+   "taskbarLike": [],
+   "scrollW": 768,
+   "scrollH": 900
+  },
+  {
+   "width": 390,
+   "screenshot": "/work/captures/w93-390.png",
+   "bg": "rgba(0, 0, 0, 0)",
+   "color": "rgb(0, 0, 0)",
+   "font": "\"Times New Roman\"",
+   "fonts": [
+    "\"Times New Roman\"",
+    "TomoBios"
+   ],
+   "colors": [
+    "rgb(0, 0, 0)",
+    "rgb(195, 255, 0)",
+    "rgb(255, 92, 87)"
+   ],
+   "sizes": [
+    "16px",
+    "10px"
+   ],
+   "radii": [
+    "0px"
+   ],
+   "heads": [],
+   "navs": [],
+   "taskbarLike": [],
+   "scrollW": 390,
+   "scrollH": 900
+  }
+ ]
+}
