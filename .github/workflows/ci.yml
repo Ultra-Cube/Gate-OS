@@ -50,7 +50,7 @@ jobs:
         run: pip-audit --strict
 
       - name: Upload coverage artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: coverage-xml
           path: coverage.xml
@@ -121,7 +121,7 @@ jobs:
             git push || true
           fi
       - name: Upload API coverage
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: coverage-api-xml
           path: coverage.xml
