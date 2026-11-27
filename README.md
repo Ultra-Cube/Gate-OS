@@ -2,10 +2,10 @@
 # Gate-OS 🐧
 
 <div align="center">
-  
+
 ![Gate-OS Logo](assets/logo.svg)
 
-**The Universal Linux Distribution - One OS for All Environments**  
+**The Universal Linux Distribution - One OS for All Environments**
 *Seamlessly switch between gaming, development, design, and media environments*
 
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
@@ -13,14 +13,22 @@
 [![Coverage](./coverage.svg)](coverage.xml)
 [![Dev Check](https://github.com/Ultra-Cube/Gate-OS/actions/workflows/dev-check.yml/badge.svg)](.github/workflows/dev-check.yml)
 [![Docs](https://img.shields.io/badge/docs-index-brightgreen.svg)](docs/README.md)
-[![Version](https://img.shields.io/badge/version-1.0.0--beta-green.svg)](CHANGELOG.md)
-[![Tests](https://img.shields.io/badge/tests-198%20passing-brightgreen.svg)](tests/)
-[![Roadmap](https://img.shields.io/badge/status-v1.0.0--beta%20Released-green.svg)](docs/roadmap/milestones.md)
+[![Version](https://img.shields.io/badge/status-Steel%20Gate%20development-orange.svg)](CHANGELOG.md)
+[![Tests](https://img.shields.io/badge/tests-403%20passing-brightgreen.svg)](tests/)
+[![Roadmap](https://img.shields.io/badge/status-actively%20verified-orange.svg)](docs/ROADMAP.md)
 [![Ultra Cube Tech](https://img.shields.io/badge/by-Ultra%20Cube%20Tech-blue.svg)](https://www.ucubetech.com)
 
 </div>
 
 ---
+
+## Current evidence and boundaries
+
+The latest local regression run reports **403 passing tests**. Phase 0 measured **94% coverage** with `make test-cov`; coverage and compatibility figures are repository measurements, not universal support claims. The ISO builder targets Ubuntu 24.04 LTS amd64, but an installable release is not claimed until CI produces a checksum-verified ISO, SBOM, signature, BIOS/UEFI boot evidence, and a fresh VM installation.
+
+Gate-OS is an active manager and distribution prototype. OIDC/JWKS validation, secure manifest digest enforcement, enforced container isolation flags, and secure OTA SHA-256 staging are implemented in the current development line. Manifest signature enforcement during switching, Ed25519 OTA verification, cryptographic plugin verification, real ISO installation evidence, and hardware compatibility remain open work. See [the audit](docs/AUDIT.md), [Steel Gate roadmap](docs/ROADMAP.md), [build guide](docs/BUILDING.md), and [license register](docs/LICENSES-AND-THIRD-PARTY.md).
+
+> **Gate-OS is built by Ultra Cube and belongs to the Ultra Zone community.** Ultra Zone: https://ultra-zone.ucubetech.com/ · Team: https://github.com/orgs/Ultra-Cube/teams/ultra-zone
 
 ## 📋 Table of Contents
 
@@ -50,7 +58,7 @@
 
 | Option | Description | Best For |
 |:------:|:------------|:---------|
-| 🖥️ [**Option A — Full OS ISO**](#option-a--full-os-installation-iso) | Bootable USB → bare-metal install | New machines, clean installs |
+| 🖥️ [**Option A — ISO build path**](docs/BUILDING.md) | CI/VM verification before installation | Builders and testers |
 | 🔧 [**Option B — Ubuntu Overlay**](#option-b--overlay-on-existing-ubuntu-2404) | `.deb` package on existing Ubuntu 24.04 | Existing systems |
 | 🐍 [**Option C — Manager Only**](#option-c--manager-only-for-developers--ci) | `pip install` editable | Developers & CI |
 
@@ -158,7 +166,7 @@ what is implemented today and what is planned.
 | Manual toolchain isolation | Declarative manifests + container encapsulation |
 | Context switching overhead | One command / API trigger to pivot workflows |
 | Drift & config snowball | Versioned, auditable environment definitions |
-| Security friction | Capability allowlists & (future) sandbox/isolation profiles |
+| Security friction | Capability allowlists, policy gates, and enforced-mode isolation flags |
 
 ### Key Differentiators
 
@@ -200,7 +208,7 @@ One OS install that becomes any workstation you need – instantly, predictably,
 | OTA update checks | ✅ | `gateos check-update` / `apply-update` CLI |
 | Ubuntu 24.04 LTS ISO builder | ✅ | `gateos_manager/packaging/` module |
 | systemd service unit | ✅ | `gateos-manager.service` |
-| Signed environment bundles | ✅ | Ed25519 manifest signatures |
+| Signed environment bundles | 🧪 | Ed25519 signing CLI exists; activation enforcement remains |
 
 Legend: ✅ shipped · 🧪 experimental · ⏳ planned (roadmap)
 
@@ -311,8 +319,8 @@ High-level index for faster navigation across all knowledge domains.
 
 ## 🚀 Current Status
 
-**v1.0.0-beta (Iron Gate)** — All 8 phases complete · 198 tests passing
-Refer to: [`CHANGELOG.md`](CHANGELOG.md) · [`docs/release/v1.0.0-beta.md`](docs/release/v1.0.0-beta.md)
+**Steel Gate development** — 403 tests passing locally; release checkpoints remain open.
+Refer to: [`CHANGELOG.md`](CHANGELOG.md) · [`docs/ROADMAP.md`](docs/ROADMAP.md) · [`docs/AUDIT.md`](docs/AUDIT.md)
 
 | Phase | Version | Status | Tests | Notes |
 |-------|---------|--------|-------|-------|
@@ -324,7 +332,7 @@ Refer to: [`CHANGELOG.md`](CHANGELOG.md) · [`docs/release/v1.0.0-beta.md`](docs
 | P5 Security Hardening | v0.3.0 | ✅ | 147 | AppArmor (5 envs), seccomp, Ed25519 signing |
 | P6 Observability | v0.4.0 | ✅ | 166 | Prometheus metrics, `/metrics` endpoint |
 | P7 Mobile Companion | v0.5.0 | ✅ | 178 | WebSocket `/ws/status`, switch broadcast |
-| P8 Beta Release | v1.0.0-beta | ✅ | 198 | OTA updates, beta release notes |
+| Steel Gate hardening | development | 🧪 | 403 | Security, ISO, UI, and AI-native work are being verified |
 
 ## 🛠️ Stack
 
@@ -384,7 +392,7 @@ Benefit: frictionless creative iteration → showcase loop; no manual copying.
 | Metric | Target (v1) | Status |
 |--------|-------------|--------|
 | Switch Latency | < 3s | 🧪 Measured in dry-run |
-| Crash-Free Activation | > 99% | ✅ 198/198 tests passing |
+| Crash-Free Activation | target only | 🧪 403 tests are not a crash-free production metric |
 | Memory Overhead | < 8% over base | ⏳ Pending profiling |
 | Cold Boot to Ready | < 35s | ⏳ Pending real hardware |
 
@@ -392,7 +400,7 @@ Benefit: frictionless creative iteration → showcase loop; no manual copying.
 
 ## 🔒 Security
 
-Gate-OS ships production-ready security hardening as of v0.3.0.
+Gate-OS security hardening is under active verification; it is not currently claimed as production-ready.
 
 ### AppArmor Profiles
 
@@ -946,8 +954,8 @@ Commercial extensions (future) governed separately.
 
 ## 📞 Contact
 
-Website: <https://www.ucubetech.com>  
-Email: <info@ucubetech.com>  
+Website: <https://www.ucubetech.com>
+Email: <info@ucubetech.com>
 GitHub: <https://github.com/Ultra-Cube>
 
 ---
@@ -966,7 +974,7 @@ GitHub: <https://github.com/Ultra-Cube>
 | Q4 2025 | Isolation & UI Shell | ✅ Done | Seccomp/AppArmor profiles, GTK4 Adwaita shell |
 | Q1 2026 | Signed Environments | ✅ Done | Ed25519 manifest signing, seccomp profiles |
 | Q1 2026 | Remote Control & Metrics | ✅ Done | WebSocket companion API, Prometheus metrics |
-| Q2 2026 | Beta Release | ✅ Done | OTA updates, 198 tests, v1.0.0-beta (Iron Gate) |
+| Q2 2026 | Beta Release | 🧪 Verification required | OTA update path and release evidence are still being verified |
 | Q3 2026 | Stable v1.0 | ⏳ Planned | Hardware integration, enterprise profiles, GUI installer |
 
 Full detail lives in [docs/roadmap/milestones.md](docs/roadmap/milestones.md) (kept canonical).
@@ -977,7 +985,7 @@ Full detail lives in [docs/roadmap/milestones.md](docs/roadmap/milestones.md) (k
 |----------|--------|
 | Is this a full distro today? | Not yet – currently the manager + scaffolding running on Ubuntu 24.04 LTS base. |
 | Do I need Docker installed? | Not for dry‑run; real container mode auto-detects runtime if present. |
-| Is the beta stable? | Yes – v1.0.0-beta (Iron Gate) has 198 passing tests and is suitable for early adopters. |
+| Is the beta stable? | No stability guarantee yet – 403 local tests pass, but ISO, hardware, security, and release evidence remain open. |
 | How stable are APIs? | The Control API and WebSocket API are stable within the 1.x line; breaking changes tracked in CHANGELOG. |
 | Is there a GUI? | Yes – GTK4 + Libadwaita shell is complete (Phase 3). Headless mode available (`GATEOS_UI_NO_DISPLAY=1`). |
 | Is there mobile control? | Yes – WebSocket API at `/ws/status` streams real-time switch events. See [docs/mobile/companion-api.md](docs/mobile/companion-api.md). |
@@ -1014,5 +1022,3 @@ This project is released under the terms of the GPLv3 (see [LICENSE](LICENSE)).
 
 Trademarks and brand assets remain the property of Ultra Cube Tech and may
 require additional permission for commercial use.
-
-
