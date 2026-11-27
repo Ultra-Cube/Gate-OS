@@ -1,0 +1,18 @@
+{
+  "version": "0.1.0",
+  "projectName": "Gate-OS",
+  "projectPath": "\\\\wsl.localhost\\Ubuntu\\home\\pc\\Gate_OS\\Gate-OS",
+  "createdAt": "2026-11-26T22:45:06.903Z",
+  "maxWorkingMemoryTokens": 800,
+  "autoInject": true,
+  "extractionModel": "claude-haiku-4-5-20251001",
+  "teamSyncEnabled": false,
+  "ignorePaths": [
+    "node_modules",
+    ".git",
+    "dist",
+    "build",
+    ".next",
+    "coverage"
+  ]
+}
