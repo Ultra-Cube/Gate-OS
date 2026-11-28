@@ -1,0 +1,73 @@
+# Gate-OS I1 — Plasma live session package set (amd64, noble)
+# Target: <= ~3 GiB squashfs. --apt-recommends false keeps this lean;
+# Depends still resolve automatically — list only top-level choices.
+
+# ── Boot / firmware / base ───────────────────────────────────────────────────
+live-boot
+librsvg2-bin
+syslinux
+syslinux-utils
+syslinux-common
+isolinux
+grub-pc-bin
+grub-efi-amd64-bin
+efibootmgr
+ovmf
+iproute2
+wpasupplicant
+network-manager
+modemmanager
+bluez
+pulseaudio
+pulseaudio-utils
+alsa-utils
+linux-firmware
+
+# ── KDE Plasma (Wayland session default; X11 fallback included) ─────────────
+# plasma-desktop pulls the KF5 stack via Depends; sddm is the display manager.
+plasma-desktop
+plasma-workspace
+plasma-workspace-wayland
+sddm
+kwin-wayland
+kwin-x11
+plasma-nm
+plasma-pa
+plasma-systemmonitor
+plasma-browser-integration
+kde-style-breeze
+breeze
+breeze-cursor-theme
+kde-cli-tools
+kio-extras
+konsole
+kate
+ark
+okular
+gwenview
+haruna
+elisa
+kcalc
+kdeconnect
+kwalletmanager
+print-manager
+system-config-printer
+cups
+cups-pk-helper
+sane-utils
+simple-scan
+usb-creator-gtk
+syncthing
+xdg-utils
+xdg-user-dirs
+xdg-user-dirs-gtk
+phonon4qt5
+vlc
+vlc-plugin-skins2
+
+# ── Productivity ──────────────────────────────────────────────────────────────
+libreoffice
+libreoffice-gtk3
+firefox
+thunderbird
+file-roller

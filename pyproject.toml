@@ -45,6 +45,7 @@ watch = [
 
 [project.scripts]
 gateos = "gateos_manager.cli:main"
+gateos-ui = "gateos_manager.ui.app:main"
 
 [tool.ruff]
 line-length = 100

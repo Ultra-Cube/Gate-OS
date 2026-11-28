@@ -1,0 +1,29 @@
+#!/bin/sh
+# Gate-OS live-build configuration — Phase I1
+# See docs/decisions/ADR-0002-i0-base-stack.md
+set -e
+
+# ── Distribution / architecture ──────────────────────────────────────────────
+lb config noauto \
+    --mode ubuntu \
+    --distribution noble \
+    --architectures amd64 \
+    --archive-areas "main restricted universe multiverse" \
+    --security true \
+    --backports false \
+    --binary-images iso-hybrid \
+    --apt-recommends false \
+    --memtest memtest86+ \
+    --hdd-label GATE_OS \
+    --iso-application "Gate-OS" \
+    --iso-publisher "Ultra Cube Tech" \
+    --iso-volume "Gate-OS 2.0" \
+    --bootappend-live "boot=live components quiet splash username=gateos hostname=gate-os" \
+    --bootappend-install "" \
+    --debian-installer false \
+    --syslinux-theme live-build \
+    --win32-loader false \
+    --firmware-binary false \
+    --firmware-chroot false \
+    --checksums sha256 \
+    --zsync false

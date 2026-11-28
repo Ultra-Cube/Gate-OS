@@ -1,0 +1,32 @@
+#!/bin/sh
+# live-build's built-in isolinux theme links against flat
+# /usr/lib/syslinux/ paths, but Ubuntu Noble's syslinux 6.x packaging
+# ships isolinux.bin under /usr/lib/ISOLINUX and the COM32 modules
+# under /usr/lib/syslinux/modules/bios/. Provide compatibility symlinks
+# so `cp -aL` inside the chroot resolves real files.
+# lb_binary_syslinux calls `rsvg --format png -h H -w W IN OUT`, but
+# Noble's librsvg2-bin ships rsvg-convert (`-o OUT IN`). Wrap it.
+cat > /usr/bin/rsvg <<'WRAPPER'
+#!/bin/bash
+args=("$@")
+n=${#args[@]}
+out="${args[n-1]}"
+in="${args[n-2]}"
+opts=("${args[@]:0:n-2}")
+exec /usr/bin/rsvg-convert "${opts[@]}" -o "$out" "$in"
+WRAPPER
+chmod 755 /usr/bin/rsvg
+mkdir -p /usr/lib/syslinux
+ln -sf /usr/lib/ISOLINUX/isolinux.bin /usr/lib/syslinux/isolinux.bin
+ln -sf modules/bios/vesamenu.c32 /usr/lib/syslinux/vesamenu.c32
+
+# lb_binary_syslinux unconditionally extracts
+# /usr/share/gfxboot-theme-ubuntu/bootlogo.tar.gz when LB_MODE=ubuntu,
+# but gfxboot-theme-ubuntu is not packaged for Noble. Ship a minimal
+# archive containing an empty cpio `bootlogo` member; the live-build
+# theme does not use gfxboot, so an empty archive is sufficient.
+mkdir -p /usr/share/gfxboot-theme-ubuntu
+_tmpdir="$(mktemp -d)"
+trap 'rm -rf "$_tmpdir"' EXIT
+(cd "$_tmpdir" && printf '' | cpio -o -H newc > bootlogo 2>/dev/null)
+tar -czf /usr/share/gfxboot-theme-ubuntu/bootlogo.tar.gz -C "$_tmpdir" bootlogo

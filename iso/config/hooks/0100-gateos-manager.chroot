@@ -1,0 +1,41 @@
+#!/bin/sh
+# Gate-OS chroot hook — install gateos-manager, systemd units, desktop entry.
+# Expects /opt/gateos-src/ to contain the gateos_manager package + pyproject.toml
+# (populated by iso/build.sh before `lb build`; not committed to the image tree).
+set -e
+
+export DEBIAN_FRONTEND=noninteractive
+
+PKG_SRC=/opt/gateos-src
+[ -f "${PKG_SRC}/pyproject.toml" ] || {
+    echo "gateos hook: ${PKG_SRC}/pyproject.toml missing — run iso/build.sh" >&2
+    exit 1
+}
+
+apt-get update -qq
+apt-get install -y --no-install-recommends \
+    python3 python3-venv \
+    gir1.2-gtk-4.0 gir1.2-adw-1 gir1.2-ayatanaappindicator3-0.1 \
+    python3-yaml python3-jsonschema podman
+
+# Install the manager into a dedicated venv (avoids conflicts with
+# Debian-managed system Python packages).
+python3 -m venv /opt/gateos-venv
+/opt/gateos-venv/bin/pip install --no-cache-dir "${PKG_SRC}[api]"
+
+# systemd units
+install -D -m 0644 /usr/share/gateos-units/gateos-api.service \
+    /etc/systemd/system/gateos-api.service
+systemctl enable gateos-api.service
+
+# Desktop entry for the manager UI
+install -D -m 0644 /usr/share/gateos-units/gate-os-manager.desktop \
+    /usr/share/applications/gate-os-manager.desktop
+update-desktop-database /usr/share/applications 2>/dev/null || true
+
+# Live session runs systemd as PID 1 — enabled units start automatically.
+# Hostname for the live session
+printf 'gate-os\n' > /etc/hostname
+
+apt-get clean
+rm -rf /var/lib/apt/lists/*
