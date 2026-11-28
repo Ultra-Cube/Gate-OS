@@ -1,116 +1,302 @@
 name: Build Gate-OS ISO
 
+# Phase I1 pipeline. Three stages, deliberately separated so that a cheap
+# mistake never pays for an expensive runner and a boot failure never forces a
+# rebuild:
+#
+#   preflight  (~30 s)  static validation of the iso/ tree
+#   build      (~1-2 h) live-build produces the ISO, squashfs budget enforced
+#   boot-test  (~1 h)   QEMU proves the ISO boots unattended, BIOS and UEFI
+#
+# The build runs on /mnt: a GitHub hosted runner has ~14 GiB free on / but
+# ~65 GiB on /mnt, and a Plasma live-build peaks around 16-20 GiB.
+
 on:
   push:
     branches:
       - main
-      - feat/phase6-security-hardening
+      - feat/iso-first-boot
     tags:
       - "v*.*.*"
+  pull_request:
+    paths:
+      - "iso/**"
+      - "scripts/qemu-boot-test.sh"
+      - ".github/workflows/build-iso.yml"
   workflow_dispatch:
     inputs:
       version:
-        description: "Gate-OS version to embed in ISO (defaults to tag)"
+        description: "Version embedded in the ISO name (default: pyproject.toml)"
         required: false
         default: ""
-      dry_run:
-        description: "Dry run (print commands, skip actual build)"
+      check_only:
+        description: "Run the preflight only, skip the build"
         required: false
         type: boolean
         default: false
+      dry_run:
+        description: "Stage the tree and run lb config, then stop"
+        required: false
+        type: boolean
+        default: false
+      with_firmware:
+        description: "Include linux-firmware (~1 GiB; exceeds the squashfs budget)"
+        required: false
+        type: boolean
+        default: false
+      squashfs_budget_gib:
+        description: "Fail the build if the squashfs exceeds this many GiB (ADR-0002: 3.0)"
+        required: false
+        default: "3.0"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-iso-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
-  build-iso:
-    name: Build ISO (Ubuntu 24.04 LTS)
+  # ───────────────────────────────────────────────────────────────────────────
+  preflight:
+    name: Preflight (static checks)
     runs-on: ubuntu-24.04
-    timeout-minutes: 90
-
-    permissions:
-      contents: write  # For creating a GitHub Release with iso artifact
-
+    timeout-minutes: 10
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v6
+
+      - name: Validate the live-build tree
+        run: bash iso/preflight.sh --verbose
+
+      - name: Shell syntax and ShellCheck
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y --no-install-recommends shellcheck
+          bash -n iso/build.sh
+          bash -n iso/preflight.sh
+          bash -n scripts/qemu-boot-test.sh
+          # Informational: the live-build hooks are POSIX sh and ShellCheck's
+          # style advice there is not a merge gate yet.
+          shellcheck -S error iso/build.sh iso/preflight.sh scripts/qemu-boot-test.sh
+
+      - name: Summarise
+        run: |
+          {
+            printf '## Gate-OS ISO preflight\n\n'
+            printf 'Tree validated: `iso/`\n\n'
+            printf '| List | Packages |\n|---|---|\n'
+            for l in iso/config/package-lists/*.list.chroot; do
+              printf '| %s | %s |\n' "$(basename "$l")" "$(grep -cvE '^\s*(#|$)' "$l")"
+            done
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  # ───────────────────────────────────────────────────────────────────────────
+  build:
+    name: Build ISO (Ubuntu 24.04 live-build)
+    needs: preflight
+    if: ${{ github.event.inputs.check_only != 'true' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    outputs:
+      iso_name: ${{ steps.build.outputs.iso_name }}
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v6
         with:
           fetch-depth: 0
 
-      - name: Set version
+      - name: Resolve version
         id: version
         run: |
-          if [[ -n "${{ github.event.inputs.version }}" ]]; then
-            echo "version=${{ github.event.inputs.version }}" >> "$GITHUB_OUTPUT"
-          elif [[ "${{ github.ref_type }}" == "tag" ]]; then
-            echo "version=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
+          if [ -n "${{ github.event.inputs.version }}" ]; then
+            V="${{ github.event.inputs.version }}"
+          elif [ "${{ github.ref_type }}" = "tag" ]; then
+            V="${GITHUB_REF_NAME#v}"
           else
-            VERSION=$(python3 -c "import tomllib; \
-              d=tomllib.load(open('pyproject.toml','rb')); \
-              print(d['project']['version'])")
-            echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
+            V="$(python3 -c "import tomllib;print(tomllib.load(open('pyproject.toml','rb'))['project']['version'])")"
+            V="${V}+ci.${GITHUB_RUN_NUMBER}"
           fi
+          printf 'version=%s\n' "$V" >> "$GITHUB_OUTPUT"
+          printf 'Building version %s\n' "$V"
 
-      - name: Install ISO build dependencies
+      - name: Free disk space
+        run: |
+          df -h / /mnt
+          sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc \
+                      /usr/local/share/boost /usr/local/lib/node_modules \
+                      /opt/hostedtoolcache/CodeQL || true
+          sudo docker image prune -af || true
+          df -h / /mnt
+
+      - name: Install live-build toolchain
         run: |
           sudo apt-get update -q
           sudo apt-get install -y --no-install-recommends \
-            squashfs-tools xorriso grub-efi-amd64-bin \
-            grub-pc-bin mtools debootstrap isolinux \
-            syslinux-utils wget qemu-system-x86 ovmf
+            live-build debootstrap \
+            squashfs-tools xorriso genisoimage \
+            isolinux syslinux-common syslinux-utils \
+            mtools dosfstools \
+            grub-pc-bin grub-efi-amd64-bin grub-common \
+            librsvg2-bin cpio xz-utils
+          dpkg-query -W -f='live-build ${Version}\n' live-build
 
-      - name: Cache Ubuntu base ISO
-        uses: actions/cache@v4
-        with:
-          path: /tmp/ubuntu-base-24.04.iso
-          key: ubuntu-24.04-base-iso-v1
-          restore-keys: ubuntu-24.04-base-iso-
-
-      - name: Build Gate-OS ISO
+      - name: Build the ISO
+        id: build
         env:
           GATEOS_VERSION: ${{ steps.version.outputs.version }}
         run: |
-          chmod +x scripts/build-iso.sh
-          DRY_FLAG=""
-          [[ "${{ github.event.inputs.dry_run }}" == "true" ]] && DRY_FLAG="--dry-run"
-          sudo -E bash scripts/build-iso.sh \
+          set -euo pipefail
+          EXTRA=""
+          [ "${{ github.event.inputs.dry_run }}" = "true" ] && EXTRA="$EXTRA --dry-run"
+          [ "${{ github.event.inputs.with_firmware }}" = "true" ] && EXTRA="$EXTRA --with-firmware"
+          sudo -E bash iso/build.sh \
             --version "$GATEOS_VERSION" \
+            --build-dir /mnt/gateos-lb-build \
             --output dist/iso \
-            $DRY_FLAG
+            $EXTRA
+          if [ "${{ github.event.inputs.dry_run }}" != "true" ]; then
+            ISO="$(basename "$(find dist/iso -name '*.iso' -print -quit)")"
+            printf 'iso_name=%s\n' "$ISO" >> "$GITHUB_OUTPUT"
+          fi
 
-      - name: Verify ISO checksum
+      - name: Verify checksum
         if: ${{ github.event.inputs.dry_run != 'true' }}
-        run: sha256sum -c dist/iso/*.iso.sha256
+        run: cd dist/iso && sha256sum -c ./*.iso.sha256
 
-      - name: QEMU BIOS boot smoke test
+      - name: Enforce the squashfs budget
         if: ${{ github.event.inputs.dry_run != 'true' }}
-        run: bash scripts/qemu-boot-test.sh "$(find dist/iso -name '*.iso' -print -quit)"
+        run: |
+          set -euo pipefail
+          BUDGET="${{ github.event.inputs.squashfs_budget_gib || '3.0' }}"
+          BYTES_FILE="$(find dist/iso -name '*.squashfs-bytes' -print -quit || true)"
+          if [ -z "$BYTES_FILE" ]; then
+            printf 'No squashfs size was recorded; cannot enforce the budget.\n' >&2
+            exit 1
+          fi
+          BYTES="$(cat "$BYTES_FILE")"
+          LIMIT="$(python3 -c "print(int(float('$BUDGET') * 1024**3))")"
+          ISO_BYTES="$(stat -c %s "$(find dist/iso -name '*.iso' -print -quit)")"
+          {
+            printf '## Gate-OS ISO\n\n'
+            printf '| Artifact | Size |\n|---|---|\n'
+            printf '| squashfs | %s |\n' "$(numfmt --to=iec --suffix=B "$BYTES")"
+            printf '| ISO | %s |\n' "$(numfmt --to=iec --suffix=B "$ISO_BYTES")"
+            printf '| budget (ADR-0002) | %s GiB |\n' "$BUDGET"
+          } >> "$GITHUB_STEP_SUMMARY"
+          if [ "$BYTES" -gt "$LIMIT" ]; then
+            printf 'squashfs is %s, over the %s GiB budget from ADR-0002.\n' \
+              "$(numfmt --to=iec --suffix=B "$BYTES")" "$BUDGET" >&2
+            printf 'Either trim the package lists or raise squashfs_budget_gib deliberately.\n' >&2
+            exit 1
+          fi
 
-      - name: QEMU UEFI boot smoke test
+      - name: Package manifest and SHA256SUMS
         if: ${{ github.event.inputs.dry_run != 'true' }}
-        run: bash scripts/qemu-boot-test.sh "$(find dist/iso -name '*.iso' -print -quit)" --uefi
+        run: |
+          cd dist/iso
+          sha256sum ./*.iso > SHA256SUMS
+          ls -l
 
-      - name: Upload boot logs
-        if: ${{ always() && github.event.inputs.dry_run != 'true' }}
-        uses: actions/upload-artifact@v4
-        with:
-          name: gate-os-qemu-logs-${{ steps.version.outputs.version }}
-          path: dist/qemu-boot/
-          if-no-files-found: warn
-
-      - name: Upload ISO artifact
+      - name: Upload ISO
         if: ${{ github.event.inputs.dry_run != 'true' }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: gate-os-iso-${{ steps.version.outputs.version }}
           path: |
             dist/iso/*.iso
             dist/iso/*.sha256
-          retention-days: 30
+            dist/iso/SHA256SUMS
+            dist/iso/*.packages
+          # The ISO is already xz-compressed inside; recompressing wastes minutes.
+          compression-level: 0
+          retention-days: 14
+          if-no-files-found: error
 
-      - name: Create GitHub Release with ISO
-        if: ${{ github.ref_type == 'tag' && github.event.inputs.dry_run != 'true' }}
-        uses: softprops/action-gh-release@v2
+      - name: Upload build logs on failure
+        if: failure()
+        uses: actions/upload-artifact@v6
         with:
-          files: |
-            dist/iso/*.iso
-            dist/iso/*.sha256
-          body_path: CHANGELOG.md
-          prerelease: ${{ contains(github.ref_name, 'beta') || contains(github.ref_name, 'rc') }}
+          name: gate-os-lb-logs-${{ steps.version.outputs.version }}
+          path: |
+            /mnt/gateos-lb-build/*.log
+            /mnt/gateos-lb-build/config/bootstrap
+            /mnt/gateos-lb-build/config/binary
+            /mnt/gateos-lb-build/config/chroot
+          if-no-files-found: warn
+
+  # ───────────────────────────────────────────────────────────────────────────
+  boot-test:
+    name: Boot proof (${{ matrix.firmware }})
+    needs: build
+    if: ${{ github.event.inputs.dry_run != 'true' && github.event.inputs.check_only != 'true' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - firmware: bios
+            flag: "--bios"
+            required: true
+          - firmware: uefi
+            flag: "--uefi"
+            required: false
+    # UEFI is expected to fail until task I2 adds an EFI System Partition:
+    # Ubuntu's live-build 3.0 fork has no lb_binary_grub-efi, so the iso-hybrid
+    # image it produces is BIOS-only. The job runs anyway to keep the evidence
+    # honest and to show progress the moment I2 lands.
+    continue-on-error: ${{ !matrix.required }}
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Download the ISO
+        uses: actions/download-artifact@v6
+        with:
+          name: gate-os-iso-${{ needs.build.outputs.version }}
+          path: dist/iso
+
+      - name: Install QEMU and OVMF
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y --no-install-recommends qemu-system-x86 ovmf
+          qemu-system-x86_64 --version
+          ls -l /dev/kvm 2>/dev/null || printf 'no /dev/kvm: the guest runs under TCG (slow)\n'
+
+      - name: Boot the ISO
+        run: |
+          ISO="$(find dist/iso -name '*.iso' -print -quit)"
+          test -n "$ISO" || { printf 'no ISO in the artifact\n' >&2; exit 1; }
+          bash scripts/qemu-boot-test.sh "$ISO" ${{ matrix.flag }} --out dist/qemu-boot
+
+      - name: Summarise the boot proof
+        if: always()
+        run: |
+          {
+            printf '## Boot proof — %s\n\n```\n' "${{ matrix.firmware }}"
+            cat dist/qemu-boot/*.summary.txt 2>/dev/null || printf 'no summary written\n'
+            printf '```\n'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload boot evidence
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: gate-os-boot-${{ matrix.firmware }}-${{ needs.build.outputs.version }}
+          path: dist/qemu-boot/
+          if-no-files-found: warn
+
+  # ───────────────────────────────────────────────────────────────────────────
+  # Signing is deliberately not automated. It needs a private key in a
+  # repository secret, and provisioning that key is a human decision the
+  # orchestrator will not take on anyone's behalf. Enable this job only after
+  # GATEOS_GPG_PRIVATE_KEY and GATEOS_GPG_PASSPHRASE exist and the release
+  # gate in docs/ROADMAP.md has been approved.
+  #
+  # sign-and-release:
+  #   name: Sign and publish
+  #   needs: boot-test
+  #   if: ${{ github.ref_type == 'tag' }}
+  #   runs-on: ubuntu-24.04
+  #   permissions:
+  #     contents: write
+  #   steps: ...

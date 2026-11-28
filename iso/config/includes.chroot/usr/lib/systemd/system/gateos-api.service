@@ -6,27 +6,24 @@ Wants=network.target
 
 [Service]
 Type=simple
-User=gateos
-Group=gateos
-# Runtime directory auto-created by systemd (no manual mkdir needed)
+# `gateosd`, not `gateos`: casper creates the live desktop user `gateos` at
+# boot (see /etc/casper.conf) and fails if the account already exists, which
+# would cost the image its autologin and therefore its graphical session.
+# The service account is created declaratively by /usr/lib/sysusers.d/gateos.conf.
+User=gateosd
+Group=gateosd
 RuntimeDirectory=gateos
 StateDirectory=gateos
 LogsDirectory=gateos
 
-# Main process
+ExecStartPre=/bin/sh -c 'test -s /var/lib/gateos/api.token || /opt/gateos-venv/bin/gateos gen-token --length 48 > /var/lib/gateos/api.token'
 ExecStart=/opt/gateos-venv/bin/gateos api --host 127.0.0.1 --port 8088
 
-# Token file: generated on first start by ExecStartPre
-ExecStartPre=/bin/bash -c \
-    'test -f /var/lib/gateos/api.token || \
-     /opt/gateos-venv/bin/gateos gen-token --length 48 > /var/lib/gateos/api.token'
-
-# Environment
 Environment=GATEOS_API_TOKEN_FILE=/var/lib/gateos/api.token
 Environment=GATEOS_LOG_LEVEL=INFO
 Environment=GATEOS_TELEMETRY_ENDPOINT=
 
-# Hardening
+# Hardening. Verify with: systemd-analyze security gateos-api.service
 ProtectSystem=strict
 ProtectHome=read-only
 PrivateTmp=true
@@ -38,8 +35,8 @@ LockPersonality=true
 MemoryDenyWriteExecute=false
 RestrictRealtime=true
 SystemCallFilter=@system-service
+UMask=0077
 
-# Restart policy
 Restart=on-failure
 RestartSec=5
 StartLimitIntervalSec=60

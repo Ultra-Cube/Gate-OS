@@ -1,0 +1,15 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=Gate-OS Manager
+Name[ar]=مدير Gate-OS
+GenericName=Environment Manager
+GenericName[ar]=مدير بيئات العمل
+Comment=Switch Gate-OS work environments
+Comment[ar]=تبديل بيئات العمل في Gate-OS
+Exec=/opt/gateos-venv/bin/gateos-ui
+Icon=gate-os
+Terminal=false
+Categories=System;Settings;
+Keywords=gateos;environment;switch;
+StartupNotify=true

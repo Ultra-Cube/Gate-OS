@@ -1,0 +1,12 @@
+# Gate-OS — device firmware. NOT enabled by default.
+#
+# linux-firmware installs roughly 1 GiB on noble, which alone would push the
+# live squashfs past the 3.0 GiB budget in ADR-0002. The I1 image targets a
+# QEMU boot proof, where no vendor firmware is needed.
+#
+# Enable it for a hardware-oriented image:
+#     sudo bash iso/build.sh --with-firmware
+#
+# which copies this file to firmware.list.chroot before `lb build`. Expect the
+# squashfs budget to need raising; measure before claiming a size.
+linux-firmware

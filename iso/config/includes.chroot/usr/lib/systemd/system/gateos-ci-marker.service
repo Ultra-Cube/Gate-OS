@@ -1,0 +1,26 @@
+[Unit]
+Description=Gate-OS unattended-boot markers
+Documentation=https://github.com/Ultra-Cube/Gate-OS/blob/main/docs/review/EXECUTION-PLAN.md
+# Starts early and then waits for each later stage itself, so the markers are
+# emitted in boot order rather than in unit-activation order.
+After=sysinit.target
+Requires=sysinit.target
+DefaultDependencies=no
+Conflicts=shutdown.target
+Before=shutdown.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/lib/gateos/ci-markers.sh
+# journal+console is what puts the markers on console=ttyS0; the script also
+# writes /dev/ttyS0 directly as a second path.
+StandardOutput=journal+console
+StandardError=journal+console
+# Longer than the sum of the per-stage timeouts in the script.
+TimeoutStartSec=1200
+# A stalled marker script must never hold up or fail the boot.
+SuccessExitStatus=0 1
+
+[Install]
+WantedBy=multi-user.target

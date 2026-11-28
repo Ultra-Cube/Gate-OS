@@ -1,73 +1,61 @@
-# Gate-OS I1 — Plasma live session package set (amd64, noble)
-# Target: <= ~3 GiB squashfs. --apt-recommends false keeps this lean;
-# Depends still resolve automatically — list only top-level choices.
+# Gate-OS I1 — KDE Plasma live session (amd64, noble).
+#
+# Budget: ADR-0002 sets <= 3.0 GiB squashfs for the live image with no
+# environment packs baked in. Everything here is therefore either part of the
+# shell, or needed to prove the shell works. Applications that belong to a
+# work environment (LibreOffice, Thunderbird, Steam, Blender, Kodi...) are
+# delivered later as signed environment packs — ADR-0001 §5 — and are
+# deliberately absent.
+#
+# --apt-recommends false is set in auto/config, so Depends still resolve
+# automatically but Recommends do not: list top-level choices only.
 
-# ── Boot / firmware / base ───────────────────────────────────────────────────
-live-boot
-librsvg2-bin
-syslinux
-syslinux-utils
-syslinux-common
-isolinux
-grub-pc-bin
-grub-efi-amd64-bin
-efibootmgr
-ovmf
-iproute2
-wpasupplicant
-network-manager
-modemmanager
-bluez
-pulseaudio
-pulseaudio-utils
-alsa-utils
-linux-firmware
-
-# ── KDE Plasma (Wayland session default; X11 fallback included) ─────────────
-# plasma-desktop pulls the KF5 stack via Depends; sddm is the display manager.
+# ── Plasma shell ────────────────────────────────────────────────────────────
 plasma-desktop
 plasma-workspace
 plasma-workspace-wayland
-sddm
 kwin-wayland
 kwin-x11
+sddm
 plasma-nm
 plasma-pa
 plasma-systemmonitor
-plasma-browser-integration
-kde-style-breeze
-breeze
-breeze-cursor-theme
+kde-config-sddm
 kde-cli-tools
 kio-extras
+kde-style-breeze
+breeze
+breeze-icon-theme
+breeze-cursor-theme
+qml-module-qtquick-controls2
+qml-module-qtquick-layouts
+
+# ── The few applications the live session genuinely needs ───────────────────
+dolphin
 konsole
 kate
 ark
-okular
-gwenview
-haruna
-elisa
 kcalc
-kdeconnect
-kwalletmanager
-print-manager
-system-config-printer
-cups
-cups-pk-helper
-sane-utils
-simple-scan
-usb-creator-gtk
-syncthing
+gwenview
+# Falkon is a real .deb Qt browser. Ubuntu's `firefox` and `chromium` packages
+# on noble are snap transitional stubs, and snapd inside a live-build chroot is
+# an unnecessary failure mode for the first bootable image.
+falkon
+
+# ── Fonts (open licences only) ──────────────────────────────────────────────
+fonts-noto-core
+fonts-noto-color-emoji
+fonts-noto-hinted
+# Arabic coverage is a requirement, not an extra: the Gate Menu sidebar flips
+# to RTL and ships ar strings for every label.
+fonts-kacst
+fonts-hosny-amiri
+
+# ── Desktop plumbing ────────────────────────────────────────────────────────
 xdg-utils
 xdg-user-dirs
-xdg-user-dirs-gtk
-phonon4qt5
-vlc
-vlc-plugin-skins2
-
-# ── Productivity ──────────────────────────────────────────────────────────────
-libreoffice
-libreoffice-gtk3
-firefox
-thunderbird
-file-roller
+xdg-desktop-portal
+xdg-desktop-portal-kde
+polkit-kde-agent-1
+udisks2
+upower

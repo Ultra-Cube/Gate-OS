@@ -1,41 +1,91 @@
 #!/bin/sh
-# Gate-OS chroot hook — install gateos-manager, systemd units, desktop entry.
-# Expects /opt/gateos-src/ to contain the gateos_manager package + pyproject.toml
-# (populated by iso/build.sh before `lb build`; not committed to the image tree).
-set -e
+# Gate-OS chroot hook — install gateos-manager and activate its units.
+#
+# Runs inside the chroot. Expects /opt/gateos-src/ to contain the
+# gateos_manager package, pyproject.toml, README.md and examples/, all placed
+# there by iso/build.sh before `lb build`. Nothing in that directory is
+# committed to the image tree.
+#
+# Fixed in task A5 (docs/review/ISO-READINESS.md):
+#   - units are installed where systemd actually reads them, not
+#     /usr/share/gateos-units/, which nothing loads;
+#   - the service account is created declaratively and is named `gateosd` so
+#     it cannot collide with casper's `gateos` live desktop user;
+#   - the pip install is retried and version-bounded instead of being an
+#     unpinned single-shot download that fails the whole image on a blip;
+#   - apt lists are no longer purged mid-build.
+set -eu
 
 export DEBIAN_FRONTEND=noninteractive
 
+log()  { printf 'gateos/chroot-hook: %s\n' "$*"; }
+fail() { printf 'gateos/chroot-hook: ERROR: %s\n' "$*" >&2; exit 1; }
+
 PKG_SRC=/opt/gateos-src
-[ -f "${PKG_SRC}/pyproject.toml" ] || {
-    echo "gateos hook: ${PKG_SRC}/pyproject.toml missing — run iso/build.sh" >&2
-    exit 1
-}
+[ -f "${PKG_SRC}/pyproject.toml" ] || fail "${PKG_SRC}/pyproject.toml missing — run iso/build.sh, not lb build directly"
 
-apt-get update -qq
-apt-get install -y --no-install-recommends \
-    python3 python3-venv \
-    gir1.2-gtk-4.0 gir1.2-adw-1 gir1.2-ayatanaappindicator3-0.1 \
-    python3-yaml python3-jsonschema podman
+# ── Service account ─────────────────────────────────────────────────────────
+# The sysusers.d file arrives through includes.chroot; apply it now so the
+# chroot already has the account and `systemd-analyze` style checks pass.
+if command -v systemd-sysusers >/dev/null 2>&1; then
+    systemd-sysusers /usr/lib/sysusers.d/gateos.conf || log "WARNING: systemd-sysusers failed; the unit will create the account on first boot"
+else
+    log "WARNING: systemd-sysusers unavailable in chroot"
+fi
 
-# Install the manager into a dedicated venv (avoids conflicts with
-# Debian-managed system Python packages).
+# ── Manager venv ────────────────────────────────────────────────────────────
+# A dedicated venv keeps the manager's pinned dependency set away from the
+# distribution's Python packages, which noble marks as externally managed.
+log "creating /opt/gateos-venv"
 python3 -m venv /opt/gateos-venv
-/opt/gateos-venv/bin/pip install --no-cache-dir "${PKG_SRC}[api]"
+/opt/gateos-venv/bin/python -m pip install --no-cache-dir --upgrade pip
 
-# systemd units
-install -D -m 0644 /usr/share/gateos-units/gateos-api.service \
-    /etc/systemd/system/gateos-api.service
-systemctl enable gateos-api.service
+log "installing gateos-manager[api] from ${PKG_SRC}"
+install_attempt=0
+until /opt/gateos-venv/bin/pip install \
+        --no-cache-dir --retries 5 --timeout 60 \
+        "${PKG_SRC}[api]"
+do
+    install_attempt=$((install_attempt + 1))
+    [ "$install_attempt" -lt 3 ] || fail "pip install failed three times — the image would ship without a manager"
+    log "pip install failed (attempt ${install_attempt}); retrying in 10s"
+    sleep 10
+done
 
-# Desktop entry for the manager UI
-install -D -m 0644 /usr/share/gateos-units/gate-os-manager.desktop \
-    /usr/share/applications/gate-os-manager.desktop
+# Prove the entry points exist rather than discovering it on first boot.
+[ -x /opt/gateos-venv/bin/gateos ] || fail "gateos entry point missing after install"
+/opt/gateos-venv/bin/gateos --help >/dev/null 2>&1 || fail "gateos --help failed inside the chroot"
+log "manager version: $(/opt/gateos-venv/bin/gateos --version 2>/dev/null || printf 'unknown')"
+
+# ── Environment registry seed ───────────────────────────────────────────────
+if [ -d "${PKG_SRC}/examples" ]; then
+    mkdir -p /etc/gateos/environments
+    find "${PKG_SRC}/examples" -name '*.yaml' -o -name '*.yml' | while read -r m; do
+        install -m 0644 "$m" "/etc/gateos/environments/$(basename "$m")"
+    done
+    log "seeded $(ls -1 /etc/gateos/environments 2>/dev/null | wc -l) environment manifests"
+else
+    log "WARNING: no examples/ in ${PKG_SRC}; the image ships an empty environment registry"
+fi
+
+# ── Executable bits that a Windows checkout cannot carry ────────────────────
+[ -f /usr/lib/gateos/ci-markers.sh ] && chmod 0755 /usr/lib/gateos/ci-markers.sh
+
+# ── Units ───────────────────────────────────────────────────────────────────
+systemctl enable gateos-api.service || fail "could not enable gateos-api.service"
+if [ -f /usr/lib/systemd/system/gateos-ci-marker.service ]; then
+    systemctl enable gateos-ci-marker.service || log "WARNING: could not enable gateos-ci-marker.service — the boot proof will see no markers"
+fi
+systemctl enable sddm.service 2>/dev/null || log "WARNING: sddm.service not enabled; autologin may not happen"
+
+# ── Desktop integration ─────────────────────────────────────────────────────
 update-desktop-database /usr/share/applications 2>/dev/null || true
 
-# Live session runs systemd as PID 1 — enabled units start automatically.
-# Hostname for the live session
+# ── Identity ────────────────────────────────────────────────────────────────
 printf 'gate-os\n' > /etc/hostname
+printf '127.0.1.1\tgate-os\n' >> /etc/hosts
 
+# Only the package cache goes; keeping /var/lib/apt/lists intact means later
+# hooks and the installer can still resolve packages.
 apt-get clean
-rm -rf /var/lib/apt/lists/*
+log "done"
