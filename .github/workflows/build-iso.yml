@@ -74,10 +74,11 @@ jobs:
           sudo apt-get install -y --no-install-recommends shellcheck
           bash -n iso/build.sh
           bash -n iso/preflight.sh
+          bash -n iso/mkiso-hybrid.sh
           bash -n scripts/qemu-boot-test.sh
           # Informational: the live-build hooks are POSIX sh and ShellCheck's
           # style advice there is not a merge gate yet.
-          shellcheck -S error iso/build.sh iso/preflight.sh scripts/qemu-boot-test.sh
+          shellcheck -S error iso/build.sh iso/preflight.sh iso/mkiso-hybrid.sh scripts/qemu-boot-test.sh
 
       - name: Summarise
         run: |
@@ -318,15 +319,8 @@ jobs:
         include:
           - firmware: bios
             flag: "--bios"
-            required: true
           - firmware: uefi
             flag: "--uefi"
-            required: false
-    # UEFI is expected to fail until task I2 adds an EFI System Partition:
-    # Ubuntu's live-build 3.0 fork has no lb_binary_grub-efi, so the iso-hybrid
-    # image it produces is BIOS-only. The job runs anyway to keep the evidence
-    # honest and to show progress the moment I2 lands.
-    continue-on-error: ${{ !matrix.required }}
     steps:
       - uses: actions/checkout@v6
 
@@ -343,18 +337,50 @@ jobs:
           qemu-system-x86_64 --version
           ls -l /dev/kvm 2>/dev/null || printf 'no /dev/kvm: the guest runs under TCG (slow)\n'
 
-      - name: Boot the ISO
+      - name: Inspect the boot catalogue
         run: |
           ISO="$(find dist/iso -name '*.iso' -print -quit)"
           test -n "$ISO" || { printf 'no ISO in the artifact\n' >&2; exit 1; }
-          bash scripts/qemu-boot-test.sh "$ISO" ${{ matrix.flag }} --out dist/qemu-boot
+          sudo apt-get install -y --no-install-recommends xorriso >/dev/null
+          xorriso -indev "$ISO" -report_el_torito plain 2>/dev/null \
+            | while IFS= read -r line; do
+                printf '::notice title=el-torito::%s\n' "$(printf '%s' "$line" | cut -c1-300)"
+              done
 
-      - name: Summarise the boot proof
-        if: always()
+      - name: Boot the ISO
+        id: boot
+        shell: bash
         run: |
+          set +e
+          ISO="$(find dist/iso -name '*.iso' -print -quit)"
+          bash scripts/qemu-boot-test.sh "$ISO" ${{ matrix.flag }} --out dist/qemu-boot
+          rc=$?
+          printf 'harness exited %s\n' "$rc"
+          printf 'rc=%s\n' "$rc" >> "$GITHUB_OUTPUT"
+          exit "$rc"
+
+      # The marker table is the actual evidence that the image booted, and the
+      # step summary is not readable through the public API. Publishing it as
+      # annotations means the claim "the ISO boots" can be checked by anyone
+      # without a token, which is the standard this project holds itself to.
+      - name: Publish the boot evidence
+        if: always()
+        shell: bash
+        run: |
+          set +e
+          SUM="$(find dist/qemu-boot -name '*.summary.txt' -print -quit)"
+          if [ -z "$SUM" ]; then
+            printf '::warning title=boot evidence::no summary file was written\n'
+            exit 0
+          fi
+          while IFS= read -r line; do
+            [ -z "$line" ] && continue
+            printf '::notice title=boot %s::%s\n' "${{ matrix.firmware }}" \
+              "$(printf '%s' "$line" | cut -c1-300)"
+          done < "$SUM"
           {
             printf '## Boot proof — %s\n\n```\n' "${{ matrix.firmware }}"
-            cat dist/qemu-boot/*.summary.txt 2>/dev/null || printf 'no summary written\n'
+            cat "$SUM"
             printf '```\n'
           } >> "$GITHUB_STEP_SUMMARY"
 

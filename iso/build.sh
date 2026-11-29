@@ -16,6 +16,8 @@
 #   --with-firmware     Include linux-firmware (~1 GiB installed; blows the
 #                       3.0 GiB squashfs budget — for hardware images).
 #   --no-markers        Omit the unattended-boot marker service.
+#   --no-uefi           Publish live-build's BIOS-only ISO instead of
+#                       re-mastering a BIOS+UEFI hybrid.
 #   --check-only        Run iso/preflight.sh and exit. No root needed.
 #   --dry-run           Stage the tree, run `lb config`, list the result, then
 #                       stop before `lb build`. Root needed (lb config writes
@@ -41,6 +43,7 @@ DRY_RUN=false
 CHECK_ONLY=false
 WITH_FIRMWARE=false
 WITH_MARKERS=true
+WITH_UEFI=true
 
 info() { printf '\033[0;36m[INFO]\033[0m  %s\n' "$*"; }
 warn() { printf '\033[0;33m[WARN]\033[0m  %s\n' "$*" >&2; }
@@ -53,6 +56,7 @@ while [[ $# -gt 0 ]]; do
         --version)       [[ $# -ge 2 ]] || die "--version needs a value" 2; GATEOS_VERSION="$2"; shift 2 ;;
         --with-firmware) WITH_FIRMWARE=true; shift ;;
         --no-markers)    WITH_MARKERS=false; shift ;;
+        --no-uefi)       WITH_UEFI=false; shift ;;
         --check-only)    CHECK_ONLY=true; shift ;;
         --dry-run)       DRY_RUN=true; shift ;;
         -h|--help)       sed -n '2,40p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; exit 0 ;;
@@ -100,6 +104,11 @@ MISSING=()
 for cmd in lb debootstrap mksquashfs xorriso mcopy; do
     command -v "$cmd" >/dev/null 2>&1 || MISSING+=("$cmd")
 done
+if [[ "$WITH_UEFI" == "true" ]]; then
+    for cmd in grub-mkstandalone mmd mkfs.vfat; do
+        command -v "$cmd" >/dev/null 2>&1 || MISSING+=("$cmd")
+    done
+fi
 if [[ ${#MISSING[@]} -gt 0 ]]; then
     die "missing build tools: ${MISSING[*]} — see docs/BUILDING.md for the apt line" 4
 fi
@@ -187,16 +196,10 @@ if ! lb build; then
 fi
 
 # ── Verify the output is actually bootable ──────────────────────────────────
-shopt -s nullglob
-ISO_CANDIDATES=("${BUILD_DIR}"/*.iso "${BUILD_DIR}"/*.hybrid.iso)
-shopt -u nullglob
-[[ ${#ISO_CANDIDATES[@]} -gt 0 ]] || die "lb build produced no ISO" 8
-ISO_SRC="$(ls -t "${ISO_CANDIDATES[@]}" | head -1)"
+[[ -d "${BUILD_DIR}/binary/casper" ]] || die "binary/casper is missing; the chroot produced no live filesystem" 8
+ls "${BUILD_DIR}/binary/casper"/vmlinuz* >/dev/null 2>&1 || die "no kernel in binary/casper" 8
+ls "${BUILD_DIR}/binary/casper"/initrd* >/dev/null 2>&1 || die "no initrd in binary/casper" 8
 
-if [[ -d "${BUILD_DIR}/binary/casper" ]]; then
-    ls "${BUILD_DIR}/binary/casper"/vmlinuz* >/dev/null 2>&1 || die "no kernel in binary/casper" 8
-    ls "${BUILD_DIR}/binary/casper"/initrd* >/dev/null 2>&1 || die "no initrd in binary/casper" 8
-fi
 if [[ -f "${BUILD_DIR}/binary/isolinux/gateos.cfg" ]]; then
     grep -q '^label live$' "${BUILD_DIR}/binary/isolinux/gateos.cfg" \
         || die "boot menu has no live entry — the ISO would hang at the prompt" 8
@@ -205,7 +208,25 @@ else
 fi
 
 # ── Publish ─────────────────────────────────────────────────────────────────
-mv "$ISO_SRC" "${OUTPUT_DIR}/${ISO_NAME}"
+# live-build's own ISO is BIOS-only: its Ubuntu 3.0 fork has no
+# lb_binary_grub-efi stage. The binary tree it produced is complete, so the
+# published image is re-mastered from that tree with both El Torito entries.
+if [[ "$WITH_UEFI" == "true" ]]; then
+    info "re-mastering the binary tree into a BIOS+UEFI hybrid ISO"
+    bash "${ISO_DIR}/mkiso-hybrid.sh" \
+        --binary "${BUILD_DIR}/binary" \
+        --output "${OUTPUT_DIR}/${ISO_NAME}" \
+        --volume "Gate-OS" \
+        || die "hybrid re-master failed; pass --no-uefi to publish the BIOS-only live-build ISO instead" 8
+else
+    shopt -s nullglob
+    ISO_CANDIDATES=("${BUILD_DIR}"/*.iso "${BUILD_DIR}"/*.hybrid.iso)
+    shopt -u nullglob
+    [[ ${#ISO_CANDIDATES[@]} -gt 0 ]] || die "lb build produced no ISO" 8
+    ISO_SRC="$(ls -t "${ISO_CANDIDATES[@]}" | head -1)"
+    warn "publishing the BIOS-only live-build ISO (--no-uefi)"
+    mv "$ISO_SRC" "${OUTPUT_DIR}/${ISO_NAME}"
+fi
 ( cd "$OUTPUT_DIR" && sha256sum "$ISO_NAME" > "${ISO_NAME}.sha256" )
 
 SQUASH="${BUILD_DIR}/binary/casper/filesystem.squashfs"
