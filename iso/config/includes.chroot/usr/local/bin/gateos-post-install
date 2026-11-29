@@ -1,0 +1,87 @@
+#!/bin/sh
+# Turn an unpacked Gate-OS live filesystem into an installed system.
+#
+# Runs inside the target chroot as the last exec step of the Calamares
+# sequence (see /etc/calamares/modules/shellprocess-gateos.conf).
+#
+# Everything here is about removing the live session's assumptions. The
+# squashfs is a live image: it autologins, it has a passwordless account, and
+# it narrates its boot to a serial port. None of that belongs on a machine
+# somebody owns.
+set -eu
+
+log() { printf 'gateos-post-install: %s\n' "$*"; }
+
+# ── 1. Drop the live autologin ──────────────────────────────────────────────
+# Calamares writes its own autologin configuration if the user asked for it.
+# Ours names the live account, which no longer exists after `removeuser`, and
+# would leave SDDM retrying a login for a missing user.
+if [ -f /etc/sddm.conf.d/10-gateos-autologin.conf ]; then
+    rm -f /etc/sddm.conf.d/10-gateos-autologin.conf
+    log 'removed the live autologin drop-in'
+fi
+
+# ── 2. Remove the live-only boot narration ──────────────────────────────────
+systemctl disable gateos-ci-marker.service 2>/dev/null || true
+rm -f /usr/lib/systemd/system/gateos-ci-marker.service \
+      /etc/systemd/system/multi-user.target.wants/gateos-ci-marker.service \
+      /usr/lib/gateos/ci-markers.sh
+log 'removed the boot-marker service'
+
+# ── 3. Remove the live stack itself ─────────────────────────────────────────
+# casper is what makes the image a live system; on disk it only slows boot and
+# adds an initramfs hook that looks for a medium that is not there.
+rm -f /etc/casper.conf
+if command -v apt-get >/dev/null 2>&1; then
+    DEBIAN_FRONTEND=noninteractive apt-get purge -y --auto-remove \
+        casper >/dev/null 2>&1 || log 'WARNING: could not purge casper'
+fi
+
+# The installer has no business being on the installed system, and neither
+# does the rule that let the passwordless live account launch it.
+rm -f /usr/share/applications/gateos-install.desktop
+rm -f /etc/polkit-1/rules.d/49-gateos-live-installer.rules
+log 'removed the installer launcher and its polkit exception'
+
+# ── 4. Gate-OS services ─────────────────────────────────────────────────────
+systemctl enable gateos-api.service 2>/dev/null \
+    || log 'WARNING: could not enable gateos-api.service'
+
+# The token is generated per machine on first start. A token baked into the
+# image would be identical on every Gate-OS install.
+rm -f /var/lib/gateos/api.token
+log 'cleared the live API token so a fresh one is generated per machine'
+
+# The installed system is the one that should enforce. The live image stays
+# permissive so the desktop works before anybody has configured anything.
+mkdir -p /etc/systemd/system/gateos-api.service.d
+cat > /etc/systemd/system/gateos-api.service.d/10-enforce.conf <<'EOF'
+# Installed systems enforce the security posture; see
+# gateos_manager/security/posture.py. The live image does not, because it has
+# no persistent credential store.
+[Service]
+Environment=GATEOS_SECURITY_ENFORCE=1
+EOF
+
+# ── 5. Environment registry ─────────────────────────────────────────────────
+if [ ! -d /etc/gateos/environments ] || [ -z "$(ls -A /etc/gateos/environments 2>/dev/null)" ]; then
+    mkdir -p /etc/gateos/environments
+    if [ -d /opt/gateos-src/examples ]; then
+        find /opt/gateos-src/examples -name '*.yaml' -exec \
+            install -m 0644 {} /etc/gateos/environments/ \; 2>/dev/null || true
+    fi
+fi
+log "environment registry: $(ls -1 /etc/gateos/environments 2>/dev/null | wc -l) manifests"
+
+# The build-time source tree is not needed at runtime and is several MiB.
+rm -rf /opt/gateos-src
+
+# ── 6. Initramfs ────────────────────────────────────────────────────────────
+# casper's hooks are gone, so the initramfs has to be rebuilt or the installed
+# system boots looking for a live medium.
+if command -v update-initramfs >/dev/null 2>&1; then
+    update-initramfs -u -k all >/dev/null 2>&1 || log 'WARNING: update-initramfs failed'
+    log 'initramfs rebuilt without the live hooks'
+fi
+
+log 'done'

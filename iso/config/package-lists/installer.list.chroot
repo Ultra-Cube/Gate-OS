@@ -1,0 +1,28 @@
+# Gate-OS I3 — the installer.
+#
+# ADR-0002 chose Calamares over Ubiquity: a declarative module sequence and
+# branding that lives in a package, instead of patched Python.
+#
+# The configuration this image ships lives in
+# iso/config/includes.chroot/etc/calamares/ and the branding in
+# .../etc/calamares/branding/gateos/.
+calamares
+# Partitioning and filesystem support the partition module calls out to.
+parted
+gdisk
+dosfstools
+e2fsprogs
+btrfs-progs
+xfsprogs
+cryptsetup
+lvm2
+# GRUB installation on the target.
+grub2-common
+os-prober
+# squashfs extraction for the unpackfs module.
+squashfs-tools
+rsync
+# Calamares runs as root through pkexec from the live desktop launcher.
+# `policykit-1` is only a transitional package on noble.
+polkitd
+pkexec

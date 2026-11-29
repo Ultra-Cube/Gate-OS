@@ -108,7 +108,7 @@ def test_apply_update_dry_run_success():
 # ─────────────────────────────────────────────────────────────────────────────
 
 
-def test_apply_update_real_download_success(tmp_path):
+def test_apply_update_real_download_success(tmp_path, permissive_posture):
     """dry_run=False should download the deb and write a .ready marker."""
     rel = _make_release('2.0.0')
 
@@ -126,7 +126,7 @@ def test_apply_update_real_download_success(tmp_path):
     assert marker.read_text() == '2.0.0'
 
 
-def test_apply_update_real_download_url_error(tmp_path):
+def test_apply_update_real_download_url_error(tmp_path, permissive_posture):
     """Network error during download must raise UpdateError."""
     import urllib.error
 
@@ -192,7 +192,7 @@ def test_schedule_apply_strategy1_systemd(tmp_path):
     real_Path = Path
 
     def fake_path(s):
-        if s == '/etc/systemd/system/gateos-manager.service.d':
+        if s == '/etc/systemd/system/gateos-api.service.d':
             return dropin_dir
         return real_Path(s)
 
@@ -227,7 +227,7 @@ def test_schedule_apply_strategy2_flag_file(tmp_path):
     real_Path = Path
 
     def fake_path(s):
-        if s == '/etc/systemd/system/gateos-manager.service.d':
+        if s == '/etc/systemd/system/gateos-api.service.d':
             return dropin_dir
         return real_Path(s)
 

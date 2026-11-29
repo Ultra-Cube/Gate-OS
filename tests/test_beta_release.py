@@ -179,7 +179,9 @@ def test_apply_update_no_download_url_raises():
         apply_update(empty, dry_run=False)
 
 
-def test_apply_update_download_creates_ready_marker(mock_release, tmp_path, monkeypatch):
+def test_apply_update_download_creates_ready_marker(
+    mock_release, tmp_path, monkeypatch, permissive_posture
+):
     from gateos_manager import updater
     import hashlib
 

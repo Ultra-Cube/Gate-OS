@@ -1,0 +1,42 @@
+---
+componentName: gateos
+
+welcomeStyleCalamares: false
+welcomeExpandingLogo: true
+
+windowExpanding: normal
+windowSize: 900px,560px
+windowPlacement: center
+
+sidebar: widget
+navigation: widget
+
+strings:
+  productName: Gate-OS
+  shortProductName: Gate-OS
+  version: 2.0 pre-alpha
+  shortVersion: 2.0
+  versionedName: Gate-OS 2.0 (pre-alpha)
+  shortVersionedName: Gate-OS 2.0
+  bootloaderEntryName: Gate-OS
+  productUrl: https://gate-os.ucubetech.com/
+  supportUrl: https://github.com/Ultra-Cube/Gate-OS/issues
+  knownIssuesUrl: https://github.com/Ultra-Cube/Gate-OS/issues
+  releaseNotesUrl: https://github.com/Ultra-Cube/Gate-OS/releases
+
+images:
+  productLogo: "logo.svg"
+  productIcon: "logo.svg"
+  productWelcome: "logo.svg"
+
+slideshow: "show.qml"
+slideshowAPI: 2
+
+# Colours come from docs/design/tokens.json so the installer, the live
+# session and the web mockups cannot drift apart.
+style:
+  # ink / canvas / accent / focus, verbatim from docs/design/tokens.json
+  sidebarBackground: "#17202a"
+  sidebarText: "#f4f1ea"
+  sidebarTextSelect: "#d9583f"
+  sidebarTextHighlight: "#1261a0"

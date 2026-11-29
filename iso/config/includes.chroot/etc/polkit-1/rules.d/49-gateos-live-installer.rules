@@ -1,0 +1,16 @@
+// Let the live session start the installer without a password prompt.
+//
+// The live account has no password, so a polkit prompt it cannot answer would
+// make "Install Gate-OS" simply do nothing. The rule is deliberately narrow:
+// one program, one user, and that user only exists inside the live session.
+// /usr/local/bin/gateos-post-install deletes this file on the installed
+// system, so a Gate-OS install never carries a no-password rule to disk.
+polkit.addRule(function (action, subject) {
+    if (
+        action.id === "org.freedesktop.policykit.exec" &&
+        action.lookup("program") === "/usr/bin/calamares" &&
+        subject.user === "gateos"
+    ) {
+        return polkit.Result.YES;
+    }
+});

@@ -65,3 +65,21 @@ def _isolate_posture_warnings():
 def pytest_report_header(config):
     posture_env = os.getenv('GATEOS_SECURITY_ENFORCE', '<unset: enforcing>')
     return f'gate-os security posture: GATEOS_SECURITY_ENFORCE={posture_env}'
+
+
+@pytest.fixture
+def permissive_posture(monkeypatch):
+    """Relax the security posture for a test that exercises a legacy path.
+
+    Gate-OS enforces by default, so controls that used to be inert — update
+    signature verification, plugin signatures, container isolation — now
+    refuse rather than shrug. A test that wants the old lenient behaviour has
+    to say so, which keeps the strict path as the one nobody can forget.
+    """
+    monkeypatch.setenv('GATEOS_SECURITY_ENFORCE', '0')
+
+    from gateos_manager.security import posture
+
+    posture.reset_warnings()
+    yield
+    posture.reset_warnings()

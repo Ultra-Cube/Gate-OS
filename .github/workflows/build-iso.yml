@@ -80,6 +80,92 @@ jobs:
           # style advice there is not a merge gate yet.
           shellcheck -S error iso/build.sh iso/preflight.sh iso/mkiso-hybrid.sh scripts/qemu-boot-test.sh
 
+      # Calamares reads YAML at install time, on a machine with no network and
+      # a user watching a progress bar. A typo there is only discovered by
+      # somebody losing an install, so it is checked here instead.
+      - name: Validate the installer configuration
+        run: |
+          python3 -m pip install --quiet pyyaml
+          python3 - <<'PY'
+          import pathlib, sys, yaml
+
+          root = pathlib.Path('iso/config/includes.chroot')
+          cal = root / 'etc/calamares'
+          problems = []
+
+          if not cal.exists():
+              sys.exit('no Calamares configuration in the image tree')
+
+          # 1. Everything parses.
+          docs = {}
+          for path in sorted(cal.rglob('*.conf')):
+              try:
+                  docs[path] = yaml.safe_load(path.read_text()) or {}
+              except yaml.YAMLError as exc:
+                  problems.append(f'{path}: {exc}')
+          for path in sorted(cal.rglob('*.desc')):
+              try:
+                  docs[path] = yaml.safe_load(path.read_text()) or {}
+              except yaml.YAMLError as exc:
+                  problems.append(f'{path}: {exc}')
+
+          settings = docs.get(cal / 'settings.conf')
+          if not settings:
+              problems.append('settings.conf is missing or empty')
+          else:
+              # 2. Every module named in the sequence that ships a config must
+              #    have one that parsed, and every config must be reachable.
+              named = []
+              for phase in settings.get('sequence', []):
+                  for _kind, modules in phase.items():
+                      named.extend(modules)
+                  # `show:`/`exec:` only
+              instances = {i['id']: i for i in settings.get('instances', [])}
+              for entry in named:
+                  if '@' in entry:
+                      module, instance = entry.split('@', 1)
+                      if instance not in instances:
+                          problems.append(f'sequence names {entry} but no instance {instance!r} is declared')
+                      else:
+                          conf = cal / 'modules' / instances[instance]['config']
+                          if conf not in docs:
+                              problems.append(f'instance {instance} points at {conf}, which does not exist')
+
+              # 3. The branding component must exist with its referenced files.
+              component = settings.get('branding')
+              bdesc = cal / 'branding' / str(component) / 'branding.desc'
+              if bdesc not in docs:
+                  problems.append(f'branding {component!r} has no branding.desc')
+              else:
+                  b = docs[bdesc]
+                  for key, value in (b.get('images') or {}).items():
+                      if not (bdesc.parent / value).exists():
+                          problems.append(f'branding image {key}={value} is missing')
+                  show = b.get('slideshow')
+                  if show and not (bdesc.parent / show).exists():
+                      problems.append(f'branding slideshow {show} is missing')
+
+          # 4. The medium-specific path. Getting this wrong finishes the
+          #    install with an empty target.
+          unpack = docs.get(cal / 'modules/unpackfs.conf') or {}
+          sources = [u.get('source') for u in unpack.get('unpack', [])]
+          if sources != ['/cdrom/casper/filesystem.squashfs']:
+              problems.append(f'unpackfs source is {sources}, not the casper squashfs this image builds')
+
+          # 5. The post-install hook must be in the image.
+          sp = docs.get(cal / 'modules/shellprocess-gateos.conf') or {}
+          for script in sp.get('script', []):
+              staged = root / str(script).lstrip('/')
+              if not staged.exists():
+                  problems.append(f'shellprocess runs {script}, which is not in includes.chroot')
+
+          if problems:
+              for p in problems:
+                  print(f'::error title=installer config::{p}')
+              sys.exit(f'{len(problems)} installer configuration problem(s)')
+          print(f'Calamares configuration OK: {len(docs)} files parsed')
+          PY
+
       - name: Summarise
         run: |
           {
