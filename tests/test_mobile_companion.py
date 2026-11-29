@@ -169,6 +169,20 @@ def test_ws_status_non_json_message():
 
 @pytestmark_api
 def test_ws_router_registered_in_app():
+    # Assert on behaviour, not on router internals. Newer Starlette wraps
+    # included routers in `_IncludedRouter` objects that carry no `.path`, so
+    # reading `r.path` off every entry in `app.routes` broke on a dependency
+    # bump without anything about the application changing.
+    import os
+
+    from fastapi.testclient import TestClient
+
     from gateos_manager.api.server import app
-    routes = [r.path for r in app.routes]
-    assert "/ws/status" in routes
+
+    os.environ.pop("GATEOS_API_TOKEN", None)
+    os.environ.pop("GATEOS_API_TOKEN_FILE", None)
+    os.environ.pop("GATEOS_OIDC_ISSUER", None)
+    client = TestClient(app)
+    with client.websocket_connect("/ws/status") as ws:
+        welcome = ws.receive_json()
+    assert welcome["type"]

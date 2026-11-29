@@ -140,20 +140,70 @@ jobs:
             librsvg2-bin cpio xz-utils
           dpkg-query -W -f='live-build ${Version}\n' live-build
 
+      # A single mistyped package name aborts `lb build` several minutes into
+      # the chroot stage, with the reason buried in a log nobody can read
+      # without a token. Checking the names against the archive first costs
+      # seconds and turns that class of failure into an annotation.
+      - name: Verify every package name exists in the noble archive
+        run: |
+          set -uo pipefail
+          sudo apt-get update -q
+          missing=""
+          for l in iso/config/package-lists/*.list.chroot; do
+            while read -r p; do
+              [ -z "$p" ] && continue
+              if ! apt-cache show "$p" >/dev/null 2>&1; then
+                missing="${missing} ${p}"
+                printf '::error title=unknown package::%s (listed in %s) is not in the Ubuntu noble archive\n' \
+                  "$p" "$(basename "$l")"
+              fi
+            done < <(grep -vE '^[[:space:]]*(#|$)' "$l" | awk '{print $1}')
+          done
+          if [ -n "$missing" ]; then
+            printf 'Unknown packages:%s\n' "$missing" >&2
+            exit 1
+          fi
+          printf 'All package names resolve against the archive.\n'
+
       - name: Build the ISO
         id: build
         env:
           GATEOS_VERSION: ${{ steps.version.outputs.version }}
         run: |
-          set -euo pipefail
+          set -uo pipefail
           EXTRA=""
           [ "${{ github.event.inputs.dry_run }}" = "true" ] && EXTRA="$EXTRA --dry-run"
           [ "${{ github.event.inputs.with_firmware }}" = "true" ] && EXTRA="$EXTRA --with-firmware"
+
           sudo -E bash iso/build.sh \
             --version "$GATEOS_VERSION" \
             --build-dir /mnt/gateos-lb-build \
             --output dist/iso \
-            $EXTRA
+            $EXTRA 2>&1 | tee /tmp/iso-build.log
+          rc=${PIPESTATUS[0]}
+
+          if [ "$rc" -ne 0 ]; then
+            # Workflow-command annotations are the only CI output readable
+            # through the public API without a token, so the failure reason is
+            # pushed there rather than left in the log artifact.
+            grep -aE '^(E:|W: Failure|\[ERROR\]|lb_|Err:)' /tmp/iso-build.log \
+              | tail -8 \
+              | while IFS= read -r line; do
+                  printf '::error title=lb build::%s\n' "$(printf '%s' "$line" | tr -d '\r' | cut -c1-400)"
+                done
+            tail -8 /tmp/iso-build.log \
+              | while IFS= read -r line; do
+                  printf '::error title=build tail::%s\n' "$(printf '%s' "$line" | tr -d '\r' | cut -c1-400)"
+                done
+            for f in /mnt/gateos-lb-build/*.log; do
+              [ -f "$f" ] || continue
+              tail -6 "$f" | while IFS= read -r line; do
+                printf '::error title=%s::%s\n' "$(basename "$f")" "$(printf '%s' "$line" | tr -d '\r' | cut -c1-400)"
+              done
+            done
+            exit "$rc"
+          fi
+
           if [ "${{ github.event.inputs.dry_run }}" != "true" ]; then
             ISO="$(basename "$(find dist/iso -name '*.iso' -print -quit)")"
             printf 'iso_name=%s\n' "$ISO" >> "$GITHUB_OUTPUT"
@@ -218,6 +268,7 @@ jobs:
         with:
           name: gate-os-lb-logs-${{ steps.version.outputs.version }}
           path: |
+            /tmp/iso-build.log
             /mnt/gateos-lb-build/*.log
             /mnt/gateos-lb-build/config/bootstrap
             /mnt/gateos-lb-build/config/binary
