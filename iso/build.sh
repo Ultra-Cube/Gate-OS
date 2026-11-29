@@ -63,6 +63,18 @@ done
 # ── Preflight. Cheap, static, and the only thing a contributor on a laptop
 #    can run. Done before anything else so a broken config never starts a
 #    two-hour CI runner.
+# Resolve the output and build directories to absolute paths *before* anything
+# changes directory. `lb build` runs from inside BUILD_DIR, so a relative
+# --output silently landed the finished ISO under the scratch tree instead of
+# the repository, and every later step looked for an artifact that was not
+# where it said it was.
+mkdir -p "$OUTPUT_DIR"
+OUTPUT_DIR="$(cd "$OUTPUT_DIR" && pwd)"
+case "$BUILD_DIR" in
+    /*) : ;;
+    *)  BUILD_DIR="$(pwd)/${BUILD_DIR}" ;;
+esac
+
 info "running preflight checks"
 bash "${ISO_DIR}/preflight.sh" || die "preflight failed — fix the findings above" 5
 if [[ "$CHECK_ONLY" == "true" ]]; then
@@ -193,7 +205,6 @@ else
 fi
 
 # ── Publish ─────────────────────────────────────────────────────────────────
-mkdir -p "$OUTPUT_DIR"
 mv "$ISO_SRC" "${OUTPUT_DIR}/${ISO_NAME}"
 ( cd "$OUTPUT_DIR" && sha256sum "$ISO_NAME" > "${ISO_NAME}.sha256" )
 

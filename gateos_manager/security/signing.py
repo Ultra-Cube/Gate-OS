@@ -163,3 +163,33 @@ def _load_public_key(path: Path) -> "Ed25519PublicKey":
         return serialization.load_pem_public_key(path.read_bytes())
     except Exception as exc:
         raise SigningError(f"Failed to load public key: {exc}") from exc
+
+
+def verify_detached(
+    payload: bytes,
+    signature_b64: str,
+    *,
+    key_dir: Path | None = None,
+    public_key_file: str = _PUB_FILE,
+) -> bool:
+    """Verify a detached base64 Ed25519 signature over arbitrary *payload*.
+
+    The public key is read from the host's key directory — ``GATEOS_KEY_DIR``,
+    default ``/etc/gateos/keys``. That matters: the plugin registry used to
+    load its verifying key out of the very package it was checking, which
+    verifies that an attacker can sign, not that we trust them.
+
+    Returns True on success and raises :exc:`SigningError` otherwise, so a
+    caller cannot mistake a failure for a pass.
+    """
+    _require_crypto()
+    public_key = _load_public_key((key_dir or _DEFAULT_KEY_DIR) / public_key_file)
+    try:
+        raw_sig = base64.b64decode(signature_b64.strip(), validate=True)
+    except Exception as exc:
+        raise SigningError(f'signature is not valid base64: {exc}') from exc
+    try:
+        public_key.verify(raw_sig, payload)
+    except InvalidSignature as exc:
+        raise SigningError('signature verification failed') from exc
+    return True

@@ -231,6 +231,10 @@ jobs:
           fi
 
           if [ "${{ github.event.inputs.dry_run }}" != "true" ]; then
+            # live-build runs as root, so the artifacts land owned by root and
+            # every later step that writes next to them would fail.
+            sudo chown -R "$(id -u):$(id -g)" dist/iso
+            ls -l dist/iso
             ISO="$(basename "$(find dist/iso -name '*.iso' -print -quit)")"
             printf 'iso_name=%s\n' "$ISO" >> "$GITHUB_OUTPUT"
           fi
