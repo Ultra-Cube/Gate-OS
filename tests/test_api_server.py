@@ -26,7 +26,7 @@ def test_get_environment_404():
     assert resp.status_code == 404
 
 
-def test_switch_environment_auth_disabled_allows():
+def test_switch_environment_auth_disabled_allows(permissive_auth):
     client = TestClient(app)
     envs = client.get("/environments").json()
     if not envs:

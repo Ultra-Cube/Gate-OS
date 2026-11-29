@@ -124,7 +124,12 @@ fi
 # ── Inject the manager source for the chroot hook ───────────────────────────
 SRC_DST="${BUILD_DIR}/config/includes.chroot/opt/gateos-src"
 mkdir -p "$SRC_DST"
-cp -a "${REPO_ROOT}/gateos_manager" "$SRC_DST/"
+# Every package named in [tool.hatch.build.targets.wheel] must be present, or
+# the build backend fails inside the chroot with "Unable to find packages".
+for pkg in gateos_manager gateos_mcp ultra_ai_mcp; do
+    [[ -d "${REPO_ROOT}/${pkg}" ]] || die "missing package directory ${pkg}; pyproject.toml declares it" 5
+    cp -a "${REPO_ROOT}/${pkg}" "$SRC_DST/"
+done
 cp "${REPO_ROOT}/pyproject.toml" "${REPO_ROOT}/README.md" "$SRC_DST/"
 [[ -d "${REPO_ROOT}/examples" ]] && cp -a "${REPO_ROOT}/examples" "$SRC_DST/"
 find "$SRC_DST" -name __pycache__ -type d -exec rm -rf {} + 2>/dev/null || true

@@ -177,11 +177,21 @@ class TestWebSocketAuth:
         with pytest.raises(WebSocketDisconnect), client.websocket_connect("/ws/status?token=wrong"):
             pass
 
-    def test_ws_accepts_no_token_when_auth_disabled(self, monkeypatch):
-        monkeypatch.delenv("GATEOS_API_TOKEN", raising=False)
-        monkeypatch.delenv("GATEOS_API_TOKEN_FILE", raising=False)
-        monkeypatch.delenv("GATEOS_OIDC_ISSUER", raising=False)
+    def test_ws_accepts_no_token_when_auth_explicitly_disabled(self, permissive_auth):
+        # Open access requires an explicit GATEOS_SECURITY_ENFORCE=0, which the
+        # permissive_auth fixture sets. See the companion test below for what
+        # the shipped posture does with the same (missing) configuration.
         client = TestClient(app)
         with client.websocket_connect("/ws/status") as ws:
             msg = ws.receive_json()
             assert msg["type"] == "status"
+
+    def test_ws_rejects_no_token_when_enforcing(self, enforcing_auth):
+        """The shipped posture fails closed when no credential is configured.
+
+        This is the regression test for the finding that an unconfigured
+        deployment exposed /ws/status to anyone who could reach the port.
+        """
+        client = TestClient(app)
+        with pytest.raises(WebSocketDisconnect), client.websocket_connect("/ws/status"):
+            pass

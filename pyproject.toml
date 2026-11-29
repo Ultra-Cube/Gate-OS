@@ -96,7 +96,28 @@ exclude_also = [
   "raise NotImplementedError",
 ]
 
-[tool.hatch.build]
+[tool.hatch.build.targets.wheel]
+# This used to be a bare `[tool.hatch.build] include = [...schemas/*.yaml]`,
+# which told hatchling to ship ONLY those YAML files. The resulting wheel
+# contained no Python at all, so `pip install .` produced a `gateos` console
+# script that died with ModuleNotFoundError — which is exactly how the first
+# ISO build failed, five minutes into the chroot stage. Nothing caught it
+# because the test suite imports the source tree directly.
+packages = [
+  "gateos_manager",
+  "gateos_mcp",
+  "ultra_ai_mcp",
+]
+
+[tool.hatch.build.targets.sdist]
 include = [
-  "gateos_manager/manifest/schemas/*.yaml"
+  "gateos_manager",
+  "gateos_mcp",
+  "ultra_ai_mcp",
+  "tests",
+  "schemas",
+  "examples",
+  "README.md",
+  "LICENSE",
+  "pyproject.toml",
 ]

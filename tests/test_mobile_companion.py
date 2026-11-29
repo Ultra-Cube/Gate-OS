@@ -116,14 +116,10 @@ pytestmark_api = pytest.mark.skipif(not _API_AVAILABLE, reason="FastAPI not inst
 
 
 @pytestmark_api
-def test_ws_status_connect_sends_welcome():
-    import os
+def test_ws_status_connect_sends_welcome(permissive_auth):
     from fastapi.testclient import TestClient
     from gateos_manager.api.server import app
 
-    os.environ.pop("GATEOS_API_TOKEN", None)
-    os.environ.pop("GATEOS_API_TOKEN_FILE", None)
-    os.environ.pop("GATEOS_OIDC_ISSUER", None)
     client = TestClient(app)
     with client.websocket_connect("/ws/status") as ws:
         data = ws.receive_json()
@@ -132,14 +128,10 @@ def test_ws_status_connect_sends_welcome():
 
 
 @pytestmark_api
-def test_ws_status_ping_pong():
-    import os
+def test_ws_status_ping_pong(permissive_auth):
     from fastapi.testclient import TestClient
     from gateos_manager.api.server import app
 
-    os.environ.pop("GATEOS_API_TOKEN", None)
-    os.environ.pop("GATEOS_API_TOKEN_FILE", None)
-    os.environ.pop("GATEOS_OIDC_ISSUER", None)
     client = TestClient(app)
     with client.websocket_connect("/ws/status") as ws:
         ws.receive_json()  # welcome
@@ -150,14 +142,10 @@ def test_ws_status_ping_pong():
 
 
 @pytestmark_api
-def test_ws_status_non_json_message():
-    import os
+def test_ws_status_non_json_message(permissive_auth):
     from fastapi.testclient import TestClient
     from gateos_manager.api.server import app
 
-    os.environ.pop("GATEOS_API_TOKEN", None)
-    os.environ.pop("GATEOS_API_TOKEN_FILE", None)
-    os.environ.pop("GATEOS_OIDC_ISSUER", None)
     client = TestClient(app)
     with client.websocket_connect("/ws/status") as ws:
         ws.receive_json()  # welcome
@@ -168,20 +156,15 @@ def test_ws_status_non_json_message():
 
 
 @pytestmark_api
-def test_ws_router_registered_in_app():
+def test_ws_router_registered_in_app(permissive_auth):
     # Assert on behaviour, not on router internals. Newer Starlette wraps
     # included routers in `_IncludedRouter` objects that carry no `.path`, so
     # reading `r.path` off every entry in `app.routes` broke on a dependency
     # bump without anything about the application changing.
-    import os
-
     from fastapi.testclient import TestClient
 
     from gateos_manager.api.server import app
 
-    os.environ.pop("GATEOS_API_TOKEN", None)
-    os.environ.pop("GATEOS_API_TOKEN_FILE", None)
-    os.environ.pop("GATEOS_OIDC_ISSUER", None)
     client = TestClient(app)
     with client.websocket_connect("/ws/status") as ws:
         welcome = ws.receive_json()
