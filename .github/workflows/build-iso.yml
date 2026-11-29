@@ -169,8 +169,14 @@ jobs:
         id: build
         env:
           GATEOS_VERSION: ${{ steps.version.outputs.version }}
+        shell: bash
         run: |
-          set -uo pipefail
+          # GitHub runs `run:` steps with `bash -e`, so a failing pipeline
+          # aborts the step before any diagnostic code gets to run. `set +e`
+          # is what lets the failure be reported instead of just counted.
+          set +e
+          set -o pipefail
+
           EXTRA=""
           [ "${{ github.event.inputs.dry_run }}" = "true" ] && EXTRA="$EXTRA --dry-run"
           [ "${{ github.event.inputs.with_firmware }}" = "true" ] && EXTRA="$EXTRA --with-firmware"
@@ -181,26 +187,46 @@ jobs:
             --output dist/iso \
             $EXTRA 2>&1 | tee /tmp/iso-build.log
           rc=${PIPESTATUS[0]}
+          printf 'iso/build.sh exited %s\n' "$rc"
 
           if [ "$rc" -ne 0 ]; then
-            # Workflow-command annotations are the only CI output readable
-            # through the public API without a token, so the failure reason is
-            # pushed there rather than left in the log artifact.
-            grep -aE '^(E:|W: Failure|\[ERROR\]|lb_|Err:)' /tmp/iso-build.log \
-              | tail -8 \
-              | while IFS= read -r line; do
-                  printf '::error title=lb build::%s\n' "$(printf '%s' "$line" | tr -d '\r' | cut -c1-400)"
-                done
-            tail -8 /tmp/iso-build.log \
-              | while IFS= read -r line; do
-                  printf '::error title=build tail::%s\n' "$(printf '%s' "$line" | tr -d '\r' | cut -c1-400)"
-                done
+            # Strip ANSI so the patterns match build.sh's coloured output.
+            sed -e 's/\x1b\[[0-9;]*m//g' /tmp/iso-build.log > /tmp/iso-build.plain.log
+
+            annotate() {
+              printf '::error title=%s::%s\n' "$1" \
+                "$(printf '%s' "$2" | tr -d '\r' | tr '\n' ' ' | cut -c1-380)"
+            }
+
+            printf '::group::build log tail (200 lines)\n'
+            tail -200 /tmp/iso-build.plain.log
+            printf '::endgroup::\n'
+
+            # Annotations are the only CI output readable through the public
+            # API without a token, so the reason goes there. Ten is the
+            # practical display limit per step, so they are spent carefully.
+            n=0
+            while IFS= read -r line; do
+              [ -z "$line" ] && continue
+              n=$((n + 1)); [ "$n" -gt 6 ] && break
+              annotate "error line" "$line"
+            done < <(grep -aE '(^E:|^Err:|W: Failure|\[ERROR\]|Unable to locate|cannot |No such file|Permission denied|failed)' \
+                      /tmp/iso-build.plain.log | tail -6)
+
+            annotate "exit" "iso/build.sh exited $rc (3=not root 4=missing tool 5=preflight 6=lb config 7=lb build 8=unbootable output)"
+            annotate "last line" "$(tail -1 /tmp/iso-build.plain.log)"
+            annotate "last-5" "$(tail -5 /tmp/iso-build.plain.log)"
+
             for f in /mnt/gateos-lb-build/*.log; do
               [ -f "$f" ] || continue
-              tail -6 "$f" | while IFS= read -r line; do
-                printf '::error title=%s::%s\n' "$(basename "$f")" "$(printf '%s' "$line" | tr -d '\r' | cut -c1-400)"
-              done
+              annotate "$(basename "$f")" "$(tail -3 "$f")"
             done
+
+            printf '::group::build tree state\n'
+            ls -la /mnt/gateos-lb-build 2>/dev/null | head -40
+            ls -la /mnt/gateos-lb-build/binary 2>/dev/null | head -20
+            ls -la /mnt/gateos-lb-build/chroot 2>/dev/null | head -20
+            printf '::endgroup::\n'
             exit "$rc"
           fi
 
