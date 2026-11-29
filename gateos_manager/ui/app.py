@@ -23,8 +23,8 @@ from __future__ import annotations
 import os
 import sys
 
-from gateos_manager.ui import APP_ID, require_gtk
 from gateos_manager.logging.structured import info
+from gateos_manager.ui import APP_ID, require_gtk
 
 require_gtk()
 
@@ -45,7 +45,7 @@ from gateos_manager.ui.tray import AppIndicatorTray
 class GateOSWindow(Adw.ApplicationWindow):
     """Main Gate-OS environment manager window."""
 
-    def __init__(self, app: "GateOSApp") -> None:
+    def __init__(self, app: GateOSApp) -> None:
         super().__init__(application=app)
         self.set_title("Gate-OS Manager")
         self.set_default_size(480, 640)

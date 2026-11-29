@@ -1,0 +1,22 @@
+[Unit]
+Description=Gate-OS scripted install to /dev/vda (CI only)
+Documentation=https://github.com/Ultra-Cube/Gate-OS/blob/main/docs/INSTALL-TEST.md
+# Active ONLY when the kernel command line asks for it. On a normal boot the
+# condition is false and systemd skips the unit without running anything.
+ConditionKernelCommandLine=gateos.autoinstall=1
+ConditionPathExists=/usr/lib/gateos/auto-install.sh
+# Wait for the live medium and the disk to be settled, but do not wait for the
+# desktop: the install does not need it.
+After=local-fs.target systemd-udevd.service
+Wants=systemd-udevd.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/lib/gateos/auto-install.sh
+StandardOutput=journal+console
+StandardError=journal+console
+# Unpacking a multi-GiB squashfs under TCG emulation takes a long time.
+TimeoutStartSec=0
+
+[Install]
+WantedBy=multi-user.target

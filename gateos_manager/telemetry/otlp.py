@@ -31,15 +31,15 @@ from __future__ import annotations
 import functools
 import json
 import os
-import re
 import ssl
 import sys
-import time
 import threading
+import time
 import urllib.error
 import urllib.request
 import uuid
-from typing import Any, Callable, TypeVar
+from collections.abc import Callable
+from typing import Any, TypeVar
 
 _F = TypeVar("_F", bound=Callable)
 

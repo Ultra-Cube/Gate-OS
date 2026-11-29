@@ -76,6 +76,11 @@ systemctl enable gateos-api.service || fail "could not enable gateos-api.service
 if [ -f /usr/lib/systemd/system/gateos-ci-marker.service ]; then
     systemctl enable gateos-ci-marker.service || log "WARNING: could not enable gateos-ci-marker.service — the boot proof will see no markers"
 fi
+# Gated by ConditionKernelCommandLine=gateos.autoinstall=1, so enabling it is inert on a normal boot.
+if [ -f /usr/lib/systemd/system/gateos-auto-install.service ]; then
+    systemctl enable gateos-auto-install.service || log "WARNING: could not enable gateos-auto-install.service"
+    chmod 0755 /usr/lib/gateos/auto-install.sh
+fi
 systemctl enable sddm.service 2>/dev/null || log "WARNING: sddm.service not enabled; autologin may not happen"
 
 # ── Desktop integration ─────────────────────────────────────────────────────

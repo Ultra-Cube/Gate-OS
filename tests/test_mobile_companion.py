@@ -9,9 +9,8 @@ Covers:
 """
 from __future__ import annotations
 
-import asyncio
 import json
-from unittest.mock import AsyncMock, MagicMock, patch
+from unittest.mock import AsyncMock
 
 import pytest
 
@@ -107,6 +106,7 @@ def test_broadcast_sync_noop_without_loop():
 
 try:
     from fastapi.testclient import TestClient
+
     from gateos_manager.api.server import app
     _API_AVAILABLE = True
 except ImportError:
@@ -118,6 +118,7 @@ pytestmark_api = pytest.mark.skipif(not _API_AVAILABLE, reason="FastAPI not inst
 @pytestmark_api
 def test_ws_status_connect_sends_welcome(permissive_auth):
     from fastapi.testclient import TestClient
+
     from gateos_manager.api.server import app
 
     client = TestClient(app)
@@ -130,6 +131,7 @@ def test_ws_status_connect_sends_welcome(permissive_auth):
 @pytestmark_api
 def test_ws_status_ping_pong(permissive_auth):
     from fastapi.testclient import TestClient
+
     from gateos_manager.api.server import app
 
     client = TestClient(app)
@@ -144,6 +146,7 @@ def test_ws_status_ping_pong(permissive_auth):
 @pytestmark_api
 def test_ws_status_non_json_message(permissive_auth):
     from fastapi.testclient import TestClient
+
     from gateos_manager.api.server import app
 
     client = TestClient(app)

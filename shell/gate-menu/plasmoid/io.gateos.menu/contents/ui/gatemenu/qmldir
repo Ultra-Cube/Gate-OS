@@ -1,0 +1,8 @@
+GateMenu 0.1 GateMenu.qml
+MenuStore 0.1 MenuStore.qml
+ControlApiClient 0.1 ControlApiClient.qml
+EnvironmentSidebar 0.1 EnvironmentSidebar.qml
+BottomRegion 0.1 BottomRegion.qml
+GroupView 0.1 GroupView.qml
+MenuTile 0.1 MenuTile.qml
+ConfirmSheet 0.1 ConfirmSheet.qml

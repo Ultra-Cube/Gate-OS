@@ -8,8 +8,6 @@ Covers:
 """
 from __future__ import annotations
 
-import pytest
-
 from gateos_manager.manifest.loader import _check_digest_pins
 from gateos_manager.security.isolation import emit_sbom_generated
 

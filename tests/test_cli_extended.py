@@ -10,15 +10,10 @@ Covers:
 """
 from __future__ import annotations
 
-import sys
-from io import StringIO
 from pathlib import Path
-from unittest.mock import MagicMock, patch
-
-import pytest
+from unittest.mock import patch
 
 from gateos_manager.cli import main
-
 
 # ─────────────────────────────────────────────────────────────────────────────
 # validate

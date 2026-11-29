@@ -1,0 +1,24 @@
+## Everyday Environment (schema-compliant example)
+# The environment manifest schema has no `everyday` category yet, so it uses `custom`.
+# The container image is a placeholder reference in the same style as the other examples.
+apiVersion: gateos.ultracube.v1alpha1
+kind: Environment
+metadata:
+  name: everyday
+  description: Calm workspace for daily browsing, mail and documents
+spec:
+  profile:
+    category: custom
+  containers:
+    - name: everyday-apps
+      image: ghcr.io/ultra-cube/everyday:latest
+      resources:
+        cpu: "1"
+        memory: 1Gi
+  env:
+    - name: GATEOS_ENV
+      value: everyday
+  security:
+    isolationLevel: balanced
+  menu:
+    ref: everyday/menu.json

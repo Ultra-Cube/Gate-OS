@@ -1,0 +1,160 @@
+{
+  "schemaVersion": "gateos.icons.v1",
+  "packs": [
+    {
+      "pack": "gateos",
+      "upstream": "in-house",
+      "license": "GPL-3.0-or-later",
+      "licenseNote": "Original geometric drawings made for Gate-OS. Declared GPL-3.0-or-later to match pyproject.toml. The root LICENSE file is a custom text, so the owner must confirm.",
+      "thirdParty": false
+    }
+  ],
+  "icons": [
+    {
+      "id": "gateos:back",
+      "file": "svg/back.svg",
+      "pack": "gateos",
+      "upstreamPath": null,
+      "sha256": "bf53230356969d202183c6f0da3b246071ef42bd90fe0e0c90a52cbf565687a9",
+      "modified": false
+    },
+    {
+      "id": "gateos:calendar",
+      "file": "svg/calendar.svg",
+      "pack": "gateos",
+      "upstreamPath": null,
+      "sha256": "3df609dbb5ba895e19f2beb7b7922360751e8f3a6ac27534188d8b78ceea3b70",
+      "modified": false
+    },
+    {
+      "id": "gateos:chip",
+      "file": "svg/chip.svg",
+      "pack": "gateos",
+      "upstreamPath": null,
+      "sha256": "7c7151eb0888a0cd7597838333863a7ff077ceeb0ee3266db23830d1f78eb3c6",
+      "modified": false
+    },
+    {
+      "id": "gateos:env-business",
+      "file": "svg/env-business.svg",
+      "pack": "gateos",
+      "upstreamPath": null,
+      "sha256": "80f58a64c73d635902623ad682c841db896011809f6e26d454b3e486888b939a",
+      "modified": false
+    },
+    {
+      "id": "gateos:env-design",
+      "file": "svg/env-design.svg",
+      "pack": "gateos",
+      "upstreamPath": null,
+      "sha256": "911e776a92779ad57d824acf3ee1d7ff202776901a301e63bd2c049694d43095",
+      "modified": false
+    },
+    {
+      "id": "gateos:env-dev",
+      "file": "svg/env-dev.svg",
+      "pack": "gateos",
+      "upstreamPath": null,
+      "sha256": "483e86b572ca27a763943c70c5fc635705cac727b7260364d98ba9806b936b17",
+      "modified": false
+    },
+    {
+      "id": "gateos:env-everyday",
+      "file": "svg/env-everyday.svg",
+      "pack": "gateos",
+      "upstreamPath": null,
+      "sha256": "0df6d310db29088b71672868d0bd68f12736c786b1caedd22de800e734d86c58",
+      "modified": false
+    },
+    {
+      "id": "gateos:env-gaming",
+      "file": "svg/env-gaming.svg",
+      "pack": "gateos",
+      "upstreamPath": null,
+      "sha256": "85cd401e3868968af1f56633f704526867940be63e375757d088e8141b2f6b57",
+      "modified": false
+    },
+    {
+      "id": "gateos:env-media",
+      "file": "svg/env-media.svg",
+      "pack": "gateos",
+      "upstreamPath": null,
+      "sha256": "9bbb28359066fd6fa4f8aa7066198407b464c920a371e52b997db9b2febc1b89",
+      "modified": false
+    },
+    {
+      "id": "gateos:env-security",
+      "file": "svg/env-security.svg",
+      "pack": "gateos",
+      "upstreamPath": null,
+      "sha256": "278142761812c4a3f273e055482f00bdb2104fb9ebc7ca45126ae41e55fcf3d0",
+      "modified": false
+    },
+    {
+      "id": "gateos:folder",
+      "file": "svg/folder.svg",
+      "pack": "gateos",
+      "upstreamPath": null,
+      "sha256": "22e297bfa05474a7651cb7417e7ab5394d6604ab81b38cf6f026c50613c23c8f",
+      "modified": false
+    },
+    {
+      "id": "gateos:goto",
+      "file": "svg/goto.svg",
+      "pack": "gateos",
+      "upstreamPath": null,
+      "sha256": "3f557fdd24d5e3d26c68511a1324104cf9425ff0303288e100e5c9397d58da6a",
+      "modified": false
+    },
+    {
+      "id": "gateos:menu",
+      "file": "svg/menu.svg",
+      "pack": "gateos",
+      "upstreamPath": null,
+      "sha256": "093f6cdde0063bfbfd6321378e1864d381ec3714059bd3c200296f9c6a030f4a",
+      "modified": false
+    },
+    {
+      "id": "gateos:power",
+      "file": "svg/power.svg",
+      "pack": "gateos",
+      "upstreamPath": null,
+      "sha256": "7d351783bb0e9407db549975107704b2c71dacc250a81cd445d3aa3290a8766e",
+      "modified": false
+    },
+    {
+      "id": "gateos:pulse",
+      "file": "svg/pulse.svg",
+      "pack": "gateos",
+      "upstreamPath": null,
+      "sha256": "ba69fe80d01a7e4d54120dff001f1d1d17db5ad02fe8777835dcf320b644150a",
+      "modified": false
+    },
+    {
+      "id": "gateos:settings",
+      "file": "svg/settings.svg",
+      "pack": "gateos",
+      "upstreamPath": null,
+      "sha256": "2c807c9f6e76c1b394d89a9ffb8b13c75719bf29d833b3bb08434d7a1777724a",
+      "modified": false
+    },
+    {
+      "id": "gateos:user",
+      "file": "svg/user.svg",
+      "pack": "gateos",
+      "upstreamPath": null,
+      "sha256": "032d3df95695e9fe9dee6fb5eaa3119836ebbb77adea9db8076bda22e7ed0131",
+      "modified": false
+    }
+  ],
+  "candidates": [
+    {
+      "pack": "lucide",
+      "upstream": "https://github.com/lucide-icons/lucide",
+      "license": "ISC, plus MIT for icons derived from Feather",
+      "licenseEvidence": "https://raw.githubusercontent.com/lucide-icons/lucide/main/LICENSE (fetched while writing this manifest)",
+      "status": "candidate-not-vendored",
+      "reason": "Needs license-compliance-auditor sign-off and a pinned upstream release before any file is copied."
+    }
+  ]
+}

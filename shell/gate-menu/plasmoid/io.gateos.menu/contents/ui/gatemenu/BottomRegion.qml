@@ -1,0 +1,76 @@
+import QtQuick
+import QtQml
+import QtQuick.Controls
+import QtQuick.Layouts
+import "L10n.js" as L10n
+import "Icons.js" as Icons
+
+// Fixed bottom region: user, files, settings, power (plus back-to-desktop).
+// It is part of every environment's menu and is not editable by overrides.
+Rectangle {
+    id: region
+
+    property var items: []
+    property bool showLabels: true
+    property var theme
+    property string locale: "en_US"
+    property url iconBase
+
+    signal actionTriggered(string action)
+    signal powerTriggered(string action)
+
+    implicitHeight: 56
+    color: theme.surface
+
+    Rectangle {
+        anchors.top: parent.top
+        anchors.left: parent.left
+        anchors.right: parent.right
+        height: 1
+        color: region.theme.line
+    }
+
+    RowLayout {
+        anchors.fill: parent
+        anchors.margins: 8
+        spacing: 8
+
+        Repeater {
+            model: region.items
+
+            Button {
+                id: item
+                required property var modelData
+                flat: true
+                text: L10n.text(modelData.label, region.locale)
+                icon.source: Icons.source(modelData.icon, region.iconBase)
+                icon.color: region.theme.onSurface
+                display: region.showLabels ? AbstractButton.TextBesideIcon : AbstractButton.IconOnly
+                Accessible.name: text
+                onClicked: {
+                    if (modelData.action === "power")
+                        powerMenu.popup()
+                    else
+                        region.actionTriggered(modelData.action)
+                }
+
+                Menu {
+                    id: powerMenu
+                    // A plain Repeater does not populate a Menu; Instantiator + insertItem does.
+                    Instantiator {
+                        model: item.modelData.submenu ? item.modelData.submenu : []
+                        delegate: MenuItem {
+                            required property string modelData
+                            text: L10n.chromeText(modelData, region.locale)
+                            onTriggered: region.powerTriggered(modelData)
+                        }
+                        onObjectAdded: function (index, object) { powerMenu.insertItem(index, object) }
+                        onObjectRemoved: function (index, object) { powerMenu.removeItem(object) }
+                    }
+                }
+            }
+        }
+
+        Item { Layout.fillWidth: true }
+    }
+}

@@ -10,14 +10,10 @@ Covers:
 """
 from __future__ import annotations
 
-import os
 import ssl
-import tempfile
 import unittest.mock as mock
 
-import pytest
-
-from gateos_manager.telemetry.otlp import OTLPExporter, redact_attrs, _pii_fields
+from gateos_manager.telemetry.otlp import OTLPExporter, redact_attrs
 
 
 class TestRedactAttrs:

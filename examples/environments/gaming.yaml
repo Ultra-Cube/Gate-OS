@@ -18,3 +18,5 @@ spec:
       value: gaming
   security:
     isolationLevel: balanced
+  menu:
+    ref: gaming/menu.json

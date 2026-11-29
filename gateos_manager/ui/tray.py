@@ -8,11 +8,10 @@ GObject signals:  (see AppIndicatorTray class)
 """
 from __future__ import annotations
 
-import os
-from typing import TYPE_CHECKING, Callable
+from typing import TYPE_CHECKING
 
-from gateos_manager.ui import require_gtk
 from gateos_manager.logging.structured import warn
+from gateos_manager.ui import require_gtk
 
 require_gtk()
 
@@ -52,7 +51,7 @@ class AppIndicatorTray(GObject.Object):
         """Emitted when the user selects an environment from the tray."""
         ...
 
-    def __init__(self, api: "GateOSAPI") -> None:
+    def __init__(self, api: GateOSAPI) -> None:
         super().__init__()
         self._api = api
         self._indicator = None

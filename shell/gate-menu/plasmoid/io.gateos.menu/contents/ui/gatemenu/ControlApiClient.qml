@@ -1,0 +1,49 @@
+import QtQuick
+
+// Thin client for the existing Control API (gateos_manager/api/server.py).
+// The menu never switches environments itself: it asks POST /switch/{name} and
+// waits for the answer. Authentication is injected by the host shim.
+QtObject {
+    id: api
+
+    // For example "http://127.0.0.1:<port>". Empty means "not configured".
+    property string baseUrl: ""
+    // Value for the x-token header. Supplied by the host, never stored in menu.json.
+    property string token: ""
+    property int timeoutMs: 20000
+
+    signal switched(string envId)
+    signal switchFailed(string envId, string reason)
+
+    function switchEnvironment(envId) {
+        if (baseUrl === "" || token === "") {
+            switchFailed(envId, "control API is not configured")
+            return
+        }
+        var xhr = new XMLHttpRequest()
+        xhr.timeout = timeoutMs
+        xhr.onreadystatechange = function () {
+            if (xhr.readyState !== XMLHttpRequest.DONE)
+                return
+            if (xhr.status !== 200) {
+                switchFailed(envId, xhr.status === 0 ? "no response" : "http " + xhr.status)
+                return
+            }
+            // HTTP 200 does not mean success: the body carries the orchestrator status
+            // (SwitchResponse.status, for example "ok", "error" or "rolled_back").
+            var status = ""
+            try {
+                status = JSON.parse(xhr.responseText).status
+            } catch (e) {
+                status = "unparseable response"
+            }
+            if (status === "ok" || status === "success")
+                switched(envId)
+            else
+                switchFailed(envId, String(status))
+        }
+        xhr.open("POST", baseUrl + "/switch/" + encodeURIComponent(envId))
+        xhr.setRequestHeader("x-token", token)
+        xhr.send()
+    }
+}

@@ -479,6 +479,72 @@ jobs:
           if-no-files-found: warn
 
   # ───────────────────────────────────────────────────────────────────────────
+  # Installs the ISO to a virtual disk with the scripted installer, then boots
+  # the DISK ALONE. This proves the unpacked filesystem, the bootloader and the
+  # post-install hook; it does not exercise the Calamares GUI. Results are
+  # published as annotations so they are checkable without a token.
+  install-test:
+    name: Install proof (${{ matrix.firmware }})
+    needs: build
+    if: ${{ github.event.inputs.dry_run != 'true' && github.event.inputs.check_only != 'true' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      matrix:
+        firmware: [bios, uefi]
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Download the ISO
+        uses: actions/download-artifact@v6
+        with:
+          name: gate-os-iso-${{ needs.build.outputs.version }}
+          path: dist/iso
+
+      - name: Install QEMU and OVMF
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y --no-install-recommends qemu-system-x86 qemu-utils ovmf
+          ls -l /dev/kvm 2>/dev/null || printf 'no /dev/kvm: TCG, expect a long run\n'
+
+      - name: Install to disk and boot the installed system
+        shell: bash
+        run: |
+          set +e
+          ISO="$(find dist/iso -name '*.iso' -print -quit)"
+          bash scripts/ci/run-install-test.sh "$ISO" ${{ matrix.firmware }}
+          rc=$?
+          printf 'install test exited %s\n' "$rc"
+          exit "$rc"
+
+      - name: Publish the install evidence
+        if: always()
+        shell: bash
+        run: |
+          set +e
+          for f in $(find dist/qemu-install -name '*.summary.txt' 2>/dev/null); do
+            while IFS= read -r line; do
+              [ -z "$line" ] && continue
+              printf '::notice title=install %s::%s\n' "${{ matrix.firmware }}" "$(printf '%s' "$line" | cut -c1-300)"
+            done < "$f"
+          done
+          # On failure the last serial lines are the only diagnostic.
+          for f in $(find dist/qemu-install -name '*.serial.log' 2>/dev/null); do
+            tail -6 "$f" | tr -d '\r' | while IFS= read -r line; do
+              printf '::warning title=serial tail::%s\n' "$(printf '%s' "$line" | cut -c1-300)"
+            done
+          done
+
+      - name: Upload install evidence
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: gate-os-install-${{ matrix.firmware }}-${{ needs.build.outputs.version }}
+          path: dist/qemu-install/
+          if-no-files-found: warn
+
+  # ───────────────────────────────────────────────────────────────────────────
   # Signing is deliberately not automated. It needs a private key in a
   # repository secret, and provisioning that key is a human decision the
   # orchestrator will not take on anyone's behalf. Enable this job only after

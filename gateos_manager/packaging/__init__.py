@@ -16,7 +16,6 @@ import textwrap
 from pathlib import Path
 from typing import Any
 
-
 GATEOS_USER = "gateos"
 GATEOS_GROUP = "gateos"
 INSTALL_PREFIX = Path("/usr/local")

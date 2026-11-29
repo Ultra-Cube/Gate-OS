@@ -116,18 +116,16 @@ full Plasma boot takes 10-25 minutes. The harness scales its deadline accordingl
 
 1. **preflight** — `iso/preflight.sh`, `bash -n`, `shellcheck -S error`. Roughly 30 seconds, and it gates everything else so a broken config never starts a two-hour runner.
 2. **build** — frees runner disk space, installs the toolchain, builds on `/mnt`, verifies the checksum, enforces the squashfs budget, uploads the ISO with `compression-level: 0`.
-3. **boot-test** — a BIOS job and a UEFI job, each downloading the ISO artifact and running the harness, uploading the serial log, the summary and a screenshot.
+3. **boot-test** — a BIOS job and a UEFI job (both gate the run), each downloading the ISO artifact and running the harness, uploading the serial log, the summary and a screenshot.
 
 Trigger it manually from the Actions tab (`workflow_dispatch`) with `check_only`,
 `dry_run`, `with_firmware` and `squashfs_budget_gib` inputs.
 
-### Known limitation: UEFI
+### UEFI
 
-Ubuntu's live-build 3.0 fork has no `lb_binary_grub-efi` stage, so the `iso-hybrid` image
-it produces is **BIOS-only**. The UEFI boot job runs and is expected to fail until task I2
-adds an EFI System Partition and a second El Torito boot entry. It is marked
-`continue-on-error` rather than removed, so the evidence stays honest and the job turns
-green by itself the moment I2 lands.
+Ubuntu's live-build 3.0 fork has no `lb_binary_grub-efi` stage, so its own `iso-hybrid` output is BIOS-only. `iso/mkiso-hybrid.sh` therefore re-masters the finished `binary/` tree with xorriso and a standalone GRUB (`grub-mkstandalone`), adding a second El Torito entry and `EFI/BOOT/BOOTX64.EFI`. It refuses to finish unless xorriso reports both a BIOS and a UEFI entry. Use `--no-uefi` to publish the BIOS-only image.
+
+Evidence: CI run 46300700094 passed the unattended boot proof for both BIOS and UEFI. Secure Boot is **not** supported: the GRUB binary is unsigned.
 
 ### Signing
 

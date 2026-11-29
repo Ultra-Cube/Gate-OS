@@ -15,7 +15,7 @@ from __future__ import annotations
 import os
 from typing import Any
 
-from gateos_manager.ui.shell_adapter import ShellAdapter, NullShellAdapter
+from gateos_manager.ui.shell_adapter import NullShellAdapter, ShellAdapter
 
 DDE_AVAILABLE = False
 _dde_import_error: Exception | None = None

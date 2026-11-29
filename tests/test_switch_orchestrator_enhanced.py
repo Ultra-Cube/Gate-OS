@@ -3,9 +3,15 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
+
 import pytest
 
-from gateos_manager.switch.orchestrator import SwitchContext, SwitchError, perform_switch, switch_environment
+from gateos_manager.switch.orchestrator import (
+    SwitchContext,
+    SwitchError,
+    perform_switch,
+    switch_environment,
+)
 
 
 def test_switch_context_defaults():

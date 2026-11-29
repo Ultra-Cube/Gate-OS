@@ -28,6 +28,11 @@ rm -f /usr/lib/systemd/system/gateos-ci-marker.service \
       /usr/lib/gateos/ci-markers.sh
 log 'removed the boot-marker service'
 
+# The unattended test installer must never exist on a machine someone owns.
+systemctl disable gateos-auto-install.service 2>/dev/null || true
+rm -f /usr/lib/systemd/system/gateos-auto-install.service /usr/lib/gateos/auto-install.sh
+log 'removed the unattended test installer'
+
 # ── 3. Remove the live stack itself ─────────────────────────────────────────
 # casper is what makes the image a live system; on disk it only slows boot and
 # adds an initramfs hook that looks for a medium that is not there.

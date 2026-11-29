@@ -10,7 +10,6 @@ calamares
 # Partitioning and filesystem support the partition module calls out to.
 parted
 gdisk
-dosfstools
 e2fsprogs
 btrfs-progs
 xfsprogs

@@ -1,0 +1,448 @@
+{
+  "schemaVersion": "gateos.menu.v1",
+  "environment": "dev",
+  "revision": 1,
+  "meta": {
+    "title": {
+      "key": "env.dev.title",
+      "en": "Development",
+      "ar": "التطوير"
+    },
+    "description": {
+      "key": "env.dev.desc",
+      "en": "Projects, editors and services on one board",
+      "ar": "المشاريع والمحررات والخدمات في لوحة واحدة"
+    },
+    "author": "Ultra-Cube Tech",
+    "license": "GPL-3.0-or-later"
+  },
+  "theme": {
+    "template": "dev-board",
+    "accent": "#1261a0",
+    "accentStrong": "#1261a0",
+    "onAccent": "#fffdf8",
+    "surface": "#f4f1ea",
+    "onSurface": "#17202a",
+    "line": "#d8d0c3",
+    "tileStyle": "outline",
+    "radius": "sm",
+    "density": "compact",
+    "font": "body"
+  },
+  "sidebar": {
+    "selectionBehavior": "browse",
+    "labelsToggle": true,
+    "showLabels": false,
+    "position": "auto",
+    "widthPx": 72,
+    "widthExpandedPx": 240,
+    "showStatusDots": true,
+    "entries": [
+      {
+        "id": "everyday",
+        "label": {
+          "key": "env.everyday.title",
+          "en": "Everyday",
+          "ar": "اليومي"
+        },
+        "icon": "gateos:env-everyday"
+      },
+      {
+        "id": "gaming",
+        "label": {
+          "key": "env.gaming.title",
+          "en": "Gaming",
+          "ar": "الألعاب"
+        },
+        "icon": "gateos:env-gaming"
+      },
+      {
+        "id": "dev",
+        "label": {
+          "key": "env.dev.title",
+          "en": "Development",
+          "ar": "التطوير"
+        },
+        "icon": "gateos:env-dev"
+      },
+      {
+        "id": "design",
+        "label": {
+          "key": "env.design.title",
+          "en": "Design",
+          "ar": "التصميم"
+        },
+        "icon": "gateos:env-design"
+      },
+      {
+        "id": "media",
+        "label": {
+          "key": "env.media.title",
+          "en": "Media",
+          "ar": "الوسائط"
+        },
+        "icon": "gateos:env-media"
+      },
+      {
+        "id": "security",
+        "label": {
+          "key": "env.security.title",
+          "en": "Security",
+          "ar": "الأمان"
+        },
+        "icon": "gateos:env-security"
+      },
+      {
+        "id": "business",
+        "label": {
+          "key": "env.business.title",
+          "en": "Business",
+          "ar": "الأعمال"
+        },
+        "icon": "gateos:env-business"
+      }
+    ],
+    "gotoButton": {
+      "show": true,
+      "label": {
+        "key": "sidebar.goto",
+        "en": "Go to this environment",
+        "ar": "انتقل إلى هذه البيئة"
+      },
+      "confirm": true
+    }
+  },
+  "layout": {
+    "modes": [
+      "fullscreen",
+      "popup"
+    ],
+    "defaultMode": "fullscreen",
+    "columns": 12,
+    "gridUnitPx": 72,
+    "gapPx": 8,
+    "popup": {
+      "widthPx": 640,
+      "heightPx": 720,
+      "groups": [
+        "projects",
+        "editors"
+      ]
+    }
+  },
+  "groups": [
+    {
+      "id": "projects",
+      "title": {
+        "key": "dev.group.projects",
+        "en": "Recent projects",
+        "ar": "المشاريع الأخيرة"
+      },
+      "source": "recents",
+      "region": "main",
+      "presentation": "list",
+      "max": 8,
+      "emptyState": {
+        "key": "dev.empty.projects",
+        "en": "No projects yet",
+        "ar": "لا توجد مشاريع بعد"
+      }
+    },
+    {
+      "id": "editors",
+      "title": {
+        "key": "dev.group.editors",
+        "en": "Editors and IDEs",
+        "ar": "المحررات وبيئات التطوير"
+      },
+      "source": "static",
+      "tiles": [
+        {
+          "id": "kate",
+          "kind": "app",
+          "size": "medium",
+          "label": {
+            "key": "dev.tile.kate",
+            "en": "Kate",
+            "ar": "كيت"
+          },
+          "icon": "app:",
+          "desktopId": "org.kde.kate.desktop",
+          "provenance": "open-source",
+          "distribution": "bundled",
+          "requiresEnvironment": true,
+          "visibleWhen": {
+            "appInstalled": "org.kde.kate.desktop"
+          }
+        },
+        {
+          "id": "kdevelop",
+          "kind": "app",
+          "size": "medium",
+          "label": {
+            "key": "dev.tile.kdevelop",
+            "en": "KDevelop",
+            "ar": "كي ديفيلوب"
+          },
+          "icon": "app:",
+          "desktopId": "org.kde.kdevelop.desktop",
+          "provenance": "open-source",
+          "distribution": "bundled",
+          "requiresEnvironment": true,
+          "visibleWhen": {
+            "appInstalled": "org.kde.kdevelop.desktop"
+          }
+        },
+        {
+          "id": "vscodium",
+          "kind": "app",
+          "size": "medium",
+          "label": {
+            "key": "dev.tile.vscodium",
+            "en": "VSCodium",
+            "ar": "في إس كوديوم"
+          },
+          "icon": "app:",
+          "desktopId": "codium.desktop",
+          "provenance": "open-source",
+          "distribution": "bundled",
+          "requiresEnvironment": true,
+          "visibleWhen": {
+            "appInstalled": "codium.desktop"
+          }
+        }
+      ],
+      "region": "main",
+      "defaultTileSize": "medium"
+    },
+    {
+      "id": "tools",
+      "title": {
+        "key": "dev.group.tools",
+        "en": "Tools",
+        "ar": "الأدوات"
+      },
+      "source": "static",
+      "tiles": [
+        {
+          "id": "terminal",
+          "kind": "app",
+          "size": "small",
+          "label": {
+            "key": "dev.tile.terminal",
+            "en": "Terminal",
+            "ar": "الطرفية"
+          },
+          "icon": "theme:utilities-terminal",
+          "desktopId": "org.kde.konsole.desktop",
+          "provenance": "open-source",
+          "distribution": "bundled",
+          "requiresEnvironment": true,
+          "visibleWhen": {
+            "appInstalled": "org.kde.konsole.desktop"
+          }
+        },
+        {
+          "id": "podman-desktop",
+          "kind": "app",
+          "size": "small",
+          "label": {
+            "key": "dev.tile.podmanDesktop",
+            "en": "Podman Desktop",
+            "ar": "بودمان ديسكتوب"
+          },
+          "icon": "app:",
+          "desktopId": "io.podman_desktop.PodmanDesktop.desktop",
+          "provenance": "open-source",
+          "distribution": "bundled",
+          "requiresEnvironment": true,
+          "visibleWhen": {
+            "appInstalled": "io.podman_desktop.PodmanDesktop.desktop"
+          }
+        },
+        {
+          "id": "git-cola",
+          "kind": "app",
+          "size": "small",
+          "label": {
+            "key": "dev.tile.gitCola",
+            "en": "Git Cola",
+            "ar": "جت كولا"
+          },
+          "icon": "app:",
+          "desktopId": "git-cola.desktop",
+          "provenance": "open-source",
+          "distribution": "bundled",
+          "requiresEnvironment": true,
+          "visibleWhen": {
+            "appInstalled": "git-cola.desktop"
+          }
+        },
+        {
+          "id": "meld",
+          "kind": "app",
+          "size": "small",
+          "label": {
+            "key": "dev.tile.meld",
+            "en": "Meld",
+            "ar": "ميلد"
+          },
+          "icon": "app:",
+          "desktopId": "org.gnome.meld.desktop",
+          "provenance": "open-source",
+          "distribution": "bundled",
+          "requiresEnvironment": true,
+          "visibleWhen": {
+            "appInstalled": "org.gnome.meld.desktop"
+          }
+        }
+      ],
+      "region": "side",
+      "presentation": "list"
+    },
+    {
+      "id": "services",
+      "title": {
+        "key": "dev.group.services",
+        "en": "Services",
+        "ar": "الخدمات"
+      },
+      "source": "static",
+      "tiles": [
+        {
+          "id": "containers",
+          "kind": "live",
+          "size": "wide",
+          "label": {
+            "key": "dev.tile.containers",
+            "en": "Containers",
+            "ar": "الحاويات"
+          },
+          "icon": "gateos:chip",
+          "providerId": "container-status",
+          "binding": "containers.running",
+          "component": "list",
+          "refreshSec": 30,
+          "placeholder": {
+            "key": "dev.placeholder.containers",
+            "en": "Container status is not connected",
+            "ar": "حالة الحاويات غير متصلة"
+          }
+        },
+        {
+          "id": "repo-status",
+          "kind": "live",
+          "size": "wide",
+          "label": {
+            "key": "dev.tile.repoStatus",
+            "en": "Repository",
+            "ar": "المستودع"
+          },
+          "icon": "gateos:pulse",
+          "providerId": "git-status",
+          "binding": "git.summary",
+          "component": "status",
+          "refreshSec": 60,
+          "placeholder": {
+            "key": "dev.placeholder.repoStatus",
+            "en": "Repository status is not connected",
+            "ar": "حالة المستودع غير متصلة"
+          }
+        }
+      ],
+      "region": "side",
+      "defaultTileSize": "wide"
+    }
+  ],
+  "bottomRegion": {
+    "showLabels": true,
+    "items": [
+      {
+        "id": "user",
+        "action": "open-user",
+        "label": {
+          "key": "bottom.user",
+          "en": "User",
+          "ar": "المستخدم"
+        },
+        "icon": "gateos:user",
+        "locked": true
+      },
+      {
+        "id": "files",
+        "action": "open-files",
+        "label": {
+          "key": "bottom.files",
+          "en": "Files",
+          "ar": "الملفات"
+        },
+        "icon": "gateos:folder",
+        "locked": true
+      },
+      {
+        "id": "settings",
+        "action": "open-settings",
+        "label": {
+          "key": "bottom.settings",
+          "en": "Settings",
+          "ar": "الإعدادات"
+        },
+        "icon": "gateos:settings",
+        "locked": true
+      },
+      {
+        "id": "power",
+        "action": "power",
+        "label": {
+          "key": "bottom.power",
+          "en": "Power",
+          "ar": "الطاقة"
+        },
+        "icon": "gateos:power",
+        "submenu": [
+          "lock",
+          "logout",
+          "suspend",
+          "reboot",
+          "shutdown"
+        ],
+        "locked": true
+      },
+      {
+        "id": "desktop",
+        "action": "back-to-desktop",
+        "label": {
+          "key": "bottom.desktop",
+          "en": "Back to desktop",
+          "ar": "العودة إلى سطح المكتب"
+        },
+        "icon": "gateos:back",
+        "locked": true
+      }
+    ]
+  },
+  "providers": [
+    {
+      "id": "container-status",
+      "title": {
+        "key": "dev.provider.containerStatus",
+        "en": "Container status",
+        "ar": "حالة الحاويات"
+      },
+      "status": "placeholder",
+      "enabled": false,
+      "privacyClass": "public"
+    },
+    {
+      "id": "git-status",
+      "title": {
+        "key": "dev.provider.gitStatus",
+        "en": "Repository status",
+        "ar": "حالة المستودع"
+      },
+      "status": "placeholder",
+      "enabled": false,
+      "privacyClass": "personal"
+    }
+  ]
+}

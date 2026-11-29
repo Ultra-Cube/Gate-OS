@@ -6,9 +6,6 @@ or a real build environment.
 from __future__ import annotations
 
 import os
-import subprocess
-import sys
-from pathlib import Path
 from unittest.mock import MagicMock, patch
 
 import pytest
@@ -19,7 +16,6 @@ from gateos_manager.packaging import (
     generate_postinstall_script,
     generate_preseed,
 )
-
 
 # ── build_deb ────────────────────────────────────────────────────────────────
 

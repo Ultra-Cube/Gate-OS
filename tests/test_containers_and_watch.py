@@ -1,7 +1,7 @@
 import os
 
 from gateos_manager.containers.manager import ContainerManager
-from gateos_manager.security.isolation import apply_isolation, isolation_args
+from gateos_manager.security.isolation import isolation_args
 from gateos_manager.watch.reloader import _Handler  # type: ignore
 
 

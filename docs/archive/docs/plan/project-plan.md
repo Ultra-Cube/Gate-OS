@@ -1,3 +1,5 @@
+> **Archived 2026-11-29.** Superseded by [docs/ROADMAP.md]. Kept for history only; contents are not current.
+
 <!-- Gate-OS Project Plan -->
 # Gate-OS Project Plan
 

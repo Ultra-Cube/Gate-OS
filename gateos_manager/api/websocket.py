@@ -28,7 +28,7 @@ from typing import Any
 
 from fastapi import APIRouter, WebSocket, WebSocketDisconnect
 
-from gateos_manager.api.auth import verify_token, verify_oidc_token
+from gateos_manager.api.auth import verify_oidc_token, verify_token
 
 logger = logging.getLogger(__name__)
 

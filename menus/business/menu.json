@@ -1,0 +1,482 @@
+{
+  "schemaVersion": "gateos.menu.v1",
+  "environment": "business",
+  "revision": 1,
+  "meta": {
+    "title": {
+      "key": "env.business.title",
+      "en": "Business",
+      "ar": "الأعمال"
+    },
+    "description": {
+      "key": "env.business.desc",
+      "en": "An executive board of figures, documents and calendar",
+      "ar": "لوحة تنفيذية للأرقام والمستندات والتقويم"
+    },
+    "author": "Ultra-Cube Tech",
+    "license": "GPL-3.0-or-later"
+  },
+  "theme": {
+    "template": "exec-board",
+    "accent": "#5d6b78",
+    "accentStrong": "#17202a",
+    "onAccent": "#fffdf8",
+    "surface": "#f4f1ea",
+    "onSurface": "#17202a",
+    "line": "#d8d0c3",
+    "tileStyle": "outline",
+    "radius": "md",
+    "density": "regular",
+    "font": "body"
+  },
+  "sidebar": {
+    "selectionBehavior": "browse",
+    "labelsToggle": true,
+    "showLabels": false,
+    "position": "auto",
+    "widthPx": 72,
+    "widthExpandedPx": 240,
+    "showStatusDots": true,
+    "entries": [
+      {
+        "id": "everyday",
+        "label": {
+          "key": "env.everyday.title",
+          "en": "Everyday",
+          "ar": "اليومي"
+        },
+        "icon": "gateos:env-everyday"
+      },
+      {
+        "id": "gaming",
+        "label": {
+          "key": "env.gaming.title",
+          "en": "Gaming",
+          "ar": "الألعاب"
+        },
+        "icon": "gateos:env-gaming"
+      },
+      {
+        "id": "dev",
+        "label": {
+          "key": "env.dev.title",
+          "en": "Development",
+          "ar": "التطوير"
+        },
+        "icon": "gateos:env-dev"
+      },
+      {
+        "id": "design",
+        "label": {
+          "key": "env.design.title",
+          "en": "Design",
+          "ar": "التصميم"
+        },
+        "icon": "gateos:env-design"
+      },
+      {
+        "id": "media",
+        "label": {
+          "key": "env.media.title",
+          "en": "Media",
+          "ar": "الوسائط"
+        },
+        "icon": "gateos:env-media"
+      },
+      {
+        "id": "security",
+        "label": {
+          "key": "env.security.title",
+          "en": "Security",
+          "ar": "الأمان"
+        },
+        "icon": "gateos:env-security"
+      },
+      {
+        "id": "business",
+        "label": {
+          "key": "env.business.title",
+          "en": "Business",
+          "ar": "الأعمال"
+        },
+        "icon": "gateos:env-business"
+      }
+    ],
+    "gotoButton": {
+      "show": true,
+      "label": {
+        "key": "sidebar.goto",
+        "en": "Go to this environment",
+        "ar": "انتقل إلى هذه البيئة"
+      },
+      "confirm": true
+    }
+  },
+  "layout": {
+    "modes": [
+      "fullscreen",
+      "popup"
+    ],
+    "defaultMode": "fullscreen",
+    "columns": 12,
+    "gridUnitPx": 96,
+    "gapPx": 12,
+    "popup": {
+      "widthPx": 720,
+      "heightPx": 720,
+      "groups": [
+        "kpis",
+        "documents"
+      ]
+    }
+  },
+  "groups": [
+    {
+      "id": "kpis",
+      "title": {
+        "key": "business.group.kpis",
+        "en": "Key figures",
+        "ar": "الأرقام الرئيسية"
+      },
+      "source": "static",
+      "tiles": [
+        {
+          "id": "open-invoices",
+          "kind": "live",
+          "size": "wide",
+          "label": {
+            "key": "business.tile.openInvoices",
+            "en": "Open invoices",
+            "ar": "الفواتير المفتوحة"
+          },
+          "icon": "gateos:pulse",
+          "providerId": "odoo-kpi",
+          "binding": "odoo.invoices.open",
+          "component": "metric",
+          "refreshSec": 300,
+          "placeholder": {
+            "key": "business.placeholder.openInvoices",
+            "en": "Odoo is not connected",
+            "ar": "أودو غير متصل"
+          }
+        },
+        {
+          "id": "tasks-due",
+          "kind": "live",
+          "size": "wide",
+          "label": {
+            "key": "business.tile.tasksDue",
+            "en": "Tasks due",
+            "ar": "المهام المستحقة"
+          },
+          "icon": "gateos:pulse",
+          "providerId": "odoo-kpi",
+          "binding": "odoo.tasks.due",
+          "component": "list",
+          "refreshSec": 300,
+          "placeholder": {
+            "key": "business.placeholder.tasksDue",
+            "en": "Odoo is not connected",
+            "ar": "أودو غير متصل"
+          }
+        },
+        {
+          "id": "calendar-today",
+          "kind": "live",
+          "size": "wide",
+          "label": {
+            "key": "business.tile.calendarToday",
+            "en": "Today",
+            "ar": "اليوم"
+          },
+          "icon": "gateos:calendar",
+          "providerId": "local-calendar",
+          "binding": "calendar.today",
+          "component": "calendar",
+          "refreshSec": 900,
+          "placeholder": {
+            "key": "business.placeholder.calendarToday",
+            "en": "Calendar data is not connected",
+            "ar": "بيانات التقويم غير متصلة"
+          }
+        }
+      ],
+      "region": "header",
+      "defaultTileSize": "wide",
+      "collapsible": false
+    },
+    {
+      "id": "documents",
+      "title": {
+        "key": "business.group.documents",
+        "en": "Documents",
+        "ar": "المستندات"
+      },
+      "source": "static",
+      "tiles": [
+        {
+          "id": "writer",
+          "kind": "app",
+          "size": "medium",
+          "label": {
+            "key": "business.tile.writer",
+            "en": "Writer",
+            "ar": "المحرر"
+          },
+          "icon": "app:",
+          "desktopId": "libreoffice-writer.desktop",
+          "provenance": "open-source",
+          "distribution": "bundled",
+          "requiresEnvironment": true,
+          "visibleWhen": {
+            "appInstalled": "libreoffice-writer.desktop"
+          }
+        },
+        {
+          "id": "calc",
+          "kind": "app",
+          "size": "medium",
+          "label": {
+            "key": "business.tile.calc",
+            "en": "Spreadsheets",
+            "ar": "الجداول"
+          },
+          "icon": "app:",
+          "desktopId": "libreoffice-calc.desktop",
+          "provenance": "open-source",
+          "distribution": "bundled",
+          "requiresEnvironment": true,
+          "visibleWhen": {
+            "appInstalled": "libreoffice-calc.desktop"
+          }
+        },
+        {
+          "id": "impress",
+          "kind": "app",
+          "size": "medium",
+          "label": {
+            "key": "business.tile.impress",
+            "en": "Presentations",
+            "ar": "العروض"
+          },
+          "icon": "app:",
+          "desktopId": "libreoffice-impress.desktop",
+          "provenance": "open-source",
+          "distribution": "bundled",
+          "requiresEnvironment": true,
+          "visibleWhen": {
+            "appInstalled": "libreoffice-impress.desktop"
+          }
+        },
+        {
+          "id": "okular",
+          "kind": "app",
+          "size": "medium",
+          "label": {
+            "key": "business.tile.okular",
+            "en": "PDF reader",
+            "ar": "قارئ PDF"
+          },
+          "icon": "app:",
+          "desktopId": "org.kde.okular.desktop",
+          "provenance": "open-source",
+          "distribution": "bundled",
+          "requiresEnvironment": true,
+          "visibleWhen": {
+            "appInstalled": "org.kde.okular.desktop"
+          }
+        }
+      ],
+      "region": "main",
+      "defaultTileSize": "medium"
+    },
+    {
+      "id": "accounting",
+      "title": {
+        "key": "business.group.accounting",
+        "en": "Accounting",
+        "ar": "المحاسبة"
+      },
+      "source": "static",
+      "tiles": [
+        {
+          "id": "gnucash",
+          "kind": "app",
+          "size": "medium",
+          "label": {
+            "key": "business.tile.gnucash",
+            "en": "GnuCash",
+            "ar": "جنو كاش"
+          },
+          "icon": "app:",
+          "desktopId": "gnucash.desktop",
+          "provenance": "open-source",
+          "distribution": "bundled",
+          "requiresEnvironment": true,
+          "visibleWhen": {
+            "appInstalled": "gnucash.desktop"
+          }
+        }
+      ],
+      "region": "main"
+    },
+    {
+      "id": "communication",
+      "title": {
+        "key": "business.group.communication",
+        "en": "Communication",
+        "ar": "التواصل"
+      },
+      "source": "static",
+      "tiles": [
+        {
+          "id": "mail",
+          "kind": "app",
+          "size": "small",
+          "label": {
+            "key": "business.tile.mail",
+            "en": "Mail",
+            "ar": "البريد"
+          },
+          "icon": "app:",
+          "desktopId": "thunderbird.desktop",
+          "provenance": "open-source",
+          "distribution": "bundled",
+          "requiresEnvironment": false,
+          "visibleWhen": {
+            "appInstalled": "thunderbird.desktop"
+          }
+        },
+        {
+          "id": "calendar",
+          "kind": "app",
+          "size": "small",
+          "label": {
+            "key": "business.tile.calendar",
+            "en": "Calendar",
+            "ar": "التقويم"
+          },
+          "icon": "app:",
+          "desktopId": "org.kde.korganizer.desktop",
+          "provenance": "open-source",
+          "distribution": "bundled",
+          "requiresEnvironment": false,
+          "visibleWhen": {
+            "appInstalled": "org.kde.korganizer.desktop"
+          }
+        },
+        {
+          "id": "nextcloud",
+          "kind": "app",
+          "size": "small",
+          "label": {
+            "key": "business.tile.nextcloud",
+            "en": "Nextcloud",
+            "ar": "نكست كلاود"
+          },
+          "icon": "app:",
+          "desktopId": "com.nextcloud.desktopclient.nextcloud.desktop",
+          "provenance": "open-source",
+          "distribution": "bundled",
+          "requiresEnvironment": true,
+          "visibleWhen": {
+            "appInstalled": "com.nextcloud.desktopclient.nextcloud.desktop"
+          }
+        }
+      ],
+      "region": "side",
+      "presentation": "list"
+    }
+  ],
+  "bottomRegion": {
+    "showLabels": true,
+    "items": [
+      {
+        "id": "user",
+        "action": "open-user",
+        "label": {
+          "key": "bottom.user",
+          "en": "User",
+          "ar": "المستخدم"
+        },
+        "icon": "gateos:user",
+        "locked": true
+      },
+      {
+        "id": "files",
+        "action": "open-files",
+        "label": {
+          "key": "bottom.files",
+          "en": "Files",
+          "ar": "الملفات"
+        },
+        "icon": "gateos:folder",
+        "locked": true
+      },
+      {
+        "id": "settings",
+        "action": "open-settings",
+        "label": {
+          "key": "bottom.settings",
+          "en": "Settings",
+          "ar": "الإعدادات"
+        },
+        "icon": "gateos:settings",
+        "locked": true
+      },
+      {
+        "id": "power",
+        "action": "power",
+        "label": {
+          "key": "bottom.power",
+          "en": "Power",
+          "ar": "الطاقة"
+        },
+        "icon": "gateos:power",
+        "submenu": [
+          "lock",
+          "logout",
+          "suspend",
+          "reboot",
+          "shutdown"
+        ],
+        "locked": true
+      },
+      {
+        "id": "desktop",
+        "action": "back-to-desktop",
+        "label": {
+          "key": "bottom.desktop",
+          "en": "Back to desktop",
+          "ar": "العودة إلى سطح المكتب"
+        },
+        "icon": "gateos:back",
+        "locked": true
+      }
+    ]
+  },
+  "providers": [
+    {
+      "id": "odoo-kpi",
+      "title": {
+        "key": "business.provider.odooKpi",
+        "en": "Odoo figures",
+        "ar": "أرقام أودو"
+      },
+      "status": "placeholder",
+      "enabled": false,
+      "privacyClass": "personal"
+    },
+    {
+      "id": "local-calendar",
+      "title": {
+        "key": "business.provider.localCalendar",
+        "en": "Local calendar",
+        "ar": "التقويم المحلي"
+      },
+      "status": "placeholder",
+      "enabled": false,
+      "privacyClass": "personal"
+    }
+  ]
+}

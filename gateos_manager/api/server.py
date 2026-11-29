@@ -24,7 +24,8 @@ from gateos_manager.logging.structured import info
 from gateos_manager.manifest.loader import ManifestValidationError, load_manifest
 from gateos_manager.plugins.registry import discover_entrypoint_plugins
 from gateos_manager.switch.orchestrator import switch_environment as orchestrate_switch
-from gateos_manager.telemetry.emitter import flush as telemetry_flush, emit as telemetry_emit
+from gateos_manager.telemetry.emitter import emit as telemetry_emit
+from gateos_manager.telemetry.emitter import flush as telemetry_flush
 from gateos_manager.telemetry.prometheus import registry as _metrics_registry
 
 api_key_scheme = APIKeyHeader(name="x-token", auto_error=False)

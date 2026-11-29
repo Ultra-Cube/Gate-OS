@@ -1,0 +1,20 @@
+{
+  "KPackageStructure": "Plasma/Applet",
+  "KPlugin": {
+    "Authors": [
+      {
+        "Name": "Ultra-Cube Tech"
+      }
+    ],
+    "Category": "Utilities",
+    "Description": "Environment-aware application launcher for Gate-OS",
+    "EnabledByDefault": true,
+    "Icon": "view-grid",
+    "Id": "io.gateos.menu",
+    "License": "GPL-3.0-or-later",
+    "Name": "Gate Menu",
+    "Version": "0.1.0",
+    "Website": "https://gate-os.ucubetech.com"
+  },
+  "X-Plasma-API-Minimum-Version": "6.0"
+}

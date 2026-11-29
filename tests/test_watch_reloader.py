@@ -1,8 +1,6 @@
 """Tests for gateos_manager.watch.reloader — full coverage of start_watch()."""
 from __future__ import annotations
 
-import sys
-import types
 import unittest
 from pathlib import Path
 from threading import Thread
@@ -81,7 +79,6 @@ class TestStartWatchWithObserver(unittest.TestCase):
 
     def test_callback_received_by_handler(self):
         """Handler correctly receives the callback function."""
-        import tempfile
         from gateos_manager.watch.reloader import _Handler
         triggered = []
         cb = lambda: triggered.append(1)  # noqa: E731

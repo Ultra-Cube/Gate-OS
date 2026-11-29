@@ -1,0 +1,430 @@
+{
+  "schemaVersion": "gateos.menu.v1",
+  "environment": "media",
+  "revision": 1,
+  "meta": {
+    "title": {
+      "key": "env.media.title",
+      "en": "Media",
+      "ar": "الوسائط"
+    },
+    "description": {
+      "key": "env.media.desc",
+      "en": "Large tiles for watching and listening",
+      "ar": "بلاطات كبيرة للمشاهدة والاستماع"
+    },
+    "author": "Ultra-Cube Tech",
+    "license": "GPL-3.0-or-later"
+  },
+  "theme": {
+    "template": "media-wall",
+    "accent": "#a96616",
+    "accentStrong": "#a9342b",
+    "onAccent": "#fffdf8",
+    "surface": "#17202a",
+    "onSurface": "#fffdf8",
+    "line": "#5d6b78",
+    "tileStyle": "elevated",
+    "radius": "lg",
+    "density": "roomy",
+    "font": "display"
+  },
+  "sidebar": {
+    "selectionBehavior": "browse",
+    "labelsToggle": true,
+    "showLabels": false,
+    "position": "auto",
+    "widthPx": 72,
+    "widthExpandedPx": 240,
+    "showStatusDots": true,
+    "entries": [
+      {
+        "id": "everyday",
+        "label": {
+          "key": "env.everyday.title",
+          "en": "Everyday",
+          "ar": "اليومي"
+        },
+        "icon": "gateos:env-everyday"
+      },
+      {
+        "id": "gaming",
+        "label": {
+          "key": "env.gaming.title",
+          "en": "Gaming",
+          "ar": "الألعاب"
+        },
+        "icon": "gateos:env-gaming"
+      },
+      {
+        "id": "dev",
+        "label": {
+          "key": "env.dev.title",
+          "en": "Development",
+          "ar": "التطوير"
+        },
+        "icon": "gateos:env-dev"
+      },
+      {
+        "id": "design",
+        "label": {
+          "key": "env.design.title",
+          "en": "Design",
+          "ar": "التصميم"
+        },
+        "icon": "gateos:env-design"
+      },
+      {
+        "id": "media",
+        "label": {
+          "key": "env.media.title",
+          "en": "Media",
+          "ar": "الوسائط"
+        },
+        "icon": "gateos:env-media"
+      },
+      {
+        "id": "security",
+        "label": {
+          "key": "env.security.title",
+          "en": "Security",
+          "ar": "الأمان"
+        },
+        "icon": "gateos:env-security"
+      },
+      {
+        "id": "business",
+        "label": {
+          "key": "env.business.title",
+          "en": "Business",
+          "ar": "الأعمال"
+        },
+        "icon": "gateos:env-business"
+      }
+    ],
+    "gotoButton": {
+      "show": true,
+      "label": {
+        "key": "sidebar.goto",
+        "en": "Go to this environment",
+        "ar": "انتقل إلى هذه البيئة"
+      },
+      "confirm": true
+    }
+  },
+  "layout": {
+    "modes": [
+      "fullscreen",
+      "popup"
+    ],
+    "defaultMode": "fullscreen",
+    "columns": 12,
+    "gridUnitPx": 128,
+    "gapPx": 16,
+    "popup": {
+      "widthPx": 800,
+      "heightPx": 720,
+      "groups": [
+        "watch",
+        "listen"
+      ]
+    }
+  },
+  "groups": [
+    {
+      "id": "now-playing",
+      "title": {
+        "key": "media.group.nowPlaying",
+        "en": "Now playing",
+        "ar": "قيد التشغيل"
+      },
+      "source": "static",
+      "tiles": [
+        {
+          "id": "now-playing",
+          "kind": "live",
+          "size": "wide",
+          "label": {
+            "key": "media.tile.nowPlaying",
+            "en": "Now playing",
+            "ar": "قيد التشغيل"
+          },
+          "icon": "gateos:pulse",
+          "providerId": "media-session",
+          "binding": "media.now_playing",
+          "component": "text",
+          "refreshSec": 15,
+          "placeholder": {
+            "key": "media.placeholder.nowPlaying",
+            "en": "Nothing is playing",
+            "ar": "لا شيء قيد التشغيل"
+          }
+        }
+      ],
+      "defaultTileSize": "wide",
+      "presentation": "wall"
+    },
+    {
+      "id": "watch",
+      "title": {
+        "key": "media.group.watch",
+        "en": "Watch",
+        "ar": "شاهد"
+      },
+      "source": "static",
+      "tiles": [
+        {
+          "id": "vlc",
+          "kind": "app",
+          "size": "hero",
+          "label": {
+            "key": "media.tile.vlc",
+            "en": "VLC",
+            "ar": "في إل سي"
+          },
+          "icon": "app:",
+          "desktopId": "vlc.desktop",
+          "provenance": "open-source",
+          "distribution": "bundled",
+          "requiresEnvironment": true,
+          "visibleWhen": {
+            "appInstalled": "vlc.desktop"
+          }
+        },
+        {
+          "id": "kodi",
+          "kind": "app",
+          "size": "hero",
+          "label": {
+            "key": "media.tile.kodi",
+            "en": "Kodi",
+            "ar": "كودي"
+          },
+          "icon": "app:",
+          "desktopId": "kodi.desktop",
+          "provenance": "open-source",
+          "distribution": "bundled",
+          "requiresEnvironment": true,
+          "visibleWhen": {
+            "appInstalled": "kodi.desktop"
+          }
+        },
+        {
+          "id": "haruna",
+          "kind": "app",
+          "size": "large",
+          "label": {
+            "key": "media.tile.haruna",
+            "en": "Haruna",
+            "ar": "هارونا"
+          },
+          "icon": "app:",
+          "desktopId": "org.kde.haruna.desktop",
+          "provenance": "open-source",
+          "distribution": "bundled",
+          "requiresEnvironment": true,
+          "visibleWhen": {
+            "appInstalled": "org.kde.haruna.desktop"
+          }
+        }
+      ],
+      "presentation": "wall",
+      "defaultTileSize": "hero"
+    },
+    {
+      "id": "listen",
+      "title": {
+        "key": "media.group.listen",
+        "en": "Listen",
+        "ar": "استمع"
+      },
+      "source": "static",
+      "tiles": [
+        {
+          "id": "elisa",
+          "kind": "app",
+          "size": "large",
+          "label": {
+            "key": "media.tile.elisa",
+            "en": "Elisa",
+            "ar": "إليزا"
+          },
+          "icon": "app:",
+          "desktopId": "org.kde.elisa.desktop",
+          "provenance": "open-source",
+          "distribution": "bundled",
+          "requiresEnvironment": true,
+          "visibleWhen": {
+            "appInstalled": "org.kde.elisa.desktop"
+          }
+        },
+        {
+          "id": "strawberry",
+          "kind": "app",
+          "size": "large",
+          "label": {
+            "key": "media.tile.strawberry",
+            "en": "Strawberry",
+            "ar": "ستروبيري"
+          },
+          "icon": "app:",
+          "desktopId": "org.strawberrymusicplayer.strawberry.desktop",
+          "provenance": "open-source",
+          "distribution": "bundled",
+          "requiresEnvironment": true,
+          "visibleWhen": {
+            "appInstalled": "org.strawberrymusicplayer.strawberry.desktop"
+          }
+        }
+      ],
+      "presentation": "wall",
+      "defaultTileSize": "large"
+    },
+    {
+      "id": "create",
+      "title": {
+        "key": "media.group.create",
+        "en": "Photos and editing",
+        "ar": "الصور والتحرير"
+      },
+      "source": "static",
+      "tiles": [
+        {
+          "id": "gwenview",
+          "kind": "app",
+          "size": "medium",
+          "label": {
+            "key": "media.tile.gwenview",
+            "en": "Photos",
+            "ar": "الصور"
+          },
+          "icon": "app:",
+          "desktopId": "org.kde.gwenview.desktop",
+          "provenance": "open-source",
+          "distribution": "bundled",
+          "requiresEnvironment": true,
+          "visibleWhen": {
+            "appInstalled": "org.kde.gwenview.desktop"
+          }
+        },
+        {
+          "id": "audacity",
+          "kind": "app",
+          "size": "medium",
+          "label": {
+            "key": "media.tile.audacity",
+            "en": "Audacity",
+            "ar": "أوداسيتي"
+          },
+          "icon": "app:",
+          "desktopId": "audacity.desktop",
+          "provenance": "open-source",
+          "distribution": "bundled",
+          "requiresEnvironment": true,
+          "visibleWhen": {
+            "appInstalled": "audacity.desktop"
+          }
+        },
+        {
+          "id": "handbrake",
+          "kind": "app",
+          "size": "medium",
+          "label": {
+            "key": "media.tile.handbrake",
+            "en": "HandBrake",
+            "ar": "هاندبريك"
+          },
+          "icon": "app:",
+          "desktopId": "fr.handbrake.ghb.desktop",
+          "provenance": "open-source",
+          "distribution": "bundled",
+          "requiresEnvironment": true,
+          "visibleWhen": {
+            "appInstalled": "fr.handbrake.ghb.desktop"
+          }
+        }
+      ],
+      "defaultTileSize": "medium"
+    }
+  ],
+  "bottomRegion": {
+    "showLabels": true,
+    "items": [
+      {
+        "id": "user",
+        "action": "open-user",
+        "label": {
+          "key": "bottom.user",
+          "en": "User",
+          "ar": "المستخدم"
+        },
+        "icon": "gateos:user",
+        "locked": true
+      },
+      {
+        "id": "files",
+        "action": "open-files",
+        "label": {
+          "key": "bottom.files",
+          "en": "Files",
+          "ar": "الملفات"
+        },
+        "icon": "gateos:folder",
+        "locked": true
+      },
+      {
+        "id": "settings",
+        "action": "open-settings",
+        "label": {
+          "key": "bottom.settings",
+          "en": "Settings",
+          "ar": "الإعدادات"
+        },
+        "icon": "gateos:settings",
+        "locked": true
+      },
+      {
+        "id": "power",
+        "action": "power",
+        "label": {
+          "key": "bottom.power",
+          "en": "Power",
+          "ar": "الطاقة"
+        },
+        "icon": "gateos:power",
+        "submenu": [
+          "lock",
+          "logout",
+          "suspend",
+          "reboot",
+          "shutdown"
+        ],
+        "locked": true
+      },
+      {
+        "id": "desktop",
+        "action": "back-to-desktop",
+        "label": {
+          "key": "bottom.desktop",
+          "en": "Back to desktop",
+          "ar": "العودة إلى سطح المكتب"
+        },
+        "icon": "gateos:back",
+        "locked": true
+      }
+    ]
+  },
+  "providers": [
+    {
+      "id": "media-session",
+      "title": {
+        "key": "media.provider.mediaSession",
+        "en": "Media session",
+        "ar": "جلسة الوسائط"
+      },
+      "status": "placeholder",
+      "enabled": false,
+      "privacyClass": "personal"
+    }
+  ]
+}

@@ -33,7 +33,7 @@ class StatusBar(Gtk.ActionBar):
 
     __gtype_name__ = "GateOSStatusBar"
 
-    def __init__(self, api: "GateOSAPI") -> None:
+    def __init__(self, api: GateOSAPI) -> None:
         super().__init__()
         self._api = api
         self._timer_id: int | None = None

@@ -18,7 +18,6 @@ import types
 import unittest
 from unittest.mock import MagicMock, patch
 
-
 # ---------------------------------------------------------------------------
 # Helpers: build a minimal gi mock so we can import UI modules without GTK
 # ---------------------------------------------------------------------------
@@ -239,18 +238,18 @@ sys.modules["gi.repository.Gio"] = _gi_mock.repository.Gio
 # ---------------------------------------------------------------------------
 
 import importlib
+
 import gateos_manager.ui as ui_pkg  # reload not needed – first import
 
 # Force GTK_AVAILABLE so require_gtk() doesn't raise
 ui_pkg.GTK_AVAILABLE = True
 
 from gateos_manager.ui.api_client import APIError, GateOSAPI  # noqa: E402
+from gateos_manager.ui.app import GateOSApp, GateOSWindow  # noqa: E402
 from gateos_manager.ui.env_list import EnvListPanel  # noqa: E402
 from gateos_manager.ui.status_bar import StatusBar  # noqa: E402
 from gateos_manager.ui.switch_button import SwitchButton  # noqa: E402
 from gateos_manager.ui.tray import AppIndicatorTray  # noqa: E402
-from gateos_manager.ui.app import GateOSApp, GateOSWindow  # noqa: E402
-
 
 # ---------------------------------------------------------------------------
 # Tests
@@ -262,8 +261,8 @@ class TestGtkNotAvailableError(unittest.TestCase):
         assert issubclass(GtkNotAvailableError, RuntimeError)
 
     def test_require_gtk_raises_when_unavailable(self):
-        from gateos_manager.ui import GtkNotAvailableError, require_gtk
         import gateos_manager.ui as _ui
+        from gateos_manager.ui import GtkNotAvailableError, require_gtk
 
         original = _ui.GTK_AVAILABLE
         try:
@@ -274,8 +273,8 @@ class TestGtkNotAvailableError(unittest.TestCase):
             _ui.GTK_AVAILABLE = original
 
     def test_require_gtk_passes_when_available(self):
-        from gateos_manager.ui import require_gtk
         import gateos_manager.ui as _ui
+        from gateos_manager.ui import require_gtk
 
         _ui.GTK_AVAILABLE = True
         require_gtk()  # must not raise
@@ -523,7 +522,6 @@ class TestMainEntryPoint(unittest.TestCase):
     def test_api_url_default(self):
         import os
         os.environ.pop("GATEOS_API_URL", None)
-        import importlib
         import gateos_manager.ui as _ui_mod
         importlib.reload(_ui_mod)
         assert "127.0.0.1" in _ui_mod.API_URL or "localhost" in _ui_mod.API_URL

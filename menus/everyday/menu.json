@@ -1,0 +1,490 @@
+{
+  "schemaVersion": "gateos.menu.v1",
+  "environment": "everyday",
+  "revision": 1,
+  "meta": {
+    "title": {
+      "key": "env.everyday.title",
+      "en": "Everyday",
+      "ar": "اليومي"
+    },
+    "description": {
+      "key": "env.everyday.desc",
+      "en": "A calmer workspace for daily work",
+      "ar": "مساحة عمل هادئة للمهام اليومية"
+    },
+    "author": "Ultra-Cube Tech",
+    "license": "GPL-3.0-or-later"
+  },
+  "theme": {
+    "template": "calm-grid",
+    "accent": "#d9583f",
+    "accentStrong": "#a9342b",
+    "onAccent": "#fffdf8",
+    "surface": "#fffdf8",
+    "onSurface": "#17202a",
+    "line": "#d8d0c3",
+    "tileStyle": "flat",
+    "radius": "lg",
+    "density": "regular",
+    "font": "body"
+  },
+  "sidebar": {
+    "selectionBehavior": "browse",
+    "labelsToggle": true,
+    "showLabels": false,
+    "position": "auto",
+    "widthPx": 72,
+    "widthExpandedPx": 240,
+    "showStatusDots": true,
+    "entries": [
+      {
+        "id": "everyday",
+        "label": {
+          "key": "env.everyday.title",
+          "en": "Everyday",
+          "ar": "اليومي"
+        },
+        "icon": "gateos:env-everyday"
+      },
+      {
+        "id": "gaming",
+        "label": {
+          "key": "env.gaming.title",
+          "en": "Gaming",
+          "ar": "الألعاب"
+        },
+        "icon": "gateos:env-gaming"
+      },
+      {
+        "id": "dev",
+        "label": {
+          "key": "env.dev.title",
+          "en": "Development",
+          "ar": "التطوير"
+        },
+        "icon": "gateos:env-dev"
+      },
+      {
+        "id": "design",
+        "label": {
+          "key": "env.design.title",
+          "en": "Design",
+          "ar": "التصميم"
+        },
+        "icon": "gateos:env-design"
+      },
+      {
+        "id": "media",
+        "label": {
+          "key": "env.media.title",
+          "en": "Media",
+          "ar": "الوسائط"
+        },
+        "icon": "gateos:env-media"
+      },
+      {
+        "id": "security",
+        "label": {
+          "key": "env.security.title",
+          "en": "Security",
+          "ar": "الأمان"
+        },
+        "icon": "gateos:env-security"
+      },
+      {
+        "id": "business",
+        "label": {
+          "key": "env.business.title",
+          "en": "Business",
+          "ar": "الأعمال"
+        },
+        "icon": "gateos:env-business"
+      }
+    ],
+    "gotoButton": {
+      "show": true,
+      "label": {
+        "key": "sidebar.goto",
+        "en": "Go to this environment",
+        "ar": "انتقل إلى هذه البيئة"
+      },
+      "confirm": true
+    }
+  },
+  "layout": {
+    "modes": [
+      "fullscreen",
+      "popup"
+    ],
+    "defaultMode": "fullscreen",
+    "columns": 12,
+    "gridUnitPx": 88,
+    "gapPx": 8,
+    "popup": {
+      "widthPx": 640,
+      "heightPx": 720,
+      "groups": [
+        "pinned",
+        "recent",
+        "essentials"
+      ]
+    }
+  },
+  "groups": [
+    {
+      "id": "pinned",
+      "title": {
+        "key": "everyday.group.pinned",
+        "en": "Pinned",
+        "ar": "المثبّتة"
+      },
+      "source": "static",
+      "tiles": [
+        {
+          "id": "browser",
+          "kind": "app",
+          "size": "medium",
+          "label": {
+            "key": "everyday.tile.browser",
+            "en": "Browser",
+            "ar": "المتصفح"
+          },
+          "icon": "app:",
+          "desktopId": "firefox.desktop",
+          "provenance": "open-source",
+          "distribution": "bundled",
+          "requiresEnvironment": false,
+          "visibleWhen": {
+            "appInstalled": "firefox.desktop"
+          }
+        },
+        {
+          "id": "files",
+          "kind": "app",
+          "size": "medium",
+          "label": {
+            "key": "everyday.tile.files",
+            "en": "Files",
+            "ar": "الملفات"
+          },
+          "icon": "theme:system-file-manager",
+          "desktopId": "org.kde.dolphin.desktop",
+          "provenance": "open-source",
+          "distribution": "bundled",
+          "requiresEnvironment": false,
+          "visibleWhen": {
+            "appInstalled": "org.kde.dolphin.desktop"
+          }
+        },
+        {
+          "id": "mail",
+          "kind": "app",
+          "size": "medium",
+          "label": {
+            "key": "everyday.tile.mail",
+            "en": "Mail",
+            "ar": "البريد"
+          },
+          "icon": "app:",
+          "desktopId": "thunderbird.desktop",
+          "provenance": "open-source",
+          "distribution": "bundled",
+          "requiresEnvironment": false,
+          "visibleWhen": {
+            "appInstalled": "thunderbird.desktop"
+          }
+        },
+        {
+          "id": "documents",
+          "kind": "app",
+          "size": "medium",
+          "label": {
+            "key": "everyday.tile.documents",
+            "en": "Documents",
+            "ar": "المستندات"
+          },
+          "icon": "app:",
+          "desktopId": "libreoffice-writer.desktop",
+          "provenance": "open-source",
+          "distribution": "bundled",
+          "requiresEnvironment": false,
+          "visibleWhen": {
+            "appInstalled": "libreoffice-writer.desktop"
+          }
+        }
+      ],
+      "defaultTileSize": "medium"
+    },
+    {
+      "id": "recent",
+      "title": {
+        "key": "everyday.group.recent",
+        "en": "Recent",
+        "ar": "الأخيرة"
+      },
+      "source": "recents",
+      "max": 6,
+      "defaultTileSize": "small",
+      "emptyState": {
+        "key": "everyday.empty.recent",
+        "en": "Nothing opened yet",
+        "ar": "لم يُفتح شيء بعد"
+      }
+    },
+    {
+      "id": "essentials",
+      "title": {
+        "key": "everyday.group.essentials",
+        "en": "Essentials",
+        "ar": "الأساسيات"
+      },
+      "source": "static",
+      "tiles": [
+        {
+          "id": "terminal",
+          "kind": "app",
+          "size": "small",
+          "label": {
+            "key": "everyday.tile.terminal",
+            "en": "Terminal",
+            "ar": "الطرفية"
+          },
+          "icon": "theme:utilities-terminal",
+          "desktopId": "org.kde.konsole.desktop",
+          "provenance": "open-source",
+          "distribution": "bundled",
+          "requiresEnvironment": false,
+          "visibleWhen": {
+            "appInstalled": "org.kde.konsole.desktop"
+          }
+        },
+        {
+          "id": "calculator",
+          "kind": "app",
+          "size": "small",
+          "label": {
+            "key": "everyday.tile.calculator",
+            "en": "Calculator",
+            "ar": "الآلة الحاسبة"
+          },
+          "icon": "theme:accessories-calculator",
+          "desktopId": "org.kde.kcalc.desktop",
+          "provenance": "open-source",
+          "distribution": "bundled",
+          "requiresEnvironment": false,
+          "visibleWhen": {
+            "appInstalled": "org.kde.kcalc.desktop"
+          }
+        },
+        {
+          "id": "screenshot",
+          "kind": "app",
+          "size": "small",
+          "label": {
+            "key": "everyday.tile.screenshot",
+            "en": "Screenshot",
+            "ar": "لقطة الشاشة"
+          },
+          "icon": "app:",
+          "desktopId": "org.kde.spectacle.desktop",
+          "provenance": "open-source",
+          "distribution": "bundled",
+          "requiresEnvironment": false,
+          "visibleWhen": {
+            "appInstalled": "org.kde.spectacle.desktop"
+          }
+        },
+        {
+          "id": "settings",
+          "kind": "action",
+          "size": "small",
+          "label": {
+            "key": "everyday.tile.settings",
+            "en": "Settings",
+            "ar": "الإعدادات"
+          },
+          "icon": "gateos:settings",
+          "action": "open-settings"
+        },
+        {
+          "id": "utilities",
+          "kind": "folder",
+          "size": "folder",
+          "label": {
+            "key": "everyday.tile.utilities",
+            "en": "Utilities",
+            "ar": "أدوات"
+          },
+          "icon": "gateos:folder",
+          "children": [
+            {
+              "id": "archive-manager",
+              "kind": "app",
+              "size": "small",
+              "label": {
+                "key": "everyday.tile.archiveManager",
+                "en": "Archive Manager",
+                "ar": "مدير الأرشيف"
+              },
+              "icon": "app:",
+              "desktopId": "org.kde.ark.desktop",
+              "provenance": "open-source",
+              "distribution": "bundled",
+              "requiresEnvironment": false,
+              "visibleWhen": {
+                "appInstalled": "org.kde.ark.desktop"
+              }
+            }
+          ],
+          "preview": "grid",
+          "openAs": "inline"
+        }
+      ],
+      "defaultTileSize": "small"
+    },
+    {
+      "id": "glance",
+      "title": {
+        "key": "everyday.group.glance",
+        "en": "At a glance",
+        "ar": "نظرة سريعة"
+      },
+      "source": "static",
+      "tiles": [
+        {
+          "id": "calendar-today",
+          "kind": "live",
+          "size": "wide",
+          "label": {
+            "key": "everyday.tile.calendarToday",
+            "en": "Today",
+            "ar": "اليوم"
+          },
+          "icon": "gateos:calendar",
+          "providerId": "local-calendar",
+          "binding": "calendar.today",
+          "component": "calendar",
+          "refreshSec": 900,
+          "placeholder": {
+            "key": "everyday.placeholder.calendarToday",
+            "en": "Calendar data is not connected",
+            "ar": "بيانات التقويم غير متصلة"
+          }
+        },
+        {
+          "id": "system-health",
+          "kind": "live",
+          "size": "medium",
+          "label": {
+            "key": "everyday.tile.systemHealth",
+            "en": "System",
+            "ar": "النظام"
+          },
+          "icon": "gateos:pulse",
+          "providerId": "system-status",
+          "binding": "system.summary",
+          "component": "status",
+          "refreshSec": 30,
+          "placeholder": {
+            "key": "everyday.placeholder.systemHealth",
+            "en": "System status is not connected",
+            "ar": "حالة النظام غير متصلة"
+          }
+        }
+      ],
+      "defaultTileSize": "wide"
+    }
+  ],
+  "bottomRegion": {
+    "showLabels": true,
+    "items": [
+      {
+        "id": "user",
+        "action": "open-user",
+        "label": {
+          "key": "bottom.user",
+          "en": "User",
+          "ar": "المستخدم"
+        },
+        "icon": "gateos:user",
+        "locked": true
+      },
+      {
+        "id": "files",
+        "action": "open-files",
+        "label": {
+          "key": "bottom.files",
+          "en": "Files",
+          "ar": "الملفات"
+        },
+        "icon": "gateos:folder",
+        "locked": true
+      },
+      {
+        "id": "settings",
+        "action": "open-settings",
+        "label": {
+          "key": "bottom.settings",
+          "en": "Settings",
+          "ar": "الإعدادات"
+        },
+        "icon": "gateos:settings",
+        "locked": true
+      },
+      {
+        "id": "power",
+        "action": "power",
+        "label": {
+          "key": "bottom.power",
+          "en": "Power",
+          "ar": "الطاقة"
+        },
+        "icon": "gateos:power",
+        "submenu": [
+          "lock",
+          "logout",
+          "suspend",
+          "reboot",
+          "shutdown"
+        ],
+        "locked": true
+      },
+      {
+        "id": "desktop",
+        "action": "back-to-desktop",
+        "label": {
+          "key": "bottom.desktop",
+          "en": "Back to desktop",
+          "ar": "العودة إلى سطح المكتب"
+        },
+        "icon": "gateos:back",
+        "locked": true
+      }
+    ]
+  },
+  "providers": [
+    {
+      "id": "local-calendar",
+      "title": {
+        "key": "everyday.provider.localCalendar",
+        "en": "Local calendar",
+        "ar": "التقويم المحلي"
+      },
+      "status": "placeholder",
+      "enabled": false,
+      "privacyClass": "personal"
+    },
+    {
+      "id": "system-status",
+      "title": {
+        "key": "everyday.provider.systemStatus",
+        "en": "System status",
+        "ar": "حالة النظام"
+      },
+      "status": "placeholder",
+      "enabled": false,
+      "privacyClass": "public"
+    }
+  ]
+}
