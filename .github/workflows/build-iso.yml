@@ -505,7 +505,7 @@ jobs:
       - name: Install QEMU and OVMF
         run: |
           sudo apt-get update -q
-          sudo apt-get install -y --no-install-recommends qemu-system-x86 qemu-utils ovmf
+          sudo apt-get install -y --no-install-recommends qemu-system-x86 qemu-utils ovmf xorriso
           ls -l /dev/kvm 2>/dev/null || printf 'no /dev/kvm: TCG, expect a long run\n'
 
       - name: Install to disk and boot the installed system
