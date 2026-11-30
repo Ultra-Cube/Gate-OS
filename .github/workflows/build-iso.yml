@@ -459,11 +459,8 @@ jobs:
             printf '::warning title=boot evidence::no summary file was written\n'
             exit 0
           fi
-          while IFS= read -r line; do
-            [ -z "$line" ] && continue
-            printf '::notice title=boot %s::%s\n' "${{ matrix.firmware }}" \
-              "$(printf '%s' "$line" | cut -c1-300)"
-          done < "$SUM"
+          body="$(tr -d '\r' < "$SUM" | sed -e 's/%/%25/g' | awk 'BEGIN{ORS="%0A"} {print}')"
+          printf '::notice title=boot %s summary::%s\n' "${{ matrix.firmware }}" "$body"
           {
             printf '## Boot proof — %s\n\n```\n' "${{ matrix.firmware }}"
             cat "$SUM"
@@ -523,11 +520,12 @@ jobs:
         shell: bash
         run: |
           set +e
+          # GitHub keeps at most 10 annotations per step, which silently cut the
+          # marker table. The whole summary goes into ONE annotation instead,
+          # with %0A as the line separator GitHub understands.
           for f in $(find dist/qemu-install -name '*.summary.txt' 2>/dev/null); do
-            while IFS= read -r line; do
-              [ -z "$line" ] && continue
-              printf '::notice title=install %s::%s\n' "${{ matrix.firmware }}" "$(printf '%s' "$line" | cut -c1-300)"
-            done < "$f"
+            body="$(tr -d '\r' < "$f" | sed -e 's/%/%25/g' | awk 'BEGIN{ORS="%0A"} {print}')"
+            printf '::notice title=install %s summary::%s\n' "${{ matrix.firmware }}" "$body"
           done
           # On failure the last serial lines are the only diagnostic.
           for f in $(find dist/qemu-install -name '*.serial.log' 2>/dev/null); do
