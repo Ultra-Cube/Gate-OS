@@ -391,7 +391,14 @@ start_phase() {
         if [[ ! -s "$SERIAL_LOG" ]]; then
             warn "QEMU exited within 3 seconds and wrote no serial output"
             sed 's/^/[qemu] /' "$QEMU_LOG" >&2 || true
-            write_summary "FAIL (QEMU failed to start)" "$EXIT_QEMU_START"
+            # QEMU's own error is the only diagnostic for this failure, and the
+            # step log needs a token to read; annotations do not.
+            if [[ -n "${GITHUB_ACTIONS:-}" ]]; then
+                tail -5 "$QEMU_LOG" | tr -d '\r' | while IFS= read -r qline; do
+                    printf '::error title=qemu %s::%s\n' "$PHASE" "$(printf '%s' "$qline" | cut -c1-380)"
+                done
+            fi
+            write_summary "FAIL (QEMU failed to start: $(tail -1 "$QEMU_LOG" | tr -d '\r' | cut -c1-160))" "$EXIT_QEMU_START"
             exit "$EXIT_QEMU_START"
         fi
     fi
