@@ -4,40 +4,66 @@ This module centralizes future hardening. Currently it only emits log/telemetry
 when enforcement is requested. Real profiles will be added later.
 
 Environment Variables:
- - GATEOS_SECURITY_ENFORCE=1  -> enable isolation action (still stub)
+ - GATEOS_SECURITY_ENFORCE=0  -> disable isolation (enforcing is the default)
  - GATEOS_SECURITY_PROFILE    -> name of profile (future use)
- - GATEOS_SECURITY_READONLY=1 -> mount container root fs read-only + ephemeral overlay
+ - GATEOS_SECURITY_READONLY=0 -> keep container root fs writable (read-only is the default)
 """
 from __future__ import annotations
 
 import os
 from typing import Any
 
+import re
+
 from gateos_manager.logging.structured import info, warn
+from gateos_manager.security import posture
 from gateos_manager.telemetry.emitter import emit
+
+# A Linux capability name, e.g. NET_BIND_SERVICE or CAP_SYS_NICE.
+_CAP_RE = re.compile(r'^(CAP_)?[A-Za-z_]{2,32}$')
 
 
 def isolation_args(spec: dict[str, Any]) -> list[str]:
-    """Return runtime flags for the explicitly requested isolation policy."""
-    if os.getenv('GATEOS_SECURITY_ENFORCE') != '1':
+    """Runtime flags that confine a container, following the security posture.
+
+    Enforcing (the default) attaches, for every container:
+      --security-opt no-new-privileges:true   setuid binaries cannot escalate
+      --cap-drop ALL                          no Linux capabilities unless asked
+      --read-only + tmpfs /tmp                immutable root filesystem
+    A manifest relaxes these deliberately, per container: ``capabilities`` adds
+    named capabilities back with --cap-add, and ``readOnlyRootfs: false`` keeps a
+    writable root. Until now these flags were attached only when
+    GATEOS_SECURITY_ENFORCE was exactly '1', which nothing ever set.
+    """
+    if not posture.enforcing():
+        posture.warn_once(
+            'container-isolation-off',
+            'container isolation is disabled (GATEOS_SECURITY_ENFORCE=0): containers '
+            'keep default capabilities and a writable root filesystem.',
+        )
         return []
     security = spec.get('security') or {}
-    args: list[str] = ['--security-opt', 'no-new-privileges:true']
+    args: list[str] = ['--security-opt', 'no-new-privileges:true', '--cap-drop', 'ALL']
+    for cap in spec.get('capAdd') or security.get('capAdd') or []:
+        if isinstance(cap, str) and _CAP_RE.match(cap):
+            args += ['--cap-add', cap.upper()]
     apparmor = security.get('appArmorProfile') or os.getenv('GATEOS_SECURITY_PROFILE')
     seccomp = security.get('seccompProfile')
     if apparmor:
         args += ['--security-opt', f'apparmor={apparmor}']
     if seccomp:
         args += ['--security-opt', f'seccomp={seccomp}']
-    if os.getenv('GATEOS_SECURITY_READONLY') == '1' or spec.get('readOnlyRootfs'):
+    read_only = spec.get('readOnlyRootfs')
+    if read_only is None:
+        read_only = os.getenv('GATEOS_SECURITY_READONLY', '1') != '0'
+    if read_only:
         args += ['--read-only', '--tmpfs', '/tmp:rw,noexec,nosuid,nodev']
     if security.get('isolationLevel') == 'strict' or security.get('networkNamespace') == 'none':
         args += ['--network', 'none']
     return args
 
-
 def apply_isolation(container_name: str, spec: dict[str, Any], correlation_id: str | None = None) -> None:  # pragma: no cover - trivial
-    if os.getenv('GATEOS_SECURITY_ENFORCE') != '1':
+    if not posture.enforcing():
         return
     profile = os.getenv('GATEOS_SECURITY_PROFILE', 'default')
     emit('security.isolation.apply', container=container_name, profile=profile, correlation_id=correlation_id)
