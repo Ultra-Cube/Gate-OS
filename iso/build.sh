@@ -157,6 +157,10 @@ find "$SRC_DST" -name __pycache__ -type d -exec rm -rf {} + 2>/dev/null || true
 find "$SRC_DST" -name '*.pyc' -delete 2>/dev/null || true
 info "injected manager source ($(du -sh "$SRC_DST" | cut -f1))"
 
+# ── Gate Menu plasmoid, menus and icons (copied at build time, not duplicated in git)
+bash "${ISO_DIR}/stage-gate-menu.sh" "${REPO_ROOT}" "${BUILD_DIR}/config/includes.chroot" \
+    || die "staging the Gate Menu failed" 5
+
 # ── Materialize the isolinux theme symlinks ─────────────────────────────────
 # They are committed as small pointer files because a cross-platform checkout
 # cannot store symlinks; each file's content is its absolute target inside the

@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Gate Menu panel seed
+Comment=Adds the Gate Menu widget to the default panel on first login
+Exec=/bin/sh /usr/share/gateos/gate-menu-seed.sh
+OnlyShowIn=KDE;
+X-KDE-autostart-phase=2
+NoDisplay=true

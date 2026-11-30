@@ -460,7 +460,7 @@ def test_package_metadata_is_well_formed():
     applet = _load(SHELL_DIR / "plasmoid" / "io.gateos.menu" / "metadata.json")
     assert applet["KPackageStructure"] == "Plasma/Applet"
     assert applet["KPlugin"]["Id"] == "io.gateos.menu"
-    assert applet["X-Plasma-API-Minimum-Version"].startswith("6")
+    assert applet["X-Plasma-API"] == "declarativeappletscript"  # Plasma 5.27 on noble, not Plasma 6
     laf = _load(SHELL_DIR / "lookandfeel" / "io.gateos.lookandfeel" / "metadata.json")
     assert laf["KPackageStructure"] == "Plasma/LookAndFeel"
     assert laf["KPlugin"]["Id"] == "io.gateos.lookandfeel"

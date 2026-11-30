@@ -59,3 +59,12 @@ xdg-desktop-portal-kde
 polkit-kde-agent-1
 udisks2
 upower
+
+# ── Gate Menu plasmoid runtime (Plasma 5.27 / Qt 5.15 on noble) ─────────────
+# --apt-recommends false is set, so the QML modules it imports are listed.
+qml-module-qtquick2
+qml-module-qtqml
+qml-module-qtquick-templates2
+libqt5svg5
+# dbus-send, used by the one-time panel seed script.
+dbus-bin

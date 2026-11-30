@@ -1,4 +1,4 @@
-import QtQuick
+import QtQuick 2.15
 
 // Loads menu.json files. Parsing a file never starts a process, container or service,
 // which is what makes browsing free. Full schema validation belongs to the loader
@@ -7,7 +7,7 @@ QtObject {
     id: store
 
     // Directory that holds <dir>/menu.json for every environment.
-    property url root: "file:///usr/share/gateos/menu/"
+    property url root: "file:///usr/share/gateos/menus/"
     // Environment id -> directory, where they differ (manifest spec.menu.ref is authoritative).
     property var dirFor: ({"dev": "development"})
     // Parsed menus by environment id. Reassigned (never mutated) so bindings update.

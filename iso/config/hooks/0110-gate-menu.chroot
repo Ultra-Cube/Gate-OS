@@ -1,0 +1,47 @@
+#!/bin/sh
+# Gate-OS chroot hook: verify the staged Gate Menu plasmoid and prepare the session.
+#
+# iso/stage-gate-menu.sh (called by iso/build.sh) copies the plasmoid, menus and
+# icons into includes.chroot, so they already exist in the chroot when this
+# runs. This hook only checks them and wires up the session.
+#
+# Fails the build if the plasmoid files are missing. Everything else is optional.
+set -eu
+
+PLASMOID_ID=io.gateos.menu
+PLASMOID_DIR="/usr/share/plasma/plasmoids/${PLASMOID_ID}"
+
+log()  { printf 'gateos/gate-menu-hook: %s\n' "$*"; }
+fail() { printf 'gateos/gate-menu-hook: ERROR: %s\n' "$*" >&2; exit 1; }
+
+# ── Required: the plasmoid itself ───────────────────────────────────────────
+[ -f "${PLASMOID_DIR}/metadata.json" ] || fail "${PLASMOID_DIR}/metadata.json missing; run iso/build.sh so stage-gate-menu.sh populates includes.chroot"
+[ -f "${PLASMOID_DIR}/contents/ui/main.qml" ] || fail "${PLASMOID_DIR}/contents/ui/main.qml missing"
+grep -q "\"Id\": \"${PLASMOID_ID}\"" "${PLASMOID_DIR}/metadata.json" || fail "metadata.json does not declare Id ${PLASMOID_ID}"
+
+# ── Optional: data and icons ────────────────────────────────────────────────
+if [ -f /usr/share/gateos/menus/everyday/menu.json ]; then
+    log "menus: $(find /usr/share/gateos/menus -name menu.json | wc -l) menu.json files"
+else
+    log "WARNING: /usr/share/gateos/menus/everyday/menu.json missing; the menu will show its load-failed message"
+fi
+
+# ── Optional: session wiring ────────────────────────────────────────────────
+# The menu loader reads menu.json with XMLHttpRequest on file://, which Qt
+# blocks unless QML_XHR_ALLOW_FILE_READ=1. STOPGAP until the menu loader
+# service (GM-05) serves the menus over the Control API.
+# Two files, because Plasma 5.27 only inherits environment.d when started by
+# systemd; startplasma always sources ~/.config/plasma-workspace/env/*.sh.
+mkdir -p /etc/environment.d
+printf '# STOPGAP until the Gate Menu loader service (GM-05) exists.\nQML_XHR_ALLOW_FILE_READ=1\n' \
+    > /etc/environment.d/90-gateos-menu.conf || log "WARNING: could not write 90-gateos-menu.conf"
+chmod 0644 /etc/environment.d/90-gateos-menu.conf 2>/dev/null || true
+
+if [ -f /usr/share/gateos/gate-menu-seed.sh ]; then
+    chmod 0755 /usr/share/gateos/gate-menu-seed.sh || log "WARNING: could not chmod gate-menu-seed.sh"
+fi
+if [ -f /etc/skel/.config/plasma-workspace/env/90-gateos-menu.sh ]; then
+    chmod 0755 /etc/skel/.config/plasma-workspace/env/90-gateos-menu.sh || true
+fi
+
+log "installed plasmoid id: ${PLASMOID_ID} (${PLASMOID_DIR})"

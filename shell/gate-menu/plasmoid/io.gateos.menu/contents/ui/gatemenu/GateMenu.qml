@@ -1,6 +1,6 @@
-import QtQuick
-import QtQuick.Controls
-import QtQuick.Layouts
+import QtQuick 2.15
+import QtQuick.Controls 2.15
+import QtQuick.Layouts 1.15
 import "L10n.js" as L10n
 
 // Root of the Gate Menu. Host-agnostic: it imports nothing from org.kde.*.
@@ -16,7 +16,7 @@ Item {
     // ---- host-facing API ---------------------------------------------------
     property string mode: "fullscreen"                 // "fullscreen" | "popup"
     property string activeEnv: "everyday"              // environment that is really running
-    property url menuRoot: "file:///usr/share/gateos/menu/"
+    property url menuRoot: "file:///usr/share/gateos/menus/"
     property url iconBase: Qt.resolvedUrl("../../icons/")
     property string locale: Qt.locale().name
     property alias controlApi: api

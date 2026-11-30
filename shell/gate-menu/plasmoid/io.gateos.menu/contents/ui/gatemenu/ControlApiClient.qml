@@ -1,4 +1,4 @@
-import QtQuick
+import QtQuick 2.15
 
 // Thin client for the existing Control API (gateos_manager/api/server.py).
 // The menu never switches environments itself: it asks POST /switch/{name} and
