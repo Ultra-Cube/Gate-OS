@@ -23,14 +23,14 @@ Gate-OS is an early open-source Linux distribution project. Read this section be
 | Question | Answer | Evidence |
 |---|---|---|
 | Is there a release? | **No.** No signed ISO, no download page. | [docs/INSTALL.md](docs/INSTALL.md) |
-| Does an ISO build? | Yes, in CI, from the `iso/` live-build tree, in about 450 s. | [CI run 46300700094](https://api.github.com/repos/Ultra-Cube/Gate-OS/actions/runs/46300700094) |
-| How big is it? | 1,922,040,450 bytes (about 1.79 GiB), inside the 3.0 GiB budget. | same run, [ADR-0002](docs/decisions/ADR-0002-i0-base-stack.md) |
-| Does it boot? | In QEMU only. BIOS (89 s) and UEFI both reach the final serial marker `GATEOS-CI-OK` with no keystroke. | same run |
-| Can I install it to disk? | **Not yet.** There is no installer in the image. Calamares is planned. | [docs/ROADMAP.md](docs/ROADMAP.md), item I2 |
+| Does an ISO build? | Yes, in CI, from the `iso/` live-build tree. | [CI run 46437480171](https://api.github.com/repos/Ultra-Cube/Gate-OS/actions/runs/46437480171/jobs), commit `23943d7` |
+| How big is it? | About 1.8 GiB, inside the 3.0 GiB budget. | same run, [ADR-0002](docs/decisions/ADR-0002-i0-base-stack.md) |
+| Does it boot? | In QEMU only. BIOS and UEFI both reach the final serial marker `GATEOS-CI-OK` with no keystroke. | same run |
+| Can I install it to disk? | **Not yet.** A Calamares configuration exists but has never been run end to end. The scripted install proof is in progress, not yet passing. | [docs/ROADMAP.md](docs/ROADMAP.md), item I2; [docs/INSTALL-TEST.md](docs/INSTALL-TEST.md) |
 | Real hardware? | **Not verified.** | none |
 | Secure Boot? | **Not supported.** The GRUB binary is unsigned. | [docs/INSTALL.md](docs/INSTALL.md) |
-| Are the security controls on? | Mostly no. Several exist as code but are off by default. | [docs/AUDIT.md](docs/AUDIT.md) |
-| Tests | 431 passed, 1 skipped (local run, 2026-11-29). | [tests/](tests/) |
+| Are the security controls on? | In code, yes by default (`GATEOS_SECURITY_ENFORCE=0` relaxes them). The live image relaxes manifest signatures and digest pins; isolation flags are not attached by default. | [docs/AUDIT.md](docs/AUDIT.md) |
+| Tests | 592 passed, 1 skipped (local run, Python 3.14, 2026-11-30). | [tests/](tests/) |
 
 The Python manager also works on its own for development, without the ISO. See [Quick start for developers](#quick-start-for-developers).
 
@@ -97,13 +97,13 @@ No environment is packaged into the ISO. Source: [examples/](examples/README.md)
 |---|---|
 | Manifest loading and JSON-Schema validation | Works, tested. |
 | Switch pipeline with best-effort rollback | Works in dry-run and with mocked runtimes. Not proven against real containers. |
-| Control API, token auth, rate limiting, WebSocket status | Works. Authentication fails open when no token is configured. |
-| Ed25519 manifest signing (`gateos sign`, `verify`, `gen-keypair`) | Works as a tool. Enforcement on switch is opt-in. |
-| Container isolation flags | Built only when `GATEOS_SECURITY_ENFORCE=1`. |
+| Control API, token auth, rate limiting, WebSocket status | Works. Authentication fails closed when no credential is configured; read endpoints require auth. |
+| Ed25519 manifest signing (`gateos sign`, `verify`, `gen-keypair`) | Works as a tool. `switch_environment` enforces it by default; the live image relaxes it because no shipped manifest is signed. |
+| Container isolation flags | Resource limits come from manifests. `cap-drop ALL` and a read-only root are not attached by default. |
 | Prometheus metrics and OTLP export | Works. |
-| Plugin hooks | Works. Plugin verification is not cryptographic by default. |
+| Plugin hooks | Works. Signatures are verified against the host key directory; hooks run in-process. |
 | Live ISO build and unattended boot proof | Works in CI. |
-| Installer, Gate Menu in the image, signed release, ISO SBOM | Not done. |
+| Installer (passing test), Gate Menu in the image, signed release, ISO SBOM | Not done. Gate Menu schemas, menus, a QML skeleton and a web simulator exist, never run in a renderer. |
 
 The full claims-versus-evidence table is in [docs/AUDIT.md](docs/AUDIT.md).
 
@@ -146,19 +146,18 @@ Configuration reference: [docs/getting-started/configuration.md](docs/getting-st
 
 ## Security posture
 
-Gate-OS is **not** claimed to be production-ready. The most recent review found:
+Gate-OS is **not** claimed to be production-ready. State as of 2026-11-30:
 
-- No `shell=True` and no committed secrets.
-- Ed25519 signing is sound as a primitive.
-- OIDC, manifest-signature, digest-pin, isolation, OTA and plugin checks exist but are opt-in, and one switch path (`perform_switch()`) bypasses them.
-- Every shipped example manifest uses mutable image tags, so enabling digest enforcement would currently break them.
+- No `shell=True` at review time and no committed secrets.
+- Controls enforce by default in code (`gateos_manager/security/posture.py`): fail-closed API auth, pinned OIDC algorithm with required audience, authenticated read endpoints, plugin signature verification, resource limits, posture-driven OTA and switch checks. `GATEOS_SECURITY_ENFORCE=0` relaxes them.
+- The live image's `gateos-api.service` sets `GATEOS_REQUIRE_MANIFEST_SIGNATURES=0` and `GATEOS_REQUIRE_DIGESTS=0`, because no shipped manifest is signed and example images are placeholders.
+- Still open: isolation flags (`cap-drop ALL`, read-only root) are not attached by default, manifests are unsigned, images are not pinned, and Secure Boot is unsupported.
 
 Details and file references: [docs/AUDIT.md](docs/AUDIT.md), [docs/security/overview.md](docs/security/overview.md), [SECURITY.md](SECURITY.md). Report vulnerabilities through the process in `SECURITY.md`.
 
 ## Roadmap
 
-The only plan of record is [docs/ROADMAP.md](docs/ROADMAP.md). It keeps the six Steel Gate phases and breaks the ISO work into I0 to I9. Done with evidence: live ISO builds, BIOS and UEFI boot proof. Next: Calamares install-and-reboot test (I2), Gate Menu in the image (I3), then checksums, SBOM and signing (I9). Version history: [CHANGELOG.md](CHANGELOG.md). Task board: [TODO.md](TODO.md).
-
+The only plan of record is [docs/ROADMAP.md](docs/ROADMAP.md). It keeps the six Steel Gate phases and breaks the ISO work into I0 to I9. Done with evidence: live ISO builds, BIOS and UEFI boot proof, wheel packaging fix, the security items listed above. Next: get the scripted install proof green (I2), package the Gate Menu into the image (I3), isolation defaults, sign manifests and pin images, then checksums, SBOM and signing (I9). Version history: [CHANGELOG.md](CHANGELOG.md). Task board: [TODO.md](TODO.md).
 ## Documentation
 
 | Topic | Link |

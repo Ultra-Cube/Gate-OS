@@ -78,6 +78,7 @@ nav:
     - Install and try the ISO: INSTALL.md
     - Installation (pointer): installation/guide.md
     - Building the ISO: BUILDING.md
+    - Install test: INSTALL-TEST.md
     - Quick Start: getting-started/quickstart.md
     - Configuration: getting-started/configuration.md
   - Architecture:
@@ -108,6 +109,8 @@ nav:
     - Checkpoint log: checkpoints/LOG.md
     - ADR-0001 Ubuntu, Wayland, installer: decisions/ADR-0001-ubuntu-wayland-installer.md
     - ADR-0002 Base stack: decisions/ADR-0002-i0-base-stack.md
+    - ADR-0003 Gate Menu shell: decisions/ADR-0003-gate-menu-shell.md
+    - Checkpoint I1: checkpoints/CHECKPOINT-I1.md
     - Changelog: https://github.com/Ultra-Cube/Gate-OS/blob/main/CHANGELOG.md
   - Development:
     - Design Concepts: design/README.md

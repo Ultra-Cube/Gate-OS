@@ -108,3 +108,30 @@ Streams A and B therefore front-load static validation (`lb config` dry runs, `s
 
 Signing-key creation and secret provisioning stay human-only steps and are the single approval the
 Orchestrator will ask for at the release gate.
+
+---
+
+## 5. Progress (2026-11-30)
+
+Sections 1 to 4 above are the plan as written on 2026-11-29 and are not edited. This section records what happened since. Evidence: [CI run 46437480171](https://api.github.com/repos/Ultra-Cube/Gate-OS/actions/runs/46437480171/jobs), commit `23943d7`; report [../checkpoints/CHECKPOINT-I1.md](../checkpoints/CHECKPOINT-I1.md).
+
+| Stream | State |
+|---|---|
+| A, ISO core | Done for the live boot. The `iso/` tree builds in CI. `iso/mkiso-hybrid.sh` adds UEFI. Calamares config, branding and `gateos-post-install` written, never run end to end. |
+| B, CI and boot proof | BIOS and UEFI boot proofs pass. The scripted install proof (`scripts/qemu-install-test.sh`, `scripts/ci/run-install-test.sh`, CI job "Install proof") exists and is not yet passing: QEMU exited at start (exit 3) after kernel extraction. A `packaging` job now installs the built wheel and runs the entry point. |
+| C, Code and security | Posture module (`gateos_manager/security/posture.py`) makes controls enforcing by default. Done with tests: fail-closed API auth, constant-time compare, pinned OIDC algorithm and required audience, auth on read endpoints, plugin signature verification, container resource limits, posture-driven OTA and switch checks. Open: isolation defaults, signed manifests, pinned images, WebSocket query-string token, version strings. The wheel previously contained no Python code; fixed. |
+| D, Documentation | Roadmap, audit, changelog, task board, install and building guides updated to this state. |
+| E, Gate Menu | Schemas, seven `menus/<env>/menu.json`, seven manifests, ADR-0003 (Proposed), QML skeleton, web simulator, 17 icons, 91 schema tests and 11 simulator tests. QML never parsed or run; simulator never rendered in a browser; not in the ISO. |
+
+### Definition of done (section 4), as of 2026-11-30
+
+- [x] CI builds an ISO from the `iso/` live-build tree.
+- [x] Squashfs size reported against the 3.0 GiB budget (artifact about 1.8 GiB).
+- [x] BIOS boot reaches `GATEOS-CI-OK` with no keystroke.
+- [x] UEFI boot reaches `GATEOS-CI-OK` with no keystroke.
+- [ ] Calamares installs to a virtual disk and the installed system reboots. Scripted proof in progress, not yet passing; GUI path never run.
+- [ ] Environment sidebar visible in the live session; switch with rollback.
+- [ ] `SHA256SUMS`, SBOM and release notes as CI artifacts.
+- [ ] No claim in any public document lacks a linked artifact. Maintained by the documentation stream; open until the items above close.
+
+The "Next" list is in [../ROADMAP.md](../ROADMAP.md).

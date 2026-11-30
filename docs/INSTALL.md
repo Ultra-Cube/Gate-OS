@@ -4,17 +4,17 @@
 
 **No Gate-OS release exists.** There is no signed ISO, no published download page, and no `SHA256SUMS` file signed by a project key. The only ISO available is the unsigned CI artifact described below.
 
-What has been shown (CI run [46300700094](https://api.github.com/repos/Ultra-Cube/Gate-OS/actions/runs/46300700094), commit `c8a78c9`):
+What has been shown (CI run [46437480171](https://api.github.com/repos/Ultra-Cube/Gate-OS/actions/runs/46437480171/jobs), commit `23943d7`; the first proof was run 46300700094):
 
-- The ISO builds from the `iso/` live-build tree in about 450 seconds.
-- The ISO is 1,922,040,450 bytes (about 1.79 GiB).
-- It boots unattended in QEMU on BIOS (89 s) and on UEFI, and reaches `GATEOS-CI-OK` after five earlier serial markers.
+- The ISO builds from the `iso/` live-build tree. The latest artifact is `gate-os-0.0.6+ci.19-amd64.iso`, about 1.8 GiB, inside the 3.0 GiB budget.
+- It boots unattended in QEMU on BIOS and on UEFI, and reaches `GATEOS-CI-OK` after five earlier serial markers.
 
 What has **not** been shown:
 
-- Installation to disk. The ISO contains no installer yet (Calamares is planned, roadmap item I2). You can run the live session; you cannot install from it.
+- Installation to disk. The ISO carries a Calamares configuration and a post-install hook, but the installer has never been run end to end. A scripted install test exists and is in progress, not yet passing ([INSTALL-TEST.md](INSTALL-TEST.md)). Treat the live session as the only supported way to use the image; do not install it to a disk you care about.
 - Boot on real hardware.
-- Secure Boot.
+- Secure Boot (not supported).
+- The Gate Menu in the live session (it is not packaged into the ISO yet).
 - A signed image, an ISO SBOM, or a hardware compatibility matrix.
 
 Treat the image as a test build for virtual machines and for disposable USB sticks.

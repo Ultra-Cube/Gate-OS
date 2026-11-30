@@ -356,13 +356,19 @@ start_phase() {
     rm -f "$SCREEN_PNG" "$SCREEN_PPM"
     pick_qmp_port
 
+    # -kernel claims boot index 0 for itself, so the disk may only carry a
+    # bootindex in the disk-only boot phase. QEMU refuses to start otherwise:
+    # "The bootindex 0 has already been used".
+    local DISK_BOOTINDEX=""
+    [[ "$PHASE" == "boot" ]] && DISK_BOOTINDEX=",bootindex=0"
+
     local args=(
         -machine q35
         "${ACCEL_ARGS[@]}"
         -m "$RAM_MIB"
         -smp "$SMP"
         -drive "file=${DISK_IMG},format=qcow2,if=none,id=gateos-disk"
-        -device "virtio-blk-pci,drive=gateos-disk,serial=${DISK_SERIAL},bootindex=0"
+        -device "virtio-blk-pci,drive=gateos-disk,serial=${DISK_SERIAL}${DISK_BOOTINDEX}"
         -vga std
         -display none
         -monitor none

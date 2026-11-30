@@ -19,20 +19,35 @@ Rules for this file:
 
 Version numbers come from git tags and `pyproject.toml`, never from documents. The current mismatch is recorded in [AUDIT.md](AUDIT.md#version-discrepancy).
 
-## Evidence summary (2026-11-29)
+## Evidence summary (2026-11-30)
+
+Run annotations (the boot-proof evidence) are readable without a token at [https://api.github.com/repos/Ultra-Cube/Gate-OS/actions/runs/46437480171/jobs](https://api.github.com/repos/Ultra-Cube/Gate-OS/actions/runs/46437480171/jobs); per-job annotations are at `/check-runs/<job id>/annotations` under the same API root.
 
 | Item | Result | Evidence |
 |---|---|---|
-| Local test suite | 431 passed, 1 skipped | run on 2026-11-29 (`pytest -q`) |
-| Coverage | Last measured 92% on `gateos_manager` at 403 tests; not re-measured for 431; CI gate is 70% | [review/CODE-REVIEW.md](review/CODE-REVIEW.md), `.github/workflows/ci.yml` |
-| ISO build from `iso/` live-build tree | Passed in about 450 s | [CI run 46300700094](https://api.github.com/repos/Ultra-Cube/Gate-OS/actions/runs/46300700094), commit `c8a78c9` |
-| ISO size | 1,922,040,450 bytes (about 1.79 GiB), inside the 3.0 GiB budget of ADR-0002 | same run |
-| BIOS unattended boot proof | Passed in 89 s, six serial markers in order ending in `GATEOS-CI-OK` | same run |
-| UEFI unattended boot proof | Passed, same six markers | same run |
-| Install to disk (Calamares) | Not verified | none |
+| Local test suite | 592 passed, 1 skipped (Python 3.14) | local `pytest -q` run reported 2026-11-30 |
+| Coverage | Last measured 92% on `gateos_manager` + `gateos_mcp` + `ultra_ai_mcp` at 476 tests; not re-measured at 592; CI gate is still 70% | `.github/workflows/ci.yml` (`--cov-fail-under=70`) |
+| ISO build from `iso/` live-build tree | Passed; artifact `gate-os-0.0.6+ci.19-amd64.iso`, about 1.8 GiB, inside the 3.0 GiB budget of ADR-0002 | [CI run 46437480171](https://api.github.com/repos/Ultra-Cube/Gate-OS/actions/runs/46437480171/jobs), commit `23943d7` |
+| BIOS unattended boot proof | Passed, six serial markers in order ending in `GATEOS-CI-OK` | same run |
+| UEFI unattended boot proof | Passed, same six markers. `iso/mkiso-hybrid.sh` re-masters the binary tree with a standalone GRUB. | same run; `iso/mkiso-hybrid.sh` |
+| Wheel packaging | Fixed: the wheel previously contained no Python code. CI job `packaging` installs the built wheel and runs the entry point. | `.github/workflows/ci.yml` job `packaging`; `tests/test_packaging.py` |
+| Scripted install proof | **In progress, not yet passing.** Run 46437480171 reached kernel extraction, then QEMU exited at start (exit 3). Diagnosis is under way. | CI job "Install proof" in [the run](https://api.github.com/repos/Ultra-Cube/Gate-OS/actions/runs/46437480171/jobs); [INSTALL-TEST.md](INSTALL-TEST.md) |
+| Install to disk through the Calamares GUI | Never run end to end | Config in `iso/config/includes.chroot/etc/calamares/` only |
+| Gate Menu on the ISO | Not packaged. QML skeleton never parsed or run; web simulator never rendered in a browser. | [ui-ux/gate-menu.md](ui-ux/gate-menu.md) |
 | Real hardware | Not verified | none |
 | Signed release, ISO SBOM | Not done | none |
 
+Earlier evidence: CI run 46300700094 (commit `c8a78c9`) passed the first BIOS and UEFI boot proof.
+
+## Next (2026-11-30)
+
+1. Get the install proof green (`scripts/qemu-install-test.sh`, CI job "Install proof"; currently exits 3 at QEMU start).
+2. Package the Gate Menu plasmoid into the ISO and add a screenshot check.
+3. Isolation defaults: attach `cap-drop ALL` and a read-only root by default (not done; `gateos_manager/security/isolation.py` still returns no flags unless `GATEOS_SECURITY_ENFORCE=1`).
+4. Sign the shipped manifests and pin the example images, then remove the two relaxations (`GATEOS_REQUIRE_MANIFEST_SIGNATURES=0`, `GATEOS_REQUIRE_DIGESTS=0`) from `iso/config/includes.chroot/usr/lib/systemd/system/gateos-api.service`.
+5. Raise the CI coverage gate from 70% to the measured value.
+6. Unify the version strings (`pyproject.toml` 0.0.6, `gateos_manager/__init__.py` `1.0.0-beta`).
+7. Create the signing key and cut a release. This is a human decision.
 ## ISO breakdown (I0-I9)
 
 I0, I1, I2, I3, I4, I7, I8 and I9 follow the usage in [ADR-0002](decisions/ADR-0002-i0-base-stack.md) and `docs/re/findings/`. I5 and I6 are not named in those sources; the assignments below are this roadmap's choice and may change by ADR.
@@ -40,9 +55,9 @@ I0, I1, I2, I3, I4, I7, I8 and I9 follow the usage in [ADR-0002](decisions/ADR-0
 | ID | Goal | Exit gate | Status |
 |---|---|---|---|
 | I0 | Base stack decisions: live-build, KDE Plasma (Wayland default, X11 fallback), Calamares, boot chain, 3.0 GiB size budget | ADR-0002 accepted; S3, S4, S10 findings complete | Findings complete. ADR-0002 still says "Proposed"; acceptance recorded nowhere. |
-| I1 | Live ISO builds from `iso/` and boots unattended on BIOS and UEFI | CI build green, size within budget, six serial markers in order | **Done for the CI proof** (run 46300700094). Screenshot needles not yet added. |
-| I2 | Installer: Calamares with `gateos-branding`, module sequence from S4, post-install hook, unattended install test | Install to a virtual disk, reboot, session reaches `GATEOS-CI-OK` | Not started in `iso/`. |
-| I3 | Shell: Gate Menu and environment sidebar (Plasma look-and-feel and plasmoid), one switch with rollback | Sidebar visible in live session, forced-failure rollback demonstrated | Plan only: [review/GATE-MENU-PLAN.md](review/GATE-MENU-PLAN.md). Not in ISO. |
+| I1 | Live ISO builds from `iso/` and boots unattended on BIOS and UEFI | CI build green, size within budget, six serial markers in order | **Done for the CI proof** (runs 46300700094 and [46437480171](https://api.github.com/repos/Ultra-Cube/Gate-OS/actions/runs/46437480171/jobs)). Screenshot needles not yet added. |
+| I2 | Installer: Calamares with `gateos-branding`, module sequence from S4, post-install hook, unattended install test | Install to a virtual disk, reboot, session reaches `GATEOS-CI-OK` | Calamares config, branding and `gateos-post-install` exist in `iso/`; never run end to end. Scripted install proof in progress, not yet passing ([INSTALL-TEST.md](INSTALL-TEST.md)). |
+| I3 | Shell: Gate Menu and environment sidebar (Plasma look-and-feel and plasmoid), one switch with rollback | Sidebar visible in live session, forced-failure rollback demonstrated | Schemas, per-environment menus, QML skeleton and web simulator exist; not in the ISO ([ui-ux/gate-menu.md](ui-ux/gate-menu.md), [ADR-0003](decisions/ADR-0003-gate-menu-shell.md), Proposed). Plan: [review/GATE-MENU-PLAN.md](review/GATE-MENU-PLAN.md). |
 | I4 | Android layer (Waydroid) for Everyday | Launcher test in QEMU or on hardware | Study only: `docs/re/findings/s7-waydroid.md`. |
 | I5 | Gaming environment (Proton, GPU profile) | Environment starts and stops under the switch pipeline on the ISO | Manifest exists (`examples/environments/gaming.yaml`); GPU mode is a stub. |
 | I6 | Development and Design environments | Same gate as I5 | Manifests exist for both; images are mutable tags. |
@@ -55,7 +70,7 @@ I0, I1, I2, I3, I4, I7, I8 and I9 follow the usage in [ADR-0002](decisions/ADR-0
 ### Phase 0 - Audit and ground truth
 
 - [x] Build shared AI workspace and protocol.
-- [x] Measure baseline (394 tests at the time; 431 passed, 1 skipped on 2026-11-29).
+- [x] Measure baseline (394 tests at the time; 592 passed, 1 skipped on 2026-11-30).
 - [x] Produce claims-vs-reality audit ([AUDIT.md](AUDIT.md)).
 - [x] Start third-party license register ([LICENSES-AND-THIRD-PARTY.md](LICENSES-AND-THIRD-PARTY.md)).
 - [x] Prioritize security, release, ISO, docs, and UI backlog.
@@ -68,14 +83,14 @@ Owner: distro-release-engineer. Reviewers: linux-systems-engineer, QA, security,
 - [x] ADR: Ubuntu LTS, kernel flavor, Wayland session, desktop shell, installer ([ADR-0001](decisions/ADR-0001-ubuntu-wayland-installer.md), [ADR-0002](decisions/ADR-0002-i0-base-stack.md)).
 - [x] ISO builds from the `iso/` live-build tree in CI (I1). Evidence: [run 46300700094](https://api.github.com/repos/Ultra-Cube/Gate-OS/actions/runs/46300700094).
 - [x] ISO size measured and within the 3.0 GiB budget: 1.79 GiB. Same run.
-- [x] BIOS unattended boot proof green, six markers ending in `GATEOS-CI-OK`. Same run.
-- [x] UEFI unattended boot proof green. Same run.
+- [x] BIOS unattended boot proof green, six markers ending in `GATEOS-CI-OK`. Same run; repeated in [run 46437480171](https://api.github.com/repos/Ultra-Cube/Gate-OS/actions/runs/46437480171/jobs).
+- [x] UEFI unattended boot proof green. Same runs. `iso/mkiso-hybrid.sh` provides the UEFI entry; Secure Boot is not supported.
 - [x] `docs/INSTALL.md` and `docs/BUILDING.md`.
 - [ ] Reproducible base image with pinned package inputs. Package manifest is recorded per build; archive snapshot pinning is not done.
 - [ ] Gate-OS service, environment registry seed, and Everyday environment on the image.
 - [ ] Environment sidebar and minimal switch flow with rollback on the image (I3).
-- [ ] Calamares installer with safe post-install hooks (I2).
-- [ ] QEMU install-and-reboot test (live boot is proven; install is not).
+- [ ] Calamares installer with safe post-install hooks (I2). Config, branding and `gateos-post-install` are written; never run end to end.
+- [ ] QEMU install-and-reboot test. Harness exists (`scripts/qemu-install-test.sh`); CI job "Install proof" is in progress, not yet passing.
 - [ ] Checksum, ISO SBOM, signature, and license gate for the image.
 - [ ] Checkpoint 1: `v2.0.0-alpha.1` candidate only after the unticked items above have evidence.
 
@@ -114,20 +129,25 @@ Owner: distro-release-engineer. Reviewers: linux-systems-engineer, QA, security,
 - [x] Native pre-approved renderer and preview, accept and revert flow.
 - [x] Local policy gate and audit log. Generated web-app sandbox remains future work.
 - [x] Offline mock contract and end-to-end demo.
-- [ ] Test coverage for `gateos_mcp` and `ultra_ai_mcp` (0% measured, [review/CODE-REVIEW.md](review/CODE-REVIEW.md)).
+- [ ] Test coverage for `gateos_mcp` and `ultra_ai_mcp` (0% when [review/CODE-REVIEW.md](review/CODE-REVIEW.md) was written; both packages are in the 92% measured at 476 tests, per-package figures not recorded).
 - [ ] Checkpoint 5.
 
 ### Phase 6 - Hardening and release (I9)
 
-Ticks below follow the verdicts in [review/CODE-REVIEW.md](review/CODE-REVIEW.md) section 3. Code that exists but is off by default, or bypassed by `perform_switch()`, is not ticked.
+Ticks below record what is done in code with tests, as of 2026-11-30 ([AUDIT.md](AUDIT.md) has the evidence paths). Nothing here is verified on a running Gate-OS system beyond the boot proof. The earlier review verdicts are in [review/CODE-REVIEW.md](review/CODE-REVIEW.md) section 3.
 
-- [ ] JWT/OIDC validation: code exists; accept path untested, algorithm taken from token header, audience may be empty.
-- [ ] Digest pinning enforced by default: opt-in only, and all 8 shipped example images use mutable tags.
-- [ ] Manifest signature enforcement on every activation path: opt-in only, `perform_switch()` bypasses it.
-- [ ] Container isolation flags on by default: off unless `GATEOS_SECURITY_ENFORCE=1`; no cgroup limits; host profile loading not wired.
-- [ ] OTA verification: SHA-256 and Ed25519 checks run only in secure mode; Ed25519 path untested; no rollback.
-- [ ] Plugin verification: not cryptographic by default; verifying key comes from the plugin itself; hooks run in-process.
-- [ ] Coverage target at least 90%, measured and published as a CI artifact (last measured 92% at 403 tests; CI gate 70%).
+- [x] API authentication fails closed with no credential; constant-time token compare. Evidence: `gateos_manager/api/auth.py` (`verify_token`, `secrets.compare_digest`), `gateos_manager/security/posture.py`, `tests/test_auth.py`, `tests/test_security_c2_api.py`.
+- [x] OIDC: algorithm pinned to configuration (default RS256), audience required, accept path tested. Evidence: `gateos_manager/api/auth.py` (`allowed_algorithms`).
+- [x] Read endpoints `/environments`, `/environments/{name}` and `/metrics` require auth. Evidence: `gateos_manager/api/server.py`.
+- [x] Plugin signatures verified against the host key directory over `RECORD`; the probe no longer interpolates entry-point text. Evidence: `gateos_manager/plugins/registry.py`, `tests/test_plugin_entrypoint_discovery.py`.
+- [x] Container resource limits (`--memory`, `--cpus`, `--pids-limit`) from manifests. Evidence: `gateos_manager/containers/manager.py`.
+- [x] OTA verification follows the posture; the drop-in targets `gateos-api.service`. Evidence: `gateos_manager/updater.py`, `tests/test_update_integrity.py`.
+- [x] `switch_environment` enforces manifest signatures and digest pins by posture. Evidence: `gateos_manager/switch/orchestrator.py`, `tests/test_security_c2_switch.py`.
+- [ ] Digest pins and manifest signatures on the live image: relaxed. `gateos-api.service` sets `GATEOS_REQUIRE_MANIFEST_SIGNATURES=0` and `GATEOS_REQUIRE_DIGESTS=0` because no shipped manifest is signed and example images are placeholders.
+- [ ] Container isolation defaults (`cap-drop ALL`, read-only root): not attached by default.
+- [ ] WebSocket auth: uses the same `verify_token`; not separately hardened.
+- [ ] OTA rollback: none.
+- [ ] Coverage target at least 90%, measured and published as a CI artifact (last measured 92% at 476 tests; CI gate still 70%).
 - [x] CI dependency audit, SBOM and vulnerability evidence artifacts for the Python code, gated PyPI test/audit workflow.
 - [x] Operational `make docs`, `make iso`, `make qemu-boot` targets. Check `make iso` against `docs/BUILDING.md` before relying on it.
 - [ ] Signed ISO, ISO SBOM, release notes, upgrade notes (I9).

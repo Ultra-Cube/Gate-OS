@@ -112,7 +112,7 @@ full Plasma boot takes 10-25 minutes. The harness scales its deadline accordingl
 
 ## The CI pipeline
 
-`.github/workflows/build-iso.yml` has three stages:
+`.github/workflows/build-iso.yml` has these stages (a fourth, the install proof, is described under [Install proof](#install-proof)):
 
 1. **preflight** — `iso/preflight.sh`, `bash -n`, `shellcheck -S error`. Roughly 30 seconds, and it gates everything else so a broken config never starts a two-hour runner.
 2. **build** — frees runner disk space, installs the toolchain, builds on `/mnt`, verifies the checksum, enforces the squashfs budget, uploads the ISO with `compression-level: 0`.
@@ -123,10 +123,21 @@ Trigger it manually from the Actions tab (`workflow_dispatch`) with `check_only`
 
 ### UEFI
 
-Ubuntu's live-build 3.0 fork has no `lb_binary_grub-efi` stage, so its own `iso-hybrid` output is BIOS-only. `iso/mkiso-hybrid.sh` therefore re-masters the finished `binary/` tree with xorriso and a standalone GRUB (`grub-mkstandalone`), adding a second El Torito entry and `EFI/BOOT/BOOTX64.EFI`. It refuses to finish unless xorriso reports both a BIOS and a UEFI entry. Use `--no-uefi` to publish the BIOS-only image.
+Ubuntu's live-build 3.0 fork has no `lb_binary_grub-efi` stage, so its own `iso-hybrid` output is BIOS-only. `iso/mkiso-hybrid.sh` therefore re-masters the finished `binary/` tree with xorriso and a standalone GRUB (`grub-mkstandalone`), adding a second El Torito entry and `EFI/BOOT/BOOTX64.EFI`. `iso/build.sh` calls it after `lb build`.
 
-Evidence: CI run 46300700094 passed the unattended boot proof for both BIOS and UEFI. Secure Boot is **not** supported: the GRUB binary is unsigned.
+```bash
+bash iso/mkiso-hybrid.sh --binary DIR --output FILE [--volume LABEL]
+```
 
+It needs `grub-mkstandalone` (grub-common), `grub-efi-amd64-bin`, `mtools`, `dosfstools`, `xorriso` and `isolinux` (for `isohdpfx.bin`). It refuses to finish unless xorriso reports both a BIOS and a UEFI entry, and it requires `casper/` and `isolinux/` in the input tree. Exit codes: `2` usage, `4` missing tool, `5` bad input tree, `6` GRUB build failed, `7` EFI image failed, `8` xorriso failed. Use `--no-uefi` on `iso/build.sh` to publish the BIOS-only image.
+
+Evidence: CI runs 46300700094 and [46437480171](https://api.github.com/repos/Ultra-Cube/Gate-OS/actions/runs/46437480171/jobs) passed the unattended boot proof for both BIOS and UEFI. Secure Boot is **not** supported: the GRUB binary is unsigned.
+
+### Install proof
+
+A second job, **Install proof** (BIOS and UEFI matrix, `needs: build`), runs `scripts/ci/run-install-test.sh <iso> [bios|uefi|both]`, which calls `scripts/qemu-install-test.sh`. The harness boots the ISO's kernel and initrd directly with `gateos.autoinstall=1`, lets `/usr/lib/gateos/auto-install.sh` install onto a blank virtual disk, then boots that disk alone and checks for `GATEOS-INSTALLED-OK`. The full description, serial markers and exit codes `40` to `56` are in [INSTALL-TEST.md](INSTALL-TEST.md).
+
+Status: **in progress, not yet passing.** In CI run 46437480171 the job reached kernel extraction, then QEMU exited at start (exit code `3`). Diagnosis is under way. This proof does not exercise the Calamares GUI, whose configuration under `iso/config/includes.chroot/etc/calamares/` has never been run end to end.
 ### Signing
 
 No automated signing job exists. Creating a release key and provisioning

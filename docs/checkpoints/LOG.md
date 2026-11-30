@@ -12,12 +12,14 @@ Append-only index of gate reviews. One row per checkpoint. The individual report
 | 4 | Phase 4, concept UI | [CHECKPOINT-4](CHECKPOINT-4.md) | 2026-11-01 | Pending rendered screenshot evidence and maintainer approval |
 | 5 | Phase 5, offline Ultra AI | [CHECKPOINT-5](CHECKPOINT-5.md) | 2026-11-01 | Pending maintainer approval |
 | 6 | Phase 6, security hardening | [CHECKPOINT-6](CHECKPOINT-6.md) | 2026-11-01 | Pending maintainer approval; release gates remain open |
+| I1 | ISO live boot, enforcing security defaults, install proof pending | [CHECKPOINT-I1](CHECKPOINT-I1.md) | 2026-11-30 | Pending maintainer approval; decisions listed in the report |
 
 ## Evidence entries without a checkpoint report
 
 | Date | Item | Evidence |
 |---|---|---|
 | 2026-11-29 | I1: ISO built from `iso/` in CI; BIOS and UEFI unattended boot proof passed | [CI run 46300700094](https://api.github.com/repos/Ultra-Cube/Gate-OS/actions/runs/46300700094), commit `c8a78c9` |
+| 2026-11-30 | I1 repeat: ISO built and BIOS and UEFI boot proof passed again; scripted install proof not yet passing | [CI run 46437480171](https://api.github.com/repos/Ultra-Cube/Gate-OS/actions/runs/46437480171/jobs), commit `23943d7`; report [CHECKPOINT-I1](CHECKPOINT-I1.md) |
 | 2026-11-29 | Review round: branches, code and security, docs, ISO readiness, Gate Menu plan | [review/EXECUTION-PLAN.md](../review/EXECUTION-PLAN.md) |
 
 Dates in the table are the last git commit dates of the report files as recorded in [../review/DOCS-REVIEW.md](../review/DOCS-REVIEW.md), not approval dates. No report in this table has a recorded maintainer approval except checkpoint A.

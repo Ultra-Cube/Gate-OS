@@ -21,7 +21,7 @@ Request (CLI / REST API)
   [3] Manifest Validation (JSON Schema)
        │
        ▼
-  [4] Manifest Signing Verification (Ed25519)  ← v1.3.0: enforce-only mode
+  [4] Manifest Signing Verification (Ed25519)  ← follows the posture
        │
        ▼
   [5] Security Policy Apply (isolation level, capability allowlist)
@@ -39,15 +39,17 @@ Request (CLI / REST API)
 
 | Feature | Status | Detail |
 |---|---|---|
-| Bearer token auth | Done | `GATEOS_API_TOKEN` env var or file |
+| Bearer token auth | Done | `GATEOS_API_TOKEN` env var or file; fails closed with no credential; constant-time compare; `/environments`, `/environments/{name}` and `/metrics` also require it |
 | Rate limiting | Done | Per-IP; configurable via `GATEOS_API_RATE_LIMIT` |
 | Manifest schema validation | Done | `gateos validate` |
 | Ed25519 manifest signing | Done | `gateos sign/verify/gen-keypair` |
 | Capability allowlist | Done | `capability-policy.json` per env |
-| AppArmor profiles | Partial | Profile stubs; enforcement in v1.3.0 |
-| Plugin sandboxing | Planned | subprocess isolation (v1.3.0) |
-| OIDC API auth | In code, not yet verified | Opt-in via `GATEOS_OIDC_ISSUER` in `api/auth.py`; earlier docs listed it as planned |
-| Unsigned manifest rejection | Planned | `--require-sig` flag (v1.3.0) |
+| AppArmor and isolation flags | Partial | Profiles exist; flags are not attached by default (see Security posture). Memory, CPU and PID limits are attached from manifests. |
+| Plugin signatures | Done | Verified with the host key directory over the distribution `RECORD`; hooks still run in-process, so sandboxing is not done |
+| OIDC API auth | Done in code | Opt-in via `GATEOS_OIDC_ISSUER`; algorithm pinned to config (`GATEOS_OIDC_ALGORITHMS`, default RS256); audience required. `api/auth.py` |
+| Unsigned manifest rejection | Done in code, relaxed on the live image | `switch_environment` follows the posture; `GATEOS_REQUIRE_MANIFEST_SIGNATURES=0` in the live image |
+| Digest pin enforcement | Done in code, relaxed on the live image | `GATEOS_REQUIRE_DIGESTS=0` in the live image; example images are not pinned |
+| OTA verification | Done in code | Follows the posture; no rollback |
 
 ---
 
@@ -62,7 +64,7 @@ Request (CLI / REST API)
 
 ## API Security
 
-The Gate-OS REST API requires a bearer token on every request:
+The Gate-OS REST API requires a credential on the authenticated endpoints, including the read endpoints:
 
 ```http
 Authorization: Bearer <GATEOS_API_TOKEN>
@@ -75,7 +77,7 @@ Generate a token:
 export GATEOS_API_TOKEN="$(openssl rand -hex 32)"
 ```
 
-Rate limiting blocks more than `GATEOS_API_RATE_LIMIT` (default: 60) requests per minute per IP address.
+Authentication fails closed: with no token and no OIDC configured, requests are refused unless the posture is explicitly relaxed (`GATEOS_SECURITY_ENFORCE=0`). Rate limiting blocks more than `GATEOS_API_RATE_LIMIT` (default: 60) requests per minute per IP address.
 
 ---
 
