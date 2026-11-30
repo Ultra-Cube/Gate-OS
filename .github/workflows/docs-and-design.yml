@@ -24,7 +24,7 @@ jobs:
       - name: Build strict documentation
         run: mkdocs build --strict --site-dir /tmp/gateos-site
       - name: Upload documentation artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: gateos-docs-site
           path: /tmp/gateos-site
@@ -72,7 +72,7 @@ jobs:
           })();
           NODE
       - name: Upload design evidence
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: gateos-design-screenshots
           path: design-*.png
