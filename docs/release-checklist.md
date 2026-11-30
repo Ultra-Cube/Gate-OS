@@ -1,5 +1,7 @@
 # Release Checklist
 
+> No release has been published yet. This checklist is a template for the first one. Items about signing, SBOM and installation are not yet verified for Gate-OS.
+
 Use this checklist for every Gate-OS release. Each item must be checked off before tagging.
 
 ---
@@ -7,7 +9,7 @@ Use this checklist for every Gate-OS release. Each item must be checked off befo
 ## Pre-Release
 
 ### 1. Code Quality
-- [ ] All tests pass: `make test` (expect 0 failures, >= 95% coverage)
+- [ ] All tests pass: `make test` (expect 0 failures; coverage must stay at or above the CI gate, currently 70%)
 - [ ] Lint clean: `make lint` (expect 0 errors)
 - [ ] No `TODO(release)` comments in codebase: `grep -r "TODO(release)" gateos_manager/`
 - [ ] Dependency audit clean: `pip-audit` (0 known vulnerabilities)
@@ -21,7 +23,7 @@ Use this checklist for every Gate-OS release. Each item must be checked off befo
 - [ ] Version in `pyproject.toml` updated
 
 ### 3. Manifest & Schema
-- [ ] Example manifests validate: `gateos validate environments/*.yaml`
+- [ ] Example manifests validate: `make validate`
 - [ ] JSON Schema version in `environment-manifest-v1.0.yaml` matches if schema changed
 
 ---
@@ -100,5 +102,5 @@ Pre-releases: `X.Y.Z-beta.1`, `X.Y.Z-rc.1`
 
 ## See Also
 - [Contributing](contributing.md) — development workflow
-- [Changelog](changelog.md) — version history
+- [Changelog](https://github.com/Ultra-Cube/Gate-OS/blob/main/CHANGELOG.md) — version history
 - [Supply Chain](architecture/supply-chain.md) — release artifact signing

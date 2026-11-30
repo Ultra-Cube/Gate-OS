@@ -2,6 +2,8 @@
 
 All Gate-OS runtime behaviour is controlled via environment variables. No config file is required.
 
+> Variables listed here were checked against `gateos_manager/` and `iso/`. Earlier versions of this page also listed `GATEOS_API_HOST`, `GATEOS_API_PORT`, `GATEOS_CONTAINER_PULL_POLICY`, `GATEOS_CURRENT_VERSION`, `GATEOS_MANIFEST_DIR`, `GATEOS_DRY_RUN`, `GATEOS_LOG_FORMAT`, `GATEOS_OTLP_BATCH_SIZE`, `GATEOS_OTLP_LOGS_ENDPOINT`, `GATEOS_UPDATE_BASE_URL` and `GATEOS_REQUIRE_SIGNED_MANIFESTS`. They do not appear in the source and were removed. Use `gateos api --host/--port` (default 127.0.0.1:8088) and `GATEOS_UPDATE_FEED` instead.
+
 ---
 
 ## OTLP / Telemetry
@@ -9,9 +11,7 @@ All Gate-OS runtime behaviour is controlled via environment variables. No config
 | Variable | Default | Description |
 |---|---|---|
 | `GATEOS_OTLP_ENDPOINT` | `http://localhost:4318/v1/traces` | OTLP/HTTP endpoint for trace export |
-| `GATEOS_OTLP_LOGS_ENDPOINT` | `http://localhost:4318/v1/logs` | OTLP/HTTP endpoint for log export |
 | `GATEOS_OTLP_DISABLE` | `""` | Set to `1` to disable all OTLP export (air-gapped) |
-| `GATEOS_OTLP_BATCH_SIZE` | `512` | Max spans per export batch |
 | `GATEOS_OTLP_TIMEOUT` | `5` | Exporter HTTP timeout in seconds |
 
 ---
@@ -22,7 +22,6 @@ All Gate-OS runtime behaviour is controlled via environment variables. No config
 |---|---|---|
 | `GATEOS_CONTAINER_RUNTIME` | auto-detect | Force `podman` or `docker` runtime |
 | `GATEOS_CONTAINER_DRY_RUN` | `""` | Set to `1` to skip container operations (no runtime required) |
-| `GATEOS_CONTAINER_PULL_POLICY` | `missing` | Image pull policy: `always`, `missing`, `never` |
 
 ---
 
@@ -32,8 +31,6 @@ All Gate-OS runtime behaviour is controlled via environment variables. No config
 |---|---|---|
 | `GATEOS_API_TOKEN` | (required) | Bearer token for API authentication |
 | `GATEOS_API_TOKEN_FILE` | `""` | Path to file containing API token (alternative to env var) |
-| `GATEOS_API_HOST` | `127.0.0.1` | API server bind address |
-| `GATEOS_API_PORT` | `8000` | API server port |
 | `GATEOS_API_RATE_LIMIT` | `60` | Max requests per minute per IP |
 
 ---
@@ -42,9 +39,9 @@ All Gate-OS runtime behaviour is controlled via environment variables. No config
 
 | Variable | Default | Description |
 |---|---|---|
-| `GATEOS_UPDATE_BASE_URL` | `https://api.github.com/repos/Ultra-Cube/Gate-OS/releases` | GitHub Releases API base URL |
-| `GATEOS_UPDATE_DIR` | `/tmp/gateos-updates` | Directory for downloaded update packages |
-| `GATEOS_CURRENT_VERSION` | (from package metadata) | Override current version string for update comparison |
+| `GATEOS_UPDATE_FEED` | GitHub Releases API (`updater.py`) | URL of the JSON release feed |
+| `GATEOS_UPDATE_DISABLE` | `""` | Set to `1` to disable update checks |
+| `GATEOS_UPDATE_DIR` | `/var/cache/gateos/updates` | Directory for downloaded update packages |
 
 ---
 
@@ -53,16 +50,6 @@ All Gate-OS runtime behaviour is controlled via environment variables. No config
 | Variable | Default | Description |
 |---|---|---|
 | `GATEOS_KEY_DIR` | `/etc/gateos/keys` | Directory for Ed25519 signing keys |
-| `GATEOS_REQUIRE_SIGNED_MANIFESTS` | `""` | Set to `1` to reject unsigned manifests (v1.3.0) |
-
----
-
-## Environment Resolution
-
-| Variable | Default | Description |
-|---|---|---|
-| `GATEOS_MANIFEST_DIR` | `environments/` (relative to CWD) | Directory to scan for YAML manifests |
-| `GATEOS_DRY_RUN` | `""` | Set to `1` for full dry-run (no services, no containers, no hardware changes) |
 
 ---
 
@@ -71,7 +58,6 @@ All Gate-OS runtime behaviour is controlled via environment variables. No config
 | Variable | Default | Description |
 |---|---|---|
 | `GATEOS_LOG_LEVEL` | `INFO` | Log level: `DEBUG`, `INFO`, `WARNING`, `ERROR` |
-| `GATEOS_LOG_FORMAT` | `json` | Log format: `json` (structured) or `text` (human-readable) |
 
 ---
 
@@ -81,10 +67,9 @@ All Gate-OS runtime behaviour is controlled via environment variables. No config
 export GATEOS_API_TOKEN="$(openssl rand -hex 32)"
 export GATEOS_OTLP_ENDPOINT="http://otel-collector:4318/v1/traces"
 export GATEOS_CONTAINER_RUNTIME="podman"
-export GATEOS_MANIFEST_DIR="/etc/gateos/environments"
 export GATEOS_LOG_LEVEL="DEBUG"
 
-gateos switch gaming
+gateos api
 ```
 
 ---

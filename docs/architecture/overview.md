@@ -9,7 +9,9 @@ last-updated: 2026-03-05
 # Architecture Overview
 
 > Ultra Cube Tech — Foundation of the multi-environment OS.  
-> Current version: **v1.1.0** | 228 tests passing | 87% coverage
+> Status: pre-alpha, no release. Last measured: 570 passed, 1 skipped (2026-11-29); coverage 92% on the three packages (`gateos_manager`, `gateos_mcp`, `ultra_ai_mcp`) before the latest changes; CI gate 70%.
+>
+> **Version note:** `pyproject.toml` declares version 0.0.6 and no release is published. `v1.x` labels in these docs are planned milestones, not shipped versions.
 
 ---
 
@@ -115,9 +117,9 @@ graph TD
 | Init System | systemd (units + drop-ins) | ✅ Active |
 | Control API | FastAPI + uvicorn | ✅ Implemented |
 | Telemetry | OTLP/HTTP JSON (custom, no SDK) + Prometheus | ✅ Implemented |
-| Security | AppArmor (5 profiles) + seccomp (2 configs) + Ed25519 signing | ✅ Implemented |
-| Packaging | `.deb` build + preseed generator | ✅ Implemented |
-| ISO Build | `scripts/build-iso.sh` (xorriso + squashfs) | ✅ Implemented |
+| Security | AppArmor profiles + seccomp configs + Ed25519 signing | Code exists; enforcement on a booted system not yet verified |
+| Packaging | `.deb` build + preseed generator | Code exists; no `.deb` is published, installation not yet verified |
+| ISO Build | live-build tree under `iso/` (`make iso`) | CI build and unattended BIOS/UEFI QEMU boot verified; disk install not yet verified |
 | Docs | MkDocs Material + GitHub Pages | ⏳ Deploy pending |
 | Mobile | WebSocket API ready; Flutter app | ⏳ Planned Phase 14 |
 

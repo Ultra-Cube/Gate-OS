@@ -11,8 +11,8 @@ git clone https://github.com/Ultra-Cube/Gate-OS.git
 cd Gate-OS
 make setup          # creates .venv + installs dev deps
 source .venv/bin/activate
-make test           # run all 308 tests
-make lint           # ruff + flake8
+make test           # run all tests (last measured: 570 passed, 1 skipped)
+make lint           # ruff
 ```
 
 ---
@@ -24,7 +24,7 @@ make lint           # ruff + flake8
 - `make` (GNU Make)
 - `git`
 
-All development dependencies are in `requirements-dev.txt` and installed by `make setup`.
+Development dependencies are installed by `make setup`.
 
 ---
 
@@ -37,13 +37,13 @@ Gate-OS/
 │   ├── containers/          # Container runtime abstraction
 │   ├── manifest/            # Manifest loader + schema validator
 │   ├── plugins/             # Plugin registry + entry-point discovery
-│   ├── profiles/            # Hardware profile (CPU, GPU, NIC)
+│   ├── profile/             # Hardware profile (CPU, GPU, NIC)
 │   ├── security/            # Signing, isolation, policy
 │   ├── services/            # systemd service manager
 │   ├── telemetry/           # OTLP, Prometheus
 │   └── updater.py           # OTA update logic
-├── environments/            # Example environment manifests
-├── tests/                   # pytest test suite (308 tests)
+├── examples/environments/   # Example environment manifests
+├── tests/                   # pytest test suite
 ├── docs/                    # MkDocs documentation source
 ├── scripts/                 # Dev helper scripts
 ├── Makefile
@@ -54,28 +54,28 @@ Gate-OS/
 
 ## Testing
 
-Gate-OS requires **95% test coverage** on all PRs.
+CI currently fails a build below **70%** coverage (`--cov-fail-under=70` in `.github/workflows/ci.yml`). Measured coverage was 92% on `gateos_manager`, `gateos_mcp` and `ultra_ai_mcp` before the latest changes. Please do not lower it.
 
 ```bash
-make test                    # run all tests with coverage
-make test-fast               # run tests without coverage (faster)
+make test                    # run all tests
+make test-cov                # run tests with a coverage report
 pytest tests/test_orchestrator.py -v   # run a specific test file
 ```
 
-Coverage report is written to `htmlcov/index.html`.
+`make test-cov` prints a terminal coverage report with missing lines.
 
 ### Test Conventions
 - Tests live in `tests/`; filename mirrors module: `test_<module>.py`
 - Use `pytest` fixtures; mock external calls (`systemctl`, `podman`, HTTP) with `unittest.mock`
-- Dry-run mode via `monkeypatch.setenv("GATEOS_DRY_RUN", "1")` for integration tests
+- Dry-run mode via `monkeypatch.setenv("GATEOS_CONTAINER_DRY_RUN", "1")` for integration tests
 
 ---
 
 ## Linting
 
 ```bash
-make lint    # ruff + flake8
-make fmt     # ruff --fix (auto-format)
+make lint        # ruff (check only)
+make lint-fix    # ruff auto-fix
 ```
 
 Pre-commit hooks run lint + format automatically on `git commit`.
@@ -95,7 +95,7 @@ Pre-commit hooks run lint + format automatically on `git commit`.
    ```bash
    make test && make lint
    ```
-   Coverage must be >= 95%.
+   Coverage must not drop below the CI gate (70%).
 
 4. **Update documentation** if you add/change behaviour:
    - Add or update docs in `docs/`
@@ -146,7 +146,7 @@ test(updater): add apply_update schedule strategy tests
 1. Start with the module in `gateos_manager/`
 2. Add tests in `tests/test_<module>.py`
 3. Add CLI command in `gateos_manager/cli.py` if user-facing
-4. Add REST endpoint in `gateos_manager/api/control_api.py` if API-facing
+4. Add REST endpoint in `gateos_manager/api/server.py` if API-facing
 5. Add documentation in `docs/`
 6. Update `CHANGELOG.md`
 
@@ -172,4 +172,4 @@ See [Security Overview](security/overview.md) for details.
 
 ## License
 
-Gate-OS is licensed under the **Apache 2.0 License**. By contributing, you agree your contributions will be licensed under Apache 2.0.
+Gate-OS is licensed as described in the `LICENSE` file (`pyproject.toml` declares GPL-3.0-or-later). By contributing, you agree your contributions are licensed under the same terms.

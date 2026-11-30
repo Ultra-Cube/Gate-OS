@@ -77,7 +77,7 @@ entry_points={
 ```bash
 pip install ./my-gateos-plugin
 # or
-pip install my-gateos-plugin    # from PyPI
+pip install my-gateos-plugin    # only if you publish it yourself; Gate-OS publishes no plugins
 ```
 
 Gate-OS will discover it automatically on the next start.

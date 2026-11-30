@@ -12,14 +12,18 @@ last-updated: 2026-03-06
 
 ---
 
-## Core Features (v1.2.0 Implemented)
+## Core Features
+
+> **Version note:** `pyproject.toml` declares version 0.0.6 and no release is published. `v1.x` labels on this page are planned milestones, not shipped versions.
+
+Features below exist as code and unit tests. Behaviour on real hardware is not yet verified.
 
 ### 1. Environment Switching
 - Declarative YAML manifests define each environment's services, containers, profiles and security policies
 - `gateos validate` — schema-validates manifests before apply
 - `switch_environment()` pipeline: validate → pre-hooks → stop services → apply profile → start containers → post-hooks → emit telemetry
 - Rollback on any failure: stops started containers, restores prior profile, restarts stopped services
-- Switch latency target: < 3 s (P95)
+- Switch latency target: < 3 s (P95). Target only; no benchmark artifact exists.
 
 ### 2. Container Orchestration
 - Podman-first runtime with Docker fallback detection via `shutil.which`
@@ -118,10 +122,10 @@ last-updated: 2026-03-06
 
 | Metric | Target | Current |
 |---|---|---|
-| Switch p95 latency | < 3 s | ~10 ms (dry-run) |
-| Test coverage | ≥ 90% | **95%** |
-| Test count | ≥ 200 | **308** |
-| Cyclomatic complexity (per fn) | < 10 | ✅ Validated |
+| Switch p95 latency | < 3 s (target) | not yet verified (no benchmark artifact) |
+| Test coverage | ≥ 90% (target) | 92% measured on `gateos_manager`, `gateos_mcp`, `ultra_ai_mcp`; CI gate is 70% |
+| Test count | ≥ 200 | 570 passed, 1 skipped (2026-11-29) |
+| Cyclomatic complexity (per fn) | < 10 (target) | not yet verified |
 
 ---
 

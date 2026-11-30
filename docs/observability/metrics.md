@@ -54,7 +54,7 @@ class Histogram:
 The Control API exposes metrics at `GET /metrics` in Prometheus text format:
 
 ```bash
-curl http://localhost:8000/metrics
+curl http://localhost:8088/metrics
 ```
 
 Example output:
@@ -93,7 +93,7 @@ A sample Grafana dashboard JSON is available at `monitoring/grafana-dashboard.js
 scrape_configs:
   - job_name: 'gate-os'
     static_configs:
-      - targets: ['localhost:8000']
+      - targets: ['localhost:8088']
     metrics_path: /metrics
     scrape_interval: 15s
 ```

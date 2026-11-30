@@ -33,7 +33,7 @@ Ultra Cube Tech builds **modular, open, and trustworthy infrastructure software*
 | Value | What It Means for Gate-OS |
 |---|---|
 | **Openness** | Apache 2.0 licensed; fully auditable; community contributions welcome |
-| **Reliability** | Rollback on failure; P95 switch latency < 3 s; ≥ 95% test coverage |
+| **Reliability** | Rollback on failure; P95 switch latency < 3 s (target); ≥ 90% test coverage (target) |
 | **Security** | Ed25519 manifest signing; capability allowlists; supply chain integrity |
 | **Simplicity** | One YAML manifest per environment; one command to switch |
 | **Observability** | Every action emits structured logs + OTLP spans; nothing is invisible |
@@ -49,7 +49,7 @@ A single runtime manager that orchestrates services, containers, hardware profil
 Deterministic switching with automatic rollback, hardware-level profile tuning (CPU governor, GPU power mode, NIC priority), and benchmark-gated CI pipelines.
 
 ### 3 — Security & Trust (Enterprise-Ready)
-Manifest signing verifies provenance. Plugin sandboxing prevents malicious extensions. API token rotation and OIDC integration (v1.3.0) enable enterprise deployment.
+Manifest signing verifies provenance. Plugin sandboxing prevents malicious extensions. API token rotation and OIDC integration (v1.3.0) are planned to support enterprise deployment.
 
 ### 4 — Community-Driven Innovation
 Open plugin architecture with entry-point discovery. Public roadmap and versioned milestones. Contributing guide and governance policy.
@@ -75,12 +75,12 @@ Open plugin architecture with entry-point discovery. Public roadmap and versione
 
 ## Success Metrics
 
-| Metric | Year 1 Target | Current (v1.2.0) |
+| Metric | Year 1 Target | Current |
 |---|---|---|
 | GitHub Stars | 500 | — |
 | Active Monthly Users | 200 | Early adopters |
-| Environment Switch Latency (P95) | < 3 s | ~10 ms (dry-run) |
-| Test Coverage | ≥ 90% | **95%** |
+| Environment Switch Latency (P95) | < 3 s | not yet verified |
+| Test Coverage | ≥ 90% | 92% measured; CI gate 70% |
 | Community Contributors | 10 | 1 (founder) |
 | Enterprise Pilots | 2 | 0 (pre-launch) |
 | Plugin Ecosystem Size | 5 plugins | 0 (API stable) |

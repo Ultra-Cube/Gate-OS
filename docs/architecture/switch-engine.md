@@ -92,7 +92,7 @@ optional_services: [bottles, discord]
 - **Required**: `systemctl start <service>` — failure raises `SwitchError` and triggers rollback
 - **Optional**: `systemctl start <service>` — failure logs `WARNING` and continues
 
-Dry-run mode (activated when `systemctl` is not found or `GATEOS_DRY_RUN=1`) logs all operations without executing them.
+Dry-run mode (activated when `systemctl` is not found; containers use `GATEOS_CONTAINER_DRY_RUN=1`) logs all operations without executing them.
 
 ---
 

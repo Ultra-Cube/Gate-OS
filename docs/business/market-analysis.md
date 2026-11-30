@@ -55,7 +55,7 @@ Linux holds ~4% of the global desktop OS market but commands a disproportionate 
 
 ### Gate-OS Unique Positioning
 1. **Only** tool that unifies containers + systemd services + hardware profiles + OTA updates in a single command
-2. **Signed manifests** — enterprise-grade provenance that no competing tool offers at this level
+2. **Signed manifests** — provenance for manifests (Ed25519 signing is implemented; comparison with competing tools is unverified)
 3. **Observable by default** — OTLP spans + Prometheus metrics; competitors are black boxes
 4. **Plugin-extensible** — entry-point API; competitors are monolithic
 
@@ -77,7 +77,7 @@ Linux holds ~4% of the global desktop OS market but commands a disproportionate 
 |---|---|
 | Unique full-stack environment orchestration | Early-stage; one-person team |
 | Ed25519 signed manifests (enterprise-ready) | Limited brand awareness |
-| 95% test coverage; production-quality code | Linux-only; no GUI (v1) |
+| 570 tests passing; pre-alpha, not production-ready | Linux-only; no GUI (v1) |
 | Open source; no vendor lock-in | No plugin ecosystem yet |
 
 | Opportunities | Threats |

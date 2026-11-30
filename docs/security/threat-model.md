@@ -1,6 +1,8 @@
 # Threat Model
 
-> **Status:** Active — last reviewed March 2026 (v1.2.0)
+> **Status:** Active — last reviewed March 2026
+>
+> **Version note:** `pyproject.toml` declares version 0.0.6 and no release is published. `v1.x` labels on this page are planned milestones, not shipped versions. Controls marked done exist as code and unit tests; enforcement on a booted Gate-OS system is not yet verified.
 
 ---
 
@@ -30,7 +32,7 @@
 
 ## Attack Surfaces & Current Controls
 
-| Surface | Current Control (v1.2.0) | Planned Control |
+| Surface | Current Control | Planned Control |
 |---|---|---|
 | **API Token** | Random 32-byte alphanumeric; env/file source | Token rotation endpoint (v1.3.0); OIDC (v1.3.0) |
 | **Manifest Integrity** | Ed25519 signing (`gateos sign/verify`) ✅ | Policy engine enforcement (v1.3.0) |

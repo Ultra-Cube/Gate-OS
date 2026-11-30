@@ -2,6 +2,8 @@
 
 Gate-OS applies a **layered security model** across manifests, API access, containers, plugins, and hardware profiles.
 
+> **Status:** pre-alpha. No external security audit has been done. Done below means implemented in code with unit tests; enforcement on a booted Gate-OS system, Secure Boot and release signing are not yet verified. 1.x labels are planned milestones, not shipped versions.
+
 ---
 
 ## Security Layers
@@ -44,7 +46,7 @@ Request (CLI / REST API)
 | Capability allowlist | Done | `capability-policy.json` per env |
 | AppArmor profiles | Partial | Profile stubs; enforcement in v1.3.0 |
 | Plugin sandboxing | Planned | subprocess isolation (v1.3.0) |
-| OIDC API auth | Planned | v1.3.0 |
+| OIDC API auth | In code, not yet verified | Opt-in via `GATEOS_OIDC_ISSUER` in `api/auth.py`; earlier docs listed it as planned |
 | Unsigned manifest rejection | Planned | `--require-sig` flag (v1.3.0) |
 
 ---
