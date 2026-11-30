@@ -6,7 +6,7 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Any
 
-from fastapi import FastAPI, HTTPException, Request, Response, Security
+from fastapi import Depends, FastAPI, HTTPException, Request, Response, Security
 from fastapi.security.api_key import APIKeyHeader
 from pydantic import BaseModel
 
@@ -17,6 +17,7 @@ from gateos_manager.api.auth import (
     verify_oidc_token,
     verify_token,
 )
+from gateos_manager import __version__ as _GATEOS_VERSION
 from gateos_manager.api.rate_limit import consume as rate_consume
 from gateos_manager.api.websocket import _make_message, broadcast_sync
 from gateos_manager.api.websocket import router as ws_router
@@ -30,6 +31,20 @@ from gateos_manager.telemetry.prometheus import registry as _metrics_registry
 
 api_key_scheme = APIKeyHeader(name="x-token", auto_error=False)
 
+
+def require_auth(request: Request, x_token: str | None = Security(api_key_scheme)) -> None:
+    """Reject unauthenticated callers on endpoints that expose state.
+
+    Read endpoints were open unconditionally: any local process could enumerate
+    the environments and scrape the metrics. With no credential configured,
+    enforcing mode denies (see gateos_manager.api.auth.verify_token); the
+    permissive posture, which is opt-in, allows. A local-only bind for /metrics
+    would be the alternative to authenticating it.
+    """
+    bearer = request.headers.get("Authorization", "").removeprefix("Bearer ").strip() or None
+    if not (verify_oidc_token(bearer) or verify_token(x_token)):
+        raise HTTPException(status_code=401, detail="Unauthorized")
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):  # pragma: no cover - minimal setup
     # Startup logic: discover plugins & load environments
@@ -42,7 +57,7 @@ async def lifespan(app: FastAPI):  # pragma: no cover - minimal setup
 
 app = FastAPI(
     title="Gate-OS Control API",
-    version="0.0.3",
+    version=_GATEOS_VERSION,
     description="Control API for Gate-OS (experimental). Token auth with optional rate limits.",
     contact={"name": "Ultra Cube Tech"},
     lifespan=lifespan,
@@ -63,7 +78,7 @@ async def _metrics_middleware(request: Request, call_next):
     return response
 
 
-@app.get("/metrics", tags=["Observability"],
+@app.get("/metrics", tags=["Observability"], dependencies=[Depends(require_auth)],
          summary="Prometheus metrics",
          description="Returns Prometheus text format metrics for scraping.")
 def metrics_endpoint() -> Response:
@@ -109,12 +124,12 @@ def _load_all(schema_path: Path) -> None:
             continue
 
 
-@app.get("/environments", response_model=list[EnvironmentSummary])
+@app.get("/environments", response_model=list[EnvironmentSummary], dependencies=[Depends(require_auth)])
 def list_environments() -> list[EnvironmentSummary]:  # pragma: no cover - thin wrapper
     return [EnvironmentSummary(name=k, category=v["spec"]["profile"]["category"]) for k, v in sorted(_ENV_CACHE.items())]
 
 
-@app.get("/environments/{name}")
+@app.get("/environments/{name}", dependencies=[Depends(require_auth)])
 def get_environment(name: str) -> dict[str, Any]:  # pragma: no cover
     if name not in _ENV_CACHE:
         raise HTTPException(status_code=404, detail="Environment not found")

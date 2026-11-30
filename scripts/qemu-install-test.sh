@@ -581,8 +581,29 @@ extract_from_iso() {
     [[ -s "$dest" ]]
 }
 
+# live-build's Ubuntu mode names the kernel and initrd with the kernel
+# version (casper/vmlinuz-6.8.0-NN-generic, casper/initrd.img-6.8.0-NN-generic),
+# so the real names are read from the ISO's directory listing rather than
+# guessed. The unversioned names stay as fallbacks for other layouts.
+CANDIDATES=()
+if command -v xorriso >/dev/null 2>&1; then
+    listing="$(xorriso -indev "$ISO_PATH" -find /casper -type f 2>/dev/null | tr -d "'" || true)"
+    kernel_path="$(printf '%s\n' "$listing" | grep -E '^/casper/vmlinuz(-[^/]+)?$' | sort | tail -1 || true)"
+    if [[ -n "$kernel_path" ]]; then
+        suffix="${kernel_path#/casper/vmlinuz}"
+        for initrd_path in "/casper/initrd.img${suffix}" "/casper/initrd${suffix}" /casper/initrd.img /casper/initrd; do
+            if printf '%s\n' "$listing" | grep -qxF "$initrd_path"; then
+                CANDIDATES+=("${kernel_path}:${initrd_path}")
+                break
+            fi
+        done
+    fi
+    log "kernel discovered in ISO: ${kernel_path:-none}"
+fi
+CANDIDATES+=("/casper/vmlinuz:/casper/initrd" "/casper/vmlinuz:/casper/initrd.lz" "/live/vmlinuz:/live/initrd.img")
+
 extracted=0
-for pair in "/casper/vmlinuz:/casper/initrd" "/casper/vmlinuz:/casper/initrd.lz" "/live/vmlinuz:/live/initrd.img"; do
+for pair in "${CANDIDATES[@]}"; do
     k="${pair%%:*}"; i="${pair##*:}"
     if extract_from_iso "$k" "$KERNEL_FILE" && extract_from_iso "$i" "$INITRD_FILE"; then
         log "extracted ${k} and ${i} from the ISO"

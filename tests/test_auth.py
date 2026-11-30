@@ -6,7 +6,7 @@ from fastapi.testclient import TestClient
 from gateos_manager.api.server import app
 
 
-def test_auth_disabled_allows_without_token_header():
+def test_auth_disabled_allows_without_token_header(permissive_auth):
     client = TestClient(app)
     # Ensure no token configured
     os.environ.pop("GATEOS_API_TOKEN", None)

@@ -24,6 +24,7 @@ from gateos_manager.logging.structured import error, info, warn
 from gateos_manager.manifest.loader import load_manifest
 from gateos_manager.plugins.registry import discover_entrypoint_plugins, invoke
 from gateos_manager.profile import ProfileApplicator
+from gateos_manager.security import posture
 from gateos_manager.security.signing import SigningError, verify
 from gateos_manager.services import ServiceManager
 from gateos_manager.telemetry.emitter import emit
@@ -66,12 +67,23 @@ def switch_environment(
     try:
         # ── Step 1: Load & validate manifest ─────────────────────────────────
         manifest_path = manifests_dir / f'{name}.yaml'
-        manifest = load_manifest(manifest_path, schema_path)
-        if os.getenv('GATEOS_REQUIRE_MANIFEST_SIGNATURES') == '1':
+        # Both checks follow the security posture: on unless an operator opts out.
+        # Until now they were off unless GATEOS_REQUIRE_* happened to be set, and
+        # nothing in the repository ever set them.
+        manifest = load_manifest(
+            manifest_path,
+            schema_path,
+            require_digest_pins=posture.required('GATEOS_REQUIRE_DIGESTS'),
+        )
+        if posture.required('GATEOS_REQUIRE_MANIFEST_SIGNATURES'):
             try:
                 verify(manifest_path)
             except SigningError as exc:
-                raise SwitchError(f'Manifest signature required: {exc}') from exc
+                raise SwitchError(
+                    f'Manifest signature required for {manifest_path.name}: {exc}. '
+                    'Sign it with gateos sign, or set GATEOS_REQUIRE_MANIFEST_SIGNATURES=0 '
+                    'to accept unsigned manifests (development only).'
+                ) from exc
 
         # ── Step 2: pre_switch hooks ──────────────────────────────────────────
         invoke('pre_switch', environment=name, manifest=manifest)

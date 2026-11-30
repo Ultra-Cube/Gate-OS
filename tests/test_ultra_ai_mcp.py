@@ -94,9 +94,12 @@ def test_invalid_json_does_not_stop_loop(monkeypatch, capsys):
     assert resp[1]["id"] == 4
 
 
-def test_non_mapping_spec_currently_crashes_loop(monkeypatch):
-    """Known defect: a non-object spec raises AttributeError, which main() does not catch."""
-    req = {"id": 5, "method": "tools/call", "params": {"name": "preview_ui_spec", "arguments": {"spec": 5}}}
-    monkeypatch.setattr("sys.stdin", io.StringIO(json.dumps(req) + "\n"))
-    with pytest.raises(AttributeError):
-        server.main()
+def test_non_mapping_spec_is_rejected_without_crashing_the_loop(monkeypatch, capsys):
+    """A non-object spec yields a -32602 error and the server keeps reading."""
+    bad = {"id": 5, "method": "tools/call", "params": {"name": "preview_ui_spec", "arguments": {"spec": 5}}}
+    good = {"id": 6, "method": "tools/list"}
+    monkeypatch.setattr("sys.stdin", io.StringIO(json.dumps(bad) + "\n" + json.dumps(good) + "\n"))
+    server.main()
+    lines = [json.loads(x) for x in capsys.readouterr().out.splitlines() if x.strip()]
+    assert lines[0]["id"] == 5 and lines[0]["error"]["code"] == -32602
+    assert lines[1]["id"] == 6 and "tools" in lines[1]["result"]

@@ -71,6 +71,7 @@ def test_switch_requires_manifest_signature_in_secure_mode(tmp_path, monkeypatch
     manifests = tmp_path / "manifests"
     manifests.mkdir()
     (manifests / "dev.yaml").write_text(source.read_text())
+    monkeypatch.setenv("GATEOS_REQUIRE_DIGESTS", "0")  # digest check runs first; reach the signature check
     monkeypatch.setenv("GATEOS_REQUIRE_MANIFEST_SIGNATURES", "1")
     with pytest.raises(SwitchError, match="Manifest signature required"):
         switch_environment(

@@ -150,25 +150,25 @@ def api_client():
 
 
 @pytestmark_api
-def test_metrics_endpoint_returns_200(api_client):
+def test_metrics_endpoint_returns_200(api_client, permissive_auth):
     resp = api_client.get("/metrics")
     assert resp.status_code == 200
 
 
 @pytestmark_api
-def test_metrics_endpoint_content_type(api_client):
+def test_metrics_endpoint_content_type(api_client, permissive_auth):
     resp = api_client.get("/metrics")
     assert "text/plain" in resp.headers["content-type"]
 
 
 @pytestmark_api
-def test_metrics_endpoint_contains_build_info(api_client):
+def test_metrics_endpoint_contains_build_info(api_client, permissive_auth):
     resp = api_client.get("/metrics")
     assert "gateos_build_info" in resp.text
 
 
 @pytestmark_api
-def test_metrics_middleware_increments_counter(api_client):
+def test_metrics_middleware_increments_counter(api_client, permissive_auth):
     # Hit /health or /environments (unauthenticated) to trigger middleware
     api_client.get("/environments")
     resp = api_client.get("/metrics")
@@ -180,7 +180,7 @@ def test_metrics_middleware_increments_counter(api_client):
 # ──────────────────────────────────────────────────────────────────────────
 
 @pytest.mark.benchmark
-def test_switch_pipeline_completes_under_3_seconds(tmp_path):
+def test_switch_pipeline_completes_under_3_seconds(tmp_path, permissive_posture):
     """CI perf guard: the full switch pipeline must complete in < 3 s.
 
     We call the orchestrator with a real manifest but mocked sub-systems
