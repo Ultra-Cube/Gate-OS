@@ -44,4 +44,7 @@ if [ -f /etc/skel/.config/plasma-workspace/env/90-gateos-menu.sh ]; then
     chmod 0755 /etc/skel/.config/plasma-workspace/env/90-gateos-menu.sh || true
 fi
 
+# Non-gating runtime evidence: relays GATEOS-MENU: lines from the live session's journal to ttyS0.
+[ -f /usr/lib/gateos/gate-menu-probe.sh ] && chmod 0755 /usr/lib/gateos/gate-menu-probe.sh
+systemctl enable gateos-gate-menu-relay.service || log "WARNING: could not enable gateos-gate-menu-relay.service"
 log "installed plasmoid id: ${PLASMOID_ID} (${PLASMOID_DIR})"

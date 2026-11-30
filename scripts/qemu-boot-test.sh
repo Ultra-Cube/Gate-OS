@@ -438,6 +438,7 @@ write_summary() {
                     "${MARKERS[$i]}" "${MARKER_EXIT_CODES[$i]}" "${MARKER_STAGES[$i]}"
             fi
         done
+        { printf '\ngate menu (non-gating):\n'; grep -a 'GATEOS-MENU:' "$SERIAL_LOG" 2>/dev/null | tr -d '\r' | sed 's/^/  /'; } || true
     } >"$SUMMARY"
     cat "$SUMMARY"
 }

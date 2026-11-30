@@ -44,7 +44,9 @@ jobs:
         run: yamllint .
 
       - name: Run tests with coverage
-        run: pytest -q --cov=gateos_manager --cov-report=xml --cov-report=term --cov-fail-under=70
+        # Gate measured at 92% on 2026-11-30 (624 tests, all three packages);
+        # 90 leaves room for Linux-only vs Windows-only branches.
+        run: pytest -q --cov=gateos_manager --cov=gateos_mcp --cov=ultra_ai_mcp --cov-report=xml --cov-report=term --cov-fail-under=90
 
       - name: Audit Python dependencies
         run: pip-audit --strict
@@ -107,7 +109,7 @@ jobs:
           python -m pip install --upgrade pip
           pip install .[dev]
       - name: Run API subset tests
-        run: pytest -q tests/test_api_server.py --cov=gateos_manager --cov-append --cov-report=xml --cov-report=term --cov-fail-under=70
+        run: pytest -q tests/test_api_server.py --cov=gateos_manager --cov-append --cov-report=xml --cov-report=term
       - name: Refresh coverage badge (post-API subset)
         if: success()
         run: |
