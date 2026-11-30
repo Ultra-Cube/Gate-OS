@@ -57,7 +57,7 @@ jobs:
             syslinux-utils wget qemu-system-x86 ovmf
 
       - name: Cache Ubuntu base ISO
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: /tmp/ubuntu-base-24.04.iso
           key: ubuntu-24.04-base-iso-v1
