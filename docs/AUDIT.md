@@ -135,3 +135,15 @@ Other open items: `LICENSE` text versus `GPL-3.0-or-later`; Arabic strings not r
 ## Conclusion
 
 Suitable for continued engineering. Not suitable for any release claim. The next evidence the project needs is Gate Menu rendering in a live session, then the Calamares GUI path.
+
+## Findings from the first full CI run (PR #14, 2026-11-30)
+
+The `ci.yml` steps after Ruff had never run on `main`. Running them found:
+
+| Finding | Severity | Resolution | Evidence |
+|---|---|---|---|
+| python-jose 3.5.0 (PYSEC-2026-4298) and ecdsa (PYSEC-2026-1325) | High | Replaced by PyJWT; OIDC tested end to end | `gateos_manager/api/auth.py`, `tests/test_oidc_end_to_end.py` |
+| `gh-action-pypi-publish@release/v1` resolved to a version with GHSA-5xjx-3w67-w9x9 | Critical | Pinned to the v1.14.3 commit | `.github/workflows/publish.yml` |
+| Grype v0.79.0 rejected its own database, so the scan never ran | Medium | Syft v1.57.2, Grype v0.122.1 | `.github/workflows/ci.yml` |
+| `.gitignore` rule `env/` dropped a Plasma session file from every CI ISO | Medium | Negation rule | `.gitignore` |
+| CI step committed coverage badges into branches | Low | Removed | `.github/workflows/ci.yml` |
