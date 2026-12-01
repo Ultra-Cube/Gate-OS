@@ -126,4 +126,4 @@ Collect before opening an issue: boot mode (BIOS or UEFI), VM or hardware model,
 | UEFI firmware refuses to start the image | Secure Boot is on. See the table above. |
 | `Unable to find a medium containing a live file system` | USB written in the wrong mode, or a damaged write. Re-flash in DD mode and verify the hash. |
 
-Back to [README](../README.md).
+Back to the [README](https://github.com/Ultra-Cube/Gate-OS/blob/main/README.md).

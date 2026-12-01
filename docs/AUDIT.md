@@ -86,7 +86,7 @@ Missing dependency declarations: `cryptography` is imported directly but only ar
 
 Closed 2026-11-30. `pyproject.toml` (0.0.6) is the only version source. `gateos_manager.__version__` is read from package metadata. A committed `gateos_manager.egg-info` that reported 0.0.0 was removed and is now gitignored. The ISO file name takes its version from `pyproject.toml` (`gate-os-0.0.6+ci.19-amd64.iso`).
 
-Still open for the owner: git tags reach `v1.3.0`, so `0.0.x` moves backwards under SemVer. Candidate: `v2.0.0-alpha.1`, once Checkpoint 1 passes. Documents do not state a version; see [CHANGELOG.md](../CHANGELOG.md).
+Still open for the owner: git tags reach `v1.3.0`, so `0.0.x` moves backwards under SemVer. Candidate: `v2.0.0-alpha.1`, once Checkpoint 1 passes. Documents do not state a version; see [CHANGELOG.md](https://github.com/Ultra-Cube/Gate-OS/blob/main/CHANGELOG.md).
 
 ## Closed items (2026-11-30)
 

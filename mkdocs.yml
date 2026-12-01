@@ -114,7 +114,6 @@ nav:
     - Checkpoint I3: checkpoints/CHECKPOINT-I3.md
     - Changelog: https://github.com/Ultra-Cube/Gate-OS/blob/main/CHANGELOG.md
   - Development:
-    - Design Concepts: design/README.md
     - Contributing: contributing.md
     - Plugin Guide: plugins/plugin-guide.md
     - Release Checklist: release-checklist.md
@@ -148,3 +147,11 @@ nav:
     - Gate Menu plan: review/GATE-MENU-PLAN.md
   - Release Notes:
     - v1.0.0-beta (historical): release/v1.0.0-beta.md
+
+# Kept in the repository but not built into the site: README.md conflicts with
+# index.md, design/README.md with the design/index.html gallery, and archive/ is
+# frozen history whose relative links pointed at files that no longer exist.
+exclude_docs: |
+  README.md
+  design/README.md
+  archive/
