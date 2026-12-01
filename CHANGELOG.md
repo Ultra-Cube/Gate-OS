@@ -36,6 +36,8 @@ Evidence for the items below is in [docs/AUDIT.md](docs/AUDIT.md) [docs/checkpoi
 - The build hook enables `gateos-auto-install.service`; the unit is a no-op without `gateos.autoinstall=1`.
 
 ### Fixed
+- Gate Menu tiles failed to load: a custom `locale` property shadowed the FINAL `Control.locale`. Renamed to `localeName`, and a static guard test was added.
+- Image SBOM found no package manifest: Ubuntu-mode live-build names it `filesystem.manifest`.
 - The built wheel contained no Python code. It now does, and CI installs it and runs the entry point.
 - A committed `gateos_manager.egg-info` reported version 0.0.0; it was removed and is now gitignored.
 - The live-build tree failed to build in the earlier review (non-executable `auto/config`, wrong boot-menu directory, `timeout 0`); it now builds in CI.
@@ -49,6 +51,8 @@ Evidence for the items below is in [docs/AUDIT.md](docs/AUDIT.md) [docs/checkpoi
 - Still open: manifests are unsigned; images are not pinned; WebSocket auth uses the same `verify_token` and still accepts a query-string token; Secure Boot is unsupported.
 
 ### Verified
+- Gate Menu QML loads without errors in the live session, run 46698422950 (qml-errors 0, BIOS and UEFI).
+- Image SBOM, SPDX 2.3, 1,174 packages, uploaded with the ISO.
 - Gate Menu in the live session, run 46591948194: plugin installed, plasmashell running, widget in the panel, 7 menus present, on BIOS and UEFI. QML rendering without errors is not yet verified.
 - Local test suite on 2026-11-30: 624 passed, 1 skipped (Python 3.14). Coverage 92% on `gateos_manager`, `gateos_mcp` and `ultra_ai_mcp` at 624 tests. The CI gate (90) has not run in CI.
 - CI run 46511309433 (commit `9210068`, first ISO with the Gate Menu plasmoid): all proofs passed. Live boot BIOS (83 s) and UEFI (88 s) reached `GATEOS-CI-OK`. Install proof BIOS (471 s) and UEFI (503 s), under TCG: six `GATEOS-INSTALL` markers, then the installed disk booted alone and reached `GATEOS-BOOT: systemd`, `GATEOS-BOOT: gateos-api` and `GATEOS-INSTALLED-OK`. Evidence: [job annotations](https://api.github.com/repos/Ultra-Cube/Gate-OS/actions/runs/46511309433/jobs).

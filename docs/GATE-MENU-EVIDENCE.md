@@ -89,3 +89,29 @@ fails to load, Plasma shows an error placeholder that keeps the same plugin
 id, so `in-panel yes` cannot tell a working menu from a broken one. The next
 step is to read plasmashell's QML errors from the journal in the probe, and to
 take a screendump with the menu open.
+
+## QML errors — runs 46691730716 and 46698422950
+
+The probe gained a fifth line, `GATEOS-MENU: qml-errors <count> [first
+message]`. It counts plasmashell log lines that name this plasmoid's own QML
+files, so unrelated Plasma messages do not count.
+
+| Run | Commit | BIOS | UEFI |
+|---|---|---|---|
+| 46691730716 | f753408 | `qml-errors 1 contents/ui/gatemenu/MenuTile.qml:21:5: Cannot override FINAL property` | same |
+| 46698422950 | de7dcc9 | `qml-errors 0` | `qml-errors 0` |
+
+The first run found a real defect. A custom `property string locale` on a
+`Button` clashed with Qt Quick Controls' own `Control.locale`, which is FINAL,
+so the tile component never loaded. The widget sat in the panel with no
+working tiles. Renaming the property to `localeName` in all five components
+fixed it. `tests/test_gate_menu_qml_static.py` now rejects any redeclared
+Control, AbstractButton or Item property.
+
+Because the probe caught that error, it is shown to read the right log
+source. `qml-errors 0` is therefore meaningful evidence that the plasmoid's
+QML loads without errors in the live Plasma 5.27 session.
+
+Still not verified: what the menu looks like and how it behaves (opening it,
+browsing environments, RTL). That needs a screendump with the menu open, or a
+person at a VM.

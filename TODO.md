@@ -6,10 +6,11 @@ Branch: `feat/iso-first-boot`
 
 ## Current sprint (2026-11-30)
 
-- [ ] Verify Gate Menu rendering: collect the `GATEOS-MENU:` probe lines, then a screenshot ([evidence](docs/GATE-MENU-EVIDENCE.md), [plan](docs/review/GATE-MENU-PLAN.md), [ADR-0003](docs/decisions/ADR-0003-gate-menu-shell.md)).
+- [x] Gate Menu probe lines collected: in panel, 7 menus, qml-errors 0 (run 46698422950).
+- [ ] Verify the Gate Menu visually: a screendump with the menu open ([evidence](docs/GATE-MENU-EVIDENCE.md), [plan](docs/review/GATE-MENU-PLAN.md), [ADR-0003](docs/decisions/ADR-0003-gate-menu-shell.md)).
 - [ ] Sign the shipped manifests and pin the example images, then remove `GATEOS_REQUIRE_MANIFEST_SIGNATURES=0` and `GATEOS_REQUIRE_DIGESTS=0` from `gateos-api.service`.
 - [ ] Run the Calamares GUI path once in a VM, by hand or with an automated QMP screenshot.
-- [ ] Produce an image SBOM from `*.iso.packages`.
+- [x] Image SBOM produced from `*.iso.packages` (SPDX 2.3, 1,174 packages; licences NOASSERTION).
 - [ ] Signing key and `v2.0.0-alpha.1` pre-release (human decision).
 - [ ] Hardware matrix.
 - [ ] Secure Boot (shim plus a signed GRUB).

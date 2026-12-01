@@ -87,3 +87,13 @@ running`, `in-panel yes` and `menus 7` on both firmwares. See
 [GATE-MENU-EVIDENCE.md](../GATE-MENU-EVIDENCE.md#result--run-46591948194-commit-f033c81-2026-11-30)
 for what this does and does not prove. In short, it shows the widget is in the
 panel. It does not show that the QML renders without errors.
+
+## Addendum — runs 46691730716 and 46698422950
+
+- A new QML error check found a real load failure, `MenuTile.qml: Cannot
+  override FINAL property`. It was fixed in commit de7dcc9, and run
+  46698422950 reports `qml-errors 0` on BIOS and UEFI.
+- The image SBOM is now produced: 1,174 packages in SPDX 2.3, uploaded with
+  the ISO as `*.iso.spdx.json`. Licences are recorded as NOASSERTION, because
+  the package manifest does not carry them.
+- Details: [GATE-MENU-EVIDENCE.md](../GATE-MENU-EVIDENCE.md).

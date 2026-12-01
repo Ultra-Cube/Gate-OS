@@ -8,7 +8,7 @@ Rules for this file:
 - Targets are not achievements. Anything labeled "target" has no measurement behind it yet.
 - Status lives in two places only: this file (what is planned) and [AUDIT.md](AUDIT.md) (what is true).
 
-> **2026-11-30, run 46591948194:** all six CI jobs green. Gate Menu probe on BIOS and UEFI reports installed, plasmashell running, in panel, 7 menus. Rendering without QML errors is still unverified. See [GATE-MENU-EVIDENCE.md](GATE-MENU-EVIDENCE.md).
+> **2026-11-30, runs 46591948194 / 46698422950:** all CI jobs green. The Gate Menu probe on BIOS and UEFI reports: installed, plasmashell running, in panel, 7 menus, **qml-errors 0**. Image SBOM produced (1,174 packages, SPDX 2.3). Not yet verified: how the menu looks and behaves when opened. See [GATE-MENU-EVIDENCE.md](GATE-MENU-EVIDENCE.md).
 
 ## Identifier scheme
 
