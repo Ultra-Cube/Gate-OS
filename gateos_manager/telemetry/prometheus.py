@@ -219,7 +219,8 @@ _server_lock = threading.Lock()
 
 
 class _MetricsHandler(BaseHTTPRequestHandler):
-    log_message = lambda self, *a, **kw: None  # silence access log
+    def log_message(self, *args, **kwargs) -> None:  # silence the access log
+        return None
 
     def do_GET(self) -> None:
         if self.path not in ("/metrics", "/metrics/"):

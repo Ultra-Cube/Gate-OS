@@ -15,6 +15,9 @@ Run the Gate-OS manager from a source checkout. Gate-OS is pre-alpha: there is n
 
 ## Install
 
+<!-- MkDocs Material content tabs indent their code blocks. -->
+<!-- markdownlint-disable MD046 -->
+
 === "pip (development)"
 
     ```bash

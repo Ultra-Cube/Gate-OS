@@ -15,7 +15,7 @@ Requirement 15 of the Gate Menu brief says one `menu.json` must drive both the r
 
 Serve the repository root, not this folder, because the page reads `../../menus` and `../../assets`:
 
-```
+```text
 python -m http.server 8000
 ```
 

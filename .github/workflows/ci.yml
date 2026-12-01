@@ -48,8 +48,13 @@ jobs:
         # 90 leaves room for Linux-only vs Windows-only branches.
         run: pytest -q --cov=gateos_manager --cov=gateos_mcp --cov=ultra_ai_mcp --cov-report=xml --cov-report=term --cov-fail-under=90
 
+      # Audit the third-party dependency set. Gate-OS itself is not on PyPI, so
+      # `pip-audit --strict` against the environment fails on it every time
+      # ("Dependency not found on PyPI"), which hid the real result.
       - name: Audit Python dependencies
-        run: pip-audit --strict
+        run: |
+          pip freeze --exclude gateos-manager --exclude-editable > /tmp/gateos-deps.txt
+          pip-audit --strict -r /tmp/gateos-deps.txt
 
       - name: Upload coverage artifact
         uses: actions/upload-artifact@v7

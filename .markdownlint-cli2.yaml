@@ -1,0 +1,7 @@
+# Paths markdownlint-cli2 skips. Generated output and frozen archives are not
+# maintained documents.
+ignores:
+  - "node_modules/**"
+  - "site/**"
+  - "docs/archive/**"
+  - "project-template/**"

@@ -2,7 +2,6 @@
 
 The control API offers local programmatic access for listing environments and triggering switches.
 
-
 ## Endpoints (OpenAPI)
 
 | Method | Path | Description |
@@ -11,12 +10,10 @@ The control API offers local programmatic access for listing environments and tr
 | GET | /environments/{name} | Get manifest details |
 | POST | /switch/{name} | Request environment switch (token required) |
 
-
 ### Response Models
 
 - `GET /environments`: `[ { name, category } ]`
 - `POST /switch/{name}`: `{ status, environment, correlation_id }`
-
 
 ## Security & Auth (OpenAPI)
 
@@ -24,12 +21,10 @@ The control API offers local programmatic access for listing environments and tr
 - Rate limit headers: `X-RateLimit-Limit`, `X-RateLimit-Remaining`, `X-RateLimit-Reset`.
 - Client Identification: Optional `x-client-id` header used as rate limiting key; defaults to `anon`.
 
-
 ## Telemetry & Logging
 
 - Telemetry events: set `GATEOS_TELEMETRY_ENABLED=1` (and optionally `GATEOS_TELEMETRY_FILE=...`).
 - Structured logs: JSON lines with correlation IDs, log level via `GATEOS_LOG_LEVEL`.
-
 
 ## Token Generation
 
@@ -39,7 +34,6 @@ Generate a token:
 gateos gen-token --length 40 > api.token
 export GATEOS_API_TOKEN_FILE=api.token
 ```
-
 
 ## Sample OpenAPI Usage
 

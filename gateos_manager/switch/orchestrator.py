@@ -14,7 +14,6 @@ On any failure: rollback (stop started containers, restore services, restore pro
 
 from __future__ import annotations
 
-import os
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any

@@ -11,9 +11,8 @@ Environment Variables:
 from __future__ import annotations
 
 import os
-from typing import Any
-
 import re
+from typing import Any
 
 from gateos_manager.logging.structured import info, warn
 from gateos_manager.security import posture

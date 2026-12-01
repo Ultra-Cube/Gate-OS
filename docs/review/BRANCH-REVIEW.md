@@ -207,6 +207,7 @@ Searched with `git log --all --regexp-ignore-case --grep=...`. All hits below ar
 | `c406e95` | 2026-03-05T22:32:21+03:00 | docs(plan): add Ubuntu 24.04 LTS ISO roadmap, installable OS phases, team adoption plan | ISO, live-build | `main`, `chore/ai-workspace` and later |
 
 **Keyword notes:**
+
 - **Calamares** appears in exactly one commit message: `41a2a55`.
 - **Plasma** appears in two: `18275e1` and `41a2a55`.
 - **menu.json**: zero commit-message matches and zero file matches. `git log --all -- '*menu.json'` returns nothing, and `git ls-tree -r origin/main` contains no `menu.json`. The closest existing artefacts are `docs/ui-ux/gate-menu.md` and the isolinux files `iso/config/bootloaders/isolinux/menu.cfg` / `stdmenu.cfg` / `vesamenu.c32`. If the ISO goal depends on a `menu.json`, **it does not exist anywhere in this repository yet** — on any branch.

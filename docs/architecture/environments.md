@@ -53,28 +53,36 @@ hooks:
 ## Environment Types
 
 ### Gaming
+
 Optimises for low-latency, maximum GPU utilisation, and streaming.
+
 - CPU: `performance` governor
 - GPU: `high` power mode
 - Services: `steam`, `pipewire`, `gamemode`
 - Example: `environments/gaming.yaml`
 
 ### Development
+
 Optimises for memory bandwidth and battery life during coding sessions.
+
 - CPU: `ondemand` governor
 - Services: `docker`, `redis`, `postgresql`
 - Containers: Dev databases, language servers
 - Example: `environments/dev.yaml`
 
 ### Design
+
 Optimises for GPU compute (GPU acceleration for Blender, DaVinci Resolve).
+
 - CPU: `performance` governor
 - GPU: `high` power mode
 - Services: `pipewire` (audio), `wacom` (drawing tablet driver)
 - Example: `environments/design.yaml`
 
 ### Media
+
 Optimises for audio fidelity and display color accuracy.
+
 - CPU: `powersave` governor
 - Services: `pipewire-pulse`, `mpd`, `jellyfin`
 - Example: `environments/media.yaml`
@@ -96,11 +104,13 @@ gateos validate environments/bad.yaml
 The schema is at `gateos_manager/manifest/schemas/environment-manifest-v1.0.yaml`.
 
 ### Required Fields
+
 - `name` (string, unique)
 - `description` (string)
 - `category` (enum: `gaming | development | design | media | custom`)
 
 ### Optional Sections
+
 - `services` (with `required` and `optional` sub-lists)
 - `containers` (list of container specs)
 - `hardware_profile` (CPU, GPU, NIC settings)
@@ -134,6 +144,7 @@ See [Signing Guide](../security/signing.md) for details.
 ---
 
 ## See Also
+
 - [Switch Engine](switch-engine.md) — how the switch pipeline works
 - [Security Overview](../security/overview.md) — signing and isolation
 - [Configuration](../getting-started/configuration.md) — manifest directory env vars

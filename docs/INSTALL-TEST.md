@@ -4,7 +4,7 @@
 virtual disk under QEMU, then boots that disk alone and checks that the
 installed system comes up. It needs no display and no human.
 
-```
+```text
 scripts/qemu-install-test.sh [--bios|--uefi] [--keep-disk] <iso>
 scripts/ci/run-install-test.sh <iso> [bios|uefi|both]
 ```

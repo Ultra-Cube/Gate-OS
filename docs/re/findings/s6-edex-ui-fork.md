@@ -18,12 +18,14 @@ toplist, docReader, updateChecker, fuzzyFinder, hardwareInspector, audiofx, cloc
 ## Security posture (the important part for Gate-OS Security env)
 
 **Good:**
+
 - WebSocket `verifyClient` enforces: Origin must be `null`/`file://` (CVE-2023-30856
   cross-site WebSocket hijacking fix), remoteAddress must be loopback, and **only one
   client at a time** — a malicious website cannot drive the terminal.
 - Themes/keyboard layouts/fonts live in `userData`, loaded as data.
 
 **Weak (do not copy):**
+
 - `nodeIntegration: true`, `contextIsolation: false`, `nodeIntegrationInSubFrames: false`,
   `webSecurity: true` — renderer has full Node access; one XSS = shell. For Gate-OS
   we keep `contextIsolation: true`, `nodeIntegration: false`, `sandbox: true`,

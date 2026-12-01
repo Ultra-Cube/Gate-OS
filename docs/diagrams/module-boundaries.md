@@ -84,7 +84,7 @@ graph LR
 
 ## Package Structure
 
-```
+```text
 gateos_manager/
 ├── __init__.py          (package root)
 ├── cli.py               (Click CLI: validate/api/switch/sign/verify/gen-keypair)

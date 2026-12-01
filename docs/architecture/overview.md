@@ -164,6 +164,7 @@ sequenceDiagram
 See [docs/diagrams/](../diagrams/) for Mermaid diagram files.
 
 Key dependencies:
+
 - `switch/orchestrator.py` → `manifest/loader.py`, `containers/manager.py`, `services/__init__.py`, `profile/__init__.py`, `plugins/registry.py`, `telemetry/emitter.py`
 - `api/server.py` → `switch/orchestrator.py`, `telemetry/prometheus.py`, `api/auth.py`, `api/rate_limit.py`
 - `ui/app.py` → `ui/api_client.py`, `ui/env_list.py`, `ui/switch_button.py`, `ui/status_bar.py`, `ui/tray.py`

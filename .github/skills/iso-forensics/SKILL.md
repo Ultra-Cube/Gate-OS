@@ -8,6 +8,7 @@ description: Unpack ISO/squashfs, inspect boot chain, initramfs, package manifes
 Class A reference ISOs or our own builds (Class B). Read-only extraction in the isolated env.
 
 ## Procedure
+
 1. `xorriso -osirrox on -indev <iso> -extract / <dir>` or `isoinfo -i <iso> -R -l` for listing.
 2. Boot chain: ESP contents, GRUB/isolinux configs, kernel+initramfs versions.
 3. `unsquashfs -ll` / extract `filesystem.squashfs`; diff package manifests (`*.list`, dpkg status).
@@ -16,5 +17,6 @@ Class A reference ISOs or our own builds (Class B). Read-only extraction in the 
 6. Output `docs/re/findings/iso-<name>.md`: layout, package set summary, size budget table, and a diff vs the Gate-OS build if applicable.
 
 ## Pitfalls
+
 - Never commit extracted trees or binaries — record SHA256 + path pointers in `docs/re/evidence/`.
 - Sizes vary by compression; compare uncompressed package footprints too.

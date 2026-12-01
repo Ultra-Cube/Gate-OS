@@ -14,7 +14,7 @@ Gate-OS is an intelligent Linux environment manager that lets you switch between
 
 Think of it as a **context-switch for your entire operating system**.
 
-```
+```text
 # Design intent, via the control API (the CLI has no `switch` command):
 curl -X POST http://127.0.0.1:8088/switch/gaming -H "Authorization: Bearer $GATEOS_API_TOKEN"
 ```
@@ -37,7 +37,10 @@ curl -X POST http://127.0.0.1:8088/switch/gaming -H "Authorization: Bearer $GATE
 
 ## Quick Start
 
-> Gate-OS is pre-alpha. No ISO or `.deb` is published. The CI test ISO (1.82 GiB, budget 3.0 GiB) booted unattended under QEMU in both BIOS and UEFI (CI run 46322386480). Installation to disk, the Calamares GUI, real hardware, Secure Boot, signing and SBOM are not yet verified. See [INSTALL.md](INSTALL.md) and [BUILDING.md](BUILDING.md).
+> **[Gate-OS v2.0.0-alpha.1](https://github.com/Ultra-Cube/Gate-OS/releases/tag/v2.0.0-alpha.1) is a developer pre-release.** CI published it only after the ISO booted and installed to disk on BIOS and UEFI under QEMU. It is not GPG-signed and does not support Secure Boot. The Calamares GUI installer and real hardware are untested. See [INSTALL.md](INSTALL.md) and [BUILDING.md](BUILDING.md).
+
+<!-- MkDocs Material content tabs indent their code blocks. -->
+<!-- markdownlint-disable MD046 -->
 
 === "Option A — Build the ISO"
 
@@ -52,7 +55,7 @@ curl -X POST http://127.0.0.1:8088/switch/gaming -H "Authorization: Bearer $GATE
     git clone https://github.com/Ultra-Cube/Gate-OS.git
     cd Gate-OS
     make setup    # creates .venv, installs all deps
-    make test     # last measured: 570 passed, 1 skipped (2026-11-29)
+    make test     # last measured: 662 passed, 1 skipped (2026-11-30)
     make api      # starts the control API on :8088
     ```
 
@@ -60,7 +63,7 @@ curl -X POST http://127.0.0.1:8088/switch/gaming -H "Authorization: Bearer $GATE
 
 ## Architecture
 
-```
+```text
 ┌─────────────────────────────────────────────────────────┐
 │                     Gate-OS Manager                     │
 ├──────────────┬──────────────────┬───────────────────────┤
@@ -85,6 +88,7 @@ curl -X POST http://127.0.0.1:8088/switch/gaming -H "Authorization: Bearer $GATE
 Gate-OS is pre-alpha with no release. Verified: the CI ISO build and unattended BIOS and UEFI boot proofs. Test suite: 570 passed, 1 skipped (2026-11-29). Coverage: 92% on `gateos_manager`, `gateos_mcp` and `ultra_ai_mcp`, measured before the latest changes. The CI coverage gate is 70%. See the [roadmap](ROADMAP.md) and [audit](AUDIT.md) for what remains.
 
 ---
+
 ## License
 
 Gate-OS is licensed under the [GNU General Public License v3.0](https://github.com/Ultra-Cube/Gate-OS/blob/main/LICENSE).

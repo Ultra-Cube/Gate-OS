@@ -10,6 +10,7 @@ from fastapi import Depends, FastAPI, HTTPException, Request, Response, Security
 from fastapi.security.api_key import APIKeyHeader
 from pydantic import BaseModel
 
+from gateos_manager import __version__ as _GATEOS_VERSION
 from gateos_manager.api.auth import (
     _load_token,
     _oidc_enabled,
@@ -17,7 +18,6 @@ from gateos_manager.api.auth import (
     verify_oidc_token,
     verify_token,
 )
-from gateos_manager import __version__ as _GATEOS_VERSION
 from gateos_manager.api.rate_limit import consume as rate_consume
 from gateos_manager.api.websocket import _make_message, broadcast_sync
 from gateos_manager.api.websocket import router as ws_router

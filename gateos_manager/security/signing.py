@@ -21,12 +21,12 @@ from pathlib import Path
 # Optional cryptography backend
 # ---------------------------------------------------------------------------
 try:
+    from cryptography.exceptions import InvalidSignature
+    from cryptography.hazmat.primitives import serialization
     from cryptography.hazmat.primitives.asymmetric.ed25519 import (
         Ed25519PrivateKey,
         Ed25519PublicKey,
     )
-    from cryptography.hazmat.primitives import serialization
-    from cryptography.exceptions import InvalidSignature
 
     _CRYPTO_AVAILABLE = True
 except ImportError:  # pragma: no cover
@@ -147,7 +147,7 @@ def _canonical_payload(manifest_path: Path) -> bytes:
     return digest
 
 
-def _load_private_key(path: Path) -> "Ed25519PrivateKey":
+def _load_private_key(path: Path) -> Ed25519PrivateKey:
     if not path.exists():
         raise SigningError(f"Private key not found: {path}")
     try:
@@ -156,7 +156,7 @@ def _load_private_key(path: Path) -> "Ed25519PrivateKey":
         raise SigningError(f"Failed to load private key: {exc}") from exc
 
 
-def _load_public_key(path: Path) -> "Ed25519PublicKey":
+def _load_public_key(path: Path) -> Ed25519PublicKey:
     if not path.exists():
         raise SigningError(f"Public key not found: {path}")
     try:

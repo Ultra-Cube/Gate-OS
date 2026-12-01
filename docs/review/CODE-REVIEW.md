@@ -47,7 +47,7 @@ test coverage. ROADMAP line "current local suite is 403 tests" is correct; its "
 
 Both failures are environment artefacts, not product defects, but both are brittle tests.
 
-```
+```text
 ______________________ test_ws_router_registered_in_app _______________________
     @pytestmark_api
     def test_ws_router_registered_in_app():
@@ -63,7 +63,7 @@ fastapi 0.165.0**, where `app.routes` yields `_IncludedRouter` wrappers instead 
 The test reaches into a private framework data structure. This is a **dependency-pinning failure**,
 reproducible on any platform that resolves current FastAPI — not Windows-specific.
 
-```
+```text
 ________ TestGeneratePostinstallScript.test_creates_executable_script _________
     def test_creates_executable_script(self, tmp_path):
         out = tmp_path / "postinstall.sh"
@@ -810,6 +810,7 @@ and an acceptance test that must fail before the fix and pass after.
 ### P0 — must close before any beta or ISO claim
 
 **1. Make the OIDC algorithm list server policy, not token-controlled**
+
 - *Where:* `gateos_manager/api/auth.py:120` — replace `algorithms=[header.get("alg", "")]` with a
   module constant such as `_ALLOWED_ALGS = ("RS256", "RS512", "ES256")`, read from
   `GATEOS_OIDC_ALGORITHMS` with that default. Reject empty `GATEOS_OIDC_CLIENT_ID` at `:112` instead
@@ -824,6 +825,7 @@ and an acceptance test that must fail before the fix and pass after.
   `api/auth.py` must reach 100% with no `pragma: no cover` added.
 
 **2. Anchor plugin signature verification in a Gate-OS trust store and make it the default**
+
 - *Where:* `gateos_manager/plugins/registry.py:73-94`. Delete the `if os.getenv('GATEOS_REQUIRE_
   PLUGIN_SIGNATURES') != '1': return True` shortcut at `:74-75`. Load the public key from
   `GATEOS_KEY_DIR` / `/etc/gateos/keys/signing.pub` (the anchor `security/signing.py:34` already
@@ -837,6 +839,7 @@ and an acceptance test that must fail before the fix and pass after.
   `cryptography` is unavailable (`monkeypatch` the import).
 
 **3. Remove the Python code-injection sink in plugin isolation**
+
 - *Where:* `gateos_manager/plugins/registry.py:101-105`. Replace the f-string `-c` payload with
   `[sys.executable, "-c", "import importlib,sys; importlib.import_module(sys.argv[1])", module_name]`
   and validate `module_name` with `all(p.isidentifier() for p in module_name.split("."))` before the
@@ -847,6 +850,7 @@ and an acceptance test that must fail before the fix and pass after.
   `False`.
 
 **4. Add cgroup resource limits to the container argv**
+
 - *Where:* `gateos_manager/security/isolation.py:20-35` — append `--memory`, `--memory-swap`,
   `--cpus`, `--pids-limit` from `spec['resources']` with conservative defaults, and emit them
   unconditionally (not only under `GATEOS_SECURITY_ENFORCE`). Extend
@@ -858,6 +862,7 @@ and an acceptance test that must fail before the fix and pass after.
   argv.
 
 **5. Verify OTA integrity unconditionally**
+
 - *Where:* `gateos_manager/updater.py:160-212`. Invert the logic: a missing `sha256_url` or `sig_url`
   is a hard `UpdateError` unless `GATEOS_UPDATE_ALLOW_UNVERIFIED=1` is explicitly set. Change
   `:204` from `if release.sig_url and require_verify:` to always verify. Add an `https://`-only
@@ -871,6 +876,7 @@ and an acceptance test that must fail before the fix and pass after.
   (no env vars set). Rewrite `test_apply_update_real_download_success` accordingly.
 
 **6. Close the WebSocket and read-endpoint fail-open**
+
 - *Where:* `gateos_manager/api/auth.py:40-49` — stop returning `True` when nothing is configured.
   Require either a token or OIDC; refuse to start otherwise unless `GATEOS_API_DEV_INSECURE=1` is set
   and a loud warning is logged. Replace `presented == required` at `:49` with
@@ -889,6 +895,7 @@ and an acceptance test that must fail before the fix and pass after.
 ### P1 — close before the beta gate
 
 **7. Enforce manifest signatures by default and delete the bypass**
+
 - *Where:* `gateos_manager/switch/orchestrator.py:70` — invert to
   `GATEOS_ALLOW_UNSIGNED_MANIFESTS != '1'`. Either delete `perform_switch` (`:156-183`) or route it
   through `load_manifest` + `verify`. Install `signing.pub` from
@@ -901,6 +908,7 @@ and an acceptance test that must fail before the fix and pass after.
   stopped and `restore_defaults` is called.
 
 **8. Make digest pinning satisfiable, then enforce it**
+
 - *Where:* pin all 8 images in `examples/environments/{design,dev,gaming,security}.yaml` to
   `@sha256:<hex64>` (and replace the placeholder `ghcr.io/example/burp-suite`), then invert
   `gateos_manager/manifest/loader.py:152` to enforce unless
@@ -911,6 +919,7 @@ and an acceptance test that must fail before the fix and pass after.
   negative test asserting a `:latest` image raises with default env.
 
 **9. Fix the rate limiter key and extend coverage to auth endpoints**
+
 - *Where:* `gateos_manager/api/server.py:159-162` — derive the bucket key from the authenticated
   subject (token hash or OIDC `sub`) plus `request.client.host`, never from `x-client-id`. Call
   `rate_consume` in `rotate_token_endpoint` (`:135`) and `shutdown` (`:180`). Add bucket eviction and
@@ -921,6 +930,7 @@ and an acceptance test that must fail before the fix and pass after.
   distinct keys.
 
 **10. Pin dependencies and declare the real ones**
+
 - *Where:* `pyproject.toml` — add `cryptography>=42,<51` to core `dependencies`; add upper bounds to
   all 16 entries (`fastapi>=0.111,<1`, `starlette` pinned transitively via a
   `constraints.txt`, `ruff>=0.5,<0.13`); drop the unused `coverage-badge`; add a `[ui]` extra or a
@@ -936,6 +946,7 @@ and an acceptance test that must fail before the fix and pass after.
 ### P2 — quality and claim hygiene
 
 **11. Load AppArmor/seccomp profiles on the host and pass a seccomp *path***
+
 - *Where:* `gateos_manager/security/isolation.py:31` — resolve `seccompProfile` to an absolute path
   under `/usr/share/gateos/profiles/seccomp/` (podman expects a file). Call
   `scripts/load-apparmor-profiles.sh` from the `.deb` post-install
@@ -947,6 +958,7 @@ and an acceptance test that must fail before the fix and pass after.
   `apparmor_parser -Q profiles/apparmor/*` for a real syntax check.
 
 **12. Fix the UI→API authentication mismatch**
+
 - *Where:* `gateos_manager/ui/api_client.py:52-56` should send `x-token`, or
   `gateos_manager/api/server.py:156-157` should fall back to `verify_token(bearer)`. Pick one and
   cover it.
@@ -955,6 +967,7 @@ and an acceptance test that must fail before the fix and pass after.
   `APIError('HTTP 401 ...')`.
 
 **13. Bring the MCP servers under test and coverage**
+
 - *Where:* add `--cov=gateos_mcp --cov=ultra_ai_mcp` to the `Makefile` `test-cov` target and to
   `.github/workflows/ci.yml:47`. Write `tests/test_mcp_servers.py`.
 - *Acceptance test:* drive `gateos_mcp.server.main` over stdin with `initialize`, `tools/list` and
@@ -964,6 +977,7 @@ and an acceptance test that must fail before the fix and pass after.
   coverage for both packages ≥ 85%.
 
 **14. Replace the dry-run latency benchmark with a measurement that means something**
+
 - *Where:* `tests/test_perf_switch_latency.py` — either mark it clearly as a dry-run overhead floor
   and stop citing it, or add a Linux CI job that runs a real podman switch and records P95. Remove the
   "P95 switch latency < 3 s" claim from `docs/business/vision-mission.md:36` until measured.
@@ -971,6 +985,7 @@ and an acceptance test that must fail before the fix and pass after.
   publishes the number as an artefact.
 
 **15. Reconcile the documentation numbers and the coverage gate**
+
 - *Where:* `docs/AUDIT.md` (394/94%), `docs/checkpoints/CHECKPOINT-0.md:10`, `CHECKPOINT-1.md:22`,
   `CHECKPOINT-2.md:12,19`, `CHECKPOINT-3.md:16`, `CHECKPOINT-4.md:19`, `CHECKPOINT-6.md:24`,
   `docs/ai-workspace/CHECKPOINT-A.md:17`, `docs/architecture/overview.md:12` (228 tests / 87%),
@@ -983,6 +998,7 @@ and an acceptance test that must fail before the fix and pass after.
   coverage percentage differing from the measured value by more than one point.
 
 **16. Delete or wire up the dead and test-only code**
+
 - *Where:* remove `OTLPExporter.export_batch` (`gateos_manager/telemetry/otlp.py:234`). Call
   `emit_sbom_generated` (`gateos_manager/security/isolation.py:68`) from the Syft step in
   `.github/workflows/ci.yml`, or delete it. Decide whether `gateos_manager/packaging/` is production

@@ -72,7 +72,7 @@ Then open [http://localhost:16686](http://localhost:16686) to browse traces.
 The switch orchestrator emits OTLP spans automatically when
 `GATEOS_OTLP_ENDPOINT` is set:
 
-```
+```text
 switch.pipeline        → root span (full switch duration)
   ├─ services.stop     → stop active environment services
   ├─ profile.apply     → CPU governor + GPU mode

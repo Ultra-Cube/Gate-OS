@@ -8,6 +8,7 @@ description: Use craft-anything-cli rebuild for web targets (the Gate-OS "Live" 
 For recreating web targets like the Gate-OS "Live" simulator page.
 
 ## Procedure
+
 1. Register target: Class A → may read source; Class C → `--clean-room` only.
 2. Run `craft-anything-cli rebuild <url-or-"-"> "<request>"` in the isolated env with `--project-folder <scratch>`.
    - Write the request as a spec: layout regions, interactions, states — not "copy site X".
@@ -16,5 +17,6 @@ For recreating web targets like the Gate-OS "Live" simulator page.
 5. Verify with visual-regression baselines (`visual-regression-and-tokens`).
 
 ## Safety
+
 - Dependency installs run code: `--ignore-scripts` for npm where possible; never "always allow" package managers outside the sandbox.
 - `--rounds` capped (default 5); escalate with diagnosis instead of looping.

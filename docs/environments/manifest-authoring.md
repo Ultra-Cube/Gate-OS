@@ -1,9 +1,11 @@
 # Environment Manifest Authoring Guide
 
 ## Purpose
+
 Define reproducible environment roles (dev, design, media, etc.) via declarative YAML/JSON.
 
 ## Minimal Example
+
 ```yaml
 environment:
   name: dev
@@ -15,6 +17,7 @@ containers:
 ```
 
 ## Top-Level Sections (Current)
+
 | Section | Required | Description |
 |---------|----------|-------------|
 | environment | Yes | Metadata: name, description, category, version |
@@ -23,6 +26,7 @@ containers:
 | workflows | No | Declarative future-trigger actions |
 
 ## Container Fields (Subset)
+
 | Field | Required | Notes |
 |-------|----------|-------|
 | name | Yes | Unique within manifest |
@@ -32,6 +36,7 @@ containers:
 | env | No | Per-container environment variables |
 
 ## Profiles (Draft Schema)
+
 ```yaml
 profiles:
   resource:
@@ -44,12 +49,15 @@ profiles:
 ```
 
 ## Validation
+
 Use CLI validator:
+
 ```bash
 gateos validate path/to/manifest.yaml --schema docs/architecture/schemas/environment-manifest.schema.yaml
 ```
 
 ## Best Practices
+
 - Prefer explicit versions or digests for images
 - Keep description succinct (<120 chars)
 - Minimize capability allowlist entries
@@ -57,6 +65,7 @@ gateos validate path/to/manifest.yaml --schema docs/architecture/schemas/environ
 - Use `workflows` for automation rather than embedding logic in plugins
 
 ## Roadmap Additions
+
 | Feature | Status |
 |---------|--------|
 | Signing (cosign) | Planned |

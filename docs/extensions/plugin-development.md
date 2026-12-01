@@ -1,12 +1,15 @@
 # Plugin Development Guide
 
 ## Overview
+
 Plugins extend switch lifecycle via hooks: `pre_switch`, `post_switch`, `shutdown`.
 
 ## Registration
+
 Entry point style (future) or manual dynamic import. For now place plugin Python file in a discoverable path and register via a registry call.
 
 ## Hook Contracts (Current)
+
 | Hook | Args | Expected Behavior | Error Handling |
 |------|------|------------------|----------------|
 | pre_switch | context(dict) | Validate / mutate safe fields; raise to abort | Raise exception aborts switch |
@@ -14,6 +17,7 @@ Entry point style (future) or manual dynamic import. For now place plugin Python
 | shutdown | context(dict) | Cleanup resources on failure | Exceptions logged |
 
 ## Context Fields (Partial, evolving)
+
 | Field | Description |
 |-------|-------------|
 | manifest | Parsed environment manifest dict |
@@ -21,6 +25,7 @@ Entry point style (future) or manual dynamic import. For now place plugin Python
 | telemetry | Emitter instance (emit(event_type, payload)) |
 
 ## Minimal Example
+
 ```python
 from gateos_manager.plugins.registry import register
 
@@ -36,9 +41,11 @@ def announce(ctx):
 ```
 
 ## Testing Plugins
+
 Use pytest and create a fake context dict. Ensure errors propagate or are logged depending on hook.
 
 ## Roadmap
+
 - Distribution via entrypoints
 - Sandboxed execution layer
 - Versioned plugin API surface

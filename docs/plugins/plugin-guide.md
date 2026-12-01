@@ -22,7 +22,7 @@ Plugins are Python packages that register **entry points** under the `gateos.plu
 
 ### 1. Create the package structure
 
-```
+```text
 my-gateos-plugin/
 ├── pyproject.toml
 └── my_gateos_plugin/
@@ -50,6 +50,7 @@ def shutdown(**kwargs) -> None:
 ```
 
 **Important notes:**
+
 - Return value is ignored
 - Exceptions are caught, logged, and **do not abort the switch** — plugins are advisory
 - Use `**kwargs` to stay forward-compatible with future arguments
@@ -63,6 +64,7 @@ my_plugin = "my_gateos_plugin"
 ```
 
 Or for setuptools:
+
 ```python
 # setup.py
 entry_points={
@@ -166,7 +168,8 @@ gateos plugins list
 ```
 
 Output:
-```
+
+```text
 Installed Gate-OS plugins:
   notify_plugin  (notify-gateos-plugin 1.0.0)
   webhook_plugin (webhook-gateos-plugin 0.3.1)
@@ -186,6 +189,7 @@ Installed Gate-OS plugins:
 ---
 
 ## See Also
+
 - [Security Overview](../security/overview.md) — plugin security model
 - [Architecture Overview](../architecture/overview.md) — where plugins fit in the system
 - [Contributing](../contributing.md) — how to contribute a plugin to the main repo

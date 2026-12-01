@@ -48,26 +48,31 @@
 ## Threat Scenarios
 
 ### T1 — Manifest Injection
+
 **Scenario:** Attacker writes a crafted manifest that triggers container start with a malicious image.
 **Control:** `gateos validate` schema-validates before switch; `gateos verify` checks Ed25519 signature.
 **Residual Risk:** Unsigned manifests accepted without `--require-sig` flag (planned v1.3.0).
 
 ### T2 — Malicious Plugin
+
 **Scenario:** A pip package registers a `gateos.plugins` entry-point that executes shell commands in `pre_switch`.
 **Control:** None currently; plugins run in-process.
 **Planned:** Signature verification before load; subprocess sandbox with restricted capabilities (v1.3.0).
 
 ### T3 — API Token Exposure
+
 **Scenario:** Token written to plaintext file; attacker reads it and calls `POST /switch`.
 **Control:** Token read from `GATEOS_API_TOKEN` env var or file path `GATEOS_API_TOKEN_FILE`; not committed to config.
 **Planned:** Token rotation endpoint; short-lived JWT option.
 
 ### T4 — Supply Chain (PyPI)
+
 **Scenario:** Transitive dependency is compromised and injected with malicious code.
 **Control:** `pip-audit` in CI; pinned `requirements.txt`.
 **Planned:** SLSA provenance attestation on Gate-OS release artifacts.
 
 ### T5 — Container Image Tag Drift
+
 **Scenario:** `redis:latest` points to a different image with CVEs between switches.
 **Control:** None currently; image name is taken from manifest.
 **Planned:** Warn when manifest image lacks `@sha256:` digest pin (v1.3.0).

@@ -166,8 +166,7 @@ def verify_oidc_token(bearer: str | None) -> bool:
 def _verify_jwt_signature(token: str) -> bool:
     """Validate a JWT's signature and claims against the issuer JWKS."""
     try:
-        from jose import jwk as _jose_jwk  # type: ignore[import]
-        from jose import jwt as _jose_jwt  # type: ignore[import]
+        import jwt as _jwt  # PyJWT
 
         issuer = os.getenv("GATEOS_OIDC_ISSUER", "")
         client_id = os.getenv("GATEOS_OIDC_CLIENT_ID", "")
@@ -190,7 +189,7 @@ def _verify_jwt_signature(token: str) -> bool:
             )
             return False
 
-        header = _jose_jwt.get_unverified_header(token)
+        header = _jwt.get_unverified_header(token)
         header_alg = str(header.get('alg', '')).upper()
         # Reject before any network call: `none`, HMAC substitution and any
         # algorithm the operator did not allow.
@@ -224,8 +223,8 @@ def _verify_jwt_signature(token: str) -> bool:
         if not key_data:
             return False
 
-        key = _jose_jwk.construct(key_data, algorithm=header_alg)
-        _jose_jwt.decode(
+        key = _jwt.PyJWK(key_data, algorithm=header_alg).key
+        _jwt.decode(
             token,
             key,
             algorithms=algorithms,
@@ -236,7 +235,7 @@ def _verify_jwt_signature(token: str) -> bool:
                 'verify_aud': True,
                 'verify_iss': True,
                 'verify_exp': True,
-                'require_exp': True,
+                'require': ['exp', 'iss', 'aud'],
             },
         )
         return True

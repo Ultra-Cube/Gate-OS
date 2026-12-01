@@ -23,7 +23,7 @@ Gate-OS is a Python environment-manager prototype with a growing test suite, plu
 | UEFI unattended boot | Passed; same six markers | same run | same run, `iso/mkiso-hybrid.sh` |
 | Earlier CI evidence | ISO about 1.79 GiB; BIOS 89 s; UEFI passed | CI run 46300700094, commit `c8a78c9` | [run](https://api.github.com/repos/Ultra-Cube/Gate-OS/actions/runs/46300700094) |
 | Wheel contents | Fixed. The wheel previously held no Python code; CI job `packaging` now installs the built wheel and runs the entry point. | 2026-11-30 | `.github/workflows/ci.yml` job `packaging`; `tests/test_packaging.py` |
-| Scripted install proof | **Passing.** BIOS 471 s and UEFI 503 s under TCG: six install markers (start, partitioned, unpacked, bootloader, post-install, done), then the installed disk booted alone to `GATEOS-BOOT: systemd`, `GATEOS-BOOT: gateos-api`, `GATEOS-INSTALLED-OK`. Passed again in run 46515608649. | CI run [46511309433](https://api.github.com/repos/Ultra-Cube/Gate-OS/actions/runs/46511309433/jobs), commit `9210068`; CI job "Install proof" in `.github/workflows/build-iso.yml`; [INSTALL-TEST.md](INSTALL-TEST.md) |
+| Scripted install proof | **Passing.** BIOS 471 s and UEFI 503 s under TCG: six install markers (start, partitioned, unpacked, bootloader, post-install, done), then the installed disk booted alone to `GATEOS-BOOT: systemd`, `GATEOS-BOOT: gateos-api`, `GATEOS-INSTALLED-OK`. Passed again in runs 46515608649 and 46698422950. | CI run 46511309433, commit `9210068` | [run jobs](https://api.github.com/repos/Ultra-Cube/Gate-OS/actions/runs/46511309433/jobs); CI job "Install proof"; [INSTALL-TEST.md](INSTALL-TEST.md) |
 | Live boot with the Gate Menu plasmoid in the ISO | BIOS 83 s, UEFI 88 s, six markers ending `GATEOS-CI-OK` | same run | same run |
 | Install to disk via Calamares GUI | Never run end to end. Config exists. The install proof uses the scripted installer `auto-install.sh` (gated by `gateos.autoinstall=1`). | none | `iso/config/includes.chroot/etc/calamares/`, `/usr/local/bin/gateos-post-install` |
 | Gate Menu in the image | Packaged (Plasma 5.27 / Qt 5.15). **Rendering in plasmashell unverified**: run 46515608649 had an empty probe section; commit `f033c81` adds a 240 s wait, not yet seen in a run. Web simulator never rendered in a browser. | none for rendering | `iso/stage-gate-menu.sh`; `iso/config/hooks/0110-gate-menu.chroot`; [GATE-MENU-EVIDENCE.md](GATE-MENU-EVIDENCE.md); [ui-ux/gate-menu.md](ui-ux/gate-menu.md) |
@@ -81,6 +81,7 @@ Verdicts as of 2026-11-30. "Closed" means done in code with tests, not verified 
 | Secure Boot | Open | GRUB is unsigned. |
 
 Missing dependency declarations: `cryptography` is imported directly but only arrives through `python-jose[cryptography]`; PyGObject has no extra. See [review/CODE-REVIEW.md](review/CODE-REVIEW.md) section 4. Not re-checked in this revision.
+
 ## Version
 
 Closed 2026-11-30. `pyproject.toml` (0.0.6) is the only version source. `gateos_manager.__version__` is read from package metadata. A committed `gateos_manager.egg-info` that reported 0.0.0 was removed and is now gitignored. The ISO file name takes its version from `pyproject.toml` (`gate-os-0.0.6+ci.19-amd64.iso`).
@@ -97,6 +98,7 @@ Still open for the owner: git tags reach `v1.3.0`, so `0.0.x` moves backwards un
 | Container isolation defaults | `gateos_manager/security/isolation.py` |
 | Version single source | `pyproject.toml`; `gateos_manager/__init__.py` |
 | CI coverage gate raised from 70 to 90 and widened (gate not yet run in CI) | `.github/workflows/ci.yml` |
+
 ## Documentation debt outside this stream's files
 
 Found in [review/DOCS-REVIEW.md](review/DOCS-REVIEW.md) and not changed here because other streams or owners hold these files.
@@ -129,6 +131,7 @@ Runtime dependencies are PyYAML, jsonschema and python-jose. FastAPI, Uvicorn, P
 9. Make `ci.yml` run on this branch so the 90% gate runs before merge.
 
 Other open items: `LICENSE` text versus `GPL-3.0-or-later`; Arabic strings not reviewed by a native speaker.
+
 ## Conclusion
 
 Suitable for continued engineering. Not suitable for any release claim. The next evidence the project needs is Gate Menu rendering in a live session, then the Calamares GUI path.

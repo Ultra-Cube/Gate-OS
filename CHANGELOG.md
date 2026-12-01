@@ -11,18 +11,21 @@ All notable changes to Gate-OS are recorded here. Format: [Keep a Changelog](htt
 The first installable Gate-OS image, published as a GitHub pre-release once it passed the boot and install proofs on BIOS and UEFI. It is not GPG-signed, and Secure Boot is not supported. See [docs/INSTALL.md](docs/INSTALL.md).
 
 ### Changed (release)
+
 - Version is now `2.0.0a1` (PEP 440; tag `v2.0.0-alpha.1`), read from `pyproject.toml` everywhere.
 - The seven environment manifests are signed with the project key (`keys/signing.pub`, also in the image at `/etc/gateos/keys/`). The image now enforces signatures; the relaxation in `gateos-api.service` is gone. Image digest pinning is still relaxed because the example images are placeholders.
 - Arabic text in the menus, the installer slideshow and the simulator was reviewed against one glossary ([docs/i18n/ARABIC-GLOSSARY.md](docs/i18n/ARABIC-GLOSSARY.md)).
 - CI actions updated (checkout v7, setup-python v7, setup-node v7, upload-artifact v7, download-artifact v8, cache v6).
 
 ### Added (release)
+
 - A release job publishes the ISO, `SHA256SUMS`, the SPDX SBOM and the package list. It runs only on `v*` tags, after the boot and install proofs pass.
 - `tests/test_signed_manifests.py` fails as soon as a manifest is edited without being re-signed.
 
 Evidence for the items below is in [docs/AUDIT.md](docs/AUDIT.md) [docs/checkpoints/CHECKPOINT-I1.md](docs/checkpoints/CHECKPOINT-I1.md) and [docs/checkpoints/CHECKPOINT-I3.md](docs/checkpoints/CHECKPOINT-I3.md).
 
 ### Added
+
 - `iso/` live-build tree (Ubuntu 24.04 noble, amd64, KDE Plasma live session, `gateos-manager` preinstalled) replacing the retired repack path `scripts/build-iso.sh` (ADR-0002).
 - `iso/mkiso-hybrid.sh`: re-masters the binary tree with a standalone GRUB so the ISO boots on UEFI as well as BIOS. Secure Boot is not supported (unsigned GRUB).
 - CI stages for preflight, ISO build and unattended QEMU boot tests (BIOS and UEFI) with six ordered serial markers ending in `GATEOS-CI-OK`.
@@ -39,6 +42,7 @@ Evidence for the items below is in [docs/AUDIT.md](docs/AUDIT.md) [docs/checkpoi
 - Review reports under `docs/review/`; `docs/BUILDING.md`, `docs/INSTALL.md`, `docs/INSTALL-TEST.md`.
 
 ### Changed
+
 - Documentation consolidated: one roadmap (`docs/ROADMAP.md`, with the I0-I9 ISO breakdown), one changelog (this file), one task board (`TODO.md`). Superseded documents moved to `docs/archive/`.
 - README rewritten with evidence-qualified status and no unverified badges.
 - Security controls follow the posture and are enforcing unless `GATEOS_SECURITY_ENFORCE=0`. The live image's `gateos-api.service` sets `GATEOS_REQUIRE_MANIFEST_SIGNATURES=0` and `GATEOS_REQUIRE_DIGESTS=0` because no shipped manifest is signed and example images are placeholders.
@@ -48,6 +52,7 @@ Evidence for the items below is in [docs/AUDIT.md](docs/AUDIT.md) [docs/checkpoi
 - The build hook enables `gateos-auto-install.service`; the unit is a no-op without `gateos.autoinstall=1`.
 
 ### Fixed
+
 - Gate Menu tiles failed to load: a custom `locale` property shadowed the FINAL `Control.locale`. Renamed to `localeName`, and a static guard test was added.
 - Image SBOM found no package manifest: Ubuntu-mode live-build names it `filesystem.manifest`.
 - The built wheel contained no Python code. It now does, and CI installs it and runs the entry point.
@@ -55,6 +60,7 @@ Evidence for the items below is in [docs/AUDIT.md](docs/AUDIT.md) [docs/checkpoi
 - The live-build tree failed to build in the earlier review (non-executable `auto/config`, wrong boot-menu directory, `timeout 0`); it now builds in CI.
 
 ### Security
+
 - API authentication fails closed when no credential is configured; token comparison is constant-time.
 - OIDC: algorithm pinned to configuration (default RS256), audience required.
 - `/environments`, `/environments/{name}` and `/metrics` require authentication.
@@ -63,6 +69,7 @@ Evidence for the items below is in [docs/AUDIT.md](docs/AUDIT.md) [docs/checkpoi
 - Still open: manifests are unsigned; images are not pinned; WebSocket auth uses the same `verify_token` and still accepts a query-string token; Secure Boot is unsupported.
 
 ### Verified
+
 - Gate Menu QML loads without errors in the live session, run 46698422950 (qml-errors 0, BIOS and UEFI).
 - Image SBOM, SPDX 2.3, 1,174 packages, uploaded with the ISO.
 - Gate Menu in the live session, run 46591948194: plugin installed, plasmashell running, widget in the panel, 7 menus present, on BIOS and UEFI. QML rendering without errors is not yet verified.
@@ -73,8 +80,11 @@ Evidence for the items below is in [docs/AUDIT.md](docs/AUDIT.md) [docs/checkpoi
 - CI run 46300700094 (commit `c8a78c9`): first BIOS and UEFI boot proof.
 
 ### Not verified
+
 - The Calamares GUI install (the install proof uses the scripted installer), Gate Menu rendering in plasmashell, the web simulator in a browser, real hardware, Secure Boot, a signed release, an image SBOM, the CI coverage gate.
+
 ---
+
 ## Tagged releases on the v1.x line (from the former docs/changelog.md)
 
 Git tags 1.0.0-beta, 1.1.0, 1.2.0 and 1.3.0 exist. 1.3.0 has no entry here; its tag message reads 'Phase 12 complete - real hw profiles, schema v0.2.0, DDE integration'.
@@ -82,6 +92,7 @@ Git tags 1.0.0-beta, 1.1.0, 1.2.0 and 1.3.0 exist. 1.3.0 has no entry here;
 ## [1.2.0] — 2026-03-06
 
 ### Added
+
 - **Coverage Sprint**: test suite expanded from 228 to **308 tests** (87% → **95% coverage**)
 - `test_container_manager_runtime.py` — 28 tests; `ContainerManager` coverage 50% → 99%
 - `test_service_manager_runtime.py` — 25 tests; `ServiceManager` coverage 67% → 100%
@@ -91,11 +102,13 @@ Git tags 1.0.0-beta, 1.1.0, 1.2.0 and 1.3.0 exist. 1.3.0 has no entry here;
 - `otlp_span()` context manager / decorator in `gateos_manager/telemetry/otlp.py`
 
 ### Changed
+
 - Architecture diagrams updated with Mermaid C4, sequence, module boundary, and API flow diagrams
 - `docs/architecture/overview.md` rewritten with real component descriptions
 - `docs/roadmap/milestones.md` updated to reflect delivered milestones M1–M29
 
 ### Fixed
+
 - Dry-run mode now correctly detected when `systemctl` is absent (WSL environments)
 - OTLP batch export timeout configurable via `GATEOS_OTLP_TIMEOUT`
 
@@ -104,6 +117,7 @@ Git tags 1.0.0-beta, 1.1.0, 1.2.0 and 1.3.0 exist. 1.3.0 has no entry here;
 ## [1.1.0] — 2025-12-15
 
 ### Added
+
 - OTA update commands: `gateos check-update`, `gateos apply-update`
 - `schedule_apply()` with systemd drop-in strategy and flag-file fallback
 - Plugin system: entry-point discovery, `pre_switch`/`post_switch`/`shutdown` hooks
@@ -114,10 +128,12 @@ Git tags 1.0.0-beta, 1.1.0, 1.2.0 and 1.3.0 exist. 1.3.0 has no entry here;
 - Mobile companion API documentation (`docs/mobile/companion-api.md`)
 
 ### Changed
+
 - FastAPI server promoted from prototype to production-ready with bearer token auth
 - Manifest YAML schema updated to `v1.0` (stable) — added `hooks` and `security_policy` sections
 
 ### Fixed
+
 - Container rollback now correctly calls `stop` on containers started in the same switch
 - Service manager `is_active()` now handles `systemctl` timeout gracefully
 
@@ -126,6 +142,7 @@ Git tags 1.0.0-beta, 1.1.0, 1.2.0 and 1.3.0 exist. 1.3.0 has no entry here;
 ## [1.0.0] — 2025-09-01
 
 ### Added (initial release)
+
 - Core environment switching pipeline: validate → pre-hooks → services → hardware → containers → post-hooks → telemetry
 - YAML manifest support with JSON Schema validation
 - Podman-first container runtime (Docker fallback)
@@ -146,6 +163,7 @@ Git tags 1.0.0-beta, 1.1.0, 1.2.0 and 1.3.0 exist. 1.3.0 has no entry here;
 ## [0.1.0-beta] — 2025-07-01
 
 ### Added (beta)
+
 - Project scaffolding: Python package, pyproject.toml, Makefile, pre-commit
 - Initial manifest loader and schema stub
 - Basic CLI skeleton
@@ -164,6 +182,7 @@ Tags 0.0.3 and 0.0.4 exist. No tag exists for  .0.5 or  .0.6.
 ## [0.0.6] — 2026-03-05
 
 ### Added
+
 - `tests/test_perf_switch_latency.py` — 4 benchmark tests (`@pytest.mark.benchmark`):
   1-container, 3-container, 10-container, and 10× repeated-switch stability runs.
   All complete well under the 3 s SLA in dry-run mode (typically < 50 ms).
@@ -171,6 +190,7 @@ Tags 0.0.3 and 0.0.4 exist. No tag exists for  .0.5 or  .0.6.
   `PytestUnknownMarkWarning`; added default `addopts = "--tb=short"`.
 
 ### Changed
+
 - `gateos_manager/containers/manager.py` — production-grade improvements:
   - Module-level `_START_TIMEOUT` (default 30 s) and `_STOP_TIMEOUT` (default 15 s) constants,
     overridable via `GATEOS_CONTAINER_START_TIMEOUT` / `GATEOS_CONTAINER_STOP_TIMEOUT` env vars.
@@ -189,12 +209,14 @@ Tags 0.0.3 and 0.0.4 exist. No tag exists for  .0.5 or  .0.6.
 - `pyproject.toml` — version bumped `0.0.5 → 0.0.6`.
 
 ### Fixed
+
 - `_stop_single()` could silently leave orphaned containers if `podman rm` hit a non-zero exit
   (e.g. container already removed). Now uses `--force` flag to guarantee cleanup.
 - Unchecked `subprocess.run` return codes in `_start_single()` could mark a failed container
   launch as `running`. Fixed by checking `result.returncode`.
 
 ### Test Results
+
 - **68 tests passing** (up from 64 in v0.0.5)
 - New tests: +4 (performance benchmarks)
 
@@ -203,6 +225,7 @@ Tags 0.0.3 and 0.0.4 exist. No tag exists for  .0.5 or  .0.6.
 ## [0.0.5] — 2026-03-05
 
 ### Added
+
 - `TODO.md` — living task board with all work phases (Phase 0–9) and per-task status (✅/🔄/⏳/📋).
 - `Makefile` — developer shortcuts: `make setup`, `make test`, `make test-cov`, `make lint`, `make lint-fix`, `make validate`, `make api`, `make token`, `make check`, `make clean`.
 - `.gitignore` — covers Python pycache/eggs, venv, Node `package-lock.json`, Gate-OS runtime dirs, secrets.
@@ -213,6 +236,7 @@ Tags 0.0.3 and 0.0.4 exist. No tag exists for  .0.5 or  .0.6.
 - `tests/test_switch_orchestrator_enhanced.py` — 5 tests: SwitchContext defaults, correlation ID, perform_switch with services, missing manifest error.
 
 ### Changed
+
 - `gateos_manager/switch/orchestrator.py` — full rewrite from stub to real pipeline: `SwitchContext` dataclass (tracks started containers/services/profile for rollback); activation steps (pre_switch → services → profile → containers → post_switch); `_rollback()` best-effort recovery; `ManifestValidationError` import removed (covered by base `Exception`).
 - `pyproject.toml` — version bumped `0.0.4 → 0.0.5`; `httpx>=0.27.0` added to `[dev]` (required by FastAPI `TestClient`); description updated.
 - `scripts/setup-dev-env.sh` — complete rewrite: fixed duplicated shebang/content, added apt auto-install fallback for Ubuntu, Python 3.10+ version validation, venv creation check, post-install test run for verification.
@@ -220,10 +244,12 @@ Tags 0.0.3 and 0.0.4 exist. No tag exists for  .0.5 or  .0.6.
 - `docs/plan/project-plan.md` — Ubuntu 24.04 LTS base OS confirmed with rationale; 3-phase installable OS roadmap (Alpha May 2026, Beta Aug 2026, v1.0 Q4 2026); team adoption plan (Step 1–4); milestones M12–M17 added; risk register expanded.
 
 ### Fixed
+
 - Missing `httpx` dependency caused `FastAPI TestClient` import failure in 3 test files (`test_api_server.py`, `test_auth.py`, `test_rate_limit.py`).
 - `setup-dev-env.sh` had duplicated `#!/usr/bin/env bash` and conflicting logic.
 
 ### Test Results
+
 - **64 tests passing** (up from 43 in v0.0.4)
 - New tests: +21 (ServiceManager: 8, ProfileApplicator: 8, SwitchContext: 5)
 
@@ -306,7 +332,6 @@ Early scaffold; API and module interfaces may change without deprecation.
 
 ---
 
-[Unreleased]: https://github.com/Ultra-Cube/Gate-OS/compare/v1.3.0...HEAD
 [1.2.0]: https://github.com/Ultra-Cube/Gate-OS/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/Ultra-Cube/Gate-OS/compare/v1.0.0...v1.1.0
 [0.0.1]: https://github.com/Ultra-Cube/Gate-OS/releases/tag/v0.0.1

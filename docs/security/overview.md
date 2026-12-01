@@ -8,7 +8,7 @@ Gate-OS applies a **layered security model** across manifests, API access, conta
 
 ## Security Layers
 
-```
+```text
 Request (CLI / REST API)
        │
        ▼
@@ -74,6 +74,7 @@ Authorization: Bearer <GATEOS_API_TOKEN>
 Token is read from `GATEOS_API_TOKEN` (env var) or `GATEOS_API_TOKEN_FILE` (path to file). Neither source commits the token to configuration files.
 
 Generate a token:
+
 ```bash
 export GATEOS_API_TOKEN="$(openssl rand -hex 32)"
 ```
@@ -85,6 +86,7 @@ Authentication fails closed: with no token and no OIDC configured, requests are 
 ## Manifest Security
 
 ### Validation
+
 Every manifest is validated against the JSON Schema before any switch operation:
 
 ```bash
@@ -93,6 +95,7 @@ gateos validate environments/gaming.yaml
 ```
 
 ### Signing (Recommended)
+
 Sign manifests to guarantee they were not tampered with:
 
 ```bash
@@ -116,6 +119,7 @@ Do **not** open public issues for security vulnerabilities.
 ---
 
 ## See Also
+
 - [Signing](signing.md)
 - [AppArmor](apparmor.md)
 - [Threat Model](threat-model.md)

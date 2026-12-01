@@ -75,6 +75,7 @@ gateos api
 ---
 
 ## See Also
+
 - [Quickstart](quickstart.md)
 - [Architecture Overview](../architecture/overview.md)
 - [API Reference](../api/control-api.md)

@@ -1,9 +1,20 @@
+# markdownlint rules for Gate-OS.
+#
+# Rules that catch real defects stay on: headings, lists and fences without
+# surrounding blank lines, missing code-fence languages, bare URLs, broken
+# list numbering. Two purely stylistic rules are off, on purpose:
+#   MD013 (line length): docs are written one paragraph per line, which keeps
+#         diffs reviewable; hard-wrapping would rewrite every paragraph.
+#   MD060 (table column style): pipe alignment is cosmetic and churns tables.
 default: true
-MD010: false        # Allow hard tabs (some legacy license content)
-MD013:
-  line_length: 120  # Relax line length
-MD033: false        # Allow inline HTML (badges, center blocks)
-MD041: false        # Front matter / no required first heading
+MD010: false        # hard tabs appear in quoted licence text
+MD013: false        # see above
+MD060: false        # see above
+MD036: false        # the mandated Ultra Cube attribution line is a bold paragraph
+MD033: false        # inline HTML (badges, centred blocks)
+MD041: false        # front matter / no required first heading
+MD025: false        # composite docs have more than one top-level heading
 MD046:
   style: fenced
-MD025: false        # Multiple top-level headings allowed in some composite docs
+MD024:
+  siblings_only: true   # repeated subsection names under different parents are fine

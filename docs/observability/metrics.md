@@ -58,7 +58,8 @@ curl http://localhost:8088/metrics
 ```
 
 Example output:
-```
+
+```text
 # HELP gateos_switch_total Total environment switch attempts
 # TYPE gateos_switch_total counter
 gateos_switch_total{environment="gaming",status="success"} 12
@@ -101,6 +102,7 @@ scrape_configs:
 ---
 
 ## See Also
+
 - [OTLP Tracing](otlp.md)
 - [Switch Engine](../architecture/switch-engine.md)
 - [API Reference](../api/control-api.md)

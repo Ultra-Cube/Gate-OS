@@ -41,9 +41,9 @@ import uuid
 from collections.abc import Callable
 from typing import Any, TypeVar
 
-_F = TypeVar("_F", bound=Callable)
-
 from gateos_manager import __version__
+
+_F = TypeVar("_F", bound=Callable)
 
 # ── Constants ────────────────────────────────────────────────────────────────
 
@@ -261,10 +261,9 @@ class OTLPExporter:
             method="POST",
         )
         try:
-            with self._lock:
-                with urllib.request.urlopen(req, timeout=self._timeout,
-                                            context=self._ssl_ctx) as resp:
-                    resp.read()
+            with self._lock, urllib.request.urlopen(req, timeout=self._timeout,
+                                        context=self._ssl_ctx) as resp:
+                resp.read()
             return True
         except (urllib.error.URLError, OSError):
             return False

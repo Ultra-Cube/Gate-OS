@@ -30,7 +30,7 @@ Development dependencies are installed by `make setup`.
 
 ## Repository Structure
 
-```
+```text
 Gate-OS/
 ├── gateos_manager/          # Core package
 │   ├── api/                 # FastAPI control API + WebSocket
@@ -65,6 +65,7 @@ pytest tests/test_orchestrator.py -v   # run a specific test file
 `make test-cov` prints a terminal coverage report with missing lines.
 
 ### Test Conventions
+
 - Tests live in `tests/`; filename mirrors module: `test_<module>.py`
 - Use `pytest` fixtures; mock external calls (`systemctl`, `podman`, HTTP) with `unittest.mock`
 - Dry-run mode via `monkeypatch.setenv("GATEOS_CONTAINER_DRY_RUN", "1")` for integration tests
@@ -85,6 +86,7 @@ Pre-commit hooks run lint + format automatically on `git commit`.
 ## Pull Request Process
 
 1. **Fork** the repository and create a feature branch:
+
    ```bash
    git checkout -b feat/my-feature
    ```
@@ -92,9 +94,11 @@ Pre-commit hooks run lint + format automatically on `git commit`.
 2. **Write tests first** (TDD encouraged) — cover the happy path AND error cases.
 
 3. **Ensure all checks pass**:
+
    ```bash
    make test && make lint
    ```
+
    Coverage must not drop below the CI gate (70%).
 
 4. **Update documentation** if you add/change behaviour:
@@ -113,7 +117,7 @@ Pre-commit hooks run lint + format automatically on `git commit`.
 
 We use [Conventional Commits](https://www.conventionalcommits.org/):
 
-```
+```text
 feat(scope): short description
 fix(scope): short description
 docs(scope): short description
@@ -123,7 +127,8 @@ chore(scope): short description
 ```
 
 Examples:
-```
+
+```text
 feat(security): add Ed25519 manifest signing CLI
 fix(containers): handle podman not found gracefully
 docs(api): add WebSocket endpoint reference
@@ -155,6 +160,7 @@ test(updater): add apply_update schedule strategy tests
 ## Reporting Bugs
 
 Open a GitHub Issue with:
+
 - Gate-OS version (`gateos --version`)
 - OS and Python version
 - Steps to reproduce

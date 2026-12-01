@@ -35,11 +35,11 @@ gi.require_version("Adw", "1")
 
 from gi.repository import Adw, Gio, GLib, Gtk  # noqa: E402
 
-from gateos_manager.ui.api_client import GateOSAPI
-from gateos_manager.ui.env_list import EnvListPanel
-from gateos_manager.ui.status_bar import StatusBar
-from gateos_manager.ui.switch_button import SwitchButton
-from gateos_manager.ui.tray import AppIndicatorTray
+from gateos_manager.ui.api_client import GateOSAPI  # noqa: E402 - must follow require_gtk()
+from gateos_manager.ui.env_list import EnvListPanel  # noqa: E402 - must follow require_gtk()
+from gateos_manager.ui.status_bar import StatusBar  # noqa: E402 - must follow require_gtk()
+from gateos_manager.ui.switch_button import SwitchButton  # noqa: E402 - must follow require_gtk()
+from gateos_manager.ui.tray import AppIndicatorTray  # noqa: E402 - must follow require_gtk()
 
 
 class GateOSWindow(Adw.ApplicationWindow):

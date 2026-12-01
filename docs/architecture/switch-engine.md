@@ -6,7 +6,7 @@ The **switch engine** (`gateos_manager/orchestrator.py`) is the core of Gate-OS.
 
 ## Pipeline Overview
 
-```
+```text
 switch_environment(name)
          │
          ▼
@@ -84,7 +84,7 @@ This creates a root span for the entire switch operation. Each sub-step (service
 
 Services are started/stopped via `systemctl`:
 
-```
+```text
 required_services: [steam, pipewire]
 optional_services: [bottles, discord]
 ```
@@ -152,6 +152,7 @@ Plugin errors are caught, logged, and **do not abort the switch** (unlike requir
 ---
 
 ## See Also
+
 - [Architecture Overview](overview.md)
 - [Environments & Manifests](environments.md)
 - [OTLP Observability](../observability/otlp.md)

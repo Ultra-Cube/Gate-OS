@@ -13,7 +13,9 @@ readme = "README.md"
 dependencies = [
   "PyYAML>=6.0,<7",
   "jsonschema>=4.21.0,<5",
-  "python-jose[cryptography]>=3.3.0,<4",
+  # PyJWT replaces python-jose, which has an open advisory with no fixed release
+  # (PYSEC-2026-4298) and pulls in ecdsa (PYSEC-2026-1325).
+  "PyJWT>=2.8,<3",
   # Imported directly by security.signing, updater and plugins.registry.
   # Previously only reached us through python-jose's [cryptography] extra.
   "cryptography>=42,<51"

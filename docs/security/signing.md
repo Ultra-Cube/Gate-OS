@@ -26,6 +26,7 @@ gateos gen-keypair --key-dir /etc/gateos/keys
 ```
 
 This creates:
+
 - `/etc/gateos/keys/signing.key` — private key (keep secret, chmod 600)
 - `/etc/gateos/keys/signing.pub` — public key (distribute with deployment)
 
@@ -46,7 +47,8 @@ gateos sign environments/gaming.yaml --key-dir /etc/gateos/keys
 ```
 
 Output:
-```
+
+```text
 Signed: environments/gaming.yaml  ->  environments/gaming.yaml.sig
 ```
 
@@ -61,12 +63,14 @@ gateos verify environments/gaming.yaml --key-dir /etc/gateos/keys
 ```
 
 Output:
-```
+
+```text
 OK: signature valid for environments/gaming.yaml
 ```
 
 If the manifest was modified after signing:
-```
+
+```text
 FAIL: signature invalid for environments/gaming.yaml
 ```
 
@@ -115,6 +119,7 @@ Until then, verification is manual via `gateos verify`.
 ---
 
 ## See Also
+
 - [Security Overview](overview.md)
 - [AppArmor & Policies](apparmor.md)
 - [Supply Chain Integrity](../architecture/supply-chain.md)

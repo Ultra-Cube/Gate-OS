@@ -24,6 +24,7 @@ Known limits of this pre-release:
 1. **Release (recommended):** download `gate-os-2.0.0-alpha.1-amd64.iso` and `SHA256SUMS` from the [release page](https://github.com/Ultra-Cube/Gate-OS/releases/tag/v2.0.0-alpha.1). The page also has the SPDX SBOM (`*.spdx.json`) and the package list (`*.packages`).
 2. **Latest development build:** open the Actions tab, workflow **Build Gate-OS ISO**, choose a green run and download the `gate-os-iso-*` artifact. Downloading an artifact needs a GitHub login.
 3. **Build it yourself:** follow [BUILDING.md](BUILDING.md). This needs a Linux host with root or a GitHub-hosted `ubuntu-24.04` runner.
+
 ## Verify the checksum
 
 The `.sha256` file is produced by the same build that produced the ISO, so it detects a damaged download. It does not prove who built the image, because no signature exists.

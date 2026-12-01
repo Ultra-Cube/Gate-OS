@@ -55,6 +55,7 @@ Earlier evidence: CI run 46300700094 (commit `c8a78c9`) passed the first BIOS an
 7. Secure Boot (shim plus a signed GRUB).
 
 Closed since the previous list: install proof green, Gate Menu packaged into the ISO, isolation defaults, CI coverage gate raised to 90 (not yet run in CI), version strings unified.
+
 ## ISO breakdown (I0-I9)
 
 I0, I1, I2, I3, I4, I7, I8 and I9 follow the usage in [ADR-0002](decisions/ADR-0002-i0-base-stack.md) and `docs/re/findings/`. I5 and I6 are not named in those sources; the assignments below are this roadmap's choice and may change by ADR.

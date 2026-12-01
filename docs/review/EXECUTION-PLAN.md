@@ -54,7 +54,7 @@ Both streams are written against this contract so they integrate without a negot
 3. **Serial console.** Kernel cmdline includes `console=ttyS0,115200`. The live session emits these
    markers to the serial console, in this order, one per line:
 
-   ```
+   ```text
    GATEOS-BOOT: kernel
    GATEOS-BOOT: live-fs
    GATEOS-BOOT: systemd
@@ -76,7 +76,7 @@ Both streams are written against this contract so they integrate without a negot
 
 Streams A and B gate the objective; C, D and E run alongside and do not block the boot.
 
-```
+```text
 Round 1 (parallel)   A1-A5 ISO config repair   B1-B3 QEMU harness + workflow
                      C1-C6 code & security     D1-D5 docs consolidation
                      E1-E4 menu schema + ADR

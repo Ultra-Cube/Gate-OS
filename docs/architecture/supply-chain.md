@@ -50,10 +50,12 @@ Keys are **Ed25519** (NaCl / PyNaCl). The private key (`signing.key`) stays on t
 ## Container Image Integrity
 
 ### Current State
+
 - Images are referenced by name + tag in manifests (e.g., `redis:7`).
 - No digest enforcement yet.
 
 ### Planned (v1.3.0)
+
 - Warn when manifest image lacks `@sha256:` digest pin.
 - Add `imagePolicy: require-digest` manifest field.
 - Emit `container.image.digest_missing` telemetry event when tag-only refs are used.
@@ -62,7 +64,7 @@ Keys are **Ed25519** (NaCl / PyNaCl). The private key (`signing.key`) stays on t
 
 ## CI/CD Integrity Pipeline
 
-```
+```text
 Push / PR
   │
   ├── pytest (570 passed, 1 skipped on 2026-11-29; coverage gate 70%)
@@ -92,4 +94,3 @@ Push / PR
 
 **Date:** March 2026 | **By:** Fadhel.SH
 **Company:** [Ultra-Cube Tech](https://ucubetech.com) | [GitHub](https://github.com/Ultra-Cube/)
-
