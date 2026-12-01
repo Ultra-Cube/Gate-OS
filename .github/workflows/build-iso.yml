@@ -357,9 +357,19 @@ jobs:
             exit 1
           fi
 
-      - name: Package manifest and SHA256SUMS
+      - name: Package manifest, SBOM and SHA256SUMS
         if: ${{ github.event.inputs.dry_run != 'true' }}
         run: |
+          set -euo pipefail
+          ISO="$(basename "$(find dist/iso -name '*.iso' -print -quit)")"
+          PKGS="dist/iso/${ISO}.packages"
+          if [ -s "$PKGS" ]; then
+            python3 scripts/ci/packages_to_spdx.py "$PKGS" "$ISO" "dist/iso/${ISO}.spdx.json"
+            COUNT="$(python3 -c "import json,sys;print(len(json.load(open(sys.argv[1]))['packages']))" "dist/iso/${ISO}.spdx.json")"
+            printf '::notice title=image sbom::%s packages in %s.spdx.json (SPDX 2.3; licences NOASSERTION)\n' "$COUNT" "$ISO"
+          else
+            printf '::warning title=image sbom::no package manifest; SBOM not produced\n'
+          fi
           cd dist/iso
           sha256sum ./*.iso > SHA256SUMS
           ls -l
@@ -374,6 +384,7 @@ jobs:
             dist/iso/*.sha256
             dist/iso/SHA256SUMS
             dist/iso/*.packages
+            dist/iso/*.spdx.json
           # The ISO is already xz-compressed inside; recompressing wastes minutes.
           compression-level: 0
           retention-days: 14

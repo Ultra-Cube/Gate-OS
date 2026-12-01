@@ -7,6 +7,11 @@
 #   GATEOS-MENU: plasmashell <running|absent>
 #   GATEOS-MENU: in-panel <yes|no|unknown>
 #   GATEOS-MENU: menus <count>
+#   GATEOS-MENU: qml-errors <count|unknown> [first message]
+#
+# qml-errors is what separates a working menu from Plasma's error placeholder:
+# a failed applet keeps its plugin id, so in-panel alone cannot tell them apart.
+# It counts plasmashell log lines that name this plasmoid's own QML files.
 #
 # Output goes to /dev/ttyS0 when the session user can write it. Otherwise it
 # goes to the journal (logger -t gateos-gate-menu) and the root-side relay
@@ -19,6 +24,10 @@ PLASMOID_DIR="${GATEOS_MENU_PLASMOID_DIR:-/usr/share/plasma/plasmoids/${PLASMOID
 MENUS_DIR="${GATEOS_MENU_MENUS_DIR:-/usr/share/gateos/menus}"
 SERIAL="${GATEOS_MENU_SERIAL:-/dev/ttyS0}"
 WAIT_MAX="${GATEOS_MENU_WAIT:-120}"
+# Extra log sources for tests; semicolon-separated file paths (a colon would
+# split Windows drive letters when the tests run under Git bash).
+LOG_FILES="${GATEOS_MENU_LOG_FILES:-}"
+SETTLE="${GATEOS_MENU_SETTLE:-15}"
 
 say() {
     if [ -w "$SERIAL" ] && printf '%s\n' "$1" >>"$SERIAL" 2>/dev/null; then
@@ -84,6 +93,42 @@ print('GATEOS_INPANEL=' + n + ' PANELS=' + ps.length);"
     done
 fi
 
+# qml-errors: plasmashell writes QML load errors to its stderr, which reaches
+# the user journal on Plasma 5.27 Wayland, and to the session logs on X11.
+# Only lines naming this plasmoid's directory count, so unrelated Plasma noise
+# cannot produce a false alarm.
+collect_logs() {
+    if command -v journalctl >/dev/null 2>&1 && [ -z "$LOG_FILES" ]; then
+        journalctl --user -b --no-pager -o cat 2>/dev/null
+        journalctl -b --no-pager -o cat _COMM=plasmashell 2>/dev/null
+    fi
+    for lf in "$HOME/.local/share/sddm/wayland-session.log" \
+              "$HOME/.local/share/sddm/xorg-session.log" \
+              "$HOME/.xsession-errors"; do
+        [ -z "$LOG_FILES" ] && [ -r "$lf" ] && cat "$lf" 2>/dev/null
+    done
+    old_ifs=$IFS; IFS=';'
+    for lf in $LOG_FILES; do
+        [ -r "$lf" ] && cat "$lf" 2>/dev/null
+    done
+    IFS=$old_ifs
+}
+
+qml_errors=unknown
+first_error=""
+if [ "$shell" = running ] || [ -n "$LOG_FILES" ]; then
+    # Give the applet time to finish loading after it appears in the panel.
+    [ -z "$LOG_FILES" ] && sleep "$SETTLE"
+    matches=$(collect_logs | grep -F "plasmoids/${PLASMOID_ID}/" \
+        | grep -Ei 'error|warning|unavailable|not (a type|defined|installed)|cannot|failed' || true)
+    if [ -n "$matches" ]; then
+        qml_errors=$(printf '%s\n' "$matches" | sort -u | wc -l | tr -d ' ')
+        first_error=$(printf '%s\n' "$matches" | head -1 \
+            | sed "s#.*plasmoids/${PLASMOID_ID}/##" | cut -c1-200)
+    else
+        qml_errors=0
+    fi
+fi
 menus=0
 if [ -d "$MENUS_DIR" ]; then
     menus=$(find "$MENUS_DIR" -name menu.json 2>/dev/null | wc -l | tr -d ' ')
@@ -93,4 +138,9 @@ say "GATEOS-MENU: installed ${installed}"
 say "GATEOS-MENU: plasmashell ${shell}"
 say "GATEOS-MENU: in-panel ${inpanel}"
 say "GATEOS-MENU: menus ${menus:-0}"
+if [ -n "$first_error" ]; then
+    say "GATEOS-MENU: qml-errors ${qml_errors} ${first_error}"
+else
+    say "GATEOS-MENU: qml-errors ${qml_errors}"
+fi
 exit 0

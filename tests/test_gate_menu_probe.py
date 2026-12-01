@@ -56,20 +56,14 @@ def test_relay_unit_is_diagnostic_only() -> None:
     assert "ConditionPathExists=/dev/ttyS0" in text
 
 
-def test_probe_prints_exactly_four_prefixes() -> None:
+def test_probe_emits_the_five_documented_line_kinds() -> None:
     text = PROBE.read_text(encoding="utf-8")
-    emitted = re.findall(r'^\s*say "(GATEOS-MENU: [a-z-]+)', text, re.M)
-    assert emitted == [
-        "GATEOS-MENU: installed",
-        "GATEOS-MENU: plasmashell",
-        "GATEOS-MENU: in-panel",
-        "GATEOS-MENU: menus",
+    kinds = re.findall(r'^\s*say "GATEOS-MENU: ([a-z-]+)', text, re.M)
+    # qml-errors is said from two branches (with and without a first message).
+    assert list(dict.fromkeys(kinds)) == [
+        "installed", "plasmashell", "in-panel", "menus", "qml-errors",
     ]
-    assert len(re.findall(r"GATEOS-MENU:", text)) == 4 + len(
-        re.findall(r"^#\s+GATEOS-MENU:", text, re.M)
-    )
     assert "GATEOS-BOOT" not in text and "GATEOS-CI-OK" not in text
-
 
 def test_probe_never_exits_nonzero() -> None:
     text = PROBE.read_text(encoding="utf-8")
@@ -80,7 +74,7 @@ def test_probe_never_exits_nonzero() -> None:
 
 
 @pytest.mark.skipif(_git_bash() is None, reason="no usable bash")
-def test_probe_runs_and_emits_four_lines(tmp_path: Path) -> None:
+def test_probe_runs_and_emits_five_lines(tmp_path: Path) -> None:
     plasmoid = tmp_path / "io.gateos.menu"
     plasmoid.mkdir()
     (plasmoid / "metadata.json").write_text("{}", encoding="utf-8")
@@ -101,6 +95,55 @@ def test_probe_runs_and_emits_four_lines(tmp_path: Path) -> None:
     )
     assert res.returncode == 0
     lines = [ln.strip() for ln in serial.read_text(encoding="utf-8").splitlines() if ln.strip()]
-    assert [ln.split(" ")[1] for ln in lines] == ["installed", "plasmashell", "in-panel", "menus"]
+    assert [ln.split(" ")[1] for ln in lines] == [
+        "installed", "plasmashell", "in-panel", "menus", "qml-errors",
+    ]
     assert lines[0] == "GATEOS-MENU: installed yes"
     assert lines[3] == "GATEOS-MENU: menus 1"
+
+def _run_probe_with_log(tmp_path: Path, log_text: str) -> list[str]:
+    plasmoid = tmp_path / "io.gateos.menu"
+    plasmoid.mkdir()
+    (plasmoid / "metadata.json").write_text("{}", encoding="utf-8")
+    log = tmp_path / "plasmashell.log"
+    log.write_text(log_text, encoding="utf-8")
+    serial = tmp_path / "serial.log"
+    serial.write_text("", encoding="utf-8")
+    env = dict(
+        os.environ,
+        GATEOS_MENU_PLASMOID_DIR=plasmoid.as_posix(),
+        GATEOS_MENU_MENUS_DIR=(tmp_path / "menus").as_posix(),
+        GATEOS_MENU_SERIAL=serial.as_posix(),
+        GATEOS_MENU_WAIT="0",
+        GATEOS_MENU_LOG_FILES=log.as_posix(),
+    )
+    res = subprocess.run(
+        [_git_bash(), PROBE.as_posix()], capture_output=True, text=True, env=env, timeout=60
+    )
+    assert res.returncode == 0
+    return [ln.strip() for ln in serial.read_text(encoding="utf-8").splitlines() if ln.strip()]
+
+
+@pytest.mark.skipif(_git_bash() is None, reason="no usable bash")
+def test_qml_errors_zero_when_log_is_clean(tmp_path: Path) -> None:
+    lines = _run_probe_with_log(
+        tmp_path,
+        "kf.plasma.quick: Applet loaded\n"
+        # Unrelated Plasma noise must not count.
+        "file:///usr/share/plasma/plasmoids/org.kde.plasma.kickoff/contents/ui/main.qml:12: TypeError: x\n",
+    )
+    assert lines[-1] == "GATEOS-MENU: qml-errors 0"
+
+
+@pytest.mark.skipif(_git_bash() is None, reason="no usable bash")
+def test_qml_errors_counts_lines_naming_the_plasmoid(tmp_path: Path) -> None:
+    lines = _run_probe_with_log(
+        tmp_path,
+        "file:///usr/share/plasma/plasmoids/io.gateos.menu/contents/ui/main.qml:7:1: "
+        "module \"org.kde.plasma.plasmoid\" version 3.0 is not installed\n"
+        "file:///usr/share/plasma/plasmoids/io.gateos.menu/contents/ui/gatemenu/MenuTile.qml:40: "
+        "ReferenceError: palette is not defined\n",
+    )
+    last = lines[-1]
+    assert last.startswith("GATEOS-MENU: qml-errors 2 ")
+    assert "contents/ui/main.qml:7:1" in last
