@@ -443,6 +443,19 @@ write_summary() {
     cat "$SUMMARY"
 }
 
+linger_for_menu() {
+    # Non-gating: after a PASS, give the live session up to MENU_GRACE seconds
+    # to report the Gate Menu probe lines. The probe waits for plasmashell, which
+    # usually finishes after GATEOS-CI-OK. The verdict is already decided.
+    local grace="${QEMU_BOOT_MENU_GRACE:-240}" waited=0
+    while (( waited < grace )); do
+        grep -aq 'GATEOS-MENU: menus' "$SERIAL_LOG" 2>/dev/null && return 0
+        kill -0 "$QEMU_PID" 2>/dev/null || return 0
+        sleep 5; waited=$(( waited + 5 ))
+    done
+    log "gate menu probe did not report within ${grace}s (non-gating)"
+}
+
 finish() {
     local matched="$1" verdict="$2" code="$3"
     screendump || true
@@ -467,6 +480,7 @@ while (( SECONDS < DEADLINE )); do
 
     if (( MATCHED >= ${#MARKERS[@]} )); then
         log "all ${#MARKERS[@]} markers seen in order after ${SECONDS}s"
+        linger_for_menu
         finish "$MATCHED" "PASS" 0
     fi
 
