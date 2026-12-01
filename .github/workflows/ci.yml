@@ -78,16 +78,16 @@ jobs:
 
       - name: Generate SBOM (Syft pinned)
         env:
-          SYFT_VERSION: v1.0.0
+          SYFT_VERSION: v1.57.2
         run: |
-          curl -sSfL https://raw.githubusercontent.com/anchore/syft/main/install.sh | sh -s -- -b /usr/local/bin ${SYFT_VERSION}
+          curl -sSfL https://raw.githubusercontent.com/anchore/syft/${SYFT_VERSION}/install.sh | sh -s -- -b /usr/local/bin ${SYFT_VERSION}
           syft . -o json > sbom.json
           echo "SBOM generated (sbom.json)"
       - name: Security Scan (Grype pinned, fail on critical)
         env:
-          GRYPE_VERSION: v0.79.0
+          GRYPE_VERSION: v0.122.1
         run: |
-          curl -sSfL https://raw.githubusercontent.com/anchore/grype/main/install.sh | sh -s -- -b /usr/local/bin ${GRYPE_VERSION}
+          curl -sSfL https://raw.githubusercontent.com/anchore/grype/${GRYPE_VERSION}/install.sh | sh -s -- -b /usr/local/bin ${GRYPE_VERSION}
           grype dir:. -o json > grype-report.json
           grype dir:. --fail-on Critical
 
@@ -108,25 +108,19 @@ jobs:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
         with:
-          python-version: '3.x'
+          # Pinned: '3.x' silently moved to 3.15, where coverage-badge no
+          # longer imports (pkg_resources was removed).
+          python-version: '3.12'
       - name: Install project (dev + api)
         run: |
           python -m pip install --upgrade pip
           pip install .[dev]
       - name: Run API subset tests
         run: pytest -q tests/test_api_server.py --cov=gateos_manager --cov-append --cov-report=xml --cov-report=term
-      - name: Refresh coverage badge (post-API subset)
-        if: success()
-        run: |
-          pip install coverage-badge
-          coverage-badge -o coverage.svg -f
-          git config user.name "github-actions"
-          git config user.email "actions@github.com"
-          if [[ -n $(git status --porcelain coverage.svg) ]]; then
-            git add coverage.svg
-            git commit -m "chore: update coverage badge (ci api-tests)"
-            git push || true
-          fi
+      # The "Refresh coverage badge" step was removed. It committed and pushed
+      # coverage.svg from CI straight into whatever branch ran it, and the
+      # README no longer shows that badge. The coverage number is published
+      # by the lint-and-validate job's coverage report instead.
       - name: Upload API coverage
         uses: actions/upload-artifact@v7
         with:
