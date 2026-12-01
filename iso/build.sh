@@ -240,9 +240,21 @@ if [[ -n "$SQUASH" && -f "$SQUASH" ]]; then
     printf '%s\n' "$SQUASH_BYTES" > "${OUTPUT_DIR}/${ISO_NAME}.squashfs-bytes"
     info "squashfs: $(numfmt --to=iec --suffix=B "$SQUASH_BYTES" 2>/dev/null || printf '%s bytes' "$SQUASH_BYTES") (ADR-0002 budget: 3.0 GiB)"
 fi
-if [[ -f "${BUILD_DIR}/binary/casper/filesystem.packages" ]]; then
-    cp "${BUILD_DIR}/binary/casper/filesystem.packages" "${OUTPUT_DIR}/${ISO_NAME}.packages"
-    info "package manifest: ${OUTPUT_DIR}/${ISO_NAME}.packages ($(wc -l < "${BUILD_DIR}/binary/casper/filesystem.packages") packages)"
+# The package manifest has a different name depending on the live-build mode:
+# Ubuntu mode writes casper/filesystem.manifest, Debian mode filesystem.packages,
+# and both leave chroot.packages.live in the build root. The SBOM step needs
+# whichever one exists.
+PKG_MANIFEST=""
+for candidate in "${BUILD_DIR}/binary/casper/filesystem.manifest" \
+                 "${BUILD_DIR}/binary/casper/filesystem.packages" \
+                 "${BUILD_DIR}/chroot.packages.live"; do
+    if [[ -s "$candidate" ]]; then PKG_MANIFEST="$candidate"; break; fi
+done
+if [[ -n "$PKG_MANIFEST" ]]; then
+    cp "$PKG_MANIFEST" "${OUTPUT_DIR}/${ISO_NAME}.packages"
+    info "package manifest: ${OUTPUT_DIR}/${ISO_NAME}.packages from $(basename "$PKG_MANIFEST") ($(wc -l < "$PKG_MANIFEST") packages)"
+else
+    warn "no package manifest found; the image SBOM will not be produced"
 fi
 
 info "ISO ready: ${OUTPUT_DIR}/${ISO_NAME}"

@@ -15,7 +15,7 @@ Rectangle {
     property string activeEnv: ""
     property bool expanded: false
     property var theme
-    property string locale: "en_US"
+    property string localeName: "en_US"
     property url iconBase
 
     signal toggleExpanded()
@@ -62,13 +62,13 @@ Rectangle {
                 Layout.fillWidth: true
                 flat: true
                 checkable: false
-                text: bar.expanded ? L10n.text(modelData.label, bar.locale) : ""
+                text: bar.expanded ? L10n.text(modelData.label, bar.localeName) : ""
                 icon.source: Icons.source(modelData.icon, bar.iconBase)
                 icon.color: browsed ? bar.theme.accentStrong : bar.theme.onSurface
                 display: bar.expanded ? AbstractButton.TextBesideIcon : AbstractButton.IconOnly
-                Accessible.name: L10n.text(modelData.label, bar.locale)
+                Accessible.name: L10n.text(modelData.label, bar.localeName)
                 ToolTip.visible: hovered && !bar.expanded
-                ToolTip.text: L10n.text(modelData.label, bar.locale)
+                ToolTip.text: L10n.text(modelData.label, bar.localeName)
                 onClicked: bar.environmentSelected(modelData.id)
 
                 background: Rectangle {

@@ -23,24 +23,24 @@ var chrome = {
     shutdown: {en: "Shut down", ar: "إيقاف التشغيل"}
 }
 
-function isArabic(locale) {
-    return String(locale).indexOf("ar") === 0
+function isArabic(localeName) {
+    return String(localeName).indexOf("ar") === 0
 }
 
-// Resolve a menu text object for a locale such as "ar_SA" or "en_US".
-function text(t, locale) {
+// Resolve a menu text object for a localeName such as "ar_SA" or "en_US".
+function text(t, localeName) {
     if (!t)
         return ""
-    if (isArabic(locale))
+    if (isArabic(localeName))
         return t.ar || t.en || ""
-    var lang = String(locale).split("_")[0]
+    var lang = String(localeName).split("_")[0]
     return t[lang] || t.en || ""
 }
 
-function chromeText(name, locale, arg) {
+function chromeText(name, localeName, arg) {
     var entry = chrome[name]
     if (!entry)
         return name
-    var s = isArabic(locale) ? entry.ar : entry.en
+    var s = isArabic(localeName) ? entry.ar : entry.en
     return arg === undefined ? s : s.replace("%1", arg)
 }

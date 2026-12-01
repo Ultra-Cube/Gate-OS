@@ -18,7 +18,7 @@ Button {
     property int maxWidth: 100000
     property bool rowMode: false
     property var theme
-    property string locale: "en_US"
+    property string localeName: "en_US"
     property url iconBase
 
     signal activated(var tile)
@@ -31,7 +31,7 @@ Button {
     readonly property bool isLive: tile.kind === "live"
     readonly property bool isFolder: tile.kind === "folder"
     readonly property bool proprietary: tile.kind === "app" && tile.provenance === "proprietary"
-    readonly property string label: L10n.text(tile.label, locale)
+    readonly property string label: L10n.text(tile.label, localeName)
 
     width: rowMode ? maxWidth : Math.min(maxWidth, span[0] * unit + (span[0] - 1) * gap)
     height: rowMode ? 48 : span[1] * unit + (span[1] - 1) * gap
@@ -40,7 +40,7 @@ Button {
 
     // Live tiles show their placeholder and are not interactive until a provider runtime exists.
     enabled: !isLive
-    text: isLive ? label + "\n" + L10n.text(tile.placeholder, locale)
+    text: isLive ? label + "\n" + L10n.text(tile.placeholder, localeName)
                  : (isFolder ? label + " (" + tile.children.length + ")" : label)
     display: rowMode ? AbstractButton.TextBesideIcon : AbstractButton.TextUnderIcon
     icon.source: Icons.source(tile.icon, iconBase)
@@ -51,7 +51,7 @@ Button {
 
     Accessible.name: label
     ToolTip.visible: hovered && proprietary
-    ToolTip.text: L10n.chromeText("proprietary", locale)
+    ToolTip.text: L10n.chromeText("proprietary", localeName)
 
     onClicked: activated(tile)
 

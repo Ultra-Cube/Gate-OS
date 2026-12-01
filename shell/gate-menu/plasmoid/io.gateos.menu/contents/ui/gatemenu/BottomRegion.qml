@@ -13,7 +13,7 @@ Rectangle {
     property var items: []
     property bool showLabels: true
     property var theme
-    property string locale: "en_US"
+    property string localeName: "en_US"
     property url iconBase
 
     signal actionTriggered(string action)
@@ -42,7 +42,7 @@ Rectangle {
                 id: item
                 required property var modelData
                 flat: true
-                text: L10n.text(modelData.label, region.locale)
+                text: L10n.text(modelData.label, region.localeName)
                 icon.source: Icons.source(modelData.icon, region.iconBase)
                 icon.color: region.theme.onSurface
                 display: region.showLabels ? AbstractButton.TextBesideIcon : AbstractButton.IconOnly
@@ -61,7 +61,7 @@ Rectangle {
                         model: item.modelData.submenu ? item.modelData.submenu : []
                         delegate: MenuItem {
                             required property string modelData
-                            text: L10n.chromeText(modelData, region.locale)
+                            text: L10n.chromeText(modelData, region.localeName)
                             onTriggered: region.powerTriggered(modelData)
                         }
                         onObjectAdded: function (index, object) { powerMenu.insertItem(index, object) }

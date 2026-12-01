@@ -18,7 +18,7 @@ Item {
     property string activeEnv: "everyday"              // environment that is really running
     property url menuRoot: "file:///usr/share/gateos/menus/"
     property url iconBase: Qt.resolvedUrl("../../icons/")
-    property string locale: Qt.locale().name
+    property string localeName: Qt.locale().name
     property alias controlApi: api
 
     signal closeRequested()
@@ -47,8 +47,8 @@ Item {
     LayoutMirroring.childrenInherit: true
     focus: true
 
-    function tr(textObject) { return L10n.text(textObject, locale) }
-    function chrome(name, arg) { return L10n.chromeText(name, locale, arg) }
+    function tr(textObject) { return L10n.text(textObject, localeName) }
+    function chrome(name, arg) { return L10n.chromeText(name, localeName, arg) }
 
     function envLabel(envId) {
         var entries = current ? current.sidebar.entries : []
@@ -178,7 +178,7 @@ Item {
                 activeEnv: menu.activeEnv
                 expanded: menu.sidebarExpanded
                 theme: menu.theme
-                locale: menu.locale
+                localeName: menu.localeName
                 iconBase: menu.iconBase
                 onToggleExpanded: menu.sidebarExpanded = !menu.sidebarExpanded
                 onEnvironmentSelected: function (envId) { menu.selectEnvironment(envId) }
@@ -266,7 +266,7 @@ Item {
                                 group: modelData
                                 menuData: menu.current
                                 theme: menu.theme
-                                locale: menu.locale
+                                localeName: menu.localeName
                                 iconBase: menu.iconBase
                                 onTileActivated: function (tile) { menu.activateTile(tile) }
                             }
@@ -279,7 +279,7 @@ Item {
                     items: menu.current ? menu.current.bottomRegion.items : []
                     showLabels: menu.current ? menu.current.bottomRegion.showLabels : true
                     theme: menu.theme
-                    locale: menu.locale
+                    localeName: menu.localeName
                     iconBase: menu.iconBase
                     onActionTriggered: function (action) { menu.bottomAction(action) }
                     onPowerTriggered: function (action) { menu.powerAction(action) }

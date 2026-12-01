@@ -1,0 +1,60 @@
+"""Static guards for QML mistakes that only surface at load time.
+
+Run 46691730716 found `MenuTile.qml:21:5: Cannot override FINAL property`
+in the live session: a custom `property string locale` on a Button clashed
+with Qt Quick Controls' own Control.locale, so the tile component failed to
+load. Nothing on this Windows host can parse QML, so the check that would
+have caught it is a plain text rule.
+"""
+from __future__ import annotations
+
+import re
+from pathlib import Path
+
+import pytest
+
+QML_DIR = Path('shell/gate-menu/plasmoid/io.gateos.menu/contents/ui')
+QML_FILES = sorted(QML_DIR.rglob('*.qml'))
+
+# Properties of QtQuick.Controls 2.15 Control / AbstractButton (and of Item for
+# the first group) that a component must not redeclare. Several are FINAL and
+# produce a hard load error; the rest silently shadow the base property, which
+# is a bug of its own.
+RESERVED = {
+    # Control
+    'locale', 'font', 'palette', 'padding', 'topPadding', 'bottomPadding',
+    'leftPadding', 'rightPadding', 'horizontalPadding', 'verticalPadding',
+    'spacing', 'mirrored', 'hovered', 'hoverEnabled', 'wheelEnabled',
+    'background', 'contentItem', 'availableWidth', 'availableHeight',
+    'focusPolicy', 'focusReason', 'visualFocus', 'inset', 'topInset',
+    'bottomInset', 'leftInset', 'rightInset',
+    # AbstractButton
+    'text', 'icon', 'display', 'checkable', 'checked', 'down', 'pressed',
+    'autoRepeat', 'autoExclusive', 'action', 'indicator',
+    # Item
+    'width', 'height', 'x', 'y', 'z', 'visible', 'enabled', 'opacity',
+    'parent', 'children', 'state', 'states', 'clip', 'focus', 'scale',
+    'rotation', 'anchors',
+}
+
+DECL = re.compile(r'^\s*(?:readonly\s+|required\s+|default\s+)*property\s+\S+\s+(\w+)', re.M)
+
+
+def test_there_are_qml_files_to_check():
+    assert QML_FILES, f'no QML under {QML_DIR}'
+
+
+@pytest.mark.parametrize('path', QML_FILES, ids=lambda p: p.name)
+def test_no_property_shadows_a_qt_quick_controls_property(path: Path):
+    declared = DECL.findall(path.read_text(encoding='utf-8'))
+    clashes = sorted(set(declared) & RESERVED)
+    assert not clashes, f'{path.name} redeclares reserved properties: {clashes}'
+
+
+@pytest.mark.parametrize('path', QML_FILES, ids=lambda p: p.name)
+def test_imports_are_versioned_for_qt5(path: Path):
+    """Qt 5.15 resolves unversioned module imports unreliably."""
+    for line in path.read_text(encoding='utf-8').splitlines():
+        m = re.match(r'^\s*import\s+([A-Za-z][\w.]*)\s*(\S*)', line)
+        if m:
+            assert re.match(r'^\d+\.\d+$', m.group(2)), f'{path.name}: unversioned import: {line.strip()}'

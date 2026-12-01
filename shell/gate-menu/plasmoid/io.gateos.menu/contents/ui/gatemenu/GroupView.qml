@@ -12,7 +12,7 @@ Column {
     property var group
     property var menuData
     property var theme
-    property string locale: "en_US"
+    property string localeName: "en_US"
     property url iconBase
 
     signal tileActivated(var tile)
@@ -25,7 +25,7 @@ Column {
     spacing: 8
 
     Label {
-        text: L10n.text(view.group.title, view.locale)
+        text: L10n.text(view.group.title, view.localeName)
         color: view.theme.onSurface
         font.bold: true
         font.pixelSize: 16
@@ -35,7 +35,7 @@ Column {
 
     Label {
         visible: view.tiles.length === 0
-        text: view.group.emptyState ? L10n.text(view.group.emptyState, view.locale) : ""
+        text: view.group.emptyState ? L10n.text(view.group.emptyState, view.localeName) : ""
         color: view.theme.onSurface
         opacity: 0.7
     }
@@ -61,7 +61,7 @@ Column {
                     rowMode: view.presentation === "list"
                     maxWidth: view.width
                     theme: view.theme
-                    locale: view.locale
+                    localeName: view.localeName
                     iconBase: view.iconBase
                     onActivated: function (t) { view.tileActivated(t) }
                 }
@@ -90,7 +90,7 @@ Column {
                         gap: view.gap
                         maxWidth: 100000
                         theme: view.theme
-                        locale: view.locale
+                        localeName: view.localeName
                         iconBase: view.iconBase
                         onActivated: function (t) { view.tileActivated(t) }
                     }
