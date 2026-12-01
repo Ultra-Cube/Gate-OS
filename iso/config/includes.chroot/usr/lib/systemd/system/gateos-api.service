@@ -19,13 +19,12 @@ LogsDirectory=gateos
 ExecStartPre=/bin/sh -c 'test -s /var/lib/gateos/api.token || /opt/gateos-venv/bin/gateos gen-token --length 48 > /var/lib/gateos/api.token'
 ExecStart=/opt/gateos-venv/bin/gateos api --host 127.0.0.1 --port 8088
 
-# Explicit, visible relaxations. The manager enforces manifest signatures and
-# image digest pins by default, but no shipped manifest is signed yet and the
-# example images are placeholders with mutable tags, so an enforcing image
-# could not switch to any environment. Remove these two lines once manifests
-# are signed and pinned (docs/ROADMAP.md, Phase 6). They are deliberately
-# written here rather than left to a default nobody can see.
-Environment=GATEOS_REQUIRE_MANIFEST_SIGNATURES=0
+# Manifest signatures are ENFORCED: the shipped manifests are signed with the
+# key in /etc/gateos/keys/signing.pub (repository copy: keys/signing.pub).
+#
+# One explicit, visible relaxation remains. The example container images are
+# placeholders that are not published yet, so they cannot be digest-pinned.
+# Remove this line when real images exist (docs/ROADMAP.md, Phase 6).
 Environment=GATEOS_REQUIRE_DIGESTS=0
 Environment=GATEOS_API_TOKEN_FILE=/var/lib/gateos/api.token
 Environment=GATEOS_LOG_LEVEL=INFO

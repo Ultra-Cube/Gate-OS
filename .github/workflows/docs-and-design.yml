@@ -15,8 +15,8 @@ jobs:
     name: Build documentation
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: '3.12'
       - name: Install documentation toolchain
@@ -24,7 +24,7 @@ jobs:
       - name: Build strict documentation
         run: mkdocs build --strict --site-dir /tmp/gateos-site
       - name: Upload documentation artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: gateos-docs-site
           path: /tmp/gateos-site
@@ -35,8 +35,8 @@ jobs:
     runs-on: ubuntu-latest
     needs: mkdocs
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: '20'
       - name: Install Playwright
@@ -72,7 +72,7 @@ jobs:
           })();
           NODE
       - name: Upload design evidence
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: gateos-design-screenshots
           path: design-*.png

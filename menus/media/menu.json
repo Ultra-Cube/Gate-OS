@@ -11,7 +11,7 @@
     "description": {
       "key": "env.media.desc",
       "en": "Large tiles for watching and listening",
-      "ar": "بلاطات كبيرة للمشاهدة والاستماع"
+      "ar": "مربعات كبيرة للمشاهدة والاستماع"
     },
     "author": "Ultra-Cube Tech",
     "license": "GPL-3.0-or-later"
@@ -43,7 +43,7 @@
         "label": {
           "key": "env.everyday.title",
           "en": "Everyday",
-          "ar": "اليومي"
+          "ar": "اليومية"
         },
         "icon": "gateos:env-everyday"
       },
@@ -107,7 +107,7 @@
       "label": {
         "key": "sidebar.goto",
         "en": "Go to this environment",
-        "ar": "انتقل إلى هذه البيئة"
+        "ar": "الانتقال إلى هذه البيئة"
       },
       "confirm": true
     }
@@ -136,7 +136,7 @@
       "title": {
         "key": "media.group.nowPlaying",
         "en": "Now playing",
-        "ar": "قيد التشغيل"
+        "ar": "قيد التشغيل الآن"
       },
       "source": "static",
       "tiles": [
@@ -147,7 +147,7 @@
           "label": {
             "key": "media.tile.nowPlaying",
             "en": "Now playing",
-            "ar": "قيد التشغيل"
+            "ar": "قيد التشغيل الآن"
           },
           "icon": "gateos:pulse",
           "providerId": "media-session",
@@ -169,7 +169,7 @@
       "title": {
         "key": "media.group.watch",
         "en": "Watch",
-        "ar": "شاهد"
+        "ar": "المشاهدة"
       },
       "source": "static",
       "tiles": [
@@ -236,7 +236,7 @@
       "title": {
         "key": "media.group.listen",
         "en": "Listen",
-        "ar": "استمع"
+        "ar": "الاستماع"
       },
       "source": "static",
       "tiles": [

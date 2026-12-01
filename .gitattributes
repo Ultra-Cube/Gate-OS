@@ -1,0 +1,5 @@
+
+# Signed bytes: a CRLF checkout would invalidate every signature.
+examples/environments/*.yaml text eol=lf
+*.sig -text
+keys/*.pub -text

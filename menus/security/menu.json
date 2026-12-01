@@ -43,7 +43,7 @@
         "label": {
           "key": "env.everyday.title",
           "en": "Everyday",
-          "ar": "اليومي"
+          "ar": "اليومية"
         },
         "icon": "gateos:env-everyday"
       },
@@ -107,7 +107,7 @@
       "label": {
         "key": "sidebar.goto",
         "en": "Go to this environment",
-        "ar": "انتقل إلى هذه البيئة"
+        "ar": "الانتقال إلى هذه البيئة"
       },
       "confirm": true
     }
@@ -136,7 +136,7 @@
       "title": {
         "key": "security.group.shell",
         "en": "Shell",
-        "ar": "الطرفية"
+        "ar": "الصدفة"
       },
       "source": "static",
       "tiles": [

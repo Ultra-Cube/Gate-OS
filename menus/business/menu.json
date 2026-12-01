@@ -43,7 +43,7 @@
         "label": {
           "key": "env.everyday.title",
           "en": "Everyday",
-          "ar": "اليومي"
+          "ar": "اليومية"
         },
         "icon": "gateos:env-everyday"
       },
@@ -107,7 +107,7 @@
       "label": {
         "key": "sidebar.goto",
         "en": "Go to this environment",
-        "ar": "انتقل إلى هذه البيئة"
+        "ar": "الانتقال إلى هذه البيئة"
       },
       "confirm": true
     }
@@ -157,7 +157,7 @@
           "placeholder": {
             "key": "business.placeholder.openInvoices",
             "en": "Odoo is not connected",
-            "ar": "أودو غير متصل"
+            "ar": "Odoo غير متصل"
           }
         },
         {
@@ -177,7 +177,7 @@
           "placeholder": {
             "key": "business.placeholder.tasksDue",
             "en": "Odoo is not connected",
-            "ar": "أودو غير متصل"
+            "ar": "Odoo غير متصل"
           }
         },
         {
@@ -239,7 +239,7 @@
           "label": {
             "key": "business.tile.calc",
             "en": "Spreadsheets",
-            "ar": "الجداول"
+            "ar": "الجداول الحسابية"
           },
           "icon": "app:",
           "desktopId": "libreoffice-calc.desktop",
@@ -257,7 +257,7 @@
           "label": {
             "key": "business.tile.impress",
             "en": "Presentations",
-            "ar": "العروض"
+            "ar": "العروض التقديمية"
           },
           "icon": "app:",
           "desktopId": "libreoffice-impress.desktop",
@@ -461,7 +461,7 @@
       "title": {
         "key": "business.provider.odooKpi",
         "en": "Odoo figures",
-        "ar": "أرقام أودو"
+        "ar": "أرقام Odoo"
       },
       "status": "placeholder",
       "enabled": false,

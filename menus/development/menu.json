@@ -43,7 +43,7 @@
         "label": {
           "key": "env.everyday.title",
           "en": "Everyday",
-          "ar": "اليومي"
+          "ar": "اليومية"
         },
         "icon": "gateos:env-everyday"
       },
@@ -107,7 +107,7 @@
       "label": {
         "key": "sidebar.goto",
         "en": "Go to this environment",
-        "ar": "انتقل إلى هذه البيئة"
+        "ar": "الانتقال إلى هذه البيئة"
       },
       "confirm": true
     }
@@ -153,7 +153,7 @@
       "title": {
         "key": "dev.group.editors",
         "en": "Editors and IDEs",
-        "ar": "المحررات وبيئات التطوير"
+        "ar": "المحررات وبيئات التطوير المتكاملة"
       },
       "source": "static",
       "tiles": [

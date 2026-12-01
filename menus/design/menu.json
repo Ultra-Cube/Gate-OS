@@ -43,7 +43,7 @@
         "label": {
           "key": "env.everyday.title",
           "en": "Everyday",
-          "ar": "اليومي"
+          "ar": "اليومية"
         },
         "icon": "gateos:env-everyday"
       },
@@ -107,7 +107,7 @@
       "label": {
         "key": "sidebar.goto",
         "en": "Go to this environment",
-        "ar": "انتقل إلى هذه البيئة"
+        "ar": "الانتقال إلى هذه البيئة"
       },
       "confirm": true
     }
@@ -153,7 +153,7 @@
       "title": {
         "key": "design.group.image",
         "en": "Image and vector",
-        "ar": "الصور والرسم المتجهي"
+        "ar": "الصور والرسوم المتجهة"
       },
       "source": "static",
       "tiles": [
@@ -316,7 +316,7 @@
           "label": {
             "key": "design.tile.exportQueue",
             "en": "Export queue",
-            "ar": "قائمة التصدير"
+            "ar": "طابور التصدير"
           },
           "icon": "gateos:pulse",
           "providerId": "asset-export",
@@ -326,7 +326,7 @@
           "placeholder": {
             "key": "design.placeholder.exportQueue",
             "en": "Export queue is not connected",
-            "ar": "قائمة التصدير غير متصلة"
+            "ar": "طابور التصدير غير متصل"
           }
         }
       ],

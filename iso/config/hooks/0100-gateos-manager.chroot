@@ -60,7 +60,8 @@ log "manager version: $(/opt/gateos-venv/bin/gateos --version 2>/dev/null || pri
 # ── Environment registry seed ───────────────────────────────────────────────
 if [ -d "${PKG_SRC}/examples" ]; then
     mkdir -p /etc/gateos/environments
-    find "${PKG_SRC}/examples" -name '*.yaml' -o -name '*.yml' | while read -r m; do
+    # Signatures travel with their manifests: the switch path verifies them.
+    find "${PKG_SRC}/examples" -name '*.yaml' -o -name '*.yml' -o -name '*.yaml.sig' | while read -r m; do
         install -m 0644 "$m" "/etc/gateos/environments/$(basename "$m")"
     done
     log "seeded $(ls -1 /etc/gateos/environments 2>/dev/null | wc -l) environment manifests"

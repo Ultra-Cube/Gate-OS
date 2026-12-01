@@ -72,7 +72,7 @@ EOF
 if [ ! -d /etc/gateos/environments ] || [ -z "$(ls -A /etc/gateos/environments 2>/dev/null)" ]; then
     mkdir -p /etc/gateos/environments
     if [ -d /opt/gateos-src/examples ]; then
-        find /opt/gateos-src/examples -name '*.yaml' -exec \
+        find /opt/gateos-src/examples \( -name '*.yaml' -o -name '*.yaml.sig' \) -exec \
             install -m 0644 {} /etc/gateos/environments/ \; 2>/dev/null || true
     fi
 fi

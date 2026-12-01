@@ -63,7 +63,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
 
       - name: Validate the live-build tree
         run: bash iso/preflight.sh --verbose
@@ -188,7 +188,7 @@ jobs:
       iso_name: ${{ steps.build.outputs.iso_name }}
       version: ${{ steps.version.outputs.version }}
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
 
@@ -376,7 +376,7 @@ jobs:
 
       - name: Upload ISO
         if: ${{ github.event.inputs.dry_run != 'true' }}
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7
         with:
           name: gate-os-iso-${{ steps.version.outputs.version }}
           path: |
@@ -392,7 +392,7 @@ jobs:
 
       - name: Upload build logs on failure
         if: failure()
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7
         with:
           name: gate-os-lb-logs-${{ steps.version.outputs.version }}
           path: |
@@ -419,10 +419,10 @@ jobs:
           - firmware: uefi
             flag: "--uefi"
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
 
       - name: Download the ISO
-        uses: actions/download-artifact@v6
+        uses: actions/download-artifact@v8
         with:
           name: gate-os-iso-${{ needs.build.outputs.version }}
           path: dist/iso
@@ -480,7 +480,7 @@ jobs:
 
       - name: Upload boot evidence
         if: always()
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7
         with:
           name: gate-os-boot-${{ matrix.firmware }}-${{ needs.build.outputs.version }}
           path: dist/qemu-boot/
@@ -502,10 +502,10 @@ jobs:
       matrix:
         firmware: [bios, uefi]
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
 
       - name: Download the ISO
-        uses: actions/download-artifact@v6
+        uses: actions/download-artifact@v8
         with:
           name: gate-os-iso-${{ needs.build.outputs.version }}
           path: dist/iso
@@ -547,24 +547,101 @@ jobs:
 
       - name: Upload install evidence
         if: always()
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7
         with:
           name: gate-os-install-${{ matrix.firmware }}-${{ needs.build.outputs.version }}
           path: dist/qemu-install/
           if-no-files-found: warn
 
   # ───────────────────────────────────────────────────────────────────────────
-  # Signing is deliberately not automated. It needs a private key in a
-  # repository secret, and provisioning that key is a human decision the
-  # orchestrator will not take on anyone's behalf. Enable this job only after
-  # GATEOS_GPG_PRIVATE_KEY and GATEOS_GPG_PASSPHRASE exist and the release
-  # gate in docs/ROADMAP.md has been approved.
+  # Publishes a GitHub pre-release for a v* tag, but only after the image
+  # has proven it boots and installs on BIOS and UEFI. The assets are the ISO,
+  # its checksums, the package manifest and the SPDX SBOM.
   #
-  # sign-and-release:
-  #   name: Sign and publish
-  #   needs: boot-test
-  #   if: ${{ github.ref_type == 'tag' }}
-  #   runs-on: ubuntu-24.04
-  #   permissions:
-  #     contents: write
-  #   steps: ...
+  # Not GPG-signed: no release key exists yet. Integrity is SHA-256 only, and
+  # the release notes say so. The workflow's built-in GITHUB_TOKEN creates the
+  # release, so no extra secret is needed.
+  release:
+    name: Publish pre-release
+    needs: [build, boot-test, install-test]
+    if: ${{ github.ref_type == 'tag' && startsWith(github.ref_name, 'v') }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Download the proven ISO
+        uses: actions/download-artifact@v8
+        with:
+          name: gate-os-iso-${{ needs.build.outputs.version }}
+          path: dist/iso
+
+      - name: Check the assets before publishing
+        run: |
+          set -euo pipefail
+          cd dist/iso
+          ls -l
+          sha256sum -c SHA256SUMS
+          ISO="$(ls ./*.iso)"
+          SIZE="$(stat -c %s "$ISO")"
+          # GitHub release assets must be under 2 GiB.
+          if [ "$SIZE" -ge 2147483648 ]; then
+            printf '::error title=release::%s is %s bytes; GitHub release assets must be under 2 GiB\n' "$ISO" "$SIZE"
+            exit 1
+          fi
+
+      - name: Write release notes
+        run: |
+          set -euo pipefail
+          ISO="$(basename "$(ls dist/iso/*.iso)")"
+          SHA="$(cut -d' ' -f1 dist/iso/SHA256SUMS)"
+          RUN_URL="${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
+          cat > release-notes.md <<EOF
+          > **Pre-release for developers.** Gate-OS ${GITHUB_REF_NAME} is the first installable image. It is for trying out and developing Gate-OS, not for daily use.
+
+          **Gate-OS is built by Ultra Cube and belongs to the Ultra Zone community.**
+
+          ## What this image proved in CI (run [${GITHUB_RUN_ID}](${RUN_URL}))
+          - Boots unattended under QEMU on **BIOS and UEFI**: kernel, live filesystem, systemd, a Plasma Wayland session, and the Gate-OS control API.
+          - **Installs to disk** on BIOS and UEFI with the scripted installer. The installed disk then boots on its own with \`gateos-api\` running.
+          - The **Gate Menu** plasmoid is in the panel with seven environment menus, and no QML errors were reported.
+          - The seven environment manifests are **signed**, and the image enforces their signatures.
+
+          ## Not verified yet
+          - The graphical Calamares installer has not been run end to end. Use it and report what happens.
+          - Real hardware. Only QEMU/OVMF has been tested.
+          - **Secure Boot is not supported**: the GRUB binary is unsigned. Disable Secure Boot to boot this image.
+          - The environment container images are placeholders. Switching starts the profile and services, but no real workload yet.
+          - How the Gate Menu looks and behaves when opened, including the Arabic right-to-left layout.
+
+          ## Download and verify
+          \`\`\`
+          sha256sum -c SHA256SUMS
+          \`\`\`
+          SHA-256 of \`${ISO}\`: \`${SHA}\`
+
+          This release is **not GPG-signed**. A release key does not exist yet, so SHA-256 is the only integrity check.
+
+          Install guide: [docs/INSTALL.md](${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/blob/${GITHUB_REF_NAME}/docs/INSTALL.md). The SBOM is \`${ISO}.spdx.json\` (SPDX 2.3; licences not yet asserted).
+          EOF
+          sed -i 's/^          //' release-notes.md
+
+      - name: Publish
+        uses: softprops/action-gh-release@v3
+        with:
+          name: Gate-OS ${{ github.ref_name }} (pre-release)
+          body_path: release-notes.md
+          prerelease: true
+          make_latest: false
+          fail_on_unmatched_files: true
+          files: |
+            dist/iso/*.iso
+            dist/iso/SHA256SUMS
+            dist/iso/*.iso.sha256
+            dist/iso/*.spdx.json
+            dist/iso/*.packages
+
+      - name: Confirm
+        run: printf '::notice title=release::published %s as a pre-release\n' "${GITHUB_REF_NAME}"

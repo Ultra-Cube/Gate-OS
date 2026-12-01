@@ -6,12 +6,12 @@
     "title": {
       "key": "env.everyday.title",
       "en": "Everyday",
-      "ar": "اليومي"
+      "ar": "اليومية"
     },
     "description": {
       "key": "env.everyday.desc",
       "en": "A calmer workspace for daily work",
-      "ar": "مساحة عمل هادئة للمهام اليومية"
+      "ar": "مساحة عمل أهدأ للمهام اليومية"
     },
     "author": "Ultra-Cube Tech",
     "license": "GPL-3.0-or-later"
@@ -43,7 +43,7 @@
         "label": {
           "key": "env.everyday.title",
           "en": "Everyday",
-          "ar": "اليومي"
+          "ar": "اليومية"
         },
         "icon": "gateos:env-everyday"
       },
@@ -107,7 +107,7 @@
       "label": {
         "key": "sidebar.goto",
         "en": "Go to this environment",
-        "ar": "انتقل إلى هذه البيئة"
+        "ar": "الانتقال إلى هذه البيئة"
       },
       "confirm": true
     }
@@ -229,7 +229,7 @@
       "emptyState": {
         "key": "everyday.empty.recent",
         "en": "Nothing opened yet",
-        "ar": "لم يُفتح شيء بعد"
+        "ar": "لم يُفتح أي شيء بعد"
       }
     },
     {
@@ -266,7 +266,7 @@
           "label": {
             "key": "everyday.tile.calculator",
             "en": "Calculator",
-            "ar": "الآلة الحاسبة"
+            "ar": "الحاسبة"
           },
           "icon": "theme:accessories-calculator",
           "desktopId": "org.kde.kcalc.desktop",
@@ -314,7 +314,7 @@
           "label": {
             "key": "everyday.tile.utilities",
             "en": "Utilities",
-            "ar": "أدوات"
+            "ar": "الأدوات المساعدة"
           },
           "icon": "gateos:folder",
           "children": [

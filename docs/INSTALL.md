@@ -1,31 +1,29 @@
 # Installing and trying Gate-OS
 
-## Status: pre-alpha, no release
+## Status: v2.0.0-alpha.1 developer pre-release
 
-**No Gate-OS release exists.** There is no signed ISO, no published download page, and no `SHA256SUMS` file signed by a project key. The only ISO available is the unsigned CI artifact described below.
+**[Download Gate-OS v2.0.0-alpha.1](https://github.com/Ultra-Cube/Gate-OS/releases/tag/v2.0.0-alpha.1)** — `gate-os-2.0.0-alpha.1-amd64.iso`, about 1.8 GiB.
 
-What has been shown (CI run [46511309433](https://api.github.com/repos/Ultra-Cube/Gate-OS/actions/runs/46511309433/jobs), commit `9210068`; the first boot proof was run 46300700094):
+This is a pre-release for developers who want to try Gate-OS and work on it. It is not for daily use. CI published it only after the image passed these checks under QEMU:
 
-- The ISO builds from the `iso/` live-build tree. The Gate Menu plasmoid is packaged into the image. Size was last recorded at about 1.8 GiB for `gate-os-0.0.6+ci.19-amd64.iso` (run 46437480171), inside the 3.0 GiB budget; not re-recorded for run 46511309433.
-- It boots unattended in QEMU on BIOS and on UEFI, and reaches `GATEOS-CI-OK` after five earlier serial markers (BIOS 83 s, UEFI 88 s).
-- The scripted installer installs it to a blank virtual disk, and the installed disk boots alone to `GATEOS-INSTALLED-OK` on BIOS (471 s) and UEFI (503 s), both under TCG ([INSTALL-TEST.md](INSTALL-TEST.md)).
+- Unattended boot on **BIOS and UEFI**: kernel, live filesystem, systemd, a Plasma Wayland session, and the Gate-OS control API (`gateos-api`).
+- **Install to disk** on BIOS and UEFI with the scripted installer, followed by a boot of the installed disk on its own with `gateos-api` running ([INSTALL-TEST.md](INSTALL-TEST.md)).
+- The **Gate Menu** plasmoid is in the panel with seven environment menus and no QML errors ([GATE-MENU-EVIDENCE.md](GATE-MENU-EVIDENCE.md)).
+- The seven environment manifests are **signed**, and the image enforces their signatures.
 
-What has **not** been shown:
+Known limits of this pre-release:
 
-- Installation through the Calamares GUI. The scripted proof uses `auto-install.sh`, which is gated by `gateos.autoinstall=1` and does not run Calamares. The Calamares configuration and post-install hook have never been run. Treat the live session as the only supported way to use the image; do not install it to a disk you care about.
-- Boot on real hardware.
-- Secure Boot (not supported).
-- The Gate Menu in the live session. It is packaged into the ISO, but whether it renders or loads in plasmashell is unverified.
-- A signed image, an ISO SBOM, or a hardware compatibility matrix.
-
-Treat the image as a test build for virtual machines and for disposable USB sticks.
+- **Not GPG-signed.** No release key exists yet. `SHA256SUMS` detects a damaged download but does not prove who built the image.
+- **Secure Boot is not supported** (the GRUB binary is unsigned). Disable it in the firmware settings.
+- The **graphical Calamares installer** ("Install Gate-OS" on the desktop) has never run end to end. It is the path we most need reports on. Use a VM or a disk you can wipe.
+- Only QEMU/OVMF has been tested. **Real hardware is untested**, and NVIDIA's proprietary driver is not included.
+- The environment container images are placeholders. Switching environments applies the profile and services, but no real workload yet.
 
 ## Getting the ISO
 
-1. Open the repository's Actions tab, workflow **build-iso**, and choose a green run on the branch you want. Run conclusions are readable without an account; downloading an artifact needs a GitHub login.
-2. Download the artifact. It is a ZIP wrapper (stored without compression) that contains `gate-os-<version>-amd64.iso` and a matching `.sha256` file.
-3. To build it yourself, follow [BUILDING.md](BUILDING.md). Builds need a Linux host with root, or a GitHub-hosted `ubuntu-24.04` runner.
-
+1. **Release (recommended):** download `gate-os-2.0.0-alpha.1-amd64.iso` and `SHA256SUMS` from the [release page](https://github.com/Ultra-Cube/Gate-OS/releases/tag/v2.0.0-alpha.1). The page also has the SPDX SBOM (`*.spdx.json`) and the package list (`*.packages`).
+2. **Latest development build:** open the Actions tab, workflow **Build Gate-OS ISO**, choose a green run and download the `gate-os-iso-*` artifact. Downloading an artifact needs a GitHub login.
+3. **Build it yourself:** follow [BUILDING.md](BUILDING.md). This needs a Linux host with root or a GitHub-hosted `ubuntu-24.04` runner.
 ## Verify the checksum
 
 The `.sha256` file is produced by the same build that produced the ISO, so it detects a damaged download. It does not prove who built the image, because no signature exists.

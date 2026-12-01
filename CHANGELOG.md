@@ -6,7 +6,19 @@ All notable changes to Gate-OS are recorded here. Format: [Keep a Changelog](htt
 
 ---
 
-## [Unreleased] - Steel Gate development
+## [2.0.0-alpha.1] - 2026-11-30 - Steel Gate developer pre-release
+
+The first installable Gate-OS image, published as a GitHub pre-release once it passed the boot and install proofs on BIOS and UEFI. It is not GPG-signed, and Secure Boot is not supported. See [docs/INSTALL.md](docs/INSTALL.md).
+
+### Changed (release)
+- Version is now `2.0.0a1` (PEP 440; tag `v2.0.0-alpha.1`), read from `pyproject.toml` everywhere.
+- The seven environment manifests are signed with the project key (`keys/signing.pub`, also in the image at `/etc/gateos/keys/`). The image now enforces signatures; the relaxation in `gateos-api.service` is gone. Image digest pinning is still relaxed because the example images are placeholders.
+- Arabic text in the menus, the installer slideshow and the simulator was reviewed against one glossary ([docs/i18n/ARABIC-GLOSSARY.md](docs/i18n/ARABIC-GLOSSARY.md)).
+- CI actions updated (checkout v7, setup-python v7, setup-node v7, upload-artifact v7, download-artifact v8, cache v6).
+
+### Added (release)
+- A release job publishes the ISO, `SHA256SUMS`, the SPDX SBOM and the package list. It runs only on `v*` tags, after the boot and install proofs pass.
+- `tests/test_signed_manifests.py` fails as soon as a manifest is edited without being re-signed.
 
 Evidence for the items below is in [docs/AUDIT.md](docs/AUDIT.md) [docs/checkpoints/CHECKPOINT-I1.md](docs/checkpoints/CHECKPOINT-I1.md) and [docs/checkpoints/CHECKPOINT-I3.md](docs/checkpoints/CHECKPOINT-I3.md).
 

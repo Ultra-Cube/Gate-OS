@@ -11,7 +11,7 @@
     "description": {
       "key": "env.gaming.desc",
       "en": "Low-latency play and capture",
-      "ar": "لعب منخفض التأخير وتسجيل"
+      "ar": "لعب بزمن استجابة منخفض مع التسجيل"
     },
     "author": "Ultra-Cube Tech",
     "license": "GPL-3.0-or-later"
@@ -43,7 +43,7 @@
         "label": {
           "key": "env.everyday.title",
           "en": "Everyday",
-          "ar": "اليومي"
+          "ar": "اليومية"
         },
         "icon": "gateos:env-everyday"
       },
@@ -107,7 +107,7 @@
       "label": {
         "key": "sidebar.goto",
         "en": "Go to this environment",
-        "ar": "انتقل إلى هذه البيئة"
+        "ar": "الانتقال إلى هذه البيئة"
       },
       "confirm": true
     }
@@ -136,7 +136,7 @@
       "title": {
         "key": "gaming.group.continue",
         "en": "Continue playing",
-        "ar": "تابع اللعب"
+        "ar": "متابعة اللعب"
       },
       "source": "recents",
       "max": 4,
@@ -145,7 +145,7 @@
       "emptyState": {
         "key": "gaming.empty.continue",
         "en": "No recent sessions",
-        "ar": "لا توجد جلسات حديثة"
+        "ar": "لا توجد جلسات أخيرة"
       }
     },
     {
@@ -392,7 +392,7 @@
           "placeholder": {
             "key": "gaming.placeholder.suggestion",
             "en": "Ultra AI is off",
-            "ar": "الذكاء الاصطناعي مُعطَّل"
+            "ar": "Ultra AI متوقف"
           }
         }
       ],
@@ -483,7 +483,7 @@
       "title": {
         "key": "gaming.provider.ultraAi",
         "en": "Ultra AI",
-        "ar": "الذكاء الاصطناعي ألترا"
+        "ar": "Ultra AI (الذكاء الاصطناعي)"
       },
       "status": "placeholder",
       "enabled": false,

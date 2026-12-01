@@ -5,11 +5,11 @@
 
 var chrome = {
     stillIn: {en: "You are still in %1", ar: "ما زلت في %1"},
-    goto: {en: "Go to this environment", ar: "انتقل إلى هذه البيئة"},
-    switchTitle: {en: "Switch to %1?", ar: "الانتقال إلى %1؟"},
+    goto: {en: "Go to this environment", ar: "الانتقال إلى هذه البيئة"},
+    switchTitle: {en: "Switch to %1?", ar: "التبديل إلى %1؟"},
     switchBody: {en: "The current environment stops and %1 starts.", ar: "ستتوقف البيئة الحالية وتبدأ %1."},
-    switching: {en: "Switching to %1…", ar: "جارٍ الانتقال إلى %1…"},
-    failed: {en: "Could not switch to %1. You are still in the previous environment.", ar: "تعذر الانتقال إلى %1. لا تزال في البيئة السابقة."},
+    switching: {en: "Switching to %1…", ar: "جارٍ التبديل إلى %1…"},
+    failed: {en: "Could not switch to %1. You are still in the previous environment.", ar: "تعذر التبديل إلى %1. ما زلت في البيئة السابقة."},
     powerTitle: {en: "%1?", ar: "%1؟"},
     confirm: {en: "Confirm", ar: "تأكيد"},
     cancel: {en: "Cancel", ar: "إلغاء"},
@@ -18,7 +18,7 @@ var chrome = {
     proprietary: {en: "Proprietary, user-installed", ar: "مغلق المصدر، يثبّته المستخدم"},
     lock: {en: "Lock", ar: "قفل"},
     logout: {en: "Log out", ar: "تسجيل الخروج"},
-    suspend: {en: "Suspend", ar: "إسبات"},
+    suspend: {en: "Suspend", ar: "تعليق"},
     reboot: {en: "Restart", ar: "إعادة التشغيل"},
     shutdown: {en: "Shut down", ar: "إيقاف التشغيل"}
 }

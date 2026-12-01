@@ -11,6 +11,9 @@ windowPlacement: center
 sidebar: widget
 navigation: widget
 
+# The strings below are product names, versions and URLs. They are identical
+# in every language (including Arabic, where Gate-OS stays in Latin script),
+# so there is nothing to translate here. Translated text lives in show.qml.
 strings:
   productName: Gate-OS
   shortProductName: Gate-OS
