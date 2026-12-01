@@ -2,20 +2,24 @@
 
 All notable changes to Gate-OS are recorded here. Format: [Keep a Changelog](https://keepachangelog.com/en/1.0.0/). Versioning: [Semantic Versioning](https://semver.org/).
 
-> **Version reconciliation note (2026-11-29).** This file merges two changelogs that previously disagreed (`CHANGELOG.md` and `docs/changelog.md`, now archived at `docs/archive/docs/changelog.md`). Entries below are kept as originally written. Test counts, coverage percentages and dates in historical entries are the figures recorded at the time and were **not re-verified**. Four different version strings exist in the code today; see the "Version discrepancy" section of [docs/AUDIT.md](docs/AUDIT.md). No signed release exists.
+> **Version reconciliation note (2026-11-29).** This file merges two changelogs that previously disagreed (`CHANGELOG.md` and `docs/changelog.md`, now archived at `docs/archive/docs/changelog.md`). Entries below are kept as originally written. Test counts, coverage percentages and dates in historical entries are the figures recorded at the time and were **not re-verified**. The version mismatch described there was closed on 2026-11-30; see the "Version" section of [docs/AUDIT.md](docs/AUDIT.md). No signed release exists.
 
 ---
 
 ## [Unreleased] - Steel Gate development
 
-Evidence for the items below is in [docs/AUDIT.md](docs/AUDIT.md) and [docs/checkpoints/CHECKPOINT-I1.md](docs/checkpoints/CHECKPOINT-I1.md).
+Evidence for the items below is in [docs/AUDIT.md](docs/AUDIT.md) [docs/checkpoints/CHECKPOINT-I1.md](docs/checkpoints/CHECKPOINT-I1.md) and [docs/checkpoints/CHECKPOINT-I3.md](docs/checkpoints/CHECKPOINT-I3.md).
 
 ### Added
 - `iso/` live-build tree (Ubuntu 24.04 noble, amd64, KDE Plasma live session, `gateos-manager` preinstalled) replacing the retired repack path `scripts/build-iso.sh` (ADR-0002).
 - `iso/mkiso-hybrid.sh`: re-masters the binary tree with a standalone GRUB so the ISO boots on UEFI as well as BIOS. Secure Boot is not supported (unsigned GRUB).
 - CI stages for preflight, ISO build and unattended QEMU boot tests (BIOS and UEFI) with six ordered serial markers ending in `GATEOS-CI-OK`.
 - Calamares configuration and `gateos` branding under `iso/config/includes.chroot/etc/calamares/`, and the post-install hook `/usr/local/bin/gateos-post-install`. Never run end to end.
-- Scripted install proof, in progress and not yet passing: `scripts/qemu-install-test.sh`, `scripts/ci/run-install-test.sh`, `/usr/lib/gateos/auto-install.sh` (runs only with `gateos.autoinstall=1`), CI job "Install proof", documented in `docs/INSTALL-TEST.md`.
+- Scripted install proof, passing on BIOS and UEFI: `scripts/qemu-install-test.sh`, `scripts/ci/run-install-test.sh`, `/usr/lib/gateos/auto-install.sh` (runs only with `gateos.autoinstall=1`), CI job "Install proof", documented in `docs/INSTALL-TEST.md`. It does not run the Calamares GUI.
+- The Gate Menu plasmoid is packaged into the ISO by `iso/stage-gate-menu.sh` and the hook `iso/config/hooks/0110-gate-menu.chroot`, converted to Plasma 5.27 / Qt 5.15 (the versions noble ships). A one-time autostart seeds it into the panel. Rendering is unverified.
+- Non-gating Gate Menu probe (`/usr/lib/gateos/gate-menu-probe.sh` and `gateos-gate-menu-relay.service`) that reports `GATEOS-MENU:` lines on the serial console, and a bounded 240 s wait in `scripts/qemu-boot-test.sh` to collect them. See `docs/GATE-MENU-EVIDENCE.md`.
+- Container confinement by default: no-new-privileges, `--cap-drop ALL`, read-only root with a `noexec` tmpfs `/tmp`. Manifests can add capabilities back with `capAdd` or keep a writable root with `readOnlyRootfs: false` (`gateos_manager/security/isolation.py`).
+- `docs/checkpoints/CHECKPOINT-I3.md`.
 - `gateos_manager/security/posture.py`: one place that decides whether security controls enforce. `GATEOS_SECURITY_ENFORCE=0` relaxes it.
 - Container resource limits (`--memory`, `--cpus`, `--pids-limit`) taken from manifests.
 - Gate Menu groundwork: `schemas/menu.schema.json`, `schemas/menu-overrides.schema.json`, `menus/<env>/menu.json` for seven environments, manifests for all seven environments in `examples/environments/` with `spec.menu.ref`, [ADR-0003](docs/decisions/ADR-0003-gate-menu-shell.md) (Proposed), a QML skeleton in `shell/gate-menu/` (never parsed or run), 17 icons in `assets/icons`, and a web simulator in `web/gate-menu/` (never rendered in a browser). 91 schema tests and 11 simulator tests. Not packaged into the ISO.
@@ -27,10 +31,13 @@ Evidence for the items below is in [docs/AUDIT.md](docs/AUDIT.md) and [docs/chec
 - README rewritten with evidence-qualified status and no unverified badges.
 - Security controls follow the posture and are enforcing unless `GATEOS_SECURITY_ENFORCE=0`. The live image's `gateos-api.service` sets `GATEOS_REQUIRE_MANIFEST_SIGNATURES=0` and `GATEOS_REQUIRE_DIGESTS=0` because no shipped manifest is signed and example images are placeholders.
 - OTA verification follows the posture; the OTA drop-in now targets `gateos-api.service`.
-- The API reports `gateos_manager.__version__` instead of a hard-coded string. That value is still `1.0.0-beta` while `pyproject.toml` says `0.0.6`.
+- The API reports `gateos_manager.__version__` instead of a hard-coded string. `__version__` is now read from package metadata, so `pyproject.toml` (0.0.6) is the only version source.
+- CI coverage gate raised from 70 to 90 and widened to `gateos_mcp` and `ultra_ai_mcp`. It has not yet run in CI: `ci.yml` triggers only on `main` and on pull requests.
+- The build hook enables `gateos-auto-install.service`; the unit is a no-op without `gateos.autoinstall=1`.
 
 ### Fixed
 - The built wheel contained no Python code. It now does, and CI installs it and runs the entry point.
+- A committed `gateos_manager.egg-info` reported version 0.0.0; it was removed and is now gitignored.
 - The live-build tree failed to build in the earlier review (non-executable `auto/config`, wrong boot-menu directory, `timeout 0`); it now builds in CI.
 
 ### Security
@@ -39,15 +46,18 @@ Evidence for the items below is in [docs/AUDIT.md](docs/AUDIT.md) and [docs/chec
 - `/environments`, `/environments/{name}` and `/metrics` require authentication.
 - Plugin signatures are verified with the host key directory over the distribution `RECORD`; the plugin probe no longer interpolates entry-point text.
 - `switch_environment` enforces manifest signatures and digest pins according to the posture.
-- Still open: container isolation flags (`cap-drop ALL`, read-only root) are not attached by default; manifests are unsigned; images are not pinned; WebSocket auth uses the same `verify_token` and still accepts a query-string token; Secure Boot is unsupported.
+- Still open: manifests are unsigned; images are not pinned; WebSocket auth uses the same `verify_token` and still accepts a query-string token; Secure Boot is unsupported.
 
 ### Verified
-- Local test suite on 2026-11-30: 592 passed, 1 skipped (Python 3.14). Coverage last measured at 92% on `gateos_manager`, `gateos_mcp` and `ultra_ai_mcp` at 476 tests. The CI coverage gate is still 70%.
+- Gate Menu in the live session, run 46591948194: plugin installed, plasmashell running, widget in the panel, 7 menus present, on BIOS and UEFI. QML rendering without errors is not yet verified.
+- Local test suite on 2026-11-30: 624 passed, 1 skipped (Python 3.14). Coverage 92% on `gateos_manager`, `gateos_mcp` and `ultra_ai_mcp` at 624 tests. The CI gate (90) has not run in CI.
+- CI run 46511309433 (commit `9210068`, first ISO with the Gate Menu plasmoid): all proofs passed. Live boot BIOS (83 s) and UEFI (88 s) reached `GATEOS-CI-OK`. Install proof BIOS (471 s) and UEFI (503 s), under TCG: six `GATEOS-INSTALL` markers, then the installed disk booted alone and reached `GATEOS-BOOT: systemd`, `GATEOS-BOOT: gateos-api` and `GATEOS-INSTALLED-OK`. Evidence: [job annotations](https://api.github.com/repos/Ultra-Cube/Gate-OS/actions/runs/46511309433/jobs).
+- CI run 46515608649 (commit `7daa4d8`): all proofs passed again; its Gate Menu probe section was empty because the harness stopped at `GATEOS-CI-OK`. Commit `f033c81` adds the bounded wait.
 - CI run 46437480171 (commit `23943d7`): ISO built from `iso/`; artifact `gate-os-0.0.6+ci.19-amd64.iso`, about 1.8 GiB, inside the 3.0 GiB budget; BIOS and UEFI boot proofs passed with six serial markers ending in `GATEOS-CI-OK`. Evidence: [job annotations](https://api.github.com/repos/Ultra-Cube/Gate-OS/actions/runs/46437480171/jobs).
 - CI run 46300700094 (commit `c8a78c9`): first BIOS and UEFI boot proof.
 
 ### Not verified
-- A passing scripted install (in progress; QEMU exited at start with exit 3 in run 46437480171), the Calamares GUI install, real hardware, Secure Boot, a signed release, an ISO SBOM, the Gate Menu QML and simulator in a real renderer.
+- The Calamares GUI install (the install proof uses the scripted installer), Gate Menu rendering in plasmashell, the web simulator in a browser, real hardware, Secure Boot, a signed release, an image SBOM, the CI coverage gate.
 ---
 ## Tagged releases on the v1.x line (from the former docs/changelog.md)
 

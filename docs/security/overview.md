@@ -44,7 +44,8 @@ Request (CLI / REST API)
 | Manifest schema validation | Done | `gateos validate` |
 | Ed25519 manifest signing | Done | `gateos sign/verify/gen-keypair` |
 | Capability allowlist | Done | `capability-policy.json` per env |
-| AppArmor and isolation flags | Partial | Profiles exist; flags are not attached by default (see Security posture). Memory, CPU and PID limits are attached from manifests. |
+| Container confinement by default | Done in code | `no-new-privileges`, `--cap-drop ALL`, read-only root with a `noexec` tmpfs `/tmp`; manifests opt back out with `capAdd` and `readOnlyRootfs: false`. `gateos_manager/security/isolation.py`. Not verified on a running system. |
+| AppArmor profiles and resource limits | Partial | Profiles exist for five environments; host loading not re-checked. Memory, CPU and PID limits are attached from manifests. |
 | Plugin signatures | Done | Verified with the host key directory over the distribution `RECORD`; hooks still run in-process, so sandboxing is not done |
 | OIDC API auth | Done in code | Opt-in via `GATEOS_OIDC_ISSUER`; algorithm pinned to config (`GATEOS_OIDC_ALGORITHMS`, default RS256); audience required. `api/auth.py` |
 | Unsigned manifest rejection | Done in code, relaxed on the live image | `switch_environment` follows the posture; `GATEOS_REQUIRE_MANIFEST_SIGNATURES=0` in the live image |

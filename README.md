@@ -23,14 +23,14 @@ Gate-OS is an early open-source Linux distribution project. Read this section be
 | Question | Answer | Evidence |
 |---|---|---|
 | Is there a release? | **No.** No signed ISO, no download page. | [docs/INSTALL.md](docs/INSTALL.md) |
-| Does an ISO build? | Yes, in CI, from the `iso/` live-build tree. | [CI run 46437480171](https://api.github.com/repos/Ultra-Cube/Gate-OS/actions/runs/46437480171/jobs), commit `23943d7` |
-| How big is it? | About 1.8 GiB, inside the 3.0 GiB budget. | same run, [ADR-0002](docs/decisions/ADR-0002-i0-base-stack.md) |
-| Does it boot? | In QEMU only. BIOS and UEFI both reach the final serial marker `GATEOS-CI-OK` with no keystroke. | same run |
-| Can I install it to disk? | **Not yet.** A Calamares configuration exists but has never been run end to end. The scripted install proof is in progress, not yet passing. | [docs/ROADMAP.md](docs/ROADMAP.md), item I2; [docs/INSTALL-TEST.md](docs/INSTALL-TEST.md) |
+| Does an ISO build? | Yes, in CI, from the `iso/` live-build tree. | [CI run 46511309433](https://api.github.com/repos/Ultra-Cube/Gate-OS/actions/runs/46511309433/jobs), commit `9210068` |
+| How big is it? | About 1.8 GiB, inside the 3.0 GiB budget (recorded in run 46437480171, before the Gate Menu was added). | [CI run 46437480171](https://api.github.com/repos/Ultra-Cube/Gate-OS/actions/runs/46437480171/jobs), [ADR-0002](docs/decisions/ADR-0002-i0-base-stack.md) |
+| Does it boot? | In QEMU only. BIOS (83 s) and UEFI (88 s) both reach the final serial marker `GATEOS-CI-OK` with no keystroke. | run 46511309433 |
+| Can I install it to disk? | **Only by a scripted installer, in QEMU.** The scripted installer installs to a virtual disk and the installed system boots (BIOS 471 s, UEFI 503 s, under TCG). The Calamares GUI installer has never been run. | run 46511309433; [docs/INSTALL-TEST.md](docs/INSTALL-TEST.md) |
 | Real hardware? | **Not verified.** | none |
 | Secure Boot? | **Not supported.** The GRUB binary is unsigned. | [docs/INSTALL.md](docs/INSTALL.md) |
-| Are the security controls on? | In code, yes by default (`GATEOS_SECURITY_ENFORCE=0` relaxes them). The live image relaxes manifest signatures and digest pins; isolation flags are not attached by default. | [docs/AUDIT.md](docs/AUDIT.md) |
-| Tests | 592 passed, 1 skipped (local run, Python 3.14, 2026-11-30). | [tests/](tests/) |
+| Are the security controls on? | In code, yes by default (`GATEOS_SECURITY_ENFORCE=0` relaxes them), including container confinement. The live image relaxes manifest signatures and digest pins. | [docs/AUDIT.md](docs/AUDIT.md) |
+| Tests | 624 passed, 1 skipped (local run, Python 3.14, 2026-11-30). | [tests/](tests/) |
 
 The Python manager also works on its own for development, without the ISO. See [Quick start for developers](#quick-start-for-developers).
 
@@ -89,7 +89,7 @@ Each row states what exists in the repository today, not what is planned.
 | Security | `examples/environments/security.yaml` | Yes, plus a seccomp profile | Manifest only. One image path is a placeholder. |
 | Business | None | None | Planned. Odoo is a study only. |
 
-No environment is packaged into the ISO. Source: [examples/](examples/README.md), `profiles/`, [docs/AUDIT.md](docs/AUDIT.md).
+No environment is packaged into the ISO. The Gate Menu plasmoid is. Source: [examples/](examples/README.md), `profiles/`, [docs/AUDIT.md](docs/AUDIT.md).
 
 ## What works today
 
@@ -99,11 +99,13 @@ No environment is packaged into the ISO. Source: [examples/](examples/README.md)
 | Switch pipeline with best-effort rollback | Works in dry-run and with mocked runtimes. Not proven against real containers. |
 | Control API, token auth, rate limiting, WebSocket status | Works. Authentication fails closed when no credential is configured; read endpoints require auth. |
 | Ed25519 manifest signing (`gateos sign`, `verify`, `gen-keypair`) | Works as a tool. `switch_environment` enforces it by default; the live image relaxes it because no shipped manifest is signed. |
-| Container isolation flags | Resource limits come from manifests. `cap-drop ALL` and a read-only root are not attached by default. |
+| Container isolation flags | On by default in code: no-new-privileges, `cap-drop ALL`, read-only root with a noexec `/tmp`. Manifests can opt back out (`capAdd`, `readOnlyRootfs: false`). Resource limits come from manifests. Not verified on a running system. |
 | Prometheus metrics and OTLP export | Works. |
 | Plugin hooks | Works. Signatures are verified against the host key directory; hooks run in-process. |
 | Live ISO build and unattended boot proof | Works in CI. |
-| Installer (passing test), Gate Menu in the image, signed release, ISO SBOM | Not done. Gate Menu schemas, menus, a QML skeleton and a web simulator exist, never run in a renderer. |
+| Scripted install to a virtual disk and boot from it | Works in CI (BIOS and UEFI). The Calamares GUI path has never run. |
+| Gate Menu in the image | Packaged into the ISO. Whether it renders in plasmashell is unverified; the web simulator was never rendered in a browser. |
+| Signed release, image SBOM | Not done. |
 
 The full claims-versus-evidence table is in [docs/AUDIT.md](docs/AUDIT.md).
 
@@ -151,13 +153,14 @@ Gate-OS is **not** claimed to be production-ready. State as of 2026-11-30:
 - No `shell=True` at review time and no committed secrets.
 - Controls enforce by default in code (`gateos_manager/security/posture.py`): fail-closed API auth, pinned OIDC algorithm with required audience, authenticated read endpoints, plugin signature verification, resource limits, posture-driven OTA and switch checks. `GATEOS_SECURITY_ENFORCE=0` relaxes them.
 - The live image's `gateos-api.service` sets `GATEOS_REQUIRE_MANIFEST_SIGNATURES=0` and `GATEOS_REQUIRE_DIGESTS=0`, because no shipped manifest is signed and example images are placeholders.
-- Still open: isolation flags (`cap-drop ALL`, read-only root) are not attached by default, manifests are unsigned, images are not pinned, and Secure Boot is unsupported.
+- Containers are confined by default (no-new-privileges, `cap-drop ALL`, read-only root, noexec `/tmp`), done in code with tests.
+- Still open: manifests are unsigned, images are not pinned, and Secure Boot is unsupported.
 
 Details and file references: [docs/AUDIT.md](docs/AUDIT.md), [docs/security/overview.md](docs/security/overview.md), [SECURITY.md](SECURITY.md). Report vulnerabilities through the process in `SECURITY.md`.
 
 ## Roadmap
 
-The only plan of record is [docs/ROADMAP.md](docs/ROADMAP.md). It keeps the six Steel Gate phases and breaks the ISO work into I0 to I9. Done with evidence: live ISO builds, BIOS and UEFI boot proof, wheel packaging fix, the security items listed above. Next: get the scripted install proof green (I2), package the Gate Menu into the image (I3), isolation defaults, sign manifests and pin images, then checksums, SBOM and signing (I9). Version history: [CHANGELOG.md](CHANGELOG.md). Task board: [TODO.md](TODO.md).
+The only plan of record is [docs/ROADMAP.md](docs/ROADMAP.md). It keeps the six Steel Gate phases and breaks the ISO work into I0 to I9. Done with evidence: live ISO builds, BIOS and UEFI boot proof, scripted install proof (BIOS and UEFI), Gate Menu packaged into the ISO, wheel packaging fix, the security items listed above. Next: verify Gate Menu rendering, sign manifests and pin images, run the Calamares GUI path once in a VM, image SBOM, signing key and `v2.0.0-alpha.1` (human decision), hardware matrix, Secure Boot. Version history: [CHANGELOG.md](CHANGELOG.md). Task board: [TODO.md](TODO.md).
 ## Documentation
 
 | Topic | Link |
@@ -181,7 +184,7 @@ Contributions are welcome in code, tests, documentation, design and hardware tes
 
 **Is Gate-OS a new Linux kernel or a fork of Ubuntu?** Neither. It is an Ubuntu 24.04 LTS based image built with live-build, plus a manager service and a shell layer.
 
-**Can I use it as my daily system?** No. There is no installer and no real-hardware testing.
+**Can I use it as my daily system?** No. The only install tested is a scripted one in QEMU, the Calamares installer has never been run, and there is no real-hardware testing.
 
 **Which architectures?** amd64 first ([ADR-0001](docs/decisions/ADR-0001-ubuntu-wayland-installer.md)). Nothing else is tested.
 

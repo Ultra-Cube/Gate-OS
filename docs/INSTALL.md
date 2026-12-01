@@ -4,17 +4,18 @@
 
 **No Gate-OS release exists.** There is no signed ISO, no published download page, and no `SHA256SUMS` file signed by a project key. The only ISO available is the unsigned CI artifact described below.
 
-What has been shown (CI run [46437480171](https://api.github.com/repos/Ultra-Cube/Gate-OS/actions/runs/46437480171/jobs), commit `23943d7`; the first proof was run 46300700094):
+What has been shown (CI run [46511309433](https://api.github.com/repos/Ultra-Cube/Gate-OS/actions/runs/46511309433/jobs), commit `9210068`; the first boot proof was run 46300700094):
 
-- The ISO builds from the `iso/` live-build tree. The latest artifact is `gate-os-0.0.6+ci.19-amd64.iso`, about 1.8 GiB, inside the 3.0 GiB budget.
-- It boots unattended in QEMU on BIOS and on UEFI, and reaches `GATEOS-CI-OK` after five earlier serial markers.
+- The ISO builds from the `iso/` live-build tree. The Gate Menu plasmoid is packaged into the image. Size was last recorded at about 1.8 GiB for `gate-os-0.0.6+ci.19-amd64.iso` (run 46437480171), inside the 3.0 GiB budget; not re-recorded for run 46511309433.
+- It boots unattended in QEMU on BIOS and on UEFI, and reaches `GATEOS-CI-OK` after five earlier serial markers (BIOS 83 s, UEFI 88 s).
+- The scripted installer installs it to a blank virtual disk, and the installed disk boots alone to `GATEOS-INSTALLED-OK` on BIOS (471 s) and UEFI (503 s), both under TCG ([INSTALL-TEST.md](INSTALL-TEST.md)).
 
 What has **not** been shown:
 
-- Installation to disk. The ISO carries a Calamares configuration and a post-install hook, but the installer has never been run end to end. A scripted install test exists and is in progress, not yet passing ([INSTALL-TEST.md](INSTALL-TEST.md)). Treat the live session as the only supported way to use the image; do not install it to a disk you care about.
+- Installation through the Calamares GUI. The scripted proof uses `auto-install.sh`, which is gated by `gateos.autoinstall=1` and does not run Calamares. The Calamares configuration and post-install hook have never been run. Treat the live session as the only supported way to use the image; do not install it to a disk you care about.
 - Boot on real hardware.
 - Secure Boot (not supported).
-- The Gate Menu in the live session (it is not packaged into the ISO yet).
+- The Gate Menu in the live session. It is packaged into the ISO, but whether it renders or loads in plasmashell is unverified.
 - A signed image, an ISO SBOM, or a hardware compatibility matrix.
 
 Treat the image as a test build for virtual machines and for disposable USB sticks.

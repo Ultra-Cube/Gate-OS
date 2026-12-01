@@ -33,7 +33,7 @@ The live user may not be able to write `/dev/ttyS0`. The probe writes there
 when it can. Otherwise it calls `logger -t gateos-gate-menu`, and the relay
 unit follows that tag in the journal and writes to the serial port.
 
-Hook line to enable the relay (add to `iso/config/hooks/0110-gate-menu.chroot`):
+The hook `iso/config/hooks/0110-gate-menu.chroot` enables the relay with:
 
 ```sh
 systemctl enable gateos-gate-menu-relay.service || log "WARNING: could not enable gateos-gate-menu-relay.service"
@@ -41,12 +41,22 @@ systemctl enable gateos-gate-menu-relay.service || log "WARNING: could not enabl
 
 ## Reporting in CI
 
-Add this line to `write_summary` in `scripts/qemu-boot-test.sh`, after the
-markers loop (inside the `{ ... } >"$SUMMARY"` group):
+`write_summary` in `scripts/qemu-boot-test.sh` prints a "gate menu (non-gating)" section with this line:
 
 ```sh
         { printf '\ngate menu (non-gating):\n'; grep -a 'GATEOS-MENU:' "$SERIAL_LOG" 2>/dev/null | tr -d '\r' | sed 's/^/  /'; } || true
 ```
+
+`linger_for_menu` in the same script waits up to 240 s (`QEMU_BOOT_MENU_GRACE`) after a passing boot proof for the `GATEOS-MENU: menus` line. It does not change the verdict.
+
+## Runs so far
+
+| Run | Commit | Probe section |
+|---|---|---|
+| [46511309433](https://api.github.com/repos/Ultra-Cube/Gate-OS/actions/runs/46511309433/jobs) | `9210068` | First ISO containing the plasmoid. Probe lines not recorded in this document. |
+| [46515608649](https://api.github.com/repos/Ultra-Cube/Gate-OS/actions/runs/46515608649/jobs) | `7daa4d8` | Empty: the harness stopped at `GATEOS-CI-OK` before the probe could report. |
+
+Commit `f033c81` adds the bounded wait. No run with it is recorded here. **Whether the plasmoid renders or loads in plasmashell is unverified.**
 
 ## Unverified
 
@@ -54,3 +64,28 @@ Not yet run on a real Plasma session: that `evaluateScript` returns
 `print()` output on Plasma 5.27, that the journal relay ordering reaches the
 serial log before the test deadline, and that the autostart runs after the
 panel exists (the probe retries for up to 120 s).
+
+## Result — run 46591948194 (commit f033c81, 2026-11-30)
+
+The probe reported on both firmwares, inside the live Plasma 5.27 session:
+
+| Line | BIOS | UEFI |
+|---|---|---|
+| `GATEOS-MENU: installed` | yes | yes |
+| `GATEOS-MENU: plasmashell` | running | running |
+| `GATEOS-MENU: in-panel` | yes | yes |
+| `GATEOS-MENU: menus` | 7 | 7 |
+
+Reported about 150 s after boot under TCG. Each line appears twice in the
+serial log, once forwarded by journald to the console and once by the relay.
+That duplication is cosmetic.
+
+**What this proves:** the plasmoid package is installed, plasmashell runs,
+the seed script added a widget with plugin id `io.gateos.menu` to the first
+panel, and all seven menu files are present.
+
+**What it does not prove:** that the QML loaded without errors. When an applet
+fails to load, Plasma shows an error placeholder that keeps the same plugin
+id, so `in-panel yes` cannot tell a working menu from a broken one. The next
+step is to read plasmashell's QML errors from the journal in the probe, and to
+take a screendump with the menu open.

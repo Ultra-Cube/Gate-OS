@@ -137,7 +137,7 @@ Evidence: CI runs 46300700094 and [46437480171](https://api.github.com/repos/Ult
 
 A second job, **Install proof** (BIOS and UEFI matrix, `needs: build`), runs `scripts/ci/run-install-test.sh <iso> [bios|uefi|both]`, which calls `scripts/qemu-install-test.sh`. The harness boots the ISO's kernel and initrd directly with `gateos.autoinstall=1`, lets `/usr/lib/gateos/auto-install.sh` install onto a blank virtual disk, then boots that disk alone and checks for `GATEOS-INSTALLED-OK`. The full description, serial markers and exit codes `40` to `56` are in [INSTALL-TEST.md](INSTALL-TEST.md).
 
-Status: **in progress, not yet passing.** In CI run 46437480171 the job reached kernel extraction, then QEMU exited at start (exit code `3`). Diagnosis is under way. This proof does not exercise the Calamares GUI, whose configuration under `iso/config/includes.chroot/etc/calamares/` has never been run end to end.
+Status: **passing.** CI run [46511309433](https://api.github.com/repos/Ultra-Cube/Gate-OS/actions/runs/46511309433/jobs) (commit `9210068`) passed on BIOS (471 s) and UEFI (503 s) under TCG: the six install markers (`start` to `done`), then the installed disk booted alone and reached `GATEOS-BOOT: systemd`, `GATEOS-BOOT: gateos-api` and `GATEOS-INSTALLED-OK`. Run [46515608649](https://api.github.com/repos/Ultra-Cube/Gate-OS/actions/runs/46515608649/jobs) (commit `7daa4d8`) passed again. The proof uses the scripted installer `auto-install.sh` (gated by `gateos.autoinstall=1`). It does not exercise the Calamares GUI, whose configuration under `iso/config/includes.chroot/etc/calamares/` has never been run.
 ### Signing
 
 No automated signing job exists. Creating a release key and provisioning

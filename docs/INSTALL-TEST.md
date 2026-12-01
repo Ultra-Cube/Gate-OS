@@ -95,12 +95,11 @@ The qcow2 disk is deleted at exit unless `--keep-disk` is given.
 
 ## Enabling the service in the image
 
-`gateos-auto-install.service` has an `[Install]` section but nothing in the
-image enables it yet. The build hook `iso/config/hooks/0100-gateos-manager.chroot`
-needs `systemctl enable gateos-auto-install.service` next to the existing
-`gateos-ci-marker.service` line. Without it the install test fails with exit 40.
-Enabling it is safe for release ISOs: the condition makes it a no-op without
-`gateos.autoinstall=1`.
+The build hook `iso/config/hooks/0100-gateos-manager.chroot` runs `systemctl enable gateos-auto-install.service` next to the `gateos-ci-marker.service` line. Enabling it is safe for release ISOs: the unit's `ConditionKernelCommandLine=gateos.autoinstall=1` makes it a no-op without that parameter.
+
+## Exit code meaning
+
+The script exits 0 only when the installed disk booted alone and printed all three boot markers. Any other code names the first stage that failed (table above). CI treats a non-zero exit as a failed job.
 
 ## Known limits
 
@@ -125,20 +124,19 @@ Enabling it is safe for release ISOs: the condition makes it a no-op without
 - UEFI Secure Boot is not tested. The disk is installed with the
   `--removable` fallback path, not an NVRAM boot entry.
 
+## Status
+
+**Passing.** CI run [46511309433](https://api.github.com/repos/Ultra-Cube/Gate-OS/actions/runs/46511309433/jobs) (commit `9210068`), under TCG:
+
+| Firmware | Duration | Install markers | Boot markers |
+|---|---|---|---|
+| BIOS | 471 s | `start`, `partitioned`, `unpacked`, `bootloader`, `post-install`, `done` | `GATEOS-BOOT: systemd`, `GATEOS-BOOT: gateos-api`, `GATEOS-INSTALLED-OK` |
+| UEFI | 503 s | same | same |
+
+CI run [46515608649](https://api.github.com/repos/Ultra-Cube/Gate-OS/actions/runs/46515608649/jobs) (commit `7daa4d8`) passed again.
+
 ## Not yet proven
 
-None of this has been run. The harness was written on a host with no QEMU, no
-Docker and no WSL; only `bash -n` and the static preflight were run. Until the
-first CI run, these are unverified:
-
-- that `gateos-auto-install.service` gets enabled in the image (see above);
-- that `/casper/vmlinuz` and `/casper/initrd` exist at those paths in the ISO;
-- that `-kernel` direct boot works under the CI runner's OVMF for `--uefi`;
-- that the squashfs contains a kernel in `/boot`, `grub-pc-bin`/`grub-efi-amd64-bin`
-  tooling, `sgdisk`, `unsquashfs`, `mkfs.fat` and `partprobe` in the live session
-  (`gdisk`, `squashfs-tools`, `dosfstools`, `parted` are in the package lists);
-- that `gateos-api.service` reaches active on the installed system in enforce
-  mode;
-- that `/sys/block/vda/serial` exposes the virtio serial on the runner's QEMU;
-- the TCG deadlines (5400 s install, 3000 s boot) are estimates.
-- the Calamares GUI install path, which this test does not cover at all.
+- The Calamares GUI install path. This test uses the scripted installer (`auto-install.sh`, gated by `gateos.autoinstall=1`) and never runs Calamares.
+- Real hardware, Secure Boot, and a login or desktop session on the installed system.
+- Install on KVM. CI runs under TCG; the deadlines (5400 s install, 3000 s boot) are estimates that the observed 471 s and 503 s totals did not approach.

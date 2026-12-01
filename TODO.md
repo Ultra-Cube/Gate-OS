@@ -6,12 +6,13 @@ Branch: `feat/iso-first-boot`
 
 ## Current sprint (2026-11-30)
 
-- [ ] Get the install proof green. CI job "Install proof" in run 46437480171 reached kernel extraction, then QEMU exited at start (exit 3). Diagnosis in progress. See [docs/INSTALL-TEST.md](docs/INSTALL-TEST.md).
-- [ ] Package the Gate Menu plasmoid into the ISO and add a screenshot check ([plan](docs/review/GATE-MENU-PLAN.md), [ADR-0003](docs/decisions/ADR-0003-gate-menu-shell.md)).
-- [ ] Isolation defaults: attach `cap-drop ALL` and a read-only root by default.
+- [ ] Verify Gate Menu rendering: collect the `GATEOS-MENU:` probe lines, then a screenshot ([evidence](docs/GATE-MENU-EVIDENCE.md), [plan](docs/review/GATE-MENU-PLAN.md), [ADR-0003](docs/decisions/ADR-0003-gate-menu-shell.md)).
 - [ ] Sign the shipped manifests and pin the example images, then remove `GATEOS_REQUIRE_MANIFEST_SIGNATURES=0` and `GATEOS_REQUIRE_DIGESTS=0` from `gateos-api.service`.
-- [ ] Raise the CI coverage gate (70%) to the measured value (92% at 476 tests; re-measure).
-- [ ] Unify version strings (`pyproject.toml` 0.0.6, `gateos_manager/__init__.py` `1.0.0-beta`). See "Version discrepancy" in [docs/AUDIT.md](docs/AUDIT.md).
+- [ ] Run the Calamares GUI path once in a VM, by hand or with an automated QMP screenshot.
+- [ ] Produce an image SBOM from `*.iso.packages`.
+- [ ] Signing key and `v2.0.0-alpha.1` pre-release (human decision).
+- [ ] Hardware matrix.
+- [ ] Secure Boot (shim plus a signed GRUB).
 
 ## Needs a human decision
 
@@ -20,20 +21,21 @@ Branch: `feat/iso-first-boot`
 - [ ] Native-speaker review of the Arabic Gate Menu strings.
 - [ ] Accept or amend ADR-0003 (Proposed).
 
-Details: [docs/checkpoints/CHECKPOINT-I1.md](docs/checkpoints/CHECKPOINT-I1.md).
+Also open: Arabic strings reviewed by a native speaker; whether `ci.yml` should run on this branch (the 90% coverage gate has not run in CI). Details: [docs/checkpoints/CHECKPOINT-I3.md](docs/checkpoints/CHECKPOINT-I3.md) and [docs/checkpoints/CHECKPOINT-I1.md](docs/checkpoints/CHECKPOINT-I1.md).
 
 ## Next
 
-- [ ] Run the Calamares GUI install path end to end.
 - [ ] Move the WebSocket token out of the query string.
 - [ ] Pin the Ubuntu archive snapshot for reproducible builds.
-- [ ] ISO SBOM, `SHA256SUMS`, signature.
-- [ ] Hardware matrix with at least one real-hardware boot.
-- [ ] Secure Boot (needs a signed boot chain; GRUB on the ISO is unsigned).
+- [ ] `SHA256SUMS` and signature for the ISO.
 
 ## Done recently
 
-- [x] ISO builds from `iso/` in CI and boots unattended on BIOS and UEFI (CI runs 46300700094 and 46437480171).
+- [x] ISO builds from `iso/` in CI and boots unattended on BIOS and UEFI (CI runs 46300700094, 46437480171 and [46511309433](https://api.github.com/repos/Ultra-Cube/Gate-OS/actions/runs/46511309433/jobs)).
+- [x] Scripted install proof passes on BIOS and UEFI: install, then boot from the disk alone ([run 46511309433](https://api.github.com/repos/Ultra-Cube/Gate-OS/actions/runs/46511309433/jobs); [docs/INSTALL-TEST.md](docs/INSTALL-TEST.md)). Calamares GUI not covered.
+- [x] Gate Menu plasmoid packaged into the ISO (rendering unverified).
+- [x] Container isolation defaults (`cap-drop ALL`, read-only root, no-new-privileges).
+- [x] Version single source (`pyproject.toml`); CI coverage gate raised to 90 and widened (not yet run in CI).
 - [x] Wheel packaging fixed; CI job `packaging` installs the wheel and runs the entry point.
 - [x] Security controls enforce by default in code (`gateos_manager/security/posture.py`): fail-closed auth, OIDC pinning, authenticated read endpoints, plugin signatures, resource limits.
 - [x] Gate Menu schemas, menus, seven environment manifests, QML skeleton and web simulator (not in the ISO).

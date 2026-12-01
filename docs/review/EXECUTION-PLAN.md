@@ -129,9 +129,23 @@ Sections 1 to 4 above are the plan as written on 2026-11-29 and are not edited. 
 - [x] Squashfs size reported against the 3.0 GiB budget (artifact about 1.8 GiB).
 - [x] BIOS boot reaches `GATEOS-CI-OK` with no keystroke.
 - [x] UEFI boot reaches `GATEOS-CI-OK` with no keystroke.
-- [ ] Calamares installs to a virtual disk and the installed system reboots. Scripted proof in progress, not yet passing; GUI path never run.
+- [ ] Calamares installs to a virtual disk and the installed system reboots. Scripted proof passes (see section 6); the Calamares GUI path has never run.
 - [ ] Environment sidebar visible in the live session; switch with rollback.
 - [ ] `SHA256SUMS`, SBOM and release notes as CI artifacts.
 - [ ] No claim in any public document lacks a linked artifact. Maintained by the documentation stream; open until the items above close.
 
 The "Next" list is in [../ROADMAP.md](../ROADMAP.md).
+
+## 6. Progress (2026-11-30, installable ISO)
+
+Evidence: [CI run 46511309433](https://api.github.com/repos/Ultra-Cube/Gate-OS/actions/runs/46511309433/jobs) (commit `9210068`) and [CI run 46515608649](https://api.github.com/repos/Ultra-Cube/Gate-OS/actions/runs/46515608649/jobs) (commit `7daa4d8`); report [../checkpoints/CHECKPOINT-I3.md](../checkpoints/CHECKPOINT-I3.md).
+
+| Stream | State |
+|---|---|
+| A, ISO core | The build hook enables `gateos-auto-install.service`. The Gate Menu is packaged by `iso/stage-gate-menu.sh` and hook `0110-gate-menu.chroot` (Plasma 5.27 / Qt 5.15). |
+| B, CI and boot proof | All proofs passed in run 46511309433: live boot BIOS 83 s and UEFI 88 s; install proof BIOS 471 s and UEFI 503 s (install, then boot from the installed disk alone to `GATEOS-INSTALLED-OK`). Passed again in run 46515608649. The install proof uses the scripted installer; the Calamares GUI has never run. The 90% coverage gate has not run in CI because `ci.yml` triggers only on `main` and pull requests. |
+| C, Code and security | Done with tests: container confinement by default (`gateos_manager/security/isolation.py`), version single source (`pyproject.toml`). Coverage 92% on 624 tests (local); 624 passed, 1 skipped. Open: signed manifests, pinned images, WebSocket query-string token. |
+| D, Documentation | Roadmap, audit, changelog, task board, install and building guides, install-test and checkpoint I3 updated. |
+| E, Gate Menu | Packaged into the ISO with a non-gating probe. Rendering in plasmashell unverified; run 46515608649 had an empty probe section and commit `f033c81` adds a bounded 240 s wait. |
+
+Updated Definition of done items: the scripted install-and-reboot is done; Calamares GUI, sidebar visibility and switch with rollback, `SHA256SUMS`/SBOM/release notes remain open.
