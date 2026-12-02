@@ -18,11 +18,13 @@ The first installable Gate-OS image, published as a GitHub pre-release once it p
 - CI actions updated (checkout v7, setup-python v7, setup-node v7, upload-artifact v7, download-artifact v8, cache v6).
 
 ### Security (release)
+
 - OIDC verification moved from python-jose (PYSEC-2026-4298, no fixed release) and its dependency ecdsa (PYSEC-2026-1325) to PyJWT. `pip-audit --strict` now reports no known vulnerabilities in the dependency set.
 - `publish.yml` pinned `pypa/gh-action-pypi-publish` to the v1.14.3 commit. The mutable `release/v1` ref resolved to a version affected by the critical GHSA-5xjx-3w67-w9x9; Grype found it.
 - Syft v1.57.2 and Grype v0.122.1. The old Grype rejected its own vulnerability database, so the scan had never actually run.
 
 ### Fixed (release)
+
 - The Plasma session env file (`etc/skel/.config/plasma-workspace/env/90-gateos-menu.sh`) was hidden by the `env/` virtualenv rule in `.gitignore` and was missing from every CI-built ISO.
 - `ci.yml` passes for the first time. Before, it had stopped at Ruff on `main`. yamllint and markdownlint got project configs, `mkdocs build --strict` went from 189 warnings to 0, and the CI step that committed coverage badges is removed.
 
