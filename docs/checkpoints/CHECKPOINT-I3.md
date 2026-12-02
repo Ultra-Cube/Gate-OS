@@ -97,3 +97,10 @@ panel. It does not show that the QML renders without errors.
   the ISO as `*.iso.spdx.json`. Licences are recorded as NOASSERTION, because
   the package manifest does not carry them.
 - Details: [GATE-MENU-EVIDENCE.md](../GATE-MENU-EVIDENCE.md).
+
+## Release — v2.0.0-alpha.1
+
+- PR #14 merged into `main` (`89e9df3`) with all 22 checks green.
+- Tag `v2.0.0-alpha.1` built, proven again (boot and install, BIOS and UEFI), and published as a [pre-release](https://github.com/Ultra-Cube/Gate-OS/releases/tag/v2.0.0-alpha.1) by run 46928837135.
+- Assets: the ISO (1,955,266,560 bytes), `SHA256SUMS`, `.sha256`, the SPDX SBOM and the package list. Not GPG-signed.
+- Branch cleanup: 17 remote branches deleted; only `main` and `gh-pages` remain. Superseded Dependabot PRs #9 to #13 were closed. See [BRANCH-CLEANUP.md](../review/BRANCH-CLEANUP.md).

@@ -8,6 +8,8 @@ Rules for this file:
 - Targets are not achievements. Anything labeled "target" has no measurement behind it yet.
 - Status lives in two places only: this file (what is planned) and [AUDIT.md](AUDIT.md) (what is true).
 
+**Released 2026-11-30: v2.0.0-alpha.1** as a [GitHub pre-release](https://github.com/Ultra-Cube/Gate-OS/releases/tag/v2.0.0-alpha.1), from tag run 46928837135. That run repeated preflight, build, and the boot and install proofs on BIOS and UEFI before the release job ran. The ISO is 1,955,266,560 bytes, and its SHA-256 is `f3ce7beb5720bd5d9eae70666691eee8d72d19be84ed2bf3ed0aa1df32baf082`. Size risk: GitHub release assets must stay under 2 GiB, which leaves about 190 MB of headroom for the next release.
+
 > **2026-11-30, runs 46591948194 / 46698422950:** all CI jobs green. The Gate Menu probe on BIOS and UEFI reports: installed, plasmashell running, in panel, 7 menus, **qml-errors 0**. Image SBOM produced (1,174 packages, SPDX 2.3). Not yet verified: how the menu looks and behaves when opened. See [GATE-MENU-EVIDENCE.md](GATE-MENU-EVIDENCE.md).
 
 ## Identifier scheme
