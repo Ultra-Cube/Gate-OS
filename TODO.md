@@ -1,5 +1,7 @@
 # Gate-OS task board
 
+- [x] v2.0.0-alpha.1 published as a pre-release, with the ISO, SHA256SUMS and SBOM ([release](https://github.com/Ultra-Cube/Gate-OS/releases/tag/v2.0.0-alpha.1)).
+
 The plan of record is [docs/ROADMAP.md](docs/ROADMAP.md). Verified state is in [docs/AUDIT.md](docs/AUDIT.md). This file only lists what to work on next. It carries no version numbers, test counts, or phase tables.
 
 Branch: `feat/iso-first-boot`
