@@ -1,6 +1,8 @@
 # Supply Chain & Integrity
 
-> **Status:** Active — last reviewed March 2026 (v1.2.0)
+> **Status:** Active — last reviewed March 2026
+>
+> **Version note:** `pyproject.toml` declares version 0.0.6 and no release is published. `v1.x` labels on this page are planned milestones, not shipped versions.
 
 ---
 
@@ -12,16 +14,16 @@
 
 ---
 
-## Implemented Controls (v1.2.0)
+## Implemented Controls
 
 | Component | Purpose | Status |
 |---|---|---|
 | **Ed25519 Manifest Signing** | Ensure integrity & authorship of YAML manifests | ✅ Done (`gateos sign/verify/gen-keypair`) |
 | **Schema Validation** | Prevent malformed manifests from reaching the switch engine | ✅ Done (jsonschema + `gateos validate`) |
-| **SBOM Generation (Syft)** | Inventory all Python/OS dependencies | ✅ CI step (`.github/workflows/`) |
-| **Vulnerability Scan (Grype)** | Detect known CVEs in dependencies | ✅ CI step |
-| **pip-audit** | Check PyPI packages against OSV advisory database | ✅ Dev check (`scripts/dev-check.sh`) |
-| **Pinned dependencies** | `requirements.txt` with hashes | ✅ Done |
+| **SBOM Generation (Syft)** | Inventory repository dependencies | CI step in `.github/workflows/ci.yml` (repo source only; SBOM of the ISO is not yet verified) |
+| **Vulnerability Scan (Grype)** | Detect known CVEs in dependencies | CI step in `ci.yml` |
+| **pip-audit** | Check PyPI packages against OSV advisory database | CI step in `ci.yml` |
+| **Pinned dependencies** | Pinned tool versions in CI (Syft, Grype) | Partial; hash-pinned requirements not yet verified |
 | **Telemetry supply chain events** | `sbom_generated`, `scan_passed` events emitted | ⏳ v1.3.0 |
 
 ---
@@ -33,12 +35,12 @@
 gateos gen-keypair --key-dir /etc/gateos/keys/
 
 # Sign a manifest before distributing
-gateos sign environments/gaming.yaml --key-dir /etc/gateos/keys/
-# → writes environments/gaming.yaml.sig
+gateos sign examples/environments/gaming.yaml --key-dir /etc/gateos/keys/
+# → writes examples/environments/gaming.yaml.sig
 
 # Verify before switch (automated by switch engine in v1.3.0)
-gateos verify environments/gaming.yaml --key-dir /etc/gateos/keys/
-# → OK: signature valid for environments/gaming.yaml
+gateos verify examples/environments/gaming.yaml --key-dir /etc/gateos/keys/
+# → OK: signature valid for examples/environments/gaming.yaml
 ```
 
 Keys are **Ed25519** (NaCl / PyNaCl). The private key (`signing.key`) stays on the signing machine; the public key (`signing.pub`) is distributed with the deployment.
@@ -48,10 +50,12 @@ Keys are **Ed25519** (NaCl / PyNaCl). The private key (`signing.key`) stays on t
 ## Container Image Integrity
 
 ### Current State
+
 - Images are referenced by name + tag in manifests (e.g., `redis:7`).
 - No digest enforcement yet.
 
 ### Planned (v1.3.0)
+
 - Warn when manifest image lacks `@sha256:` digest pin.
 - Add `imagePolicy: require-digest` manifest field.
 - Emit `container.image.digest_missing` telemetry event when tag-only refs are used.
@@ -60,14 +64,14 @@ Keys are **Ed25519** (NaCl / PyNaCl). The private key (`signing.key`) stays on t
 
 ## CI/CD Integrity Pipeline
 
-```
+```text
 Push / PR
   │
-  ├── pytest (308 tests, 95% coverage)
+  ├── pytest (570 passed, 1 skipped on 2026-11-29; coverage gate 70%)
   ├── pip-audit (OSV advisory check)
   ├── Syft SBOM generation → sbom.json artifact
   ├── Grype vulnerability scan → vuln-report.json artifact
-  └── Release:
+  └── Release (planned; not yet verified, no release pipeline has run):
         ├── Build wheel (hatchling)
         ├── Sign with Ed25519 (manifest + wheel hash)
         ├── Attach SBOM + sig to GitHub Release assets
@@ -90,4 +94,3 @@ Push / PR
 
 **Date:** March 2026 | **By:** Fadhel.SH
 **Company:** [Ultra-Cube Tech](https://ucubetech.com) | [GitHub](https://github.com/Ultra-Cube/)
-

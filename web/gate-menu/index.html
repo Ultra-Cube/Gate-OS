@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Gate Menu simulator (concept)</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-theme="light">
+  <a class="skip" href="#content">Skip to menu</a>
+  <div class="shell" id="shell">
+    <aside class="sidebar" id="sidebar" aria-label="Environments">
+      <button type="button" class="side-btn" id="hamburger" aria-expanded="false" aria-controls="env-list">
+        <span class="icon" id="hamburger-icon" aria-hidden="true"></span>
+        <span class="side-label" id="hamburger-label">Names</span>
+      </button>
+      <nav id="env-list" class="env-list" aria-label="Environments"></nav>
+      <div class="bottom-region" id="bottom-region" role="group" aria-label="System"></div>
+    </aside>
+
+    <main class="stage" id="content" tabindex="-1">
+      <header class="stage-head">
+        <div class="stage-title">
+          <h1 id="env-title"></h1>
+          <p id="env-desc"></p>
+        </div>
+        <div class="controls">
+          <div class="state" id="state" role="status" aria-live="polite"></div>
+          <button type="button" class="btn" id="lang-toggle"></button>
+          <button type="button" class="btn" id="theme-toggle" aria-pressed="false"></button>
+        </div>
+      </header>
+      <div class="notice" id="notice" role="status" aria-live="polite" hidden></div>
+      <div class="goto-row" id="goto-row"></div>
+      <div class="error" id="error" role="alert" hidden></div>
+      <div class="pane" id="pane"></div>
+      <p class="concept">Concept simulator. Not the shipped shell. Nothing here launches anything.</p>
+    </main>
+  </div>
+
+  <footer class="taskbar" id="taskbar" aria-label="Taskbar">
+    <label class="search">
+      <span class="visually-hidden" id="search-label">Search</span>
+      <input type="search" id="search" autocomplete="off">
+    </label>
+    <div class="pins" id="pins" role="group" aria-label="Pinned apps"></div>
+    <div class="env-now" id="env-now"></div>
+    <time class="clock" id="clock"></time>
+  </footer>
+
+  <div class="menu-pop" id="power-menu" role="menu" hidden></div>
+
+  <dialog id="confirm" aria-labelledby="confirm-title">
+    <form method="dialog" id="confirm-form">
+      <h2 id="confirm-title"></h2>
+      <p id="confirm-body"></p>
+      <div class="dialog-actions">
+        <button type="button" class="btn" id="confirm-cancel"></button>
+        <button type="button" class="btn primary" id="confirm-ok"></button>
+      </div>
+    </form>
+  </dialog>
+
+  <noscript>This simulator needs JavaScript.</noscript>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

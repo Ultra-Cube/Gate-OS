@@ -1,0 +1,53 @@
+[Unit]
+Description=Gate-OS Control API
+Documentation=https://github.com/Ultra-Cube/Gate-OS
+After=network.target
+Wants=network.target
+
+[Service]
+Type=simple
+# `gateosd`, not `gateos`: casper creates the live desktop user `gateos` at
+# boot (see /etc/casper.conf) and fails if the account already exists, which
+# would cost the image its autologin and therefore its graphical session.
+# The service account is created declaratively by /usr/lib/sysusers.d/gateos.conf.
+User=gateosd
+Group=gateosd
+RuntimeDirectory=gateos
+StateDirectory=gateos
+LogsDirectory=gateos
+
+ExecStartPre=/bin/sh -c 'test -s /var/lib/gateos/api.token || /opt/gateos-venv/bin/gateos gen-token --length 48 > /var/lib/gateos/api.token'
+ExecStart=/opt/gateos-venv/bin/gateos api --host 127.0.0.1 --port 8088
+
+# Manifest signatures are ENFORCED: the shipped manifests are signed with the
+# key in /etc/gateos/keys/signing.pub (repository copy: keys/signing.pub).
+#
+# One explicit, visible relaxation remains. The example container images are
+# placeholders that are not published yet, so they cannot be digest-pinned.
+# Remove this line when real images exist (docs/ROADMAP.md, Phase 6).
+Environment=GATEOS_REQUIRE_DIGESTS=0
+Environment=GATEOS_API_TOKEN_FILE=/var/lib/gateos/api.token
+Environment=GATEOS_LOG_LEVEL=INFO
+Environment=GATEOS_TELEMETRY_ENDPOINT=
+
+# Hardening. Verify with: systemd-analyze security gateos-api.service
+ProtectSystem=strict
+ProtectHome=read-only
+PrivateTmp=true
+NoNewPrivileges=true
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+RestrictNamespaces=true
+LockPersonality=true
+MemoryDenyWriteExecute=false
+RestrictRealtime=true
+SystemCallFilter=@system-service
+UMask=0077
+
+Restart=on-failure
+RestartSec=5
+StartLimitIntervalSec=60
+StartLimitBurst=3
+
+[Install]
+WantedBy=multi-user.target

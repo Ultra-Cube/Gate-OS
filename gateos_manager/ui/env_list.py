@@ -16,8 +16,9 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, Any
 
+from gateos_manager.logging.structured import error as log_error
+from gateos_manager.logging.structured import info
 from gateos_manager.ui import require_gtk
-from gateos_manager.logging.structured import error as log_error, info
 
 require_gtk()
 
@@ -107,7 +108,7 @@ class EnvListPanel(Adw.PreferencesGroup):
         """Emitted when an environment switch is requested."""
         ...
 
-    def __init__(self, api: "GateOSAPI") -> None:
+    def __init__(self, api: GateOSAPI) -> None:
         super().__init__()
         self._api = api
         self.set_title("Available Environments")

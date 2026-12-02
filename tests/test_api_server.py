@@ -13,20 +13,20 @@ def load_env_cache():
     _load_all(SCHEMA)
 
 
-def test_list_environments_endpoint():
+def test_list_environments_endpoint(permissive_auth):
     client = TestClient(app)
     resp = client.get("/environments")
     assert resp.status_code == 200
     assert isinstance(resp.json(), list)
 
 
-def test_get_environment_404():
+def test_get_environment_404(permissive_auth):
     client = TestClient(app)
     resp = client.get("/environments/does-not-exist")
     assert resp.status_code == 404
 
 
-def test_switch_environment_auth_disabled_allows():
+def test_switch_environment_auth_disabled_allows(permissive_auth):
     client = TestClient(app)
     envs = client.get("/environments").json()
     if not envs:
@@ -37,7 +37,7 @@ def test_switch_environment_auth_disabled_allows():
     assert resp.json()["environment"] == name
 
 
-def test_switch_environment_auth_enabled():
+def test_switch_environment_auth_enabled(permissive_posture):
     client = TestClient(app)
     envs = client.get("/environments").json()
     if not envs:
@@ -54,7 +54,7 @@ def test_switch_environment_auth_enabled():
     assert resp_ok.status_code == 200
 
 
-def test_rate_limit_enforced(monkeypatch):
+def test_rate_limit_enforced(monkeypatch, permissive_auth):
     client = TestClient(app)
     envs = client.get("/environments").json()
     if not envs:

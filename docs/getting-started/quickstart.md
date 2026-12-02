@@ -1,6 +1,6 @@
 # Quickstart
 
-Get Gate-OS running in under 5 minutes.
+Run the Gate-OS manager from a source checkout. Gate-OS is pre-alpha: there is no published release, ISO or package. Commands below were written against the CLI source in `gateos_manager/cli.py` and have not all been re-run end to end.
 
 ---
 
@@ -15,6 +15,9 @@ Get Gate-OS running in under 5 minutes.
 
 ## Install
 
+<!-- MkDocs Material content tabs indent their code blocks. -->
+<!-- markdownlint-disable MD046 -->
+
 === "pip (development)"
 
     ```bash
@@ -24,97 +27,51 @@ Get Gate-OS running in under 5 minutes.
     source .venv/bin/activate
     ```
 
-=== "pipx (user install)"
-
-    ```bash
-    pipx install gate-os    # coming soon on PyPI
-    ```
-
 ---
 
 ## 1. Validate a manifest
 
 ```bash
 # Validate the example gaming environment manifest
-gateos validate environments/gaming.yaml
-# OK: environments/gaming.yaml
+gateos validate examples/environments/gaming.yaml
 ```
 
-If validation fails, the error message contains the schema path and reason:
-
-```
-FAIL: environments/gaming.yaml: 'services' is a required property
-```
+If validation fails, the error message names the schema path and reason.
 
 ---
 
-## 2. List available environments
+## 2. Start the Control API
 
 ```bash
-gateos list
+export GATEOS_API_TOKEN="$(openssl rand -hex 32)"
+gateos api            # binds 127.0.0.1:8088 by default (--host, --port)
 ```
 
-Output:
+Open `http://127.0.0.1:8088/docs` for the interactive Swagger UI.
 
+The `gateos` CLI has no `list` or `switch` command. Switching goes through the API:
+
+```bash
+curl -s http://127.0.0.1:8088/environments \
+     -H "Authorization: Bearer $GATEOS_API_TOKEN"
+
+curl -s -X POST http://127.0.0.1:8088/switch/dev \
+     -H "Authorization: Bearer $GATEOS_API_TOKEN"
 ```
-gaming   (category: gaming)
-dev      (category: development)
-design   (category: design)
-media    (category: media)
-```
+
+Switching to a real environment on real hardware is not yet verified.
 
 ---
 
-## 3. Switch to an environment
+## 3. Check for updates
 
 ```bash
-gateos switch gaming
+gateos check-update          # queries the GitHub Releases API
+gateos apply-update          # dry-run by default
+gateos apply-update --yes    # downloads into GATEOS_UPDATE_DIR
 ```
 
-Output:
-
-```
-[INFO] Starting switch to: gaming
-[INFO] Running pre_switch hooks
-[INFO] Stopping services: []
-[INFO] Starting services: [steam, pipewire]
-[INFO] Containers started: [redis]
-[INFO] Running post_switch hooks
-[INFO] Switch complete: gaming
-```
-
-Gate-OS emits OTLP spans and structured JSON logs for every switch event.
-
----
-
-## 4. Start the Control API
-
-```bash
-gateos api
-# Uvicorn running on http://127.0.0.1:8000
-```
-
-Open [http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs) for the interactive Swagger UI.
-
-```bash
-# Switch environment via REST API
-curl -s -X POST http://localhost:8000/switch \
-     -H "Authorization: Bearer $GATEOS_API_TOKEN" \
-     -H "Content-Type: application/json" \
-     -d '{"environment": "dev"}'
-```
-
----
-
-## 5. Check for updates
-
-```bash
-gateos check-update
-# Latest version: v1.3.0 — https://github.com/Ultra-Cube/Gate-OS/releases/tag/v1.3.0
-
-gateos apply-update --yes
-# Downloaded: gate-os_1.3.0_amd64.deb — ready to install
-```
+No Gate-OS release is published yet, so `check-update` has nothing to report.
 
 ---
 
@@ -123,4 +80,4 @@ gateos apply-update --yes
 - [Configuration reference](configuration.md) — all environment variables
 - [Architecture overview](../architecture/overview.md) — how the switch engine works
 - [Manifest schema](../architecture/environments.md) — define your own environments
-- [CLI reference](../api/control-api.md) — all CLI commands
+- [Control API reference](../api/control-api.md) — REST endpoints

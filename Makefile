@@ -12,7 +12,7 @@ RUFF     := $(VENV)/bin/ruff
 MKDOCS   := $(VENV)/bin/mkdocs
 ISO      ?= $(firstword $(wildcard dist/iso/*.iso))
 
-.PHONY: all setup test test-cov test-v lint lint-fix validate api token docs iso qemu-boot check clean help
+.PHONY: all setup test test-cov test-v lint lint-fix validate api token docs iso iso-check qemu-boot qemu-boot-uefi check clean help
 
 ## Default
 all: help
@@ -60,12 +60,25 @@ docs: ## Build MkDocs documentation strictly (requires docs toolchain)
 	@test -x $(MKDOCS) || (echo "MkDocs is unavailable; run make setup or install the docs toolchain" >&2; exit 2)
 	$(MKDOCS) build --strict --site-dir site
 
-iso: ## Build the Ubuntu 24.04 ISO (requires Linux VM/CI and privileges)
-	bash scripts/build-iso.sh --output dist/iso
+iso-check: ## Validate the live-build tree (fast, no root, no network)
+	bash iso/preflight.sh --verbose
 
-qemu-boot: ## Boot an ISO with QEMU (ISO=path/to/image.iso; optional MODE=--uefi)
+iso: ## Build the Gate-OS ISO with live-build (needs root, ~20 GiB scratch, Linux)
+	@test "$$(id -u)" = "0" || (echo "make iso needs root: live-build bootstraps a chroot. Use: sudo make iso" >&2; exit 3)
+	@command -v lb >/dev/null 2>&1 || (echo "live-build is missing: sudo apt-get install live-build debootstrap squashfs-tools xorriso isolinux syslinux-common syslinux-utils mtools dosfstools grub-pc-bin grub-efi-amd64-bin librsvg2-bin" >&2; exit 4)
+	@grep -qi microsoft /proc/version 2>/dev/null && echo "WARNING: WSL detected. Loop devices and chroots are unreliable here; prefer CI or a Linux VM (docs/BUILDING.md)." >&2 || true
+	bash iso/build.sh --output dist/iso
+
+qemu-boot: ## Prove an ISO boots (BIOS). ISO=path/to/image.iso
 	@test -n "$(ISO)" || (echo "No ISO found; pass ISO=path/to/image.iso" >&2; exit 2)
-	bash scripts/qemu-boot-test.sh "$(ISO)" $(MODE)
+	@command -v qemu-system-x86_64 >/dev/null 2>&1 || (echo "qemu-system-x86_64 is missing: sudo apt-get install qemu-system-x86" >&2; exit 4)
+	bash scripts/qemu-boot-test.sh "$(ISO)" --bios $(QEMU_ARGS)
+
+qemu-boot-uefi: ## Prove an ISO boots (UEFI/OVMF). ISO=path/to/image.iso
+	@test -n "$(ISO)" || (echo "No ISO found; pass ISO=path/to/image.iso" >&2; exit 2)
+	@command -v qemu-system-x86_64 >/dev/null 2>&1 || (echo "qemu-system-x86_64 is missing: sudo apt-get install qemu-system-x86" >&2; exit 4)
+	@test -f /usr/share/OVMF/OVMF_CODE_4M.fd -o -f /usr/share/OVMF/OVMF_CODE.fd || (echo "OVMF is missing: sudo apt-get install ovmf" >&2; exit 4)
+	bash scripts/qemu-boot-test.sh "$(ISO)" --uefi $(QEMU_ARGS)
 
 ## ── Dev check ────────────────────────────────────────────────────────────────
 check: lint validate test ## Run full dev-check (lint + validate + tests)

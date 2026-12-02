@@ -15,12 +15,9 @@ Covers lines previously uncovered:
 from __future__ import annotations
 
 import subprocess
-from unittest.mock import MagicMock, call, patch
-
-import pytest
+from unittest.mock import MagicMock, patch
 
 from gateos_manager.containers.manager import ContainerManager
-
 
 # ─────────────────────────────────────────────────────────────────────────────
 # _detect_runtime()

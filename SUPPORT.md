@@ -6,7 +6,7 @@ Gate-OS is pre-beta. Community support only until a stabilization milestone.
 
 - Issues: Bug reports & feature requests (use templates)
 - Discussions (future): Q&A, proposals (roadmap once enabled)
-- Security: security@ucubetech.com (see `SECURITY.md`)
+- Security: <security@ucubetech.com> (see `SECURITY.md`)
 
 ## Response Targets (Aspirational)
 

@@ -56,11 +56,13 @@ def apply_isolation(environment: str, level: str) -> None:
 ```
 
 ### Profile Locations
+
 - `/etc/apparmor.d/gateos.gaming` — gaming environment profile
 - `/etc/apparmor.d/gateos.dev` — development environment profile
 - `/etc/apparmor.d/gateos.design` — design environment profile
 
 ### Generating Profiles (Manual, v1.x)
+
 AppArmor profile generation from manifest is planned for v1.3.0. For now, create profiles manually:
 
 ```bash
@@ -99,6 +101,7 @@ Current state: containers are started without explicit capability restrictions.
 ---
 
 ## See Also
+
 - [Security Overview](overview.md)
 - [Manifest Signing](signing.md)
 - [Threat Model](threat-model.md)

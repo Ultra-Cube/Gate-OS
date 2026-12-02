@@ -24,3 +24,5 @@ spec:
       value: dev
   security:
     isolationLevel: balanced
+  menu:
+    ref: development/menu.json

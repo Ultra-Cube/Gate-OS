@@ -1,14 +1,25 @@
-# Gate-OS manager + API service runtime dependencies
+# Gate-OS manager + control API runtime.
+#
+# The manager itself is installed into /opt/gateos-venv by
+# config/hooks/normal/0100-gateos-manager.chroot; these are the distribution
+# packages it needs at runtime, plus the container stack that every
+# environment switch depends on.
+
+# Python runtime. python3-venv provides ensurepip for the venv build.
 python3
 python3-venv
 python3-pip
-python3-gi
 python3-yaml
 python3-jsonschema
 python3-apt
+
+# GTK4 bindings for the existing manager UI (retired as a *shell* candidate by
+# ADR-0003, kept as an administrative tool).
+python3-gi
 gir1.2-gtk-4.0
 gir1.2-adw-1
-gir1.2-ayatanaappindicator3-0.1
+
+# Rootless container runtime for environment payloads.
 podman
 containernetworking-plugins
 fuse-overlayfs

@@ -32,7 +32,12 @@ def main() -> None:
                 if name == "describe_contract":
                     result = _text({"mode": "offline", "native_components_only": True, "external_network": False})
                 elif name == "preview_ui_spec":
-                    result = _text({"status": "preview-only", "keys": sorted(args.get("spec", {}).keys())})
+                    spec = args.get("spec", {}) if isinstance(args, dict) else None
+                    if not isinstance(spec, dict):
+                        # A malformed argument must be reported, not crash the server loop.
+                        print(json.dumps({"jsonrpc": "2.0", "id": request.get("id"), "error": {"code": -32602, "message": "invalid params: spec must be an object"}}), flush=True)
+                        continue
+                    result = _text({"status": "preview-only", "keys": sorted(spec.keys())})
                 elif name == "request_action":
                     result = _text({"status": "requires_gateos_policy", "action": args.get("action"), "confirmed": bool(args.get("confirm"))})
                 else:
@@ -42,7 +47,7 @@ def main() -> None:
             else:
                 result = {"error": {"code": -32601, "message": "method not found"}}
             print(json.dumps({"jsonrpc": "2.0", "id": request.get("id"), "result": result}), flush=True)
-        except (json.JSONDecodeError, KeyError, TypeError) as exc:
+        except (json.JSONDecodeError, KeyError, TypeError, AttributeError) as exc:
             print(json.dumps({"jsonrpc": "2.0", "id": None, "error": {"code": -32600, "message": str(exc)}}), flush=True)
 
 

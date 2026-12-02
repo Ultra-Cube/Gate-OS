@@ -12,7 +12,7 @@
   the container — GPU via host drivers.
 - Manager = Python CLI (`waydroid.py`, `tools/actions/*`: container_manager,
   session_manager, app_manager, initializer, prop, status, upgrader, bugreport)
-  + D-Bus services (`tools/services/`: hardware, notification, clipboard,
+  - D-Bus services (`tools/services/`: hardware, notification, clipboard,
   user managers) + systemd units in `systemd/`.
 - Sessions: `waydroid session start` (no sudo) + `sudo waydroid container start`.
   GUI modes: `show-full-ui` (fullscreen Android UI) vs **multi-window** via

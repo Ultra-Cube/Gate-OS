@@ -9,10 +9,10 @@ This test is tagged with @pytest.mark.benchmark so it can be filtered with:
 """
 from __future__ import annotations
 
+import json
 import os
 import time
-import json
-import tempfile
+
 import pytest
 
 # Ensure dry-run for all components during the benchmark
@@ -20,7 +20,6 @@ os.environ['GATEOS_CONTAINER_DRY_RUN'] = '1'
 os.environ['GATEOS_PROFILE_DRY_RUN'] = '1'
 
 from gateos_manager.switch.orchestrator import perform_switch  # noqa: E402
-
 
 # ---------------------------------------------------------------------------
 # Helpers

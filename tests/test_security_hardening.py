@@ -11,10 +11,7 @@ from __future__ import annotations
 import base64
 import json
 import re
-import sys
-import tempfile
 from pathlib import Path
-from unittest.mock import patch
 
 import pytest
 
@@ -183,7 +180,7 @@ def test_verify_valid_signature(signing_env):
 
 @pytestmark_crypto
 def test_verify_detects_tampered_manifest(signing_env):
-    from gateos_manager.security.signing import sign, verify, SigningError
+    from gateos_manager.security.signing import SigningError, sign, verify
 
     manifest, key_dir = signing_env
     sign(manifest, key_dir=key_dir)
@@ -195,7 +192,7 @@ def test_verify_detects_tampered_manifest(signing_env):
 
 @pytestmark_crypto
 def test_verify_missing_sig_raises(signing_env):
-    from gateos_manager.security.signing import verify, SigningError
+    from gateos_manager.security.signing import SigningError, verify
 
     manifest, key_dir = signing_env
     with pytest.raises(SigningError, match="not found"):

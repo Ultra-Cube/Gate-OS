@@ -1,0 +1,67 @@
+import QtQuick 2.15
+import QtQuick.Controls 2.15
+import "L10n.js" as L10n
+import "Icons.js" as Icons
+
+// One tile: app, folder, live (placeholder only) or action. Appearance comes from the theme in
+// menu.json. Nothing here executes tile data: apps are identified by desktopId only.
+//
+// Icons use the standard Controls icon properties, so theme: and app: references resolve through
+// the Qt icon theme and gateos: references load the vendored SVG. Tinting and theme lookup are
+// unverified without a Qt/Plasma host (see shell/gate-menu/README.md).
+Button {
+    id: root
+
+    property var tile
+    property int unit: 88
+    property int gap: 8
+    property int maxWidth: 100000
+    property bool rowMode: false
+    property var theme
+    property string localeName: "en_US"
+    property url iconBase
+
+    signal activated(var tile)
+
+    // Grid units per size name (schemas/menu.schema.json tileSize).
+    readonly property var units: ({
+        small: [1, 1], medium: [2, 2], wide: [4, 2], large: [4, 4], hero: [6, 4], folder: [2, 2]
+    })
+    readonly property var span: units[tile.size] || [1, 1]
+    readonly property bool isLive: tile.kind === "live"
+    readonly property bool isFolder: tile.kind === "folder"
+    readonly property bool proprietary: tile.kind === "app" && tile.provenance === "proprietary"
+    readonly property string label: L10n.text(tile.label, localeName)
+
+    width: rowMode ? maxWidth : Math.min(maxWidth, span[0] * unit + (span[0] - 1) * gap)
+    height: rowMode ? 48 : span[1] * unit + (span[1] - 1) * gap
+    flat: true
+    hoverEnabled: true
+
+    // Live tiles show their placeholder and are not interactive until a provider runtime exists.
+    enabled: !isLive
+    text: isLive ? label + "\n" + L10n.text(tile.placeholder, localeName)
+                 : (isFolder ? label + " (" + tile.children.length + ")" : label)
+    display: rowMode ? AbstractButton.TextBesideIcon : AbstractButton.TextUnderIcon
+    icon.source: Icons.source(tile.icon, iconBase)
+    icon.name: Icons.themeName(tile.icon, tile.desktopId)
+    icon.color: theme.onSurface
+    icon.width: rowMode ? 24 : Math.min(48, Math.max(24, unit / 2))
+    icon.height: icon.width
+
+    Accessible.name: label
+    ToolTip.visible: hovered && proprietary
+    ToolTip.text: L10n.chromeText("proprietary", localeName)
+
+    onClicked: activated(tile)
+
+    // The default content item draws icon + text and reads these palette roles.
+    palette.buttonText: theme.onSurface
+
+    background: Rectangle {
+        radius: 8
+        color: root.hovered ? Qt.rgba(0, 0, 0, 0.06) : "transparent"
+        border.width: root.visualFocus ? 2 : 1
+        border.color: root.visualFocus ? root.theme.accentStrong : root.theme.line
+    }
+}

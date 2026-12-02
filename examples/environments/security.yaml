@@ -25,3 +25,5 @@ spec:
       value: security
   security:
     isolationLevel: strict
+  menu:
+    ref: security/menu.json

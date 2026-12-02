@@ -5,6 +5,7 @@
 The Gate-OS Mobile Companion lets you monitor and control your Gate-OS installation from an Android device over your local network.
 
 **Features:**
+
 - Real-time environment status via WebSocket
 - Remote environment switching with one tap
 - Push-style notifications when environment changes
@@ -14,7 +15,7 @@ The Gate-OS Mobile Companion lets you monitor and control your Gate-OS installat
 
 ## Architecture
 
-```
+```text
 Android App (Flutter)
        │
        │  WebSocket  ws://<gate-os-host>:8088/ws/status
@@ -32,7 +33,7 @@ Environment Orchestrator (systemd + podman)
 
 ### Endpoint
 
-```
+```text
 ws://<host>:8088/ws/status
 ```
 
@@ -86,6 +87,7 @@ x-token: <your-api-token>
 ```
 
 **Response:**
+
 ```json
 {
   "status": "success",
@@ -94,13 +96,13 @@ x-token: <your-api-token>
 }
 ```
 
-All connected WebSocket clients receive a `switch_done` message within ~100 ms of the switch completing.
+All connected WebSocket clients receive a `switch_done` message when a switch completes. Delivery latency has not been measured (target: ~100 ms).
 
 ---
 
 ## Flutter App Scaffold
 
-A minimal Flutter Android app skeleton is available in `mobile/` (scaffold only — not production ready).
+A Flutter Android app skeleton is planned. The `mobile/` directory does not exist in this repository, so the steps below are not yet verified.
 
 ### Running the scaffold
 

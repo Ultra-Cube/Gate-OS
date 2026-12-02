@@ -1,0 +1,23 @@
+## Media Environment (schema-compliant example)
+# The container image is a placeholder reference in the same style as the other examples.
+apiVersion: gateos.ultracube.v1alpha1
+kind: Environment
+metadata:
+  name: media
+  description: Playback, listening and light media editing
+spec:
+  profile:
+    category: media
+  containers:
+    - name: media-suite
+      image: ghcr.io/ultra-cube/media-suite:latest
+      resources:
+        cpu: "2"
+        memory: 2Gi
+  env:
+    - name: GATEOS_ENV
+      value: media
+  security:
+    isolationLevel: balanced
+  menu:
+    ref: media/menu.json

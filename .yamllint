@@ -1,0 +1,37 @@
+# yamllint configuration for Gate-OS.
+#
+# Without this file yamllint used its strict defaults: an 80-column limit and
+# no-spaces-inside-braces. Those flagged 185 lines of valid, readable YAML,
+# mostly long workflow shell lines and JSON-style flow mappings in the
+# manifest schemas. The rules below keep the checks that catch real defects
+# (syntax, indentation, duplicate keys, truthy surprises, line endings) and
+# relax the stylistic ones.
+extends: default
+
+ignore: |
+  site/
+  node_modules/
+  .venv/
+
+rules:
+  line-length:
+    max: 160
+    level: warning
+  braces:
+    min-spaces-inside: 0
+    max-spaces-inside: 1
+  brackets:
+    min-spaces-inside: 0
+    max-spaces-inside: 1
+  document-start: disable
+  # GitHub Actions uses `on:` as a key; do not report it.
+  truthy:
+    allowed-values: ['true', 'false']
+    check-keys: false
+  comments:
+    min-spaces-from-content: 1
+  new-lines:
+    type: unix
+  indentation:
+    spaces: consistent
+    indent-sequences: whatever

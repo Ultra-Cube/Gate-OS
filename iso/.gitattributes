@@ -1,1 +1,8 @@
-iso/** text eol=lf
+# Patterns in a .gitattributes file are relative to the directory holding it,
+# so the previous `iso/**` matched nothing. Everything in this tree is
+# consumed by a Linux shell or by live-build: CRLF breaks hooks silently.
+* text eol=lf
+*.bin text eol=lf
+*.c32 text eol=lf
+*.png binary
+*.svg text eol=lf

@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Gate Menu probe
+Comment=Non-gating CI diagnostic: reports whether the Gate Menu plasmoid loaded
+Exec=/usr/lib/gateos/gate-menu-probe.sh
+OnlyShowIn=KDE;
+NoDisplay=true
+X-KDE-autostart-after=panel
+X-KDE-StartupNotify=false
+Terminal=false

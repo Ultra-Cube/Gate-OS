@@ -12,9 +12,9 @@ jobs:
       contents: read
       id-token: write  # for trusted publishing (PyPI OIDC)
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       - name: Set up Python
-        uses: actions/setup-python@v6
+        uses: actions/setup-python@v7
         with:
           python-version: '3.11'
       - name: Install build backend
@@ -30,7 +30,9 @@ jobs:
       - name: Build
         run: python -m build
       - name: Publish to PyPI
-        uses: pypa/gh-action-pypi-publish@release/v1
+        # Pinned by commit to v1.14.3. The mutable release/v1 ref resolved to a
+        # version with a critical advisory (GHSA-5xjx-3w67-w9x9), found by Grype.
+        uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086  # v1.14.3
         with:
           verbose: true
           skip-existing: true

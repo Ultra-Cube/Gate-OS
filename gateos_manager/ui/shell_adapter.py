@@ -20,7 +20,7 @@ Usage::
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
-from typing import Callable
+from collections.abc import Callable
 
 
 class ShellAdapter(ABC):
@@ -41,10 +41,10 @@ class ShellAdapter(ABC):
             detail:   Optional human-readable detail (error message or status).
         """
 
-    def on_switch_start(self, env_name: str) -> None:
+    def on_switch_start(self, env_name: str) -> None:  # noqa: B027 - optional hook
         """Called when a switch is about to begin. Optional override."""
 
-    def on_env_list_changed(self, env_names: list[str]) -> None:
+    def on_env_list_changed(self, env_names: list[str]) -> None:  # noqa: B027 - optional hook
         """Called when the available environment list changes. Optional override."""
 
 
@@ -74,6 +74,6 @@ class CallbackShellAdapter(ShellAdapter):
     def on_switch(self, env_name: str, success: bool, detail: str = "") -> None:
         self._on_switch_cb(env_name, success, detail)
 
-    def on_switch_start(self, env_name: str) -> None:
+    def on_switch_start(self, env_name: str) -> None:  # noqa: B027 - optional hook
         if self._on_start_cb is not None:
             self._on_start_cb(env_name)

@@ -14,8 +14,9 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+from gateos_manager.logging.structured import error as log_error
+from gateos_manager.logging.structured import info
 from gateos_manager.ui import require_gtk
-from gateos_manager.logging.structured import error as log_error, info
 
 require_gtk()
 
@@ -24,7 +25,7 @@ import gi  # noqa: E402
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
 
-from gi.repository import Adw, GLib, GObject, Gtk  # noqa: E402
+from gi.repository import GLib, GObject, Gtk  # noqa: E402
 
 if TYPE_CHECKING:
     from gateos_manager.ui.api_client import GateOSAPI
@@ -50,7 +51,7 @@ class SwitchButton(Gtk.Box):
         """Emitted when the switch call fails."""
         ...
 
-    def __init__(self, api: "GateOSAPI") -> None:
+    def __init__(self, api: GateOSAPI) -> None:
         super().__init__(orientation=Gtk.Orientation.VERTICAL, spacing=12)
         self._api = api
         self._target: str = ""

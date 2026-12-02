@@ -1,8 +1,8 @@
 """Tests for gateos_manager.ui.dde_panel."""
 from __future__ import annotations
 
-from gateos_manager.ui.dde_panel import DDEPanelPlugin, DDE_AVAILABLE
-from gateos_manager.ui.shell_adapter import NullShellAdapter, CallbackShellAdapter
+from gateos_manager.ui.dde_panel import DDE_AVAILABLE, DDEPanelPlugin
+from gateos_manager.ui.shell_adapter import CallbackShellAdapter, NullShellAdapter
 
 
 def test_dde_available_is_bool():

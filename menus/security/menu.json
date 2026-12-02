@@ -1,0 +1,391 @@
+{
+  "schemaVersion": "gateos.menu.v1",
+  "environment": "security",
+  "revision": 1,
+  "meta": {
+    "title": {
+      "key": "env.security.title",
+      "en": "Security",
+      "ar": "الأمان"
+    },
+    "description": {
+      "key": "env.security.desc",
+      "en": "A terminal-style console for analysis tools",
+      "ar": "واجهة بنمط الطرفية لأدوات التحليل"
+    },
+    "author": "Ultra-Cube Tech",
+    "license": "GPL-3.0-or-later"
+  },
+  "theme": {
+    "template": "terminal-screen",
+    "accent": "#277d57",
+    "accentStrong": "#277d57",
+    "onAccent": "#fffdf8",
+    "surface": "#17202a",
+    "onSurface": "#fffdf8",
+    "line": "#5d6b78",
+    "tileStyle": "scanline",
+    "radius": "sm",
+    "density": "compact",
+    "font": "mono"
+  },
+  "sidebar": {
+    "selectionBehavior": "browse",
+    "labelsToggle": true,
+    "showLabels": false,
+    "position": "auto",
+    "widthPx": 72,
+    "widthExpandedPx": 240,
+    "showStatusDots": true,
+    "entries": [
+      {
+        "id": "everyday",
+        "label": {
+          "key": "env.everyday.title",
+          "en": "Everyday",
+          "ar": "اليومية"
+        },
+        "icon": "gateos:env-everyday"
+      },
+      {
+        "id": "gaming",
+        "label": {
+          "key": "env.gaming.title",
+          "en": "Gaming",
+          "ar": "الألعاب"
+        },
+        "icon": "gateos:env-gaming"
+      },
+      {
+        "id": "dev",
+        "label": {
+          "key": "env.dev.title",
+          "en": "Development",
+          "ar": "التطوير"
+        },
+        "icon": "gateos:env-dev"
+      },
+      {
+        "id": "design",
+        "label": {
+          "key": "env.design.title",
+          "en": "Design",
+          "ar": "التصميم"
+        },
+        "icon": "gateos:env-design"
+      },
+      {
+        "id": "media",
+        "label": {
+          "key": "env.media.title",
+          "en": "Media",
+          "ar": "الوسائط"
+        },
+        "icon": "gateos:env-media"
+      },
+      {
+        "id": "security",
+        "label": {
+          "key": "env.security.title",
+          "en": "Security",
+          "ar": "الأمان"
+        },
+        "icon": "gateos:env-security"
+      },
+      {
+        "id": "business",
+        "label": {
+          "key": "env.business.title",
+          "en": "Business",
+          "ar": "الأعمال"
+        },
+        "icon": "gateos:env-business"
+      }
+    ],
+    "gotoButton": {
+      "show": true,
+      "label": {
+        "key": "sidebar.goto",
+        "en": "Go to this environment",
+        "ar": "الانتقال إلى هذه البيئة"
+      },
+      "confirm": true
+    }
+  },
+  "layout": {
+    "modes": [
+      "fullscreen",
+      "popup"
+    ],
+    "defaultMode": "fullscreen",
+    "columns": 8,
+    "gridUnitPx": 64,
+    "gapPx": 4,
+    "popup": {
+      "widthPx": 560,
+      "heightPx": 640,
+      "groups": [
+        "shell",
+        "analysis"
+      ]
+    }
+  },
+  "groups": [
+    {
+      "id": "shell",
+      "title": {
+        "key": "security.group.shell",
+        "en": "Shell",
+        "ar": "الصدفة"
+      },
+      "source": "static",
+      "tiles": [
+        {
+          "id": "terminal",
+          "kind": "app",
+          "size": "wide",
+          "label": {
+            "key": "security.tile.terminal",
+            "en": "Terminal",
+            "ar": "الطرفية"
+          },
+          "icon": "theme:utilities-terminal",
+          "desktopId": "org.kde.konsole.desktop",
+          "provenance": "open-source",
+          "distribution": "bundled",
+          "requiresEnvironment": true,
+          "visibleWhen": {
+            "appInstalled": "org.kde.konsole.desktop"
+          }
+        }
+      ],
+      "presentation": "list"
+    },
+    {
+      "id": "analysis",
+      "title": {
+        "key": "security.group.analysis",
+        "en": "Analysis",
+        "ar": "التحليل"
+      },
+      "source": "static",
+      "tiles": [
+        {
+          "id": "wireshark",
+          "kind": "app",
+          "size": "wide",
+          "label": {
+            "key": "security.tile.wireshark",
+            "en": "Wireshark",
+            "ar": "وايرشارك"
+          },
+          "icon": "app:",
+          "desktopId": "org.wireshark.Wireshark.desktop",
+          "provenance": "open-source",
+          "distribution": "bundled",
+          "requiresEnvironment": true,
+          "visibleWhen": {
+            "appInstalled": "org.wireshark.Wireshark.desktop"
+          }
+        },
+        {
+          "id": "cutter",
+          "kind": "app",
+          "size": "wide",
+          "label": {
+            "key": "security.tile.cutter",
+            "en": "Cutter",
+            "ar": "كَتر"
+          },
+          "icon": "app:",
+          "desktopId": "re.rizin.cutter.desktop",
+          "provenance": "open-source",
+          "distribution": "bundled",
+          "requiresEnvironment": true,
+          "visibleWhen": {
+            "appInstalled": "re.rizin.cutter.desktop"
+          }
+        },
+        {
+          "id": "clamtk",
+          "kind": "app",
+          "size": "wide",
+          "label": {
+            "key": "security.tile.clamtk",
+            "en": "ClamTk",
+            "ar": "كلام تي كي"
+          },
+          "icon": "app:",
+          "desktopId": "clamtk.desktop",
+          "provenance": "open-source",
+          "distribution": "bundled",
+          "requiresEnvironment": true,
+          "visibleWhen": {
+            "appInstalled": "clamtk.desktop"
+          }
+        },
+        {
+          "id": "burp-suite",
+          "kind": "app",
+          "size": "wide",
+          "label": {
+            "key": "security.tile.burpSuite",
+            "en": "Burp Suite",
+            "ar": "برب سويت"
+          },
+          "icon": "app:",
+          "desktopId": "burpsuite.desktop",
+          "provenance": "proprietary",
+          "distribution": "user-installed",
+          "requiresEnvironment": true,
+          "visibleWhen": {
+            "appInstalled": "burpsuite.desktop"
+          }
+        }
+      ],
+      "presentation": "list"
+    },
+    {
+      "id": "secrets",
+      "title": {
+        "key": "security.group.secrets",
+        "en": "Secrets",
+        "ar": "الأسرار"
+      },
+      "source": "static",
+      "tiles": [
+        {
+          "id": "keepassxc",
+          "kind": "app",
+          "size": "wide",
+          "label": {
+            "key": "security.tile.keepassxc",
+            "en": "KeePassXC",
+            "ar": "كي باس إكس سي"
+          },
+          "icon": "app:",
+          "desktopId": "org.keepassxc.KeePassXC.desktop",
+          "provenance": "open-source",
+          "distribution": "bundled",
+          "requiresEnvironment": false,
+          "visibleWhen": {
+            "appInstalled": "org.keepassxc.KeePassXC.desktop"
+          }
+        }
+      ],
+      "presentation": "list"
+    },
+    {
+      "id": "audit",
+      "title": {
+        "key": "security.group.audit",
+        "en": "Audit",
+        "ar": "التدقيق"
+      },
+      "source": "static",
+      "tiles": [
+        {
+          "id": "audit-log",
+          "kind": "live",
+          "size": "wide",
+          "label": {
+            "key": "security.tile.auditLog",
+            "en": "Audit log",
+            "ar": "سجل التدقيق"
+          },
+          "icon": "gateos:pulse",
+          "providerId": "security-audit",
+          "binding": "audit.recent",
+          "component": "list",
+          "refreshSec": 60,
+          "placeholder": {
+            "key": "security.placeholder.auditLog",
+            "en": "Audit log is not connected",
+            "ar": "سجل التدقيق غير متصل"
+          }
+        }
+      ],
+      "presentation": "list"
+    }
+  ],
+  "bottomRegion": {
+    "showLabels": true,
+    "items": [
+      {
+        "id": "user",
+        "action": "open-user",
+        "label": {
+          "key": "bottom.user",
+          "en": "User",
+          "ar": "المستخدم"
+        },
+        "icon": "gateos:user",
+        "locked": true
+      },
+      {
+        "id": "files",
+        "action": "open-files",
+        "label": {
+          "key": "bottom.files",
+          "en": "Files",
+          "ar": "الملفات"
+        },
+        "icon": "gateos:folder",
+        "locked": true
+      },
+      {
+        "id": "settings",
+        "action": "open-settings",
+        "label": {
+          "key": "bottom.settings",
+          "en": "Settings",
+          "ar": "الإعدادات"
+        },
+        "icon": "gateos:settings",
+        "locked": true
+      },
+      {
+        "id": "power",
+        "action": "power",
+        "label": {
+          "key": "bottom.power",
+          "en": "Power",
+          "ar": "الطاقة"
+        },
+        "icon": "gateos:power",
+        "submenu": [
+          "lock",
+          "logout",
+          "suspend",
+          "reboot",
+          "shutdown"
+        ],
+        "locked": true
+      },
+      {
+        "id": "desktop",
+        "action": "back-to-desktop",
+        "label": {
+          "key": "bottom.desktop",
+          "en": "Back to desktop",
+          "ar": "العودة إلى سطح المكتب"
+        },
+        "icon": "gateos:back",
+        "locked": true
+      }
+    ]
+  },
+  "providers": [
+    {
+      "id": "security-audit",
+      "title": {
+        "key": "security.provider.securityAudit",
+        "en": "Local audit log",
+        "ar": "سجل التدقيق المحلي"
+      },
+      "status": "placeholder",
+      "enabled": false,
+      "privacyClass": "sensitive"
+    }
+  ]
+}

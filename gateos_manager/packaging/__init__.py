@@ -9,13 +9,10 @@ These are used by ``scripts/build-iso.sh`` and the GitHub Actions ISO workflow.
 """
 from __future__ import annotations
 
-import os
 import shutil
 import subprocess
 import textwrap
 from pathlib import Path
-from typing import Any
-
 
 GATEOS_USER = "gateos"
 GATEOS_GROUP = "gateos"

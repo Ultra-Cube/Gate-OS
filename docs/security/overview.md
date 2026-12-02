@@ -2,11 +2,13 @@
 
 Gate-OS applies a **layered security model** across manifests, API access, containers, plugins, and hardware profiles.
 
+> **Status:** pre-alpha. No external security audit has been done. Done below means implemented in code with unit tests; enforcement on a booted Gate-OS system, Secure Boot and release signing are not yet verified. 1.x labels are planned milestones, not shipped versions.
+
 ---
 
 ## Security Layers
 
-```
+```text
 Request (CLI / REST API)
        │
        ▼
@@ -19,7 +21,7 @@ Request (CLI / REST API)
   [3] Manifest Validation (JSON Schema)
        │
        ▼
-  [4] Manifest Signing Verification (Ed25519)  ← v1.3.0: enforce-only mode
+  [4] Manifest Signing Verification (Ed25519)  ← follows the posture
        │
        ▼
   [5] Security Policy Apply (isolation level, capability allowlist)
@@ -37,15 +39,18 @@ Request (CLI / REST API)
 
 | Feature | Status | Detail |
 |---|---|---|
-| Bearer token auth | Done | `GATEOS_API_TOKEN` env var or file |
+| Bearer token auth | Done | `GATEOS_API_TOKEN` env var or file; fails closed with no credential; constant-time compare; `/environments`, `/environments/{name}` and `/metrics` also require it |
 | Rate limiting | Done | Per-IP; configurable via `GATEOS_API_RATE_LIMIT` |
 | Manifest schema validation | Done | `gateos validate` |
 | Ed25519 manifest signing | Done | `gateos sign/verify/gen-keypair` |
 | Capability allowlist | Done | `capability-policy.json` per env |
-| AppArmor profiles | Partial | Profile stubs; enforcement in v1.3.0 |
-| Plugin sandboxing | Planned | subprocess isolation (v1.3.0) |
-| OIDC API auth | Planned | v1.3.0 |
-| Unsigned manifest rejection | Planned | `--require-sig` flag (v1.3.0) |
+| Container confinement by default | Done in code | `no-new-privileges`, `--cap-drop ALL`, read-only root with a `noexec` tmpfs `/tmp`; manifests opt back out with `capAdd` and `readOnlyRootfs: false`. `gateos_manager/security/isolation.py`. Not verified on a running system. |
+| AppArmor profiles and resource limits | Partial | Profiles exist for five environments; host loading not re-checked. Memory, CPU and PID limits are attached from manifests. |
+| Plugin signatures | Done | Verified with the host key directory over the distribution `RECORD`; hooks still run in-process, so sandboxing is not done |
+| OIDC API auth | Done in code | Opt-in via `GATEOS_OIDC_ISSUER`; algorithm pinned to config (`GATEOS_OIDC_ALGORITHMS`, default RS256); audience required. `api/auth.py` |
+| Unsigned manifest rejection | Done in code, relaxed on the live image | `switch_environment` follows the posture; `GATEOS_REQUIRE_MANIFEST_SIGNATURES=0` in the live image |
+| Digest pin enforcement | Done in code, relaxed on the live image | `GATEOS_REQUIRE_DIGESTS=0` in the live image; example images are not pinned |
+| OTA verification | Done in code | Follows the posture; no rollback |
 
 ---
 
@@ -60,7 +65,7 @@ Request (CLI / REST API)
 
 ## API Security
 
-The Gate-OS REST API requires a bearer token on every request:
+The Gate-OS REST API requires a credential on the authenticated endpoints, including the read endpoints:
 
 ```http
 Authorization: Bearer <GATEOS_API_TOKEN>
@@ -69,17 +74,19 @@ Authorization: Bearer <GATEOS_API_TOKEN>
 Token is read from `GATEOS_API_TOKEN` (env var) or `GATEOS_API_TOKEN_FILE` (path to file). Neither source commits the token to configuration files.
 
 Generate a token:
+
 ```bash
 export GATEOS_API_TOKEN="$(openssl rand -hex 32)"
 ```
 
-Rate limiting blocks more than `GATEOS_API_RATE_LIMIT` (default: 60) requests per minute per IP address.
+Authentication fails closed: with no token and no OIDC configured, requests are refused unless the posture is explicitly relaxed (`GATEOS_SECURITY_ENFORCE=0`). Rate limiting blocks more than `GATEOS_API_RATE_LIMIT` (default: 60) requests per minute per IP address.
 
 ---
 
 ## Manifest Security
 
 ### Validation
+
 Every manifest is validated against the JSON Schema before any switch operation:
 
 ```bash
@@ -88,6 +95,7 @@ gateos validate environments/gaming.yaml
 ```
 
 ### Signing (Recommended)
+
 Sign manifests to guarantee they were not tampered with:
 
 ```bash
@@ -111,6 +119,7 @@ Do **not** open public issues for security vulnerabilities.
 ---
 
 ## See Also
+
 - [Signing](signing.md)
 - [AppArmor](apparmor.md)
 - [Threat Model](threat-model.md)

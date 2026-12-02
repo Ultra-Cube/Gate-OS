@@ -1,0 +1,66 @@
+# Gate-OS I1 — base live system.
+#
+# casper is non-negotiable: the boot menu written by
+# config/hooks/0100-isolinux-finalize.binary passes boot=casper, and
+# /etc/casper.conf in includes.chroot configures the live user. live-boot
+# (Debian's equivalent) must NOT be installed alongside it — two live
+# initramfs stacks in one image is the documented cause of a boot that
+# cannot find its own filesystem.
+casper
+initramfs-tools
+cpio
+
+# Locale / console. live-build does not pull these and casper's
+# console-setup stage fails without them.
+locales
+console-setup
+keyboard-configuration
+tzdata
+
+# Boot chain tooling that lb_binary_syslinux copies OUT of the chroot.
+# Removing any of these breaks the ISO, not the installed system.
+syslinux
+syslinux-common
+syslinux-utils
+isolinux
+librsvg2-bin
+grub-pc-bin
+grub-efi-amd64-bin
+grub-common
+efibootmgr
+dosfstools
+mtools
+
+# Minimal userland the live session and the boot proof rely on.
+sudo
+ca-certificates
+less
+nano
+curl
+lsb-release
+pciutils
+usbutils
+util-linux
+
+# Graphics. Xwayland keeps X11-only applications usable inside the Wayland
+# session; xserver-xorg-core is the fallback session for GPUs where Wayland
+# misbehaves.
+xwayland
+xserver-xorg-core
+xserver-xorg-input-libinput
+xserver-xorg-video-vesa
+libgl1-mesa-dri
+mesa-vulkan-drivers
+
+# Networking
+network-manager
+wpasupplicant
+iproute2
+
+# Audio: pipewire, not pulseaudio. Plasma on noble expects pipewire-pulse and
+# installing both daemons means neither owns the devices reliably.
+pipewire
+pipewire-pulse
+pipewire-audio
+wireplumber
+alsa-utils

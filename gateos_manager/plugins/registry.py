@@ -12,12 +12,20 @@ Security flags (Phase 13.2):
 
 from __future__ import annotations
 
-import base64
 import os
+import re
 import subprocess
 import sys
 from collections.abc import Callable
 from importlib import metadata
+from pathlib import Path
+
+from gateos_manager.security import posture
+
+# A dotted Python module path and nothing else. Entry-point text comes from
+# installed package metadata, which is not ours, so it is validated before it
+# is used to name a module.
+_MODULE_RE = re.compile(r'^[A-Za-z_][A-Za-z0-9_]*(\.[A-Za-z_][A-Za-z0-9_]*)*$')
 
 Hook = Callable[..., None]
 
@@ -52,47 +60,91 @@ def list_hooks() -> dict[str, int]:
 
 
 def _allow_unsigned() -> bool:
-    """Return True when unsigned plugins are explicitly permitted."""
-    return os.getenv('GATEOS_ALLOW_UNSIGNED_PLUGINS', 'false').lower() in ('1', 'true', 'yes')
+    """True when loading unsigned plugins is explicitly permitted.
+
+    Honours the old ``GATEOS_ALLOW_UNSIGNED_PLUGINS`` switch, and otherwise
+    follows the security posture: enforcing means signatures are required.
+    """
+    raw = os.getenv('GATEOS_ALLOW_UNSIGNED_PLUGINS')
+    if raw is not None:
+        return raw.strip().lower() in ('1', 'true', 'yes', 'on')
+    return not posture.enforcing()
+
+
+def _signature_required() -> bool:
+    return posture.required('GATEOS_REQUIRE_PLUGIN_SIGNATURES') and not _allow_unsigned()
 
 
 def _verify_plugin_signature(ep: metadata.EntryPoint) -> bool:
-    """Return True if the plugin's distribution package has a valid manifest sig.
+    """True when this plugin's distribution carries a signature we trust.
 
-    Checks for a ``RECORD.sig`` or ``<dist>.sig`` file distributed alongside the
-    package metadata. Falls back to the gate-os manifest signing module when the
-    distribution exposes a ``dist-info/signing.pub``.
+    The signed payload is the distribution's ``RECORD`` — the list of files
+    and their hashes — so a valid signature covers the whole installed tree.
+    The verifying key comes from the host's key directory
+    (``GATEOS_PLUGIN_KEY_DIR``, else ``GATEOS_KEY_DIR``, else
+    ``/etc/gateos/keys``).
 
-    When neither artefact is present the return value depends on
-    ``GATEOS_ALLOW_UNSIGNED_PLUGINS``.
+    The previous implementation had two holes that made the check decorative:
+    the mere presence of any ``*.sig`` filename counted as a pass unless an
+    extra switch was set, and when it did verify, it loaded the public key
+    from a file *inside the distribution being verified* — so any package
+    could ship its own key and sign itself.
     """
-    try:
-        dist = metadata.distribution(ep.value.split(':')[0].split('.')[0])
-        # Look for any *.sig file in the dist metadata directory
-        sig_files = [f for f in dist.files or [] if str(f).endswith('.sig')]
-        if sig_files:
-            if os.getenv('GATEOS_REQUIRE_PLUGIN_SIGNATURES') != '1':
-                return True
-            record_files = [f for f in dist.files or [] if str(f).endswith('RECORD')]
-            public_key_files = [
-                f for f in dist.files or [] if str(f).endswith('gateos-signing.pub')
-            ]
-            if not record_files or not public_key_files:
-                return False
-            from cryptography.hazmat.primitives import serialization
+    if not _signature_required():
+        posture.warn_once(
+            'plugin-signatures-off',
+            'plugin signature verification is disabled: any installed '
+            'gateos.plugins entry point will be imported into the manager '
+            'process. Set GATEOS_SECURITY_ENFORCE=1 to require signatures.',
+        )
+        return True
 
-            record = dist.locate_file(record_files[0]).read_bytes()
-            signature = base64.b64decode(
-                dist.locate_file(sig_files[0]).read_text().strip(), validate=True
-            )
-            public_key = serialization.load_pem_public_key(
-                dist.locate_file(public_key_files[0]).read_bytes()
-            )
-            public_key.verify(signature, record)
-            return True
+    dist_name = _distribution_name(ep)
+    if dist_name is None:
+        return False
+    try:
+        dist = metadata.distribution(dist_name)
     except Exception:
-        pass
-    return _allow_unsigned()
+        return False
+
+    files = list(dist.files or [])
+    record = next((f for f in files if str(f).endswith('RECORD')), None)
+    signature = next((f for f in files if str(f).endswith('RECORD.sig')), None)
+    if record is None or signature is None:
+        return False
+
+    try:
+        from gateos_manager.security.signing import SigningError, verify_detached
+
+        key_dir = os.getenv('GATEOS_PLUGIN_KEY_DIR') or os.getenv('GATEOS_KEY_DIR')
+        verify_detached(
+            dist.locate_file(record).read_bytes(),
+            dist.locate_file(signature).read_text(),
+            key_dir=Path(key_dir) if key_dir else None,
+        )
+        return True
+    except SigningError:
+        return False
+    except Exception:
+        # A missing cryptography backend or an unreadable key must not be the
+        # reason an untrusted plugin gets loaded.
+        return False
+
+
+def _distribution_name(ep: metadata.EntryPoint) -> str | None:
+    """The distribution that owns an entry point.
+
+    Used only to look up installed metadata, never to execute anything, so a
+    distribution name with hyphens is fine here. The strict ``_MODULE_RE``
+    check belongs on the path that hands a name to an interpreter.
+    """
+    dist = getattr(ep, 'dist', None)
+    name = getattr(dist, 'name', None)
+    if isinstance(name, str) and name:
+        return name
+    module = ep.value.split(':', 1)[0].strip()
+    root = module.split('.', 1)[0]
+    return root or None
 
 
 def _load_plugin_isolated(ep: metadata.EntryPoint):  # pragma: no cover - subprocess path
@@ -105,10 +157,18 @@ def _load_plugin_isolated(ep: metadata.EntryPoint):  # pragma: no cover - subpro
     Returns ``True`` only when the probe exits successfully. Hook registration
     is deliberately not attempted across the process boundary.
     """
+    module = ep.value.split(':', 1)[0].strip()
+    if not _MODULE_RE.match(module):
+        return False
+    # The module name is passed as an argument, never interpolated into the
+    # program text. The previous version built the `-c` string with an f-string
+    # around entry-point metadata, so a package could put arbitrary Python
+    # between the quotes and have the manager execute it.
     cmd = [
         sys.executable,
         '-c',
-        f"import importlib; ep = importlib.import_module('{ep.value.split(':')[0]}'); print('ok')",
+        'import importlib, sys; importlib.import_module(sys.argv[1]); print("ok")',
+        module,
     ]
     env = {
         k: v

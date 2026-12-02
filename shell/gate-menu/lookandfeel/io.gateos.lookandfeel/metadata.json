@@ -1,0 +1,16 @@
+{
+  "KPackageStructure": "Plasma/LookAndFeel",
+  "KPlugin": {
+    "Authors": [
+      {
+        "Name": "Ultra-Cube Tech"
+      }
+    ],
+    "Description": "Gate-OS default desktop layout with the Gate Menu",
+    "Id": "io.gateos.lookandfeel",
+    "License": "GPL-3.0-or-later",
+    "Name": "Gate-OS",
+    "Version": "0.1.0",
+    "Website": "https://gate-os.ucubetech.com"
+  }
+}

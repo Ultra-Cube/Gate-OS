@@ -1,116 +1,647 @@
 name: Build Gate-OS ISO
 
+# Phase I1 pipeline. Three stages, deliberately separated so that a cheap
+# mistake never pays for an expensive runner and a boot failure never forces a
+# rebuild:
+#
+#   preflight  (~30 s)  static validation of the iso/ tree
+#   build      (~1-2 h) live-build produces the ISO, squashfs budget enforced
+#   boot-test  (~1 h)   QEMU proves the ISO boots unattended, BIOS and UEFI
+#
+# The build runs on /mnt: a GitHub hosted runner has ~14 GiB free on / but
+# ~65 GiB on /mnt, and a Plasma live-build peaks around 16-20 GiB.
+
 on:
   push:
     branches:
       - main
-      - feat/phase6-security-hardening
+      - feat/iso-first-boot
     tags:
       - "v*.*.*"
+  pull_request:
+    paths:
+      - "iso/**"
+      - "scripts/qemu-boot-test.sh"
+      - ".github/workflows/build-iso.yml"
   workflow_dispatch:
     inputs:
       version:
-        description: "Gate-OS version to embed in ISO (defaults to tag)"
+        description: "Version embedded in the ISO name (default: pyproject.toml)"
         required: false
         default: ""
-      dry_run:
-        description: "Dry run (print commands, skip actual build)"
+      check_only:
+        description: "Run the preflight only, skip the build"
         required: false
         type: boolean
         default: false
+      dry_run:
+        description: "Stage the tree and run lb config, then stop"
+        required: false
+        type: boolean
+        default: false
+      with_firmware:
+        description: "Include linux-firmware (~1 GiB; exceeds the squashfs budget)"
+        required: false
+        type: boolean
+        default: false
+      squashfs_budget_gib:
+        description: "Fail the build if the squashfs exceeds this many GiB (ADR-0002: 3.0)"
+        required: false
+        default: "3.0"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-iso-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
-  build-iso:
-    name: Build ISO (Ubuntu 24.04 LTS)
+  # ───────────────────────────────────────────────────────────────────────────
+  preflight:
+    name: Preflight (static checks)
     runs-on: ubuntu-24.04
-    timeout-minutes: 90
-
-    permissions:
-      contents: write  # For creating a GitHub Release with iso artifact
-
+    timeout-minutes: 10
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v7
+
+      - name: Validate the live-build tree
+        run: bash iso/preflight.sh --verbose
+
+      - name: Shell syntax and ShellCheck
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y --no-install-recommends shellcheck
+          bash -n iso/build.sh
+          bash -n iso/preflight.sh
+          bash -n iso/mkiso-hybrid.sh
+          bash -n scripts/qemu-boot-test.sh
+          # Informational: the live-build hooks are POSIX sh and ShellCheck's
+          # style advice there is not a merge gate yet.
+          shellcheck -S error iso/build.sh iso/preflight.sh iso/mkiso-hybrid.sh scripts/qemu-boot-test.sh
+
+      # Calamares reads YAML at install time, on a machine with no network and
+      # a user watching a progress bar. A typo there is only discovered by
+      # somebody losing an install, so it is checked here instead.
+      - name: Validate the installer configuration
+        run: |
+          python3 -m pip install --quiet pyyaml
+          python3 - <<'PY'
+          import pathlib, sys, yaml
+
+          root = pathlib.Path('iso/config/includes.chroot')
+          cal = root / 'etc/calamares'
+          problems = []
+
+          if not cal.exists():
+              sys.exit('no Calamares configuration in the image tree')
+
+          # 1. Everything parses.
+          docs = {}
+          for path in sorted(cal.rglob('*.conf')):
+              try:
+                  docs[path] = yaml.safe_load(path.read_text()) or {}
+              except yaml.YAMLError as exc:
+                  problems.append(f'{path}: {exc}')
+          for path in sorted(cal.rglob('*.desc')):
+              try:
+                  docs[path] = yaml.safe_load(path.read_text()) or {}
+              except yaml.YAMLError as exc:
+                  problems.append(f'{path}: {exc}')
+
+          settings = docs.get(cal / 'settings.conf')
+          if not settings:
+              problems.append('settings.conf is missing or empty')
+          else:
+              # 2. Every module named in the sequence that ships a config must
+              #    have one that parsed, and every config must be reachable.
+              named = []
+              for phase in settings.get('sequence', []):
+                  for _kind, modules in phase.items():
+                      named.extend(modules)
+                  # `show:`/`exec:` only
+              instances = {i['id']: i for i in settings.get('instances', [])}
+              for entry in named:
+                  if '@' in entry:
+                      module, instance = entry.split('@', 1)
+                      if instance not in instances:
+                          problems.append(f'sequence names {entry} but no instance {instance!r} is declared')
+                      else:
+                          conf = cal / 'modules' / instances[instance]['config']
+                          if conf not in docs:
+                              problems.append(f'instance {instance} points at {conf}, which does not exist')
+
+              # 3. The branding component must exist with its referenced files.
+              component = settings.get('branding')
+              bdesc = cal / 'branding' / str(component) / 'branding.desc'
+              if bdesc not in docs:
+                  problems.append(f'branding {component!r} has no branding.desc')
+              else:
+                  b = docs[bdesc]
+                  for key, value in (b.get('images') or {}).items():
+                      if not (bdesc.parent / value).exists():
+                          problems.append(f'branding image {key}={value} is missing')
+                  show = b.get('slideshow')
+                  if show and not (bdesc.parent / show).exists():
+                      problems.append(f'branding slideshow {show} is missing')
+
+          # 4. The medium-specific path. Getting this wrong finishes the
+          #    install with an empty target.
+          unpack = docs.get(cal / 'modules/unpackfs.conf') or {}
+          sources = [u.get('source') for u in unpack.get('unpack', [])]
+          if sources != ['/cdrom/casper/filesystem.squashfs']:
+              problems.append(f'unpackfs source is {sources}, not the casper squashfs this image builds')
+
+          # 5. The post-install hook must be in the image.
+          sp = docs.get(cal / 'modules/shellprocess-gateos.conf') or {}
+          for script in sp.get('script', []):
+              staged = root / str(script).lstrip('/')
+              if not staged.exists():
+                  problems.append(f'shellprocess runs {script}, which is not in includes.chroot')
+
+          if problems:
+              for p in problems:
+                  print(f'::error title=installer config::{p}')
+              sys.exit(f'{len(problems)} installer configuration problem(s)')
+          print(f'Calamares configuration OK: {len(docs)} files parsed')
+          PY
+
+      - name: Summarise
+        run: |
+          {
+            printf '## Gate-OS ISO preflight\n\n'
+            printf 'Tree validated: `iso/`\n\n'
+            printf '| List | Packages |\n|---|---|\n'
+            for l in iso/config/package-lists/*.list.chroot; do
+              printf '| %s | %s |\n' "$(basename "$l")" "$(grep -cvE '^\s*(#|$)' "$l")"
+            done
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  # ───────────────────────────────────────────────────────────────────────────
+  build:
+    name: Build ISO (Ubuntu 24.04 live-build)
+    needs: preflight
+    if: ${{ github.event.inputs.check_only != 'true' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    outputs:
+      iso_name: ${{ steps.build.outputs.iso_name }}
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
 
-      - name: Set version
+      - name: Resolve version
         id: version
         run: |
-          if [[ -n "${{ github.event.inputs.version }}" ]]; then
-            echo "version=${{ github.event.inputs.version }}" >> "$GITHUB_OUTPUT"
-          elif [[ "${{ github.ref_type }}" == "tag" ]]; then
-            echo "version=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
+          if [ -n "${{ github.event.inputs.version }}" ]; then
+            V="${{ github.event.inputs.version }}"
+          elif [ "${{ github.ref_type }}" = "tag" ]; then
+            V="${GITHUB_REF_NAME#v}"
           else
-            VERSION=$(python3 -c "import tomllib; \
-              d=tomllib.load(open('pyproject.toml','rb')); \
-              print(d['project']['version'])")
-            echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
+            V="$(python3 -c "import tomllib;print(tomllib.load(open('pyproject.toml','rb'))['project']['version'])")"
+            V="${V}+ci.${GITHUB_RUN_NUMBER}"
           fi
+          printf 'version=%s\n' "$V" >> "$GITHUB_OUTPUT"
+          printf 'Building version %s\n' "$V"
 
-      - name: Install ISO build dependencies
+      - name: Free disk space
+        run: |
+          df -h / /mnt
+          sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc \
+                      /usr/local/share/boost /usr/local/lib/node_modules \
+                      /opt/hostedtoolcache/CodeQL || true
+          sudo docker image prune -af || true
+          df -h / /mnt
+
+      - name: Install live-build toolchain
         run: |
           sudo apt-get update -q
           sudo apt-get install -y --no-install-recommends \
-            squashfs-tools xorriso grub-efi-amd64-bin \
-            grub-pc-bin mtools debootstrap isolinux \
-            syslinux-utils wget qemu-system-x86 ovmf
+            live-build debootstrap \
+            squashfs-tools xorriso genisoimage \
+            isolinux syslinux-common syslinux-utils \
+            mtools dosfstools \
+            grub-pc-bin grub-efi-amd64-bin grub-common \
+            librsvg2-bin cpio xz-utils
+          dpkg-query -W -f='live-build ${Version}\n' live-build
 
-      - name: Cache Ubuntu base ISO
-        uses: actions/cache@v4
-        with:
-          path: /tmp/ubuntu-base-24.04.iso
-          key: ubuntu-24.04-base-iso-v1
-          restore-keys: ubuntu-24.04-base-iso-
+      # A single mistyped package name aborts `lb build` several minutes into
+      # the chroot stage, with the reason buried in a log nobody can read
+      # without a token. Checking the names against the archive first costs
+      # seconds and turns that class of failure into an annotation.
+      - name: Verify every package name exists in the noble archive
+        run: |
+          set -uo pipefail
+          sudo apt-get update -q
+          missing=""
+          for l in iso/config/package-lists/*.list.chroot; do
+            while read -r p; do
+              [ -z "$p" ] && continue
+              if ! apt-cache show "$p" >/dev/null 2>&1; then
+                missing="${missing} ${p}"
+                printf '::error title=unknown package::%s (listed in %s) is not in the Ubuntu noble archive\n' \
+                  "$p" "$(basename "$l")"
+              fi
+            done < <(grep -vE '^[[:space:]]*(#|$)' "$l" | awk '{print $1}')
+          done
+          if [ -n "$missing" ]; then
+            printf 'Unknown packages:%s\n' "$missing" >&2
+            exit 1
+          fi
+          printf 'All package names resolve against the archive.\n'
 
-      - name: Build Gate-OS ISO
+      - name: Build the ISO
+        id: build
         env:
           GATEOS_VERSION: ${{ steps.version.outputs.version }}
+        shell: bash
         run: |
-          chmod +x scripts/build-iso.sh
-          DRY_FLAG=""
-          [[ "${{ github.event.inputs.dry_run }}" == "true" ]] && DRY_FLAG="--dry-run"
-          sudo -E bash scripts/build-iso.sh \
+          # GitHub runs `run:` steps with `bash -e`, so a failing pipeline
+          # aborts the step before any diagnostic code gets to run. `set +e`
+          # is what lets the failure be reported instead of just counted.
+          set +e
+          set -o pipefail
+
+          EXTRA=""
+          [ "${{ github.event.inputs.dry_run }}" = "true" ] && EXTRA="$EXTRA --dry-run"
+          [ "${{ github.event.inputs.with_firmware }}" = "true" ] && EXTRA="$EXTRA --with-firmware"
+
+          sudo -E bash iso/build.sh \
             --version "$GATEOS_VERSION" \
+            --build-dir /mnt/gateos-lb-build \
             --output dist/iso \
-            $DRY_FLAG
+            $EXTRA 2>&1 | tee /tmp/iso-build.log
+          rc=${PIPESTATUS[0]}
+          printf 'iso/build.sh exited %s\n' "$rc"
 
-      - name: Verify ISO checksum
+          if [ "$rc" -ne 0 ]; then
+            # Strip ANSI so the patterns match build.sh's coloured output.
+            sed -e 's/\x1b\[[0-9;]*m//g' /tmp/iso-build.log > /tmp/iso-build.plain.log
+
+            annotate() {
+              printf '::error title=%s::%s\n' "$1" \
+                "$(printf '%s' "$2" | tr -d '\r' | tr '\n' ' ' | cut -c1-380)"
+            }
+
+            printf '::group::build log tail (200 lines)\n'
+            tail -200 /tmp/iso-build.plain.log
+            printf '::endgroup::\n'
+
+            # Annotations are the only CI output readable through the public
+            # API without a token, so the reason goes there. Ten is the
+            # practical display limit per step, so they are spent carefully.
+            n=0
+            while IFS= read -r line; do
+              [ -z "$line" ] && continue
+              n=$((n + 1)); [ "$n" -gt 6 ] && break
+              annotate "error line" "$line"
+            done < <(grep -aE '(^E:|^Err:|W: Failure|\[ERROR\]|Unable to locate|cannot |No such file|Permission denied|failed)' \
+                      /tmp/iso-build.plain.log | tail -6)
+
+            annotate "exit" "iso/build.sh exited $rc (3=not root 4=missing tool 5=preflight 6=lb config 7=lb build 8=unbootable output)"
+            annotate "last line" "$(tail -1 /tmp/iso-build.plain.log)"
+            annotate "last-5" "$(tail -5 /tmp/iso-build.plain.log)"
+
+            for f in /mnt/gateos-lb-build/*.log; do
+              [ -f "$f" ] || continue
+              annotate "$(basename "$f")" "$(tail -3 "$f")"
+            done
+
+            printf '::group::build tree state\n'
+            ls -la /mnt/gateos-lb-build 2>/dev/null | head -40
+            ls -la /mnt/gateos-lb-build/binary 2>/dev/null | head -20
+            ls -la /mnt/gateos-lb-build/chroot 2>/dev/null | head -20
+            printf '::endgroup::\n'
+            exit "$rc"
+          fi
+
+          if [ "${{ github.event.inputs.dry_run }}" != "true" ]; then
+            # live-build runs as root, so the artifacts land owned by root and
+            # every later step that writes next to them would fail.
+            sudo chown -R "$(id -u):$(id -g)" dist/iso
+            ls -l dist/iso
+            ISO="$(basename "$(find dist/iso -name '*.iso' -print -quit)")"
+            printf 'iso_name=%s\n' "$ISO" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Verify checksum
         if: ${{ github.event.inputs.dry_run != 'true' }}
-        run: sha256sum -c dist/iso/*.iso.sha256
+        run: cd dist/iso && sha256sum -c ./*.iso.sha256
 
-      - name: QEMU BIOS boot smoke test
+      - name: Enforce the squashfs budget
         if: ${{ github.event.inputs.dry_run != 'true' }}
-        run: bash scripts/qemu-boot-test.sh "$(find dist/iso -name '*.iso' -print -quit)"
+        run: |
+          set -euo pipefail
+          BUDGET="${{ github.event.inputs.squashfs_budget_gib || '3.0' }}"
+          BYTES_FILE="$(find dist/iso -name '*.squashfs-bytes' -print -quit || true)"
+          if [ -z "$BYTES_FILE" ]; then
+            printf 'No squashfs size was recorded; cannot enforce the budget.\n' >&2
+            exit 1
+          fi
+          BYTES="$(cat "$BYTES_FILE")"
+          LIMIT="$(python3 -c "print(int(float('$BUDGET') * 1024**3))")"
+          ISO_BYTES="$(stat -c %s "$(find dist/iso -name '*.iso' -print -quit)")"
+          {
+            printf '## Gate-OS ISO\n\n'
+            printf '| Artifact | Size |\n|---|---|\n'
+            printf '| squashfs | %s |\n' "$(numfmt --to=iec --suffix=B "$BYTES")"
+            printf '| ISO | %s |\n' "$(numfmt --to=iec --suffix=B "$ISO_BYTES")"
+            printf '| budget (ADR-0002) | %s GiB |\n' "$BUDGET"
+          } >> "$GITHUB_STEP_SUMMARY"
+          if [ "$BYTES" -gt "$LIMIT" ]; then
+            printf 'squashfs is %s, over the %s GiB budget from ADR-0002.\n' \
+              "$(numfmt --to=iec --suffix=B "$BYTES")" "$BUDGET" >&2
+            printf 'Either trim the package lists or raise squashfs_budget_gib deliberately.\n' >&2
+            exit 1
+          fi
 
-      - name: QEMU UEFI boot smoke test
+      - name: Package manifest, SBOM and SHA256SUMS
         if: ${{ github.event.inputs.dry_run != 'true' }}
-        run: bash scripts/qemu-boot-test.sh "$(find dist/iso -name '*.iso' -print -quit)" --uefi
+        run: |
+          set -euo pipefail
+          ISO="$(basename "$(find dist/iso -name '*.iso' -print -quit)")"
+          PKGS="dist/iso/${ISO}.packages"
+          if [ -s "$PKGS" ]; then
+            python3 scripts/ci/packages_to_spdx.py "$PKGS" "$ISO" "dist/iso/${ISO}.spdx.json"
+            COUNT="$(python3 -c "import json,sys;print(len(json.load(open(sys.argv[1]))['packages']))" "dist/iso/${ISO}.spdx.json")"
+            printf '::notice title=image sbom::%s packages in %s.spdx.json (SPDX 2.3; licences NOASSERTION)\n' "$COUNT" "$ISO"
+          else
+            printf '::warning title=image sbom::no package manifest; SBOM not produced\n'
+          fi
+          cd dist/iso
+          sha256sum ./*.iso > SHA256SUMS
+          ls -l
 
-      - name: Upload boot logs
-        if: ${{ always() && github.event.inputs.dry_run != 'true' }}
-        uses: actions/upload-artifact@v4
-        with:
-          name: gate-os-qemu-logs-${{ steps.version.outputs.version }}
-          path: dist/qemu-boot/
-          if-no-files-found: warn
-
-      - name: Upload ISO artifact
+      - name: Upload ISO
         if: ${{ github.event.inputs.dry_run != 'true' }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: gate-os-iso-${{ steps.version.outputs.version }}
           path: |
             dist/iso/*.iso
             dist/iso/*.sha256
-          retention-days: 30
+            dist/iso/SHA256SUMS
+            dist/iso/*.packages
+            dist/iso/*.spdx.json
+          # The ISO is already xz-compressed inside; recompressing wastes minutes.
+          compression-level: 0
+          retention-days: 14
+          if-no-files-found: error
 
-      - name: Create GitHub Release with ISO
-        if: ${{ github.ref_type == 'tag' && github.event.inputs.dry_run != 'true' }}
-        uses: softprops/action-gh-release@v2
+      - name: Upload build logs on failure
+        if: failure()
+        uses: actions/upload-artifact@v7
         with:
+          name: gate-os-lb-logs-${{ steps.version.outputs.version }}
+          path: |
+            /tmp/iso-build.log
+            /mnt/gateos-lb-build/*.log
+            /mnt/gateos-lb-build/config/bootstrap
+            /mnt/gateos-lb-build/config/binary
+            /mnt/gateos-lb-build/config/chroot
+          if-no-files-found: warn
+
+  # ───────────────────────────────────────────────────────────────────────────
+  boot-test:
+    name: Boot proof (${{ matrix.firmware }})
+    needs: build
+    if: ${{ github.event.inputs.dry_run != 'true' && github.event.inputs.check_only != 'true' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - firmware: bios
+            flag: "--bios"
+          - firmware: uefi
+            flag: "--uefi"
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Download the ISO
+        uses: actions/download-artifact@v8
+        with:
+          name: gate-os-iso-${{ needs.build.outputs.version }}
+          path: dist/iso
+
+      - name: Install QEMU and OVMF
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y --no-install-recommends qemu-system-x86 ovmf
+          qemu-system-x86_64 --version
+          ls -l /dev/kvm 2>/dev/null || printf 'no /dev/kvm: the guest runs under TCG (slow)\n'
+
+      - name: Inspect the boot catalogue
+        run: |
+          ISO="$(find dist/iso -name '*.iso' -print -quit)"
+          test -n "$ISO" || { printf 'no ISO in the artifact\n' >&2; exit 1; }
+          sudo apt-get install -y --no-install-recommends xorriso >/dev/null
+          xorriso -indev "$ISO" -report_el_torito plain 2>/dev/null \
+            | while IFS= read -r line; do
+                printf '::notice title=el-torito::%s\n' "$(printf '%s' "$line" | cut -c1-300)"
+              done
+
+      - name: Boot the ISO
+        id: boot
+        shell: bash
+        run: |
+          set +e
+          ISO="$(find dist/iso -name '*.iso' -print -quit)"
+          bash scripts/qemu-boot-test.sh "$ISO" ${{ matrix.flag }} --out dist/qemu-boot
+          rc=$?
+          printf 'harness exited %s\n' "$rc"
+          printf 'rc=%s\n' "$rc" >> "$GITHUB_OUTPUT"
+          exit "$rc"
+
+      # The marker table is the actual evidence that the image booted, and the
+      # step summary is not readable through the public API. Publishing it as
+      # annotations means the claim "the ISO boots" can be checked by anyone
+      # without a token, which is the standard this project holds itself to.
+      - name: Publish the boot evidence
+        if: always()
+        shell: bash
+        run: |
+          set +e
+          SUM="$(find dist/qemu-boot -name '*.summary.txt' -print -quit)"
+          if [ -z "$SUM" ]; then
+            printf '::warning title=boot evidence::no summary file was written\n'
+            exit 0
+          fi
+          body="$(tr -d '\r' < "$SUM" | sed -e 's/%/%25/g' | awk 'BEGIN{ORS="%0A"} {print}')"
+          printf '::notice title=boot %s summary::%s\n' "${{ matrix.firmware }}" "$body"
+          {
+            printf '## Boot proof — %s\n\n```\n' "${{ matrix.firmware }}"
+            cat "$SUM"
+            printf '```\n'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload boot evidence
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: gate-os-boot-${{ matrix.firmware }}-${{ needs.build.outputs.version }}
+          path: dist/qemu-boot/
+          if-no-files-found: warn
+
+  # ───────────────────────────────────────────────────────────────────────────
+  # Installs the ISO to a virtual disk with the scripted installer, then boots
+  # the DISK ALONE. This proves the unpacked filesystem, the bootloader and the
+  # post-install hook; it does not exercise the Calamares GUI. Results are
+  # published as annotations so they are checkable without a token.
+  install-test:
+    name: Install proof (${{ matrix.firmware }})
+    needs: build
+    if: ${{ github.event.inputs.dry_run != 'true' && github.event.inputs.check_only != 'true' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      matrix:
+        firmware: [bios, uefi]
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Download the ISO
+        uses: actions/download-artifact@v8
+        with:
+          name: gate-os-iso-${{ needs.build.outputs.version }}
+          path: dist/iso
+
+      - name: Install QEMU and OVMF
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y --no-install-recommends qemu-system-x86 qemu-utils ovmf xorriso
+          ls -l /dev/kvm 2>/dev/null || printf 'no /dev/kvm: TCG, expect a long run\n'
+
+      - name: Install to disk and boot the installed system
+        shell: bash
+        run: |
+          set +e
+          ISO="$(find dist/iso -name '*.iso' -print -quit)"
+          bash scripts/ci/run-install-test.sh "$ISO" ${{ matrix.firmware }}
+          rc=$?
+          printf 'install test exited %s\n' "$rc"
+          exit "$rc"
+
+      - name: Publish the install evidence
+        if: always()
+        shell: bash
+        run: |
+          set +e
+          # GitHub keeps at most 10 annotations per step, which silently cut the
+          # marker table. The whole summary goes into ONE annotation instead,
+          # with %0A as the line separator GitHub understands.
+          for f in $(find dist/qemu-install -name '*.summary.txt' 2>/dev/null); do
+            body="$(tr -d '\r' < "$f" | sed -e 's/%/%25/g' | awk 'BEGIN{ORS="%0A"} {print}')"
+            printf '::notice title=install %s summary::%s\n' "${{ matrix.firmware }}" "$body"
+          done
+          # On failure the last serial lines are the only diagnostic.
+          for f in $(find dist/qemu-install -name '*.serial.log' 2>/dev/null); do
+            tail -6 "$f" | tr -d '\r' | while IFS= read -r line; do
+              printf '::warning title=serial tail::%s\n' "$(printf '%s' "$line" | cut -c1-300)"
+            done
+          done
+
+      - name: Upload install evidence
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: gate-os-install-${{ matrix.firmware }}-${{ needs.build.outputs.version }}
+          path: dist/qemu-install/
+          if-no-files-found: warn
+
+  # ───────────────────────────────────────────────────────────────────────────
+  # Publishes a GitHub pre-release for a v* tag, but only after the image
+  # has proven it boots and installs on BIOS and UEFI. The assets are the ISO,
+  # its checksums, the package manifest and the SPDX SBOM.
+  #
+  # Not GPG-signed: no release key exists yet. Integrity is SHA-256 only, and
+  # the release notes say so. The workflow's built-in GITHUB_TOKEN creates the
+  # release, so no extra secret is needed.
+  release:
+    name: Publish pre-release
+    needs: [build, boot-test, install-test]
+    if: ${{ github.ref_type == 'tag' && startsWith(github.ref_name, 'v') }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Download the proven ISO
+        uses: actions/download-artifact@v8
+        with:
+          name: gate-os-iso-${{ needs.build.outputs.version }}
+          path: dist/iso
+
+      - name: Check the assets before publishing
+        run: |
+          set -euo pipefail
+          cd dist/iso
+          ls -l
+          sha256sum -c SHA256SUMS
+          ISO="$(ls ./*.iso)"
+          SIZE="$(stat -c %s "$ISO")"
+          # GitHub release assets must be under 2 GiB.
+          if [ "$SIZE" -ge 2147483648 ]; then
+            printf '::error title=release::%s is %s bytes; GitHub release assets must be under 2 GiB\n' "$ISO" "$SIZE"
+            exit 1
+          fi
+
+      - name: Write release notes
+        run: |
+          set -euo pipefail
+          ISO="$(basename "$(ls dist/iso/*.iso)")"
+          SHA="$(cut -d' ' -f1 dist/iso/SHA256SUMS)"
+          RUN_URL="${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
+          cat > release-notes.md <<EOF
+          > **Pre-release for developers.** Gate-OS ${GITHUB_REF_NAME} is the first installable image. It is for trying out and developing Gate-OS, not for daily use.
+
+          **Gate-OS is built by Ultra Cube and belongs to the Ultra Zone community.**
+
+          ## What this image proved in CI (run [${GITHUB_RUN_ID}](${RUN_URL}))
+          - Boots unattended under QEMU on **BIOS and UEFI**: kernel, live filesystem, systemd, a Plasma Wayland session, and the Gate-OS control API.
+          - **Installs to disk** on BIOS and UEFI with the scripted installer. The installed disk then boots on its own with \`gateos-api\` running.
+          - The **Gate Menu** plasmoid is in the panel with seven environment menus, and no QML errors were reported.
+          - The seven environment manifests are **signed**, and the image enforces their signatures.
+
+          ## Not verified yet
+          - The graphical Calamares installer has not been run end to end. Use it and report what happens.
+          - Real hardware. Only QEMU/OVMF has been tested.
+          - **Secure Boot is not supported**: the GRUB binary is unsigned. Disable Secure Boot to boot this image.
+          - The environment container images are placeholders. Switching starts the profile and services, but no real workload yet.
+          - How the Gate Menu looks and behaves when opened, including the Arabic right-to-left layout.
+
+          ## Download and verify
+          \`\`\`
+          sha256sum -c SHA256SUMS
+          \`\`\`
+          SHA-256 of \`${ISO}\`: \`${SHA}\`
+
+          This release is **not GPG-signed**. A release key does not exist yet, so SHA-256 is the only integrity check.
+
+          Install guide: [docs/INSTALL.md](${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/blob/${GITHUB_REF_NAME}/docs/INSTALL.md). The SBOM is \`${ISO}.spdx.json\` (SPDX 2.3; licences not yet asserted).
+          EOF
+          sed -i 's/^          //' release-notes.md
+
+      - name: Publish
+        uses: softprops/action-gh-release@v3
+        with:
+          name: Gate-OS ${{ github.ref_name }} (pre-release)
+          body_path: release-notes.md
+          prerelease: true
+          make_latest: false
+          fail_on_unmatched_files: true
           files: |
             dist/iso/*.iso
-            dist/iso/*.sha256
-          body_path: CHANGELOG.md
-          prerelease: ${{ contains(github.ref_name, 'beta') || contains(github.ref_name, 'rc') }}
+            dist/iso/SHA256SUMS
+            dist/iso/*.iso.sha256
+            dist/iso/*.spdx.json
+            dist/iso/*.packages
+
+      - name: Confirm
+        run: printf '::notice title=release::published %s as a pre-release\n' "${GITHUB_REF_NAME}"

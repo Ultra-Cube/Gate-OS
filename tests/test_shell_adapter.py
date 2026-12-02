@@ -9,7 +9,6 @@ from gateos_manager.ui.shell_adapter import (
     ShellAdapter,
 )
 
-
 # ── NullShellAdapter ───────────────────────────────────────────────────────────
 
 def test_null_adapter_on_switch_does_not_raise():

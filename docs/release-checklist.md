@@ -1,5 +1,7 @@
 # Release Checklist
 
+> No release has been published yet. This checklist is a template for the first one. Items about signing, SBOM and installation are not yet verified for Gate-OS.
+
 Use this checklist for every Gate-OS release. Each item must be checked off before tagging.
 
 ---
@@ -7,13 +9,15 @@ Use this checklist for every Gate-OS release. Each item must be checked off befo
 ## Pre-Release
 
 ### 1. Code Quality
-- [ ] All tests pass: `make test` (expect 0 failures, >= 95% coverage)
+
+- [ ] All tests pass: `make test` (expect 0 failures; coverage must stay at or above the CI gate, currently 70%)
 - [ ] Lint clean: `make lint` (expect 0 errors)
 - [ ] No `TODO(release)` comments in codebase: `grep -r "TODO(release)" gateos_manager/`
 - [ ] Dependency audit clean: `pip-audit` (0 known vulnerabilities)
 - [ ] Security scan clean: Grype GitHub Actions job passes
 
 ### 2. Documentation
+
 - [ ] `CHANGELOG.md` updated with all changes under `[Unreleased]`
 - [ ] New `## [X.Y.Z] - YYYY-MM-DD` section added in `CHANGELOG.md`
 - [ ] `docs/` updated for any new/changed features
@@ -21,7 +25,8 @@ Use this checklist for every Gate-OS release. Each item must be checked off befo
 - [ ] Version in `pyproject.toml` updated
 
 ### 3. Manifest & Schema
-- [ ] Example manifests validate: `gateos validate environments/*.yaml`
+
+- [ ] Example manifests validate: `make validate`
 - [ ] JSON Schema version in `environment-manifest-v1.0.yaml` matches if schema changed
 
 ---
@@ -29,6 +34,7 @@ Use this checklist for every Gate-OS release. Each item must be checked off befo
 ## Release
 
 ### 4. Version Bump
+
 ```bash
 # Edit pyproject.toml: version = "X.Y.Z"
 git add pyproject.toml CHANGELOG.md
@@ -36,12 +42,14 @@ git commit -m "chore(release): bump version to vX.Y.Z"
 ```
 
 ### 5. Tag
+
 ```bash
 git tag -a vX.Y.Z -m "Release vX.Y.Z"
 git push origin main --tags
 ```
 
 ### 6. GitHub Release
+
 - [ ] Draft GitHub Release from tag `vX.Y.Z`
 - [ ] Copy CHANGELOG.md section for this version into release notes
 - [ ] Attach SBOM artifact (`sbom.json`) from CI
@@ -49,9 +57,11 @@ git push origin main --tags
 - [ ] Publish release
 
 ### 7. Docs Deploy
+
 ```bash
 mkdocs gh-deploy --force
 ```
+
 - [ ] Verify [https://ultra-cube.github.io/Gate-OS/](https://ultra-cube.github.io/Gate-OS/) is updated
 
 ---
@@ -59,11 +69,13 @@ mkdocs gh-deploy --force
 ## Post-Release
 
 ### 8. Verify
+
 - [ ] `gateos check-update` reports new version from GitHub Releases API
 - [ ] GitHub Actions CI badge on README is green
 - [ ] PyPI package (when published): `pip install gate-os==X.Y.Z` works
 
 ### 9. Announce
+
 - [ ] GitHub Discussions / Announcements post
 - [ ] Update Discord / community channels
 - [ ] Update project roadmap (mark milestone complete)
@@ -99,6 +111,7 @@ Pre-releases: `X.Y.Z-beta.1`, `X.Y.Z-rc.1`
 ---
 
 ## See Also
+
 - [Contributing](contributing.md) — development workflow
-- [Changelog](changelog.md) — version history
+- [Changelog](https://github.com/Ultra-Cube/Gate-OS/blob/main/CHANGELOG.md) — version history
 - [Supply Chain](architecture/supply-chain.md) — release artifact signing

@@ -7,6 +7,7 @@ Availability per tool under Clean room vs Deep: `docs/re/evidence/capabilities.j
 **330 tools across 17 toolsets.** Names below are CLI subcommand names (`craft-anything-cli <name>`).
 
 ## core (37) — Essentials
+
 assets-image-generate, assets-model-generate, core-action-approve, core-archive-extract,
 core-archive-show, core-archives-compare, core-brief-write, core-evidence-browse,
 core-evidence-export, core-evidence-import, core-evidence-show, core-feature-find,
@@ -18,6 +19,7 @@ core-text-read, core-unknown-add, core-unknown-edit, core-unknown-verify, core-u
 native-function-study, rebuild-check
 
 ## native (55) — Native binary analysis
+
 app-builds-line-up, native-address-offset-show, native-address-show, native-api-show,
 native-bookmark-add, native-bookmark-remove, native-bookmarks-show, native-bytes-find,
 native-bytes-show, native-call-graph-show, native-call-path-find, native-call-site-resolve,
@@ -36,6 +38,7 @@ native-source-folder-write, native-strings-browse, native-strings-find, native-v
 native-xrefs-list
 
 ## formats (37) — File format readers
+
 app-folder-explain, core-packed-files-list, core-packed-files-unpack, engines-tshark-check,
 firmware-image-extract, firmware-regions-list, formats-ai-weights-show, formats-bytecode-show,
 formats-evm-interface-show, formats-sbpf-disassemble, formats-sbpf-show, formats-wasm-compare,
@@ -48,6 +51,7 @@ packets-fields-show, packets-inventory-show, radio-decoders-list, radio-recordin
 web-recording-show
 
 ## browser (24) — Website study *(needs Chromium — see verification gaps)*
+
 web-browser-connect, web-coverage-measure, web-listeners-list, web-mcp-tools-list,
 web-modules-trace, web-page-js-analyze, web-page-screenshot-take, web-page-show,
 web-page-states-capture, web-page-watch, web-pages-list, web-pixels-compare, web-site-capture,
@@ -56,11 +60,13 @@ web-standin-build, web-standin-show, web-standin-start, web-standin-stop, web-wa
 web-walkthrough-record
 
 ## javascript (11)
+
 js-app-map, js-electron-fuses-show, js-electron-page-show, js-electron-pages-list,
 js-electron-walkthrough-record, js-runtime-code-match, js-runtime-watch, js-runtimes-list,
 js-source-locate, js-sources-restore, web-scripts-save
 
 ## application (17) — Cross-version/graph comparison & rebuild checks
+
 android-app-graph-build, app-call-path-find, app-changes-summarize, app-coverage-evaluate,
 app-feature-follow, app-function-versions-compare, app-graphs-compare, app-ledger-build,
 app-rebuild-claim-check, app-runtime-correlate, app-source-import, apple-app-graph-build,
@@ -68,27 +74,32 @@ core-evidence-exports-compare, harmony-app-graph-build, js-exports-compare, js-f
 js-source-bundle-compare
 
 ## managed (8) — .NET
+
 managed-app-graph-build, managed-assemblies-compare, managed-assembly-show,
 managed-ilspy-decompile, managed-members-list, managed-native-calls-list,
 managed-native-calls-verify, managed-reconstruction-check
 
 ## java (6)
+
 java-archive-show, java-class-show, java-class-users-find, java-classes-find, java-method-show,
 java-vineflower-decompile
 
 ## android (14)
+
 android-class-show, android-class-users-find, android-classes-find, android-components-list,
 android-dart-snapshot-show, android-flutter-identify, android-jeb-decompile, android-jeb-open,
 android-jeb-units-browse, android-method-show, android-package-show, android-resources-read,
 engines-apktool-check, engines-jeb-check
 
 ## apple (14)
+
 apple-archive-decode, apple-assets-list, apple-dispatch-show, apple-dylibs-resolve,
 apple-macho-show, apple-nib-decode, apple-objc-classes-list, apple-objc-protocols-list,
 apple-plist-show, apple-signature-show, apple-slices-list, apple-swift-symbols-demangle,
 apple-swift-types-list, apple-ui-action-trace
 
 ## adb (24) — needs adb engine (not installed)
+
 adb-activity-open, adb-app-download, adb-app-force-stop, adb-app-install, adb-app-launch,
 adb-app-remove, adb-app-show, adb-apps-find, adb-apps-list, adb-bugreport-save,
 adb-device-features-list, adb-device-show, adb-devices-find, adb-display-show, adb-file-download,
@@ -96,11 +107,13 @@ adb-file-upload, adb-folder-list, adb-log-read, adb-running-processes-list, adb-
 adb-setting-get, adb-system-services-list, adb-window-show, engines-adb-check
 
 ## frida (9) — needs Frida (not installed)
+
 frida-devices-find, frida-instrument-run, frida-script-forget, frida-script-run,
 frida-session-begin, frida-session-continue, frida-session-end, frida-session-show,
 frida-targets-list
 
 ## runtime (14)
+
 apple-calls-observe, native-gdb-command-run, native-gdb-session-begin, native-gdb-session-end,
 native-gdb-session-show, native-rizin-session-begin, native-rizin-session-command-run,
 native-rizin-session-end, native-rizin-session-show, native-window-capture,
@@ -108,6 +121,7 @@ runtime-captures-compare, runtime-ui-read, runtime-ui-walkthrough-record,
 runtime-walkthrough-record
 
 ## projects (30)
+
 project-approvals-set, project-assets-allow, project-assets-budget, project-build-finish,
 project-builder-set, project-delete, project-duplicate, project-inbox-answer, project-list,
 project-open-folder, project-pin-create, project-pin-delete, project-pin-open, project-pin-rename,
@@ -117,16 +131,19 @@ rebuild-note-withdraw, rebuild-question-ask, rebuild-questions-list, rebuild-sta
 rebuild-status, rebuild-stop
 
 ## build (7)
+
 build-checklist, build-command-run, build-file-edit, build-file-read, build-file-write,
 build-files-list, build-files-search
 
 ## setup (22)
+
 ai-model-options-set, ai-model-options-show, ai-model-set, ai-models-list, assets-key-remove,
 assets-key-set, assets-key-status, engines-analysis-stop, engines-app-open, engines-install,
 engines-list, plugins-add, plugins-list, plugins-refresh, plugins-remove, plugins-test,
 settings-set, settings-show, setup-apply, setup-doctor, setup-plan, setup-uninstall
 
 ## database (1)
+
 db-sqlite-show
 
 ## Allowlist notes (Gate-OS)

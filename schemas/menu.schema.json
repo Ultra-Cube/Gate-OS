@@ -1,0 +1,257 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://gate-os.ucubetech.com/schemas/menu.v1.json",
+  "title": "Gate-OS Gate Menu Definition",
+  "description": "Presentation model for one environment's Gate Menu. Runtime behaviour lives in the environment manifest (spec.menu.ref points here). Text is data: nothing in this file is executed.",
+  "type": "object",
+  "required": ["schemaVersion", "environment", "revision", "meta", "theme", "sidebar", "groups", "bottomRegion"],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": {"const": "gateos.menu.v1"},
+    "environment": {"$ref": "#/$defs/envId"},
+    "revision": {"type": "integer", "minimum": 1, "description": "Monotonic content revision. User overrides record the revision they were authored against."},
+    "meta": {
+      "type": "object", "required": ["title", "description", "license"], "additionalProperties": false,
+      "properties": {
+        "title": {"$ref": "#/$defs/text"},
+        "description": {"$ref": "#/$defs/text"},
+        "author": {"type": "string", "maxLength": 120},
+        "license": {"type": "string", "maxLength": 64, "description": "SPDX identifier of this menu definition."}
+      }
+    },
+    "theme": {
+      "type": "object", "required": ["template", "accent", "accentStrong", "onAccent", "surface", "onSurface"], "additionalProperties": false,
+      "properties": {
+        "template": {"type": "string", "enum": ["calm-grid", "game-grid", "dev-board", "project-shelf", "media-wall", "terminal-screen", "exec-board"]},
+        "accent": {"$ref": "#/$defs/hexColor"},
+        "accentStrong": {"$ref": "#/$defs/hexColor"},
+        "onAccent": {"$ref": "#/$defs/hexColor"},
+        "surface": {"$ref": "#/$defs/hexColor"},
+        "onSurface": {"$ref": "#/$defs/hexColor"},
+        "line": {"$ref": "#/$defs/hexColor"},
+        "font": {"type": "string", "enum": ["body", "display", "mono"], "default": "body"},
+        "radius": {"type": "string", "enum": ["sm", "md", "lg"], "default": "md", "description": "Token name from docs/design/tokens.json radius.*"},
+        "tileStyle": {"type": "string", "enum": ["flat", "outline", "elevated", "scanline"], "default": "flat"},
+        "density": {"type": "string", "enum": ["compact", "regular", "roomy"], "default": "regular"}
+      }
+    },
+    "sidebar": {
+      "type": "object", "required": ["selectionBehavior", "entries"], "additionalProperties": false,
+      "properties": {
+        "selectionBehavior": {"const": "browse", "description": "Selecting an environment only previews its menu. Switching needs gotoButton or an app that requires another environment."},
+        "labelsToggle": {"type": "boolean", "default": true, "description": "Render the hamburger that reveals environment names."},
+        "showLabels": {"type": "boolean", "default": false},
+        "position": {"type": "string", "enum": ["auto", "start", "end"], "default": "auto", "description": "auto = logical start edge, which mirrors to the right under RTL."},
+        "widthPx": {"type": "integer", "minimum": 56, "maximum": 120, "default": 72},
+        "widthExpandedPx": {"type": "integer", "minimum": 160, "maximum": 360, "default": 240},
+        "showStatusDots": {"type": "boolean", "default": true},
+        "entries": {
+          "type": "array", "minItems": 7, "maxItems": 7,
+          "items": {
+            "type": "object", "required": ["id", "label", "icon"], "additionalProperties": false,
+            "properties": {
+              "id": {"$ref": "#/$defs/envId"},
+              "label": {"$ref": "#/$defs/text"},
+              "icon": {"$ref": "#/$defs/iconRef"}
+            }
+          },
+          "allOf": [
+            {"contains": {"properties": {"id": {"const": "everyday"}}, "required": ["id"]}},
+            {"contains": {"properties": {"id": {"const": "gaming"}}, "required": ["id"]}},
+            {"contains": {"properties": {"id": {"const": "dev"}}, "required": ["id"]}},
+            {"contains": {"properties": {"id": {"const": "design"}}, "required": ["id"]}},
+            {"contains": {"properties": {"id": {"const": "media"}}, "required": ["id"]}},
+            {"contains": {"properties": {"id": {"const": "security"}}, "required": ["id"]}},
+            {"contains": {"properties": {"id": {"const": "business"}}, "required": ["id"]}}
+          ]
+        },
+        "gotoButton": {
+          "type": "object", "required": ["label"], "additionalProperties": false,
+          "properties": {
+            "show": {"type": "boolean", "default": true},
+            "label": {"$ref": "#/$defs/text"},
+            "confirm": {"type": "boolean", "const": true, "default": true, "description": "A switch always passes through a confirmation sheet."}
+          }
+        }
+      }
+    },
+    "layout": {
+      "type": "object", "additionalProperties": false,
+      "properties": {
+        "modes": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"type": "string", "enum": ["fullscreen", "popup"]}, "default": ["fullscreen", "popup"]},
+        "defaultMode": {"type": "string", "enum": ["fullscreen", "popup"], "default": "fullscreen"},
+        "columns": {"type": "integer", "minimum": 4, "maximum": 24, "default": 12},
+        "gridUnitPx": {"type": "integer", "minimum": 48, "maximum": 160, "default": 88},
+        "gapPx": {"type": "integer", "minimum": 0, "maximum": 32, "default": 8},
+        "popup": {
+          "type": "object", "additionalProperties": false,
+          "properties": {
+            "widthPx": {"type": "integer", "minimum": 320, "maximum": 1200, "default": 640},
+            "heightPx": {"type": "integer", "minimum": 320, "maximum": 1200, "default": 720},
+            "groups": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/id"}, "description": "Group ids shown in popup mode. Absent = all groups, scrollable."}
+          }
+        }
+      }
+    },
+    "groups": {"type": "array", "minItems": 1, "maxItems": 24, "items": {"$ref": "#/$defs/group"}},
+    "bottomRegion": {
+      "type": "object", "required": ["items"], "additionalProperties": false,
+      "properties": {
+        "showLabels": {"type": "boolean", "default": true},
+        "items": {
+          "type": "array", "minItems": 4, "maxItems": 8,
+          "items": {"$ref": "#/$defs/bottomItem"},
+          "allOf": [
+            {"contains": {"properties": {"action": {"const": "open-user"}}, "required": ["action"]}},
+            {"contains": {"properties": {"action": {"const": "open-files"}}, "required": ["action"]}},
+            {"contains": {"properties": {"action": {"const": "open-settings"}}, "required": ["action"]}},
+            {"contains": {"properties": {"action": {"const": "power"}}, "required": ["action"]}}
+          ]
+        }
+      }
+    },
+    "providers": {"type": "array", "maxItems": 32, "items": {"$ref": "#/$defs/provider"}}
+  },
+  "$defs": {
+    "id": {"type": "string", "pattern": "^[a-z0-9][a-z0-9-]{1,63}$", "description": "Stable identifier. Overrides reference ids; never reuse an id for a different thing."},
+    "envId": {"type": "string", "enum": ["everyday", "gaming", "dev", "design", "media", "security", "business"], "description": "Must equal metadata.name of the matching environment manifest."},
+    "i18nKey": {"type": "string", "pattern": "^[a-z][A-Za-z0-9._-]{2,80}$", "description": "Message id. Lower-case first character; camelCase segments are allowed (app.fileManager)."},
+    "text": {
+      "type": "object", "required": ["key", "en", "ar"],
+      "properties": {
+        "key": {"$ref": "#/$defs/i18nKey"},
+        "en": {"type": "string", "minLength": 1, "maxLength": 160},
+        "ar": {"type": "string", "minLength": 1, "maxLength": 160}
+      },
+      "patternProperties": {"^[a-z]{2}(-[A-Z]{2})?$": {"type": "string", "minLength": 1, "maxLength": 160}},
+      "additionalProperties": false,
+      "description": "Localizable label. English and Arabic are mandatory; other locale codes are optional extras."
+    },
+    "hexColor": {"type": "string", "pattern": "^#[0-9a-fA-F]{6}$", "description": "Must be a value from docs/design/tokens.json (enforced by tests/test_menu_schema.py)."},
+    "desktopId": {"type": "string", "pattern": "^[A-Za-z0-9._+-]{3,128}\\.desktop$", "description": "Freedesktop application id. The menu never stores a command line."},
+    "iconRef": {"type": "string", "pattern": "^(gateos:[a-z0-9-]{2,64}|theme:[a-zA-Z0-9._-]{2,96}|app:)$", "description": "gateos: = vendored Gate-OS icon, theme: = system icon theme name, app: = icon from the app's own .desktop. No paths or URLs."},
+    "tileSize": {"type": "string", "enum": ["small", "medium", "wide", "large", "hero", "folder"], "description": "Grid units: small 1x1, medium 2x2, wide 4x2, large 4x4, hero 6x4, folder 2x2."},
+    "condition": {
+      "type": "object", "additionalProperties": false,
+      "properties": {
+        "appInstalled": {"$ref": "#/$defs/desktopId"},
+        "providerAvailable": {"$ref": "#/$defs/id"},
+        "inputDevice": {"type": "string", "enum": ["keyboard", "gamepad", "touch"]},
+        "online": {"type": "boolean"}
+      }
+    },
+    "tileBase": {
+      "type": "object", "required": ["id", "kind", "size", "label"],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "kind": {"type": "string", "enum": ["app", "folder", "live", "action"]},
+        "size": {"$ref": "#/$defs/tileSize"},
+        "label": {"$ref": "#/$defs/text"},
+        "icon": {"$ref": "#/$defs/iconRef"},
+        "tooltip": {"$ref": "#/$defs/text"},
+        "locked": {"type": "boolean", "default": false},
+        "hiddenByDefault": {"type": "boolean", "default": false},
+        "visibleWhen": {"$ref": "#/$defs/condition"}
+      }
+    },
+    "tileApp": {
+      "type": "object", "required": ["desktopId", "provenance", "distribution"],
+      "properties": {
+        "desktopId": {"$ref": "#/$defs/desktopId"},
+        "provenance": {"type": "string", "enum": ["open-source", "proprietary"], "description": "proprietary = closed-source software that Gate-OS neither ships nor redistributes."},
+        "distribution": {"type": "string", "enum": ["bundled", "user-installed"], "description": "bundled = intended for the environment package set. user-installed = shown only if the user installed it."},
+        "requiresEnvironment": {"type": "boolean", "default": false, "description": "Launching from a previewed environment enters the confirm-then-switch flow."}
+      },
+      "if": {"properties": {"provenance": {"const": "proprietary"}}, "required": ["provenance"]},
+      "then": {
+        "required": ["visibleWhen"],
+        "properties": {"distribution": {"const": "user-installed"}, "visibleWhen": {"required": ["appInstalled"]}}
+      }
+    },
+    "tileFolder": {
+      "type": "object", "required": ["children"],
+      "properties": {
+        "children": {"type": "array", "minItems": 1, "maxItems": 64, "items": {"$ref": "#/$defs/tileNoFolder"}, "description": "Folder depth is 1. Nested folders are rejected."},
+        "preview": {"type": "string", "enum": ["grid", "stack", "count"], "default": "grid"},
+        "openAs": {"type": "string", "enum": ["inline", "page", "popup"], "default": "inline"}
+      }
+    },
+    "tileLive": {
+      "type": "object", "required": ["providerId", "binding", "component", "placeholder"],
+      "properties": {
+        "providerId": {"$ref": "#/$defs/id"},
+        "binding": {"type": "string", "pattern": "^[a-z0-9_.-]{1,120}$", "description": "Same shape as dataBinding in ui-spec.schema.json."},
+        "component": {"type": "string", "enum": ["text", "metric", "list", "calendar", "status"], "description": "Allow-listed renderers, matching gateos.ui.v1."},
+        "refreshSec": {"type": "integer", "minimum": 15, "maximum": 86400, "default": 900},
+        "placeholder": {"$ref": "#/$defs/text"}
+      }
+    },
+    "tileAction": {
+      "type": "object", "required": ["action"],
+      "properties": {
+        "action": {"type": "string", "enum": ["open-settings", "open-menu-settings", "open-files", "back-to-desktop", "browse-environment"]},
+        "target": {"$ref": "#/$defs/envId"}
+      }
+    },
+    "tile": {
+      "allOf": [
+        {"$ref": "#/$defs/tileBase"},
+        {"if": {"properties": {"kind": {"const": "app"}}, "required": ["kind"]}, "then": {"$ref": "#/$defs/tileApp"}},
+        {"if": {"properties": {"kind": {"const": "folder"}}, "required": ["kind"]}, "then": {"$ref": "#/$defs/tileFolder"}},
+        {"if": {"properties": {"kind": {"const": "live"}}, "required": ["kind"]}, "then": {"$ref": "#/$defs/tileLive"}},
+        {"if": {"properties": {"kind": {"const": "action"}}, "required": ["kind"]}, "then": {"$ref": "#/$defs/tileAction"}}
+      ],
+      "unevaluatedProperties": false
+    },
+    "tileNoFolder": {
+      "allOf": [
+        {"$ref": "#/$defs/tileBase"},
+        {"properties": {"kind": {"enum": ["app", "live", "action"]}}},
+        {"if": {"properties": {"kind": {"const": "app"}}, "required": ["kind"]}, "then": {"$ref": "#/$defs/tileApp"}},
+        {"if": {"properties": {"kind": {"const": "live"}}, "required": ["kind"]}, "then": {"$ref": "#/$defs/tileLive"}},
+        {"if": {"properties": {"kind": {"const": "action"}}, "required": ["kind"]}, "then": {"$ref": "#/$defs/tileAction"}}
+      ],
+      "unevaluatedProperties": false
+    },
+    "group": {
+      "type": "object", "required": ["id", "title", "source"], "additionalProperties": false,
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "title": {"$ref": "#/$defs/text"},
+        "source": {"type": "string", "enum": ["static", "recents", "frequent"], "description": "static reads tiles[]; recents and frequent are generated at render time."},
+        "presentation": {"type": "string", "enum": ["grid", "shelf", "list", "wall"], "default": "grid", "description": "grid = wrapped grid, shelf = horizontal scrolling row, list = single column rows, wall = edge-to-edge large tiles."},
+        "region": {"type": "string", "enum": ["header", "main", "side"], "default": "main", "description": "Board column the group is placed in. Templates without regions treat every group as main."},
+        "tiles": {"type": "array", "maxItems": 128, "items": {"$ref": "#/$defs/tile"}},
+        "max": {"type": "integer", "minimum": 1, "maximum": 128, "default": 12},
+        "defaultTileSize": {"$ref": "#/$defs/tileSize"},
+        "collapsible": {"type": "boolean", "default": true},
+        "reorderable": {"type": "boolean", "default": true},
+        "emptyState": {"$ref": "#/$defs/text"},
+        "visibleWhen": {"$ref": "#/$defs/condition"}
+      },
+      "if": {"properties": {"source": {"const": "static"}}, "required": ["source"]},
+      "then": {"required": ["tiles"]}
+    },
+    "bottomItem": {
+      "type": "object", "required": ["id", "action", "label", "icon"], "additionalProperties": false,
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "action": {"type": "string", "enum": ["open-user", "open-files", "open-settings", "open-menu-settings", "power", "lock", "logout", "back-to-desktop"]},
+        "label": {"$ref": "#/$defs/text"},
+        "icon": {"$ref": "#/$defs/iconRef"},
+        "submenu": {"type": "array", "uniqueItems": true, "items": {"type": "string", "enum": ["lock", "logout", "suspend", "reboot", "shutdown"]}, "description": "Only for power. logout, reboot and shutdown always ask for confirmation."},
+        "locked": {"type": "boolean", "const": true, "default": true, "description": "The bottom region cannot be edited by overrides."}
+      }
+    },
+    "provider": {
+      "type": "object", "required": ["id", "title", "status", "enabled", "privacyClass"], "additionalProperties": false,
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "title": {"$ref": "#/$defs/text"},
+        "status": {"const": "placeholder", "description": "No provider runtime exists yet. Tiles bound to this provider render their placeholder."},
+        "enabled": {"const": false},
+        "privacyClass": {"type": "string", "enum": ["public", "personal", "sensitive"]}
+      }
+    }
+  }
+}

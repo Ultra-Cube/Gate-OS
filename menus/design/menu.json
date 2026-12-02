@@ -1,0 +1,416 @@
+{
+  "schemaVersion": "gateos.menu.v1",
+  "environment": "design",
+  "revision": 1,
+  "meta": {
+    "title": {
+      "key": "env.design.title",
+      "en": "Design",
+      "ar": "التصميم"
+    },
+    "description": {
+      "key": "env.design.desc",
+      "en": "Project shelves for creative work",
+      "ar": "رفوف المشاريع للعمل الإبداعي"
+    },
+    "author": "Ultra-Cube Tech",
+    "license": "GPL-3.0-or-later"
+  },
+  "theme": {
+    "template": "project-shelf",
+    "accent": "#a96616",
+    "accentStrong": "#a9342b",
+    "onAccent": "#fffdf8",
+    "surface": "#fffdf8",
+    "onSurface": "#17202a",
+    "line": "#d8d0c3",
+    "tileStyle": "elevated",
+    "radius": "lg",
+    "density": "roomy",
+    "font": "display"
+  },
+  "sidebar": {
+    "selectionBehavior": "browse",
+    "labelsToggle": true,
+    "showLabels": false,
+    "position": "auto",
+    "widthPx": 72,
+    "widthExpandedPx": 240,
+    "showStatusDots": true,
+    "entries": [
+      {
+        "id": "everyday",
+        "label": {
+          "key": "env.everyday.title",
+          "en": "Everyday",
+          "ar": "اليومية"
+        },
+        "icon": "gateos:env-everyday"
+      },
+      {
+        "id": "gaming",
+        "label": {
+          "key": "env.gaming.title",
+          "en": "Gaming",
+          "ar": "الألعاب"
+        },
+        "icon": "gateos:env-gaming"
+      },
+      {
+        "id": "dev",
+        "label": {
+          "key": "env.dev.title",
+          "en": "Development",
+          "ar": "التطوير"
+        },
+        "icon": "gateos:env-dev"
+      },
+      {
+        "id": "design",
+        "label": {
+          "key": "env.design.title",
+          "en": "Design",
+          "ar": "التصميم"
+        },
+        "icon": "gateos:env-design"
+      },
+      {
+        "id": "media",
+        "label": {
+          "key": "env.media.title",
+          "en": "Media",
+          "ar": "الوسائط"
+        },
+        "icon": "gateos:env-media"
+      },
+      {
+        "id": "security",
+        "label": {
+          "key": "env.security.title",
+          "en": "Security",
+          "ar": "الأمان"
+        },
+        "icon": "gateos:env-security"
+      },
+      {
+        "id": "business",
+        "label": {
+          "key": "env.business.title",
+          "en": "Business",
+          "ar": "الأعمال"
+        },
+        "icon": "gateos:env-business"
+      }
+    ],
+    "gotoButton": {
+      "show": true,
+      "label": {
+        "key": "sidebar.goto",
+        "en": "Go to this environment",
+        "ar": "الانتقال إلى هذه البيئة"
+      },
+      "confirm": true
+    }
+  },
+  "layout": {
+    "modes": [
+      "fullscreen",
+      "popup"
+    ],
+    "defaultMode": "fullscreen",
+    "columns": 12,
+    "gridUnitPx": 120,
+    "gapPx": 16,
+    "popup": {
+      "widthPx": 720,
+      "heightPx": 720,
+      "groups": [
+        "projects",
+        "image"
+      ]
+    }
+  },
+  "groups": [
+    {
+      "id": "projects",
+      "title": {
+        "key": "design.group.projects",
+        "en": "Recent projects",
+        "ar": "المشاريع الأخيرة"
+      },
+      "source": "recents",
+      "presentation": "shelf",
+      "max": 10,
+      "defaultTileSize": "large",
+      "emptyState": {
+        "key": "design.empty.projects",
+        "en": "No projects yet",
+        "ar": "لا توجد مشاريع بعد"
+      }
+    },
+    {
+      "id": "image",
+      "title": {
+        "key": "design.group.image",
+        "en": "Image and vector",
+        "ar": "الصور والرسوم المتجهة"
+      },
+      "source": "static",
+      "tiles": [
+        {
+          "id": "gimp",
+          "kind": "app",
+          "size": "large",
+          "label": {
+            "key": "design.tile.gimp",
+            "en": "GIMP",
+            "ar": "جيمب"
+          },
+          "icon": "app:",
+          "desktopId": "gimp.desktop",
+          "provenance": "open-source",
+          "distribution": "bundled",
+          "requiresEnvironment": true,
+          "visibleWhen": {
+            "appInstalled": "gimp.desktop"
+          }
+        },
+        {
+          "id": "krita",
+          "kind": "app",
+          "size": "large",
+          "label": {
+            "key": "design.tile.krita",
+            "en": "Krita",
+            "ar": "كريتا"
+          },
+          "icon": "app:",
+          "desktopId": "org.kde.krita.desktop",
+          "provenance": "open-source",
+          "distribution": "bundled",
+          "requiresEnvironment": true,
+          "visibleWhen": {
+            "appInstalled": "org.kde.krita.desktop"
+          }
+        },
+        {
+          "id": "inkscape",
+          "kind": "app",
+          "size": "large",
+          "label": {
+            "key": "design.tile.inkscape",
+            "en": "Inkscape",
+            "ar": "إنكسكيب"
+          },
+          "icon": "app:",
+          "desktopId": "org.inkscape.Inkscape.desktop",
+          "provenance": "open-source",
+          "distribution": "bundled",
+          "requiresEnvironment": true,
+          "visibleWhen": {
+            "appInstalled": "org.inkscape.Inkscape.desktop"
+          }
+        },
+        {
+          "id": "darktable",
+          "kind": "app",
+          "size": "large",
+          "label": {
+            "key": "design.tile.darktable",
+            "en": "darktable",
+            "ar": "دارك تيبل"
+          },
+          "icon": "app:",
+          "desktopId": "darktable.desktop",
+          "provenance": "open-source",
+          "distribution": "bundled",
+          "requiresEnvironment": true,
+          "visibleWhen": {
+            "appInstalled": "darktable.desktop"
+          }
+        }
+      ],
+      "presentation": "shelf",
+      "defaultTileSize": "large"
+    },
+    {
+      "id": "three-d",
+      "title": {
+        "key": "design.group.threeD",
+        "en": "3D, video and layout",
+        "ar": "ثلاثي الأبعاد والفيديو والتخطيط"
+      },
+      "source": "static",
+      "tiles": [
+        {
+          "id": "blender",
+          "kind": "app",
+          "size": "large",
+          "label": {
+            "key": "design.tile.blender",
+            "en": "Blender",
+            "ar": "بلندر"
+          },
+          "icon": "app:",
+          "desktopId": "blender.desktop",
+          "provenance": "open-source",
+          "distribution": "bundled",
+          "requiresEnvironment": true,
+          "visibleWhen": {
+            "appInstalled": "blender.desktop"
+          }
+        },
+        {
+          "id": "kdenlive",
+          "kind": "app",
+          "size": "large",
+          "label": {
+            "key": "design.tile.kdenlive",
+            "en": "Kdenlive",
+            "ar": "كدينلايف"
+          },
+          "icon": "app:",
+          "desktopId": "org.kde.kdenlive.desktop",
+          "provenance": "open-source",
+          "distribution": "bundled",
+          "requiresEnvironment": true,
+          "visibleWhen": {
+            "appInstalled": "org.kde.kdenlive.desktop"
+          }
+        },
+        {
+          "id": "scribus",
+          "kind": "app",
+          "size": "large",
+          "label": {
+            "key": "design.tile.scribus",
+            "en": "Scribus",
+            "ar": "سكريبس"
+          },
+          "icon": "app:",
+          "desktopId": "scribus.desktop",
+          "provenance": "open-source",
+          "distribution": "bundled",
+          "requiresEnvironment": true,
+          "visibleWhen": {
+            "appInstalled": "scribus.desktop"
+          }
+        }
+      ],
+      "presentation": "shelf",
+      "defaultTileSize": "large"
+    },
+    {
+      "id": "exports",
+      "title": {
+        "key": "design.group.exports",
+        "en": "Exports",
+        "ar": "التصدير"
+      },
+      "source": "static",
+      "tiles": [
+        {
+          "id": "export-queue",
+          "kind": "live",
+          "size": "wide",
+          "label": {
+            "key": "design.tile.exportQueue",
+            "en": "Export queue",
+            "ar": "طابور التصدير"
+          },
+          "icon": "gateos:pulse",
+          "providerId": "asset-export",
+          "binding": "export.queue",
+          "component": "list",
+          "refreshSec": 60,
+          "placeholder": {
+            "key": "design.placeholder.exportQueue",
+            "en": "Export queue is not connected",
+            "ar": "طابور التصدير غير متصل"
+          }
+        }
+      ],
+      "defaultTileSize": "wide"
+    }
+  ],
+  "bottomRegion": {
+    "showLabels": true,
+    "items": [
+      {
+        "id": "user",
+        "action": "open-user",
+        "label": {
+          "key": "bottom.user",
+          "en": "User",
+          "ar": "المستخدم"
+        },
+        "icon": "gateos:user",
+        "locked": true
+      },
+      {
+        "id": "files",
+        "action": "open-files",
+        "label": {
+          "key": "bottom.files",
+          "en": "Files",
+          "ar": "الملفات"
+        },
+        "icon": "gateos:folder",
+        "locked": true
+      },
+      {
+        "id": "settings",
+        "action": "open-settings",
+        "label": {
+          "key": "bottom.settings",
+          "en": "Settings",
+          "ar": "الإعدادات"
+        },
+        "icon": "gateos:settings",
+        "locked": true
+      },
+      {
+        "id": "power",
+        "action": "power",
+        "label": {
+          "key": "bottom.power",
+          "en": "Power",
+          "ar": "الطاقة"
+        },
+        "icon": "gateos:power",
+        "submenu": [
+          "lock",
+          "logout",
+          "suspend",
+          "reboot",
+          "shutdown"
+        ],
+        "locked": true
+      },
+      {
+        "id": "desktop",
+        "action": "back-to-desktop",
+        "label": {
+          "key": "bottom.desktop",
+          "en": "Back to desktop",
+          "ar": "العودة إلى سطح المكتب"
+        },
+        "icon": "gateos:back",
+        "locked": true
+      }
+    ]
+  },
+  "providers": [
+    {
+      "id": "asset-export",
+      "title": {
+        "key": "design.provider.assetExport",
+        "en": "Asset export",
+        "ar": "تصدير الأصول"
+      },
+      "status": "placeholder",
+      "enabled": false,
+      "privacyClass": "public"
+    }
+  ]
+}

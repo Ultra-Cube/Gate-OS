@@ -54,11 +54,12 @@ class Histogram:
 The Control API exposes metrics at `GET /metrics` in Prometheus text format:
 
 ```bash
-curl http://localhost:8000/metrics
+curl http://localhost:8088/metrics
 ```
 
 Example output:
-```
+
+```text
 # HELP gateos_switch_total Total environment switch attempts
 # TYPE gateos_switch_total counter
 gateos_switch_total{environment="gaming",status="success"} 12
@@ -93,7 +94,7 @@ A sample Grafana dashboard JSON is available at `monitoring/grafana-dashboard.js
 scrape_configs:
   - job_name: 'gate-os'
     static_configs:
-      - targets: ['localhost:8000']
+      - targets: ['localhost:8088']
     metrics_path: /metrics
     scrape_interval: 15s
 ```
@@ -101,6 +102,7 @@ scrape_configs:
 ---
 
 ## See Also
+
 - [OTLP Tracing](otlp.md)
 - [Switch Engine](../architecture/switch-engine.md)
 - [API Reference](../api/control-api.md)

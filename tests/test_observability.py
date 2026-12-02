@@ -132,6 +132,7 @@ def test_registry_multiple_label_sets(fresh_registry):
 
 try:
     from fastapi.testclient import TestClient
+
     from gateos_manager.api.server import app
     _API_AVAILABLE = True
 except ImportError:
@@ -143,30 +144,31 @@ pytestmark_api = pytest.mark.skipif(not _API_AVAILABLE, reason="FastAPI not inst
 @pytest.fixture()
 def api_client():
     from fastapi.testclient import TestClient
+
     from gateos_manager.api.server import app
     return TestClient(app, raise_server_exceptions=False)
 
 
 @pytestmark_api
-def test_metrics_endpoint_returns_200(api_client):
+def test_metrics_endpoint_returns_200(api_client, permissive_auth):
     resp = api_client.get("/metrics")
     assert resp.status_code == 200
 
 
 @pytestmark_api
-def test_metrics_endpoint_content_type(api_client):
+def test_metrics_endpoint_content_type(api_client, permissive_auth):
     resp = api_client.get("/metrics")
     assert "text/plain" in resp.headers["content-type"]
 
 
 @pytestmark_api
-def test_metrics_endpoint_contains_build_info(api_client):
+def test_metrics_endpoint_contains_build_info(api_client, permissive_auth):
     resp = api_client.get("/metrics")
     assert "gateos_build_info" in resp.text
 
 
 @pytestmark_api
-def test_metrics_middleware_increments_counter(api_client):
+def test_metrics_middleware_increments_counter(api_client, permissive_auth):
     # Hit /health or /environments (unauthenticated) to trigger middleware
     api_client.get("/environments")
     resp = api_client.get("/metrics")
@@ -178,14 +180,13 @@ def test_metrics_middleware_increments_counter(api_client):
 # ──────────────────────────────────────────────────────────────────────────
 
 @pytest.mark.benchmark
-def test_switch_pipeline_completes_under_3_seconds(tmp_path):
+def test_switch_pipeline_completes_under_3_seconds(tmp_path, permissive_posture):
     """CI perf guard: the full switch pipeline must complete in < 3 s.
 
     We call the orchestrator with a real manifest but mocked sub-systems
     (ServiceManager, ContainerManager, ProfileApplicator) so the test
     measures Python overhead only, not actual systemd/podman latency.
     """
-    from unittest.mock import patch, MagicMock
     from gateos_manager.switch.orchestrator import switch_environment
 
     schema = Path("docs/architecture/schemas/environment-manifest.schema.yaml")
@@ -237,7 +238,11 @@ def test_start_metrics_server_returns_port():
 
 def test_metrics_server_serves_metrics():
     import urllib.request
-    from gateos_manager.telemetry.prometheus import start_metrics_server, stop_metrics_server, registry
+
+    from gateos_manager.telemetry.prometheus import (
+        start_metrics_server,
+        stop_metrics_server,
+    )
     try:
         start_metrics_server(port=19092)
         time.sleep(0.05)  # brief startup
@@ -249,7 +254,9 @@ def test_metrics_server_serves_metrics():
 
 
 def test_metrics_server_404_on_unknown_path():
-    import urllib.request, urllib.error
+    import urllib.error
+    import urllib.request
+
     from gateos_manager.telemetry.prometheus import start_metrics_server, stop_metrics_server
     try:
         start_metrics_server(port=19093)

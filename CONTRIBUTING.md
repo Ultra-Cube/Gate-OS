@@ -97,8 +97,8 @@ sudo apt update && sudo apt install -y python3 python3-venv python3-pip git make
 | `make check` | Full pre-commit check (lint + validate + tests) |
 | `make clean` | Remove venv and caches |
 
-4. Implement & add/update tests.
-5. Run lint & security scan (future CI helpers).
+1. Implement & add/update tests.
+2. Run lint & security scan (future CI helpers).
 
 ---
 

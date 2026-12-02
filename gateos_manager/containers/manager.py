@@ -36,6 +36,7 @@ Timeouts:
 from __future__ import annotations
 
 import os
+import re
 import shlex
 import shutil
 import subprocess
@@ -136,6 +137,7 @@ class ContainerManager:
             for p in spec.get('ports', []):
                 cmd += ['-p', p]
             cmd += isolation_args(spec)
+            cmd += resource_args(spec, container=cname, correlation_id=correlation_id)
             # top-level mounts applied to every container
             for m in (top_mounts or []):
                 flag = f"{m['source']}:{m['target']}"
@@ -216,3 +218,101 @@ class ContainerManager:
             emit('container.stop', container=cname, status='error', error=str(e), correlation_id=correlation_id)
             return False
 
+
+
+# ---------------------------------------------------------------------------
+# Resource limits
+# ---------------------------------------------------------------------------
+# The manifest schema has carried `resources: {cpu, memory}` since v0.1 and
+# nothing ever read it, so every environment ran with the host's full memory
+# and CPU available to it. A runaway container in one environment could stall
+# the switch out of it, which defeats the point of isolating environments.
+
+_MEMORY_RE = re.compile(r'^(?P<value>\d+(?:\.\d+)?)\s*(?P<unit>Ki|Mi|Gi|Ti|K|M|G|T|k|m|g|t|b|B)?$')
+_CPU_RE = re.compile(r'^\d+(?:\.\d+)?$')
+_PIDS_RE = re.compile(r'^\d+$')
+
+# Kubernetes-style binary suffixes to the single letters the OCI runtimes take.
+_MEMORY_UNITS = {
+    'Ki': 'k', 'K': 'k', 'k': 'k',
+    'Mi': 'm', 'M': 'm', 'm': 'm',
+    'Gi': 'g', 'G': 'g', 'g': 'g',
+    'Ti': 't', 'T': 't', 't': 't',
+    'b': 'b', 'B': 'b',
+}
+
+
+def normalize_memory(raw: str) -> str | None:
+    """Translate a manifest memory value into runtime syntax.
+
+    ``4Gi`` becomes ``4g``: podman and docker reject the Kubernetes binary
+    suffix outright, so passing the manifest value through unchanged would
+    fail the container start rather than limit it. Returns None when the value
+    cannot be understood, so the caller can warn instead of guessing.
+    """
+    match = _MEMORY_RE.match(str(raw).strip())
+    if not match:
+        return None
+    value = match.group('value')
+    unit = match.group('unit')
+    if value.endswith('.0'):
+        value = value[:-2]
+    if unit is None:
+        # A bare number is bytes, which is also what the runtimes assume.
+        return value
+    return f'{value}{_MEMORY_UNITS[unit]}'
+
+
+def resource_args(
+    spec: dict[str, Any],
+    *,
+    container: str = '',
+    correlation_id: str | None = None,
+) -> list[str]:
+    """Runtime flags for the resource limits declared in the manifest.
+
+    Unparsable values are dropped with a warning rather than forwarded: a
+    rejected flag would turn a resource-limit typo into a failed environment
+    switch.
+    """
+    resources = spec.get('resources') or {}
+    if not isinstance(resources, dict):
+        return []
+
+    args: list[str] = []
+
+    memory = resources.get('memory')
+    if memory is not None:
+        normalized = normalize_memory(memory)
+        if normalized:
+            args += ['--memory', normalized]
+        else:
+            warn('container.resources.bad_memory', container=container,
+                 value=str(memory), correlation_id=correlation_id)
+
+    cpu = resources.get('cpu', resources.get('cpus'))
+    if cpu is not None:
+        if _CPU_RE.match(str(cpu).strip()):
+            args += ['--cpus', str(cpu).strip()]
+        else:
+            warn('container.resources.bad_cpu', container=container,
+                 value=str(cpu), correlation_id=correlation_id)
+
+    pids = resources.get('pids', resources.get('pidsLimit'))
+    if pids is not None:
+        if _PIDS_RE.match(str(pids).strip()):
+            args += ['--pids-limit', str(pids).strip()]
+        else:
+            warn('container.resources.bad_pids', container=container,
+                 value=str(pids), correlation_id=correlation_id)
+
+    swap = resources.get('memorySwap')
+    if swap is not None:
+        normalized = normalize_memory(swap)
+        if normalized:
+            args += ['--memory-swap', normalized]
+        else:
+            warn('container.resources.bad_memory_swap', container=container,
+                 value=str(swap), correlation_id=correlation_id)
+
+    return args

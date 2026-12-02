@@ -79,8 +79,9 @@ def main(argv: list[str] | None = None) -> int:
         print(token)
         return 0
     if args.cmd == "sign":
-        from .security.signing import sign, SigningError
         from pathlib import Path as _Path
+
+        from .security.signing import SigningError, sign
         try:
             key_dir = _Path(args.key_dir) if args.key_dir else None
             sig_path = sign(args.manifest, key_dir=key_dir)
@@ -90,8 +91,9 @@ def main(argv: list[str] | None = None) -> int:
             print(f"Error: {e}", file=sys.stderr)
             return 1
     if args.cmd == "verify":
-        from .security.signing import verify, SigningError
         from pathlib import Path as _Path
+
+        from .security.signing import SigningError, verify
         try:
             key_dir = _Path(args.key_dir) if args.key_dir else None
             verify(args.manifest, args.sig, key_dir=key_dir)
@@ -101,8 +103,9 @@ def main(argv: list[str] | None = None) -> int:
             print(f"INVALID: {e}", file=sys.stderr)
             return 1
     if args.cmd == "gen-keypair":
-        from .security.signing import generate_keypair, SigningError
         from pathlib import Path as _Path
+
+        from .security.signing import SigningError, generate_keypair
         try:
             key_dir = _Path(args.key_dir) if args.key_dir else None
             priv, pub = generate_keypair(key_dir)
@@ -113,8 +116,9 @@ def main(argv: list[str] | None = None) -> int:
             print(f"Error: {e}", file=sys.stderr)
             return 1
     if args.cmd == "check-update":
-        from .updater import check_for_update, UpdateError
         from gateos_manager import __version__ as _ver
+
+        from .updater import UpdateError, check_for_update
         try:
             release = check_for_update(args.feed)
             if release is None:
@@ -132,7 +136,7 @@ def main(argv: list[str] | None = None) -> int:
             print(f"Update check failed: {e}", file=sys.stderr)
             return 1
     if args.cmd == "apply-update":
-        from .updater import check_for_update, apply_update, UpdateError
+        from .updater import UpdateError, apply_update, check_for_update
         dry_run = not args.yes
         try:
             release = check_for_update()

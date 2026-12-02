@@ -6,6 +6,27 @@ was covered by a single concept phase. Gate Menu is an independent component: a
 Windows-10-style full-screen launcher with a thin environment sidebar and
 per-environment content.
 
+## Implementation status (2026-11-30)
+
+The Gate Menu plasmoid is packaged into the ISO (Plasma 5.27 / Qt 5.15). Whether it renders or loads in plasmashell is unverified, and nothing below has been measured. Evidence plan: [../GATE-MENU-EVIDENCE.md](../GATE-MENU-EVIDENCE.md).
+
+| Phase | State | Evidence |
+| --- | --- | --- |
+| M1 Component tech decision | Proposed, not accepted | [ADR-0003](../decisions/ADR-0003-gate-menu-shell.md) |
+| M2 Environment sidebar | QML written and packaged into the ISO; rendering unverified | `shell/gate-menu/plasmoid/io.gateos.menu/contents/ui/gatemenu/EnvironmentSidebar.qml` |
+| M3 Fixed bottom zone | QML written and packaged into the ISO; rendering unverified | `.../gatemenu/BottomRegion.qml` |
+| M4 Menu engine (`menu.json`) | Schemas and seven per-environment menus exist; 91 schema tests pass. Drag reorder and reset are not verified. | `schemas/menu.schema.json`, `schemas/menu-overrides.schema.json`, `menus/<env>/menu.json`, `tests/test_menu_schema.py` |
+| M5 Per-environment template | Data only (theme in each `menu.json`); not rendered by Plasma | `menus/` |
+| M6, M8, M9, M10, M13 | Not started | none |
+| M7 Unified icon set | 17 original icons and a manifest exist | `assets/icons/` |
+| M11 Performance | Not measured | none |
+| M12 Accessibility | Not tested | none |
+| M14 Visual-regression tests | Not started. The web simulator has 11 tests but has never been rendered in a browser. | `web/gate-menu/`, `tests/test_web_simulator.py` |
+| Environment manifests | All seven exist with `spec.menu.ref` | `examples/environments/` |
+| ISO packaging | Done: `iso/stage-gate-menu.sh`, hook `iso/config/hooks/0110-gate-menu.chroot`; ISO built in [CI run 46511309433](https://api.github.com/repos/Ultra-Cube/Gate-OS/actions/runs/46511309433/jobs). Rendering check is roadmap "Next" item 1 in [../ROADMAP.md](../ROADMAP.md) | `iso/` |
+
+The acceptance gates at the end of this page remain unticked except where a test above covers them only in part.
+
 ## Target design (as understood)
 
 - Full-screen menu with a **thin sidebar** of environment icons.

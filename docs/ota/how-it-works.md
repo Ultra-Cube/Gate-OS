@@ -1,135 +1,39 @@
 # OTA Updates — How It Works
 
-Gate-OS supports **over-the-air (OTA) updates** that check the GitHub Releases API for new versions and download them without requiring manual package management.
+> **Status:** early implementation, not yet verified end to end. No Gate-OS release, `.deb` or ISO is published, so `check-update` has nothing to find today. Source of truth: `gateos_manager/updater.py`. The module's own docstring still calls parts of it a stub.
+
+Gate-OS can check the GitHub Releases API for a newer version and stage a package download.
 
 ---
 
-## Architecture
-
-```
-gateos check-update
-       │
-       ▼
-  [1] GitHub Releases API
-      GET /repos/Ultra-Cube/Gate-OS/releases/latest
-       │
-       ▼
-  [2] Version Comparison
-      current_version < latest_version (semver)
-       │              │
-    No update      Update available
-       │              │
-      Exit 0          ▼
-              Print version + download URL
-
-gateos apply-update [--yes]
-       │
-       ▼
-  [3] HEAD request to download URL (dry-run)
-       │              │
-  --yes not set    --yes set
-       │              │
-   Print URL         Download .deb / .tar.gz
-   Exit 0              │
-                       ▼
-                   Write to GATEOS_UPDATE_DIR
-                   Write .ready marker file
-```
-
----
-
-## CLI Commands
-
-### Check for Updates
+## CLI
 
 ```bash
-gateos check-update
+gateos check-update            # query the release feed
+gateos apply-update            # dry-run (default): HEAD request to the download URL
+gateos apply-update --yes      # download and stage the package
 ```
 
-Output (update available):
-```
-Latest version: v1.3.0
-Download URL: https://github.com/Ultra-Cube/Gate-OS/releases/download/v1.3.0/gate-os_1.3.0_amd64.deb
-Run `gateos apply-update --yes` to download.
-```
+`apply-update --yes` writes `gateos-<version>.deb` and a matching `.ready` marker into `GATEOS_UPDATE_DIR` (default `/var/cache/gateos/updates`). If the release provides a SHA-256 URL, the checksum is verified and a mismatch deletes the download. The Ed25519 signature is checked only in secure update mode (`GATEOS_UPDATE_REQUIRE_VERIFY`), which needs a public key at `GATEOS_UPDATE_PUBLIC_KEY` (default `/etc/gateos/keys/signing.pub`).
 
-Output (up to date):
-```
-Gate-OS v1.2.0 is up to date.
-```
-
-Include pre-releases:
-```bash
-gateos check-update --include-prerelease
-```
-
-### Apply Updates
-
-```bash
-# Dry-run (default) — HEAD request to validate URL, print info
-gateos apply-update
-
-# Download and stage
-gateos apply-update --yes
-```
+The CLI has no `--include-prerelease` option and no `schedule-apply` command.
 
 ---
 
-## Implementation Details
+## Applying a staged update
 
-`gateos_manager/updater.py`:
-
-```python
-def check_for_update(include_prerelease: bool = False) -> dict | None:
-    """Returns release info dict if a newer version exists, else None."""
-    url = f"{GATEOS_UPDATE_BASE_URL}/latest"
-    resp = requests.get(url, timeout=10)
-    resp.raise_for_status()
-    release = resp.json()
-    latest = release["tag_name"].lstrip("v")
-    current = get_current_version()
-    if semver_gt(latest, current):
-        return {"version": latest, "assets": release["assets"]}
-    return None
-
-def apply_update(download_url: str, yes: bool = False) -> Path:
-    """Downloads the update package into GATEOS_UPDATE_DIR."""
-    update_dir = Path(os.environ.get("GATEOS_UPDATE_DIR", "/tmp/gateos-updates"))
-    update_dir.mkdir(parents=True, exist_ok=True)
-    filename = update_dir / Path(download_url).name
-    if yes:
-        resp = requests.get(download_url, stream=True, timeout=30)
-        resp.raise_for_status()
-        with open(filename, "wb") as f:
-            for chunk in resp.iter_content(chunk_size=8192):
-                f.write(chunk)
-        (update_dir / ".ready").write_text(str(filename))
-    return filename
-```
-
----
-
-## Update Directory Layout
-
-```
-$GATEOS_UPDATE_DIR/    (default: /tmp/gateos-updates/)
-  gate-os_1.3.0_amd64.deb   — downloaded package
-  .ready                      — marker file containing package path
-```
+`schedule_apply()` in `updater.py` is a Python function. It is not exposed on the CLI. See [Schedule Apply](schedule-apply.md).
 
 ---
 
 ## Configuration
 
-| Variable | Default | Description |
+| Variable | Default | Purpose |
 |---|---|---|
-| `GATEOS_UPDATE_BASE_URL` | GitHub Releases API URL | Override for private mirror |
-| `GATEOS_UPDATE_DIR` | `/tmp/gateos-updates` | Download staging directory |
-| `GATEOS_CURRENT_VERSION` | From package metadata | Override for testing |
+| `GATEOS_UPDATE_FEED` | GitHub Releases API (`Ultra-Cube/Gate-OS`, latest) | Release feed URL |
+| `GATEOS_UPDATE_DIR` | `/var/cache/gateos/updates` | Staging directory |
+| `GATEOS_UPDATE_DISABLE` | unset | Set to `1` to disable update checks |
+| `GATEOS_UPDATE_PUBLIC_KEY` | `/etc/gateos/keys/signing.pub` | Ed25519 public key for signature checks |
+| `GATEOS_UPDATE_REQUIRE_VERIFY` | follows security posture | Require checksum and signature before staging |
 
----
-
-## See Also
-- [Schedule & Apply](schedule-apply.md) — automatic update scheduling
-- [Configuration](../getting-started/configuration.md) — update-related env vars
-- [Supply Chain](../architecture/supply-chain.md) — update artifact signing
+Rollback after a failed update is not implemented.

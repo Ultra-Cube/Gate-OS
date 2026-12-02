@@ -1,0 +1,20 @@
+[Unit]
+Description=Relay Gate Menu probe lines from the journal to the serial console
+ConditionPathExists=/dev/ttyS0
+After=sysinit.target
+DefaultDependencies=no
+Conflicts=shutdown.target
+Before=shutdown.target
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/journalctl -b -t gateos-gate-menu -f -o cat --no-pager
+StandardOutput=file:/dev/ttyS0
+StandardError=null
+Restart=on-failure
+RestartSec=5
+# Diagnostic only: never block boot or shutdown.
+TimeoutStopSec=5
+
+[Install]
+WantedBy=multi-user.target

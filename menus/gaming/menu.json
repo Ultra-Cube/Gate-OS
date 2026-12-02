@@ -1,0 +1,493 @@
+{
+  "schemaVersion": "gateos.menu.v1",
+  "environment": "gaming",
+  "revision": 1,
+  "meta": {
+    "title": {
+      "key": "env.gaming.title",
+      "en": "Gaming",
+      "ar": "الألعاب"
+    },
+    "description": {
+      "key": "env.gaming.desc",
+      "en": "Low-latency play and capture",
+      "ar": "لعب بزمن استجابة منخفض مع التسجيل"
+    },
+    "author": "Ultra-Cube Tech",
+    "license": "GPL-3.0-or-later"
+  },
+  "theme": {
+    "template": "game-grid",
+    "accent": "#d9583f",
+    "accentStrong": "#b83232",
+    "onAccent": "#fffdf8",
+    "surface": "#17202a",
+    "onSurface": "#fffdf8",
+    "line": "#5d6b78",
+    "tileStyle": "elevated",
+    "radius": "md",
+    "density": "roomy",
+    "font": "display"
+  },
+  "sidebar": {
+    "selectionBehavior": "browse",
+    "labelsToggle": true,
+    "showLabels": false,
+    "position": "auto",
+    "widthPx": 72,
+    "widthExpandedPx": 240,
+    "showStatusDots": true,
+    "entries": [
+      {
+        "id": "everyday",
+        "label": {
+          "key": "env.everyday.title",
+          "en": "Everyday",
+          "ar": "اليومية"
+        },
+        "icon": "gateos:env-everyday"
+      },
+      {
+        "id": "gaming",
+        "label": {
+          "key": "env.gaming.title",
+          "en": "Gaming",
+          "ar": "الألعاب"
+        },
+        "icon": "gateos:env-gaming"
+      },
+      {
+        "id": "dev",
+        "label": {
+          "key": "env.dev.title",
+          "en": "Development",
+          "ar": "التطوير"
+        },
+        "icon": "gateos:env-dev"
+      },
+      {
+        "id": "design",
+        "label": {
+          "key": "env.design.title",
+          "en": "Design",
+          "ar": "التصميم"
+        },
+        "icon": "gateos:env-design"
+      },
+      {
+        "id": "media",
+        "label": {
+          "key": "env.media.title",
+          "en": "Media",
+          "ar": "الوسائط"
+        },
+        "icon": "gateos:env-media"
+      },
+      {
+        "id": "security",
+        "label": {
+          "key": "env.security.title",
+          "en": "Security",
+          "ar": "الأمان"
+        },
+        "icon": "gateos:env-security"
+      },
+      {
+        "id": "business",
+        "label": {
+          "key": "env.business.title",
+          "en": "Business",
+          "ar": "الأعمال"
+        },
+        "icon": "gateos:env-business"
+      }
+    ],
+    "gotoButton": {
+      "show": true,
+      "label": {
+        "key": "sidebar.goto",
+        "en": "Go to this environment",
+        "ar": "الانتقال إلى هذه البيئة"
+      },
+      "confirm": true
+    }
+  },
+  "layout": {
+    "modes": [
+      "fullscreen",
+      "popup"
+    ],
+    "defaultMode": "fullscreen",
+    "columns": 12,
+    "gridUnitPx": 104,
+    "gapPx": 12,
+    "popup": {
+      "widthPx": 720,
+      "heightPx": 760,
+      "groups": [
+        "continue",
+        "library"
+      ]
+    }
+  },
+  "groups": [
+    {
+      "id": "continue",
+      "title": {
+        "key": "gaming.group.continue",
+        "en": "Continue playing",
+        "ar": "متابعة اللعب"
+      },
+      "source": "recents",
+      "max": 4,
+      "defaultTileSize": "hero",
+      "collapsible": false,
+      "emptyState": {
+        "key": "gaming.empty.continue",
+        "en": "No recent sessions",
+        "ar": "لا توجد جلسات أخيرة"
+      }
+    },
+    {
+      "id": "library",
+      "title": {
+        "key": "gaming.group.library",
+        "en": "Library",
+        "ar": "المكتبة"
+      },
+      "source": "static",
+      "tiles": [
+        {
+          "id": "steam",
+          "kind": "app",
+          "size": "large",
+          "label": {
+            "key": "gaming.tile.steam",
+            "en": "Steam",
+            "ar": "ستيم"
+          },
+          "icon": "app:",
+          "desktopId": "steam.desktop",
+          "provenance": "proprietary",
+          "distribution": "user-installed",
+          "requiresEnvironment": true,
+          "visibleWhen": {
+            "appInstalled": "steam.desktop"
+          }
+        },
+        {
+          "id": "lutris",
+          "kind": "app",
+          "size": "wide",
+          "label": {
+            "key": "gaming.tile.lutris",
+            "en": "Lutris",
+            "ar": "لوتريس"
+          },
+          "icon": "app:",
+          "desktopId": "net.lutris.Lutris.desktop",
+          "provenance": "open-source",
+          "distribution": "bundled",
+          "requiresEnvironment": true,
+          "visibleWhen": {
+            "appInstalled": "net.lutris.Lutris.desktop"
+          }
+        },
+        {
+          "id": "retroarch",
+          "kind": "app",
+          "size": "wide",
+          "label": {
+            "key": "gaming.tile.retroarch",
+            "en": "RetroArch",
+            "ar": "ريترو أرتش"
+          },
+          "icon": "app:",
+          "desktopId": "org.libretro.RetroArch.desktop",
+          "provenance": "open-source",
+          "distribution": "bundled",
+          "requiresEnvironment": true,
+          "visibleWhen": {
+            "appInstalled": "org.libretro.RetroArch.desktop"
+          }
+        },
+        {
+          "id": "more-games",
+          "kind": "folder",
+          "size": "folder",
+          "label": {
+            "key": "gaming.tile.moreGames",
+            "en": "More games",
+            "ar": "المزيد من الألعاب"
+          },
+          "icon": "gateos:folder",
+          "children": [
+            {
+              "id": "heroic",
+              "kind": "app",
+              "size": "medium",
+              "label": {
+                "key": "gaming.tile.heroic",
+                "en": "Heroic",
+                "ar": "هيروك"
+              },
+              "icon": "app:",
+              "desktopId": "com.heroicgameslauncher.hgl.desktop",
+              "provenance": "open-source",
+              "distribution": "bundled",
+              "requiresEnvironment": true,
+              "visibleWhen": {
+                "appInstalled": "com.heroicgameslauncher.hgl.desktop"
+              }
+            },
+            {
+              "id": "prism",
+              "kind": "app",
+              "size": "medium",
+              "label": {
+                "key": "gaming.tile.prism",
+                "en": "Prism Launcher",
+                "ar": "برزم لانشر"
+              },
+              "icon": "app:",
+              "desktopId": "org.prismlauncher.PrismLauncher.desktop",
+              "provenance": "open-source",
+              "distribution": "bundled",
+              "requiresEnvironment": true,
+              "visibleWhen": {
+                "appInstalled": "org.prismlauncher.PrismLauncher.desktop"
+              }
+            },
+            {
+              "id": "protonup",
+              "kind": "app",
+              "size": "medium",
+              "label": {
+                "key": "gaming.tile.protonup",
+                "en": "ProtonUp-Qt",
+                "ar": "بروتون أب"
+              },
+              "icon": "app:",
+              "desktopId": "net.davidotek.pupgui2.desktop",
+              "provenance": "open-source",
+              "distribution": "bundled",
+              "requiresEnvironment": true,
+              "visibleWhen": {
+                "appInstalled": "net.davidotek.pupgui2.desktop"
+              }
+            }
+          ],
+          "preview": "stack",
+          "openAs": "page"
+        }
+      ],
+      "defaultTileSize": "large"
+    },
+    {
+      "id": "tools",
+      "title": {
+        "key": "gaming.group.tools",
+        "en": "Tools",
+        "ar": "الأدوات"
+      },
+      "source": "static",
+      "tiles": [
+        {
+          "id": "capture",
+          "kind": "app",
+          "size": "small",
+          "label": {
+            "key": "gaming.tile.capture",
+            "en": "Capture",
+            "ar": "التسجيل"
+          },
+          "icon": "app:",
+          "desktopId": "com.obsproject.Studio.desktop",
+          "provenance": "open-source",
+          "distribution": "bundled",
+          "requiresEnvironment": true,
+          "visibleWhen": {
+            "appInstalled": "com.obsproject.Studio.desktop"
+          }
+        },
+        {
+          "id": "voice",
+          "kind": "app",
+          "size": "small",
+          "label": {
+            "key": "gaming.tile.voice",
+            "en": "Voice chat",
+            "ar": "الدردشة الصوتية"
+          },
+          "icon": "app:",
+          "desktopId": "info.mumble.Mumble.desktop",
+          "provenance": "open-source",
+          "distribution": "bundled",
+          "requiresEnvironment": false,
+          "visibleWhen": {
+            "appInstalled": "info.mumble.Mumble.desktop"
+          }
+        },
+        {
+          "id": "controller",
+          "kind": "action",
+          "size": "small",
+          "label": {
+            "key": "gaming.tile.controller",
+            "en": "Controller setup",
+            "ar": "إعداد وحدة التحكم"
+          },
+          "icon": "gateos:settings",
+          "action": "open-settings",
+          "visibleWhen": {
+            "inputDevice": "gamepad"
+          }
+        }
+      ],
+      "defaultTileSize": "small"
+    },
+    {
+      "id": "status",
+      "title": {
+        "key": "gaming.group.status",
+        "en": "Status",
+        "ar": "الحالة"
+      },
+      "source": "static",
+      "tiles": [
+        {
+          "id": "gpu-status",
+          "kind": "live",
+          "size": "wide",
+          "label": {
+            "key": "gaming.tile.gpuStatus",
+            "en": "GPU",
+            "ar": "المعالج الرسومي"
+          },
+          "icon": "gateos:chip",
+          "providerId": "system-status",
+          "binding": "system.gpu",
+          "component": "metric",
+          "refreshSec": 15,
+          "placeholder": {
+            "key": "gaming.placeholder.gpuStatus",
+            "en": "GPU data is not connected",
+            "ar": "بيانات المعالج الرسومي غير متصلة"
+          }
+        },
+        {
+          "id": "suggestion",
+          "kind": "live",
+          "size": "medium",
+          "label": {
+            "key": "gaming.tile.suggestion",
+            "en": "Suggested",
+            "ar": "مقترح"
+          },
+          "icon": "gateos:pulse",
+          "providerId": "ultra-ai",
+          "binding": "ai.gaming.suggestion",
+          "component": "text",
+          "refreshSec": 3600,
+          "placeholder": {
+            "key": "gaming.placeholder.suggestion",
+            "en": "Ultra AI is off",
+            "ar": "Ultra AI متوقف"
+          }
+        }
+      ],
+      "defaultTileSize": "wide"
+    }
+  ],
+  "bottomRegion": {
+    "showLabels": true,
+    "items": [
+      {
+        "id": "user",
+        "action": "open-user",
+        "label": {
+          "key": "bottom.user",
+          "en": "User",
+          "ar": "المستخدم"
+        },
+        "icon": "gateos:user",
+        "locked": true
+      },
+      {
+        "id": "files",
+        "action": "open-files",
+        "label": {
+          "key": "bottom.files",
+          "en": "Files",
+          "ar": "الملفات"
+        },
+        "icon": "gateos:folder",
+        "locked": true
+      },
+      {
+        "id": "settings",
+        "action": "open-settings",
+        "label": {
+          "key": "bottom.settings",
+          "en": "Settings",
+          "ar": "الإعدادات"
+        },
+        "icon": "gateos:settings",
+        "locked": true
+      },
+      {
+        "id": "power",
+        "action": "power",
+        "label": {
+          "key": "bottom.power",
+          "en": "Power",
+          "ar": "الطاقة"
+        },
+        "icon": "gateos:power",
+        "submenu": [
+          "lock",
+          "logout",
+          "suspend",
+          "reboot",
+          "shutdown"
+        ],
+        "locked": true
+      },
+      {
+        "id": "desktop",
+        "action": "back-to-desktop",
+        "label": {
+          "key": "bottom.desktop",
+          "en": "Back to desktop",
+          "ar": "العودة إلى سطح المكتب"
+        },
+        "icon": "gateos:back",
+        "locked": true
+      }
+    ]
+  },
+  "providers": [
+    {
+      "id": "system-status",
+      "title": {
+        "key": "gaming.provider.systemStatus",
+        "en": "System status",
+        "ar": "حالة النظام"
+      },
+      "status": "placeholder",
+      "enabled": false,
+      "privacyClass": "public"
+    },
+    {
+      "id": "ultra-ai",
+      "title": {
+        "key": "gaming.provider.ultraAi",
+        "en": "Ultra AI",
+        "ar": "Ultra AI (الذكاء الاصطناعي)"
+      },
+      "status": "placeholder",
+      "enabled": false,
+      "privacyClass": "sensitive"
+    }
+  ]
+}

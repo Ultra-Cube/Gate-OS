@@ -1,0 +1,18 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=Install Gate-OS
+Name[ar]=تثبيت Gate-OS
+GenericName=System Installer
+GenericName[ar]=مثبّت النظام
+Comment=Install Gate-OS to this computer
+Comment[ar]=تثبيت Gate-OS على هذا الحاسوب
+# pkexec, not sudo: the live session has no password, and a graphical
+# privilege prompt is the only honest way to ask for root.
+Exec=pkexec calamares
+Icon=calamares
+Terminal=false
+Categories=Qt;System;
+Keywords=calamares;installer;gateos;install;
+StartupNotify=true
+X-AppStream-Ignore=true

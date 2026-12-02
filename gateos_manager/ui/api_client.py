@@ -8,12 +8,11 @@ Keeps GTK4 and network logic fully separated so widgets stay testable.
 """
 from __future__ import annotations
 
-import os
-from typing import Any
-
-import urllib.request
-import urllib.error
 import json
+import os
+import urllib.error
+import urllib.request
+from typing import Any
 
 
 class APIError(Exception):

@@ -17,9 +17,11 @@
 ## What was observed (observable facts only)
 
 ### Information architecture
+
 Single-page app: marketing sections (hero, app catalog, specifications, developer) **plus an embedded live OS demo** — the "Demo Simulator" section renders a working windowed environment inline, with theme switcher and app launcher visible without leaving the page.
 
 ### Windowing / shell features (from visible UI text)
+
 - Multi-window workspace with **8-directional tiling/resizing** and snapping.
 - **Spotlight command palette (Ctrl+K)** — search/launch entry point.
 - **Action Center + widget drawers** (quick-settings style panels).
@@ -29,9 +31,11 @@ Single-page app: marketing sections (hero, app catalog, specifications, develope
 - Terminal emulator, code IDE, system monitor, 3D renderer (WebGPU/Vantage3D), WASM AOT compiler claims, "zero-trust sandbox" claims, IndexedDB persistence.
 
 ### Themes observed
+
 Slate, Abstract, Polish, Solarized Sunset, Cyber Nebula, Matrix Grid — **6 named themes** switchable from the demo UI.
 
 ### Design tokens measured (1440px viewport)
+
 - **Font stack:** system sans (`-apple-system, "Segoe UI", Roboto, "Noto Sans"…`); sizes observed: 8, 9, 10, 11, 12, 14, 16, 18, 20, 30, 36, 48, 96px — dense scale, large display headings (36–96px).
 - **Radii:** 3–16px plus fully-rounded pills (`3.35e7px` = pill). Mixed sharp-ish + rounded language.
 - **Color language:** near-black surfaces (`rgb(7,7,9)`, `oklch(0.21 …)`), off-white text (`oklch(0.967 …)`), one strong accent `rgb(99,102,241)` (indigo) + semantic set: emerald `rgb(16,185,129)`, rose `rgb(244,63,94)`, amber `rgb(245,158,11)`, violet `rgb(139,92,246)`, cyan `rgb(6,182,212)`. OKLCH used for surface/text tones — modern CSS color usage.
@@ -73,10 +77,10 @@ Evidence: `docs/re/evidence/captures/meqly-demo-viewport.png` (viewport shot of 
 
 ### Implications added
 
-7. **Boot/POST intro for the Live page** — a 3–5 s branded startup sequence is a differentiator; keep it skippable.
-8. **Category-folder desktop model** independently validates `menu.json` named groups.
-9. **Session/Reboot entries** in system menu → our power menu already planned; add "Session" (switch user/environment) explicitly.
-10. **JS-evaluable terminal** is a delightful pattern for the dev/security environments — cheap to build, high charm.
+1. **Boot/POST intro for the Live page** — a 3–5 s branded startup sequence is a differentiator; keep it skippable.
+2. **Category-folder desktop model** independently validates `menu.json` named groups.
+3. **Session/Reboot entries** in system menu → our power menu already planned; add "Session" (switch user/environment) explicitly.
+4. **JS-evaluable terminal** is a delightful pattern for the dev/security environments — cheap to build, high charm.
 
 Evidence: `w93-desktop-{390,768,1440}.png`, `w93-boot-1024.png`, `w93-terminal2.png`, `w93-start.png` in `docs/re/evidence/captures/`.
 

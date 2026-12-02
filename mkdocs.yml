@@ -75,9 +75,10 @@ extra:
 nav:
   - Home: index.md
   - Getting Started:
-    - Installation: installation/guide.md
-    - Install verification: INSTALL.md
-    - Building: BUILDING.md
+    - Install and try the ISO: INSTALL.md
+    - Installation (pointer): installation/guide.md
+    - Building the ISO: BUILDING.md
+    - Install test: INSTALL-TEST.md
     - Quick Start: getting-started/quickstart.md
     - Configuration: getting-started/configuration.md
   - Architecture:
@@ -103,19 +104,54 @@ nav:
   - OTA Updates:
     - How It Works: ota/how-it-works.md
     - Schedule Apply: ota/schedule-apply.md
-  - Mobile Companion:
-    - Flutter Setup: mobile/companion-api.md
+  - Planning:
+    - Roadmap: ROADMAP.md
+    - Checkpoint log: checkpoints/LOG.md
+    - ADR-0001 Ubuntu, Wayland, installer: decisions/ADR-0001-ubuntu-wayland-installer.md
+    - ADR-0002 Base stack: decisions/ADR-0002-i0-base-stack.md
+    - ADR-0003 Gate Menu shell: decisions/ADR-0003-gate-menu-shell.md
+    - Checkpoint I1: checkpoints/CHECKPOINT-I1.md
+    - Checkpoint I3: checkpoints/CHECKPOINT-I3.md
+    - Changelog: https://github.com/Ultra-Cube/Gate-OS/blob/main/CHANGELOG.md
   - Development:
-    - Steel Gate Roadmap: ROADMAP.md
-    - Design Concepts: design/README.md
     - Contributing: contributing.md
     - Plugin Guide: plugins/plugin-guide.md
     - Release Checklist: release-checklist.md
-    - Changelog: changelog.md
   - Diagrams:
     - System Architecture: diagrams/system-architecture.md
     - Env Switch Sequence: diagrams/env-switch-sequence.md
     - Module Boundaries: diagrams/module-boundaries.md
     - API Flow: diagrams/api-flow.md
+  - Reverse Engineering:
+    - Target register: re/TARGET-REGISTER.md
+    - Toolchain: re/TOOLCHAIN.md
+    - Tool inventory: re/tool-inventory.md
+    - Tool verification: re/tool-verification.md
+    - S1 Web OS simulators: re/findings/s1-web-os-simulators.md
+    - S2 Closed web OS simulators: re/findings/s2-closed-web-os-sims.md
+    - S3 Mint 22 ISO: re/findings/s3-mint-22-cinnamon-iso.md
+    - S4 Calamares branding: re/findings/s4-calamares-branding.md
+    - S5 Kodi shell: re/findings/s5-kodi-shell.md
+    - S6 eDEX-UI fork: re/findings/s6-edex-ui-fork.md
+    - S7 Waydroid: re/findings/s7-waydroid.md
+    - S8 Odoo business: re/findings/s8-odoo-business.md
+    - S9 v1 builder audit: re/findings/s9-gateos-v1-builder.md
+    - S10 Shell customization: re/findings/s10-shell-customization.md
+    - Builder backend decision: re/decisions/0001-builder-backend.md
+  - Reviews:
+    - Execution plan: review/EXECUTION-PLAN.md
+    - ISO readiness: review/ISO-READINESS.md
+    - Code and security review: review/CODE-REVIEW.md
+    - Documentation review: review/DOCS-REVIEW.md
+    - Branch review: review/BRANCH-REVIEW.md
+    - Gate Menu plan: review/GATE-MENU-PLAN.md
   - Release Notes:
-    - v1.0.0-beta: release/v1.0.0-beta.md
+    - v1.0.0-beta (historical): release/v1.0.0-beta.md
+
+# Kept in the repository but not built into the site: README.md conflicts with
+# index.md, design/README.md with the design/index.html gallery, and archive/ is
+# frozen history whose relative links pointed at files that no longer exist.
+exclude_docs: |
+  README.md
+  design/README.md
+  archive/

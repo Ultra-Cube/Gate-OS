@@ -1,0 +1,24 @@
+## Business Environment (schema-compliant example)
+# The environment manifest schema has no `business` category yet, so it uses `custom`.
+# The container image is a placeholder reference in the same style as the other examples.
+apiVersion: gateos.ultracube.v1alpha1
+kind: Environment
+metadata:
+  name: business
+  description: Documents, accounting and calendar for office work
+spec:
+  profile:
+    category: custom
+  containers:
+    - name: business-suite
+      image: ghcr.io/ultra-cube/business-suite:latest
+      resources:
+        cpu: "2"
+        memory: 2Gi
+  env:
+    - name: GATEOS_ENV
+      value: business
+  security:
+    isolationLevel: balanced
+  menu:
+    ref: business/menu.json

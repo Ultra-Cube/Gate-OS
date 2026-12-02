@@ -13,12 +13,10 @@ Covers:
 from __future__ import annotations
 
 import json
-from pathlib import Path
-from unittest.mock import MagicMock, patch, mock_open
 import urllib.error
+from unittest.mock import MagicMock, patch
 
 import pytest
-
 
 # ──────────────────────────────────────────────────────────────────────────
 # Version comparison tests
@@ -52,7 +50,6 @@ def test_is_newer_false():
 def test_is_newer_uses_current_version():
     """is_newer(candidate) without explicit current uses __version__."""
     from gateos_manager.updater import is_newer
-    from gateos_manager import __version__
     # candidate older than current version should be False
     assert is_newer("0.0.1") is False
 
@@ -82,7 +79,7 @@ _MOCK_RELEASE = {
 
 
 def test_check_for_update_returns_release_info():
-    from gateos_manager.updater import check_for_update, ReleaseInfo
+    from gateos_manager.updater import ReleaseInfo, check_for_update
     with patch("urllib.request.urlopen", return_value=_fake_response(_MOCK_RELEASE)):
         release = check_for_update()
     assert release is not None
@@ -101,14 +98,14 @@ def test_check_for_update_no_newer_returns_none():
 
 
 def test_check_for_update_network_error_raises():
-    from gateos_manager.updater import check_for_update, UpdateError
+    from gateos_manager.updater import UpdateError, check_for_update
     with patch("urllib.request.urlopen", side_effect=urllib.error.URLError("timeout")):
         with pytest.raises(UpdateError, match="unavailable"):
             check_for_update()
 
 
 def test_check_for_update_malformed_json_raises():
-    from gateos_manager.updater import check_for_update, UpdateError
+    from gateos_manager.updater import UpdateError, check_for_update
     bad_resp = MagicMock()
     bad_resp.read.return_value = b"not-json"
     bad_resp.__enter__ = lambda s: s
@@ -129,7 +126,7 @@ def test_check_for_update_disabled_by_env(monkeypatch):
 
 
 def test_check_for_update_prerelease_flag():
-    from gateos_manager.updater import check_for_update, ReleaseInfo
+    from gateos_manager.updater import check_for_update
     pre = dict(_MOCK_RELEASE, prerelease=True)
     with patch("urllib.request.urlopen", return_value=_fake_response(pre)):
         release = check_for_update()
@@ -166,22 +163,25 @@ def test_apply_update_dry_run_checks_url(mock_release):
 
 
 def test_apply_update_dry_run_network_error_raises(mock_release):
-    from gateos_manager.updater import apply_update, UpdateError
+    from gateos_manager.updater import UpdateError, apply_update
     with patch("urllib.request.urlopen", side_effect=urllib.error.URLError("refused")):
         with pytest.raises(UpdateError, match="inaccessible"):
             apply_update(mock_release, dry_run=True)
 
 
 def test_apply_update_no_download_url_raises():
-    from gateos_manager.updater import apply_update, UpdateError, ReleaseInfo
+    from gateos_manager.updater import ReleaseInfo, UpdateError, apply_update
     empty = ReleaseInfo("99.0.0", "v99.0.0", "", "", "", False, "")
     with pytest.raises(UpdateError, match="No download URL"):
         apply_update(empty, dry_run=False)
 
 
-def test_apply_update_download_creates_ready_marker(mock_release, tmp_path, monkeypatch):
-    from gateos_manager import updater
+def test_apply_update_download_creates_ready_marker(
+    mock_release, tmp_path, monkeypatch, permissive_posture
+):
     import hashlib
+
+    from gateos_manager import updater
 
     monkeypatch.setattr(updater, "_DEFAULT_UPDATE_DIR", tmp_path)
     payload = b"verified package"
@@ -208,13 +208,14 @@ def test_apply_update_download_creates_ready_marker(mock_release, tmp_path, monk
 
 def test_schedule_apply_raises_update_error_when_no_staged_package():
     """schedule_apply() raises UpdateError when no staged .ready file exists."""
-    from gateos_manager.updater import schedule_apply, UpdateError
-    import tempfile, os
+    import os
+    import tempfile
     # Point update dir at empty temp directory so no .ready files exist
     with tempfile.TemporaryDirectory() as d:
         with patch.dict(os.environ, {"GATEOS_UPDATE_DIR": d}):
             # Re-import to pick up the new env var
             import importlib
+
             import gateos_manager.updater as _upd
             importlib.reload(_upd)
             with pytest.raises(_upd.UpdateError, match="No staged update"):
@@ -228,8 +229,8 @@ def test_schedule_apply_raises_update_error_when_no_staged_package():
 # ──────────────────────────────────────────────────────────────────────────
 
 def test_cli_check_update_up_to_date(capsys, monkeypatch):
-    from gateos_manager.cli import main
     from gateos_manager import updater as _upd
+    from gateos_manager.cli import main
     monkeypatch.setattr(_upd, "check_for_update", lambda feed=None, timeout=5: None)
     rc = main(["check-update"])
     assert rc == 0
@@ -237,8 +238,8 @@ def test_cli_check_update_up_to_date(capsys, monkeypatch):
 
 
 def test_cli_check_update_available(capsys, monkeypatch):
-    from gateos_manager.cli import main
     from gateos_manager import updater as _upd
+    from gateos_manager.cli import main
     from gateos_manager.updater import ReleaseInfo
     fake = ReleaseInfo("99.0.0", "v99.0.0", "https://ex.com/pkg.deb", "", "", False, "Big update")
     monkeypatch.setattr(_upd, "check_for_update", lambda feed=None, timeout=5: fake)
@@ -249,8 +250,8 @@ def test_cli_check_update_available(capsys, monkeypatch):
 
 
 def test_cli_check_update_network_error(capsys, monkeypatch):
-    from gateos_manager.cli import main
     from gateos_manager import updater as _upd
+    from gateos_manager.cli import main
     from gateos_manager.updater import UpdateError
     monkeypatch.setattr(_upd, "check_for_update", lambda feed=None, timeout=5: (_ for _ in ()).throw(UpdateError("timeout")))
     rc = main(["check-update"])
@@ -259,8 +260,8 @@ def test_cli_check_update_network_error(capsys, monkeypatch):
 
 
 def test_cli_apply_update_dry_run(capsys, monkeypatch):
-    from gateos_manager.cli import main
     from gateos_manager import updater as _upd
+    from gateos_manager.cli import main
     from gateos_manager.updater import ReleaseInfo
     fake = ReleaseInfo("99.0.0", "v99.0.0", "https://ex.com/pkg.deb", "", "", False, "")
     monkeypatch.setattr(_upd, "check_for_update", lambda: fake)

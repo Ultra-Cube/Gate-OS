@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://gate-os.ucubetech.com/schemas/menu-overrides.v1.json",
+  "title": "Gate-OS Gate Menu User Overrides",
+  "description": "Sparse patch over a shipped menu.json, stored per user at $XDG_CONFIG_HOME/gateos/menu/<env>.overrides.json. Deleting the file restores the shipped defaults. The bottom region and locked tiles cannot be overridden.",
+  "type": "object",
+  "required": ["schemaVersion", "environment", "baseRevision"],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": {"const": "gateos.menu-overrides.v1"},
+    "environment": {"$ref": "https://gate-os.ucubetech.com/schemas/menu.v1.json#/$defs/envId"},
+    "baseRevision": {"type": "integer", "minimum": 1, "description": "The menu.json revision this patch was authored against."},
+    "updatedAt": {"type": "string", "format": "date-time"},
+    "sidebarOrder": {"$ref": "#/$defs/idList"},
+    "groupOrder": {"$ref": "#/$defs/idList"},
+    "groups": {
+      "type": "object",
+      "propertyNames": {"$ref": "#/$defs/id"},
+      "additionalProperties": {
+        "type": "object", "additionalProperties": false,
+        "properties": {
+          "tileOrder": {"$ref": "#/$defs/idList"},
+          "hidden": {"$ref": "#/$defs/idList"},
+          "collapsed": {"type": "boolean"},
+          "title": {"type": "string", "minLength": 1, "maxLength": 160, "description": "User-renamed group. Plain string, not an i18n key."},
+          "added": {"type": "array", "maxItems": 128, "items": {"$ref": "https://gate-os.ucubetech.com/schemas/menu.v1.json#/$defs/tileNoFolder"}},
+          "tiles": {
+            "type": "object",
+            "propertyNames": {"$ref": "#/$defs/id"},
+            "additionalProperties": {
+              "type": "object", "additionalProperties": false,
+              "properties": {
+                "size": {"$ref": "https://gate-os.ucubetech.com/schemas/menu.v1.json#/$defs/tileSize"},
+                "label": {"type": "string", "minLength": 1, "maxLength": 160},
+                "icon": {"$ref": "https://gate-os.ucubetech.com/schemas/menu.v1.json#/$defs/iconRef"},
+                "pinned": {"type": "boolean"}
+              }
+            }
+          }
+        }
+      }
+    },
+    "themeOverrides": {
+      "type": "object", "additionalProperties": false,
+      "properties": {
+        "density": {"type": "string", "enum": ["compact", "regular", "roomy"]},
+        "tileStyle": {"type": "string", "enum": ["flat", "outline", "elevated", "scanline"]}
+      }
+    }
+  },
+  "$defs": {
+    "id": {"type": "string", "pattern": "^[a-z0-9][a-z0-9-]{1,63}$"},
+    "idList": {"type": "array", "uniqueItems": true, "maxItems": 256, "items": {"$ref": "#/$defs/id"}}
+  }
+}

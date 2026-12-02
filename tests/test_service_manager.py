@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import pytest
 
-from gateos_manager.services import ServiceManager, ServiceError
+from gateos_manager.services import ServiceError, ServiceManager
 
 
 @pytest.fixture

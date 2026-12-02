@@ -4,7 +4,7 @@ Status: approved by maintainer; Phase 0 authorized.
 
 Branch: `chore/ai-workspace`
 Commit: `b28457e`
-Review URL: https://github.com/Ultra-Cube/Gate-OS/pull/new/chore/ai-workspace
+Review URL: <https://github.com/Ultra-Cube/Gate-OS/pull/new/chore/ai-workspace>
 
 Part A creates the shared AI workspace on branch `chore/ai-workspace`: repository instructions, scoped instructions, specialist agents, reusable skills, prompts, VS Code settings/extensions, MCP documentation/configuration, local read-mostly MCP stubs, and the unprivileged dev container.
 

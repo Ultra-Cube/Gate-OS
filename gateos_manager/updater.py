@@ -33,6 +33,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from gateos_manager import __version__
+from gateos_manager.security import posture
 
 _DEFAULT_FEED = 'https://api.github.com/repos/Ultra-Cube/Gate-OS/releases/latest'
 _DEFAULT_UPDATE_DIR = Path(os.getenv('GATEOS_UPDATE_DIR', '/var/cache/gateos/updates'))
@@ -160,7 +161,11 @@ def apply_update(release: ReleaseInfo, *, dry_run: bool = False) -> None:
             raise UpdateError(f'Download URL inaccessible: {exc}') from exc
         return
 
-    require_verify = os.getenv('GATEOS_UPDATE_REQUIRE_VERIFY') == '1'
+    # Verification follows the security posture rather than a switch nobody
+    # set: before this, GATEOS_UPDATE_REQUIRE_VERIFY appeared in no unit file,
+    # no packaging script and no workflow, so an update was staged for
+    # installation without its signature ever being checked.
+    require_verify = posture.required('GATEOS_UPDATE_REQUIRE_VERIFY')
     if require_verify and not release.sha256_url:
         raise UpdateError('Secure update mode requires a SHA-256 manifest URL')
     if require_verify and (not release.sig_url or not _DEFAULT_UPDATE_PUBLIC_KEY.exists()):
@@ -229,7 +234,7 @@ def schedule_apply() -> None:
 
     Strategy (in priority order):
       1. Write a systemd drop-in under
-         ``/etc/systemd/system/gateos-manager.service.d/apply-update.conf``
+         ``/etc/systemd/system/gateos-api.service.d/apply-update.conf``
          so the service runs ``dpkg -i`` before the next start.
       2. Fall back to a plain flag file at
          ``<GATEOS_UPDATE_DIR>/apply-at-boot.flag`` (read by the
@@ -255,7 +260,7 @@ def schedule_apply() -> None:
         )
 
     # --- Strategy 1: systemd drop-in ---
-    dropin_dir = Path('/etc/systemd/system/gateos-manager.service.d')
+    dropin_dir = Path('/etc/systemd/system/gateos-api.service.d')
     try:
         dropin_dir.mkdir(parents=True, exist_ok=True)
         dropin = dropin_dir / 'apply-update.conf'

@@ -5,9 +5,7 @@ or a real build environment.
 """
 from __future__ import annotations
 
-import subprocess
-import sys
-from pathlib import Path
+import os
 from unittest.mock import MagicMock, patch
 
 import pytest
@@ -18,7 +16,6 @@ from gateos_manager.packaging import (
     generate_postinstall_script,
     generate_preseed,
 )
-
 
 # ── build_deb ────────────────────────────────────────────────────────────────
 
@@ -92,11 +89,18 @@ class TestGeneratePreseed:
 # ── generate_postinstall_script ───────────────────────────────────────────────
 
 class TestGeneratePostinstallScript:
-    def test_creates_executable_script(self, tmp_path):
+    def test_creates_script(self, tmp_path):
         out = tmp_path / "postinstall.sh"
         generate_postinstall_script(out, dry_run=False)
         assert out.exists()
-        # Check executable bit
+
+    @pytest.mark.skipif(
+        os.name != 'posix',
+        reason='NTFS has no execute bit; the assertion is only meaningful on POSIX',
+    )
+    def test_script_is_executable(self, tmp_path):
+        out = tmp_path / "postinstall.sh"
+        generate_postinstall_script(out, dry_run=False)
         assert out.stat().st_mode & 0o111
 
     def test_script_contains_pip_install(self, tmp_path):
