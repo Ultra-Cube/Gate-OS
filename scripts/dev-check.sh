@@ -23,7 +23,7 @@ pytest -q
 
 echo "[dev-check] Manifest validation"
 if [[ -f docs/architecture/schemas/environment-manifest.schema.yaml ]]; then
-  gateos validate examples/environments/*.yaml --schema docs/architecture/schemas/environment-manifest.schema.yaml || true
+  gateos validate examples/environments/*.yaml --schema docs/architecture/schemas/environment-manifest.schema.yaml
 fi
 
 echo "[dev-check] DONE"

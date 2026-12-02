@@ -3,3 +3,5 @@
 examples/environments/*.yaml text eol=lf
 *.sig -text
 keys/*.pub -text
+# Shell scripts run on Linux: a CRLF checkout breaks the shebang ("bash\r").
+*.sh text eol=lf
