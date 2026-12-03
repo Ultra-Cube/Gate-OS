@@ -84,7 +84,7 @@ Manifests unsigned and images not digest-pinned (the two relaxations remain in `
 All six jobs passed: preflight, build, live boot BIOS and UEFI, install proof
 BIOS and UEFI. The Gate Menu probe reported `installed yes`, `plasmashell
 running`, `in-panel yes` and `menus 7` on both firmwares. See
-[GATE-MENU-EVIDENCE.md](../GATE-MENU-EVIDENCE.md#result--run-46591948194-commit-f033c81-2026-11-30)
+[GATE-MENU-EVIDENCE.md](../GATE-MENU-EVIDENCE.md)
 for what this does and does not prove. In short, it shows the widget is in the
 panel. It does not show that the QML renders without errors.
 

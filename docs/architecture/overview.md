@@ -161,7 +161,7 @@ sequenceDiagram
 
 ## Module Dependency Map
 
-See [docs/diagrams/](../diagrams/) for Mermaid diagram files.
+See [docs/diagrams/](../diagrams/README.md) for Mermaid diagram files.
 
 Key dependencies:
 
