@@ -1,5 +1,6 @@
 import QtQuick 2.15
 import QtQuick.Controls 2.15
+import QtQuick.Controls.impl 2.15
 import QtQuick.Layouts 1.15
 import "L10n.js" as L10n
 import "Icons.js" as Icons
@@ -71,6 +72,16 @@ Rectangle {
                 ToolTip.text: L10n.text(modelData.label, bar.localeName)
                 onClicked: bar.environmentSelected(modelData.id)
 
+                contentItem: IconLabel {
+                    spacing: 8
+                    mirrored: entry.mirrored
+                    display: entry.display
+                    icon: entry.icon
+                    text: entry.text
+                    font: entry.font
+                    color: bar.theme.onSurface
+                    alignment: bar.expanded ? Qt.AlignLeft | Qt.AlignVCenter : Qt.AlignCenter
+                }
                 background: Rectangle {
                     radius: 6
                     color: entry.browsed ? Qt.rgba(0, 0, 0, 0.08) : "transparent"

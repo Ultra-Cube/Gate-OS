@@ -1,5 +1,6 @@
 import QtQuick 2.15
 import QtQuick.Controls 2.15
+import QtQuick.Controls.impl 2.15
 import "L10n.js" as L10n
 import "Icons.js" as Icons
 
@@ -58,6 +59,20 @@ Button {
     // The default content item draws icon + text and reads these palette roles.
     palette.buttonText: theme.onSurface
 
+    // In the org.kde.desktop style a Button's label and icon are painted by its default
+    // background. Overriding background (for the rounded tile/sidebar look) therefore removed
+    // them: CI screenshot 47108350946 showed empty tiles and an empty sidebar. IconLabel is the
+    // content item Qt's own styles use, so the text and icon are drawn regardless of style.
+    contentItem: IconLabel {
+        spacing: 6
+        mirrored: root.mirrored
+        display: root.display
+        icon: root.icon
+        text: root.text
+        font: root.font
+        color: root.theme.onSurface
+        opacity: root.enabled ? 1.0 : 0.6
+    }
     background: Rectangle {
         radius: 8
         color: root.hovered ? Qt.rgba(0, 0, 0, 0.06) : "transparent"
