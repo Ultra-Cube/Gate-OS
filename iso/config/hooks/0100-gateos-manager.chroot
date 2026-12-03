@@ -83,6 +83,11 @@ if [ -f /usr/lib/systemd/system/gateos-auto-install.service ]; then
     chmod 0755 /usr/lib/gateos/auto-install.sh
 fi
 systemctl enable sddm.service 2>/dev/null || log "WARNING: sddm.service not enabled; autologin may not happen"
+# casper overrides our SDDM drop-in with /etc/sddm.conf; this puts Wayland back.
+if [ -f /usr/lib/systemd/system/gateos-sddm-session.service ]; then
+    chmod 0755 /usr/lib/gateos/sddm-session.sh
+    systemctl enable gateos-sddm-session.service || log "WARNING: could not enable gateos-sddm-session.service; the live session may start on X11"
+fi
 
 # ── Desktop integration ─────────────────────────────────────────────────────
 update-desktop-database /usr/share/applications 2>/dev/null || true

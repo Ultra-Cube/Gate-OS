@@ -295,6 +295,21 @@ screendump() {
     return 1
 }
 
+# How much of the screen is lit (non-gating). The boot markers passed while the
+# screen was black in run 47040599095, so the picture itself is measured.
+SCREEN_STATS="not measured"
+measure_screen() {
+    [[ "$QMP_PORT" != "0" ]] || return 0
+    local ppm="${BASE}.measure.ppm"
+    rm -f "$ppm"
+    qmp_send "{\"execute\":\"screendump\",\"arguments\":{\"filename\":\"${ppm}\"}}" || true
+    if [[ -s "$ppm" ]] && command -v python3 >/dev/null 2>&1; then
+        SCREEN_STATS="$(python3 "$(dirname "$0")/ci/screen_stats.py" "$ppm" 2>&1 || true)"
+    fi
+    rm -f "$ppm"
+    log "screen: $SCREEN_STATS"
+}
+
 # ---------------------------------------------------------------------------
 # Launch
 # ---------------------------------------------------------------------------
@@ -438,6 +453,7 @@ write_summary() {
                     "${MARKERS[$i]}" "${MARKER_EXIT_CODES[$i]}" "${MARKER_STAGES[$i]}"
             fi
         done
+        printf '\nscreen (non-gating): %s\n' "$SCREEN_STATS"
         { printf '\ngate menu (non-gating):\n'; grep -a 'GATEOS-MENU:' "$SERIAL_LOG" 2>/dev/null | tr -d '\r' | sed 's/^/  /'; } || true
     } >"$SUMMARY"
     cat "$SUMMARY"
@@ -459,6 +475,7 @@ linger_for_menu() {
 finish() {
     local matched="$1" verdict="$2" code="$3"
     screendump || true
+    measure_screen || true
     write_summary "$matched" "$verdict" "$code"
     log "serial log: $SERIAL_LOG"
     cleanup
