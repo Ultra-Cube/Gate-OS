@@ -24,6 +24,7 @@
 #   31  casper could not find the live filesystem medium
 #   32  systemd dropped to emergency / rescue mode
 #   33  bootloader or firmware failure (COM32, BdsDxe, no bootable device)
+#   16  every marker arrived, but the desktop was never drawn (screen < MIN_LIT % lit)
 #
 # Markers that appear out of order are reported as "missing" for the marker
 # that broke the sequence, because the assertion is an ordered subsequence
@@ -61,6 +62,10 @@ EXIT_PANIC=30
 EXIT_NO_MEDIUM=31
 EXIT_EMERGENCY=32
 EXIT_BOOTLOADER=33
+# Every marker arrived but the screen stayed (almost) black. A Plasma desktop is
+# about 100% lit; a black screen with a cursor is under 1%.
+EXIT_BLANK_SCREEN=16
+MIN_LIT="${QEMU_BOOT_MIN_LIT:-20}"
 
 # Defaults. Overridable by flag or environment.
 ISO_PATH=""
@@ -298,7 +303,11 @@ screendump() {
 # How much of the screen is lit (non-gating). The boot markers passed while the
 # screen was black in run 47040599095, so the picture itself is measured.
 SCREEN_STATS="not measured"
+SCREEN_LIT=""
+SCREEN_MEASURED=0
 measure_screen() {
+    [[ "$SCREEN_MEASURED" == 1 ]] && return 0
+    SCREEN_MEASURED=1
     [[ "$QMP_PORT" != "0" ]] || return 0
     local ppm="${BASE}.measure.ppm"
     rm -f "$ppm"
@@ -307,7 +316,25 @@ measure_screen() {
         SCREEN_STATS="$(python3 "$(dirname "$0")/ci/screen_stats.py" "$ppm" 2>&1 || true)"
     fi
     rm -f "$ppm"
+    SCREEN_LIT="$(printf '%s' "$SCREEN_STATS" | sed -n 's/^lit=\([0-9]*\).*/\1/p')"
     log "screen: $SCREEN_STATS"
+}
+
+# Open the Gate Menu with its global shortcut (Meta+Alt+G, set by
+# gate-menu-seed.sh) and keep a screenshot of it. Non-gating evidence.
+MENU_STATS="not captured"
+capture_menu() {
+    [[ "$QMP_PORT" != "0" ]] || return 0
+    local png="${BASE}.menu.png" ppm="${BASE}.menu.ppm"
+    qmp_send '{"execute":"send-key","arguments":{"keys":[{"type":"qcode","data":"meta_l"},{"type":"qcode","data":"alt"},{"type":"qcode","data":"g"}],"hold-time":200}}' || true
+    sleep "${QEMU_BOOT_MENU_SETTLE:-15}"
+    qmp_send "{\"execute\":\"screendump\",\"arguments\":{\"filename\":\"${png}\",\"format\":\"png\"}}" || true
+    qmp_send "{\"execute\":\"screendump\",\"arguments\":{\"filename\":\"${ppm}\"}}" || true
+    if [[ -s "$ppm" ]] && command -v python3 >/dev/null 2>&1; then
+        MENU_STATS="$(python3 "$(dirname "$0")/ci/screen_stats.py" "$ppm" 2>&1 || true)"
+    fi
+    rm -f "$ppm"
+    log "menu screenshot: $png ($MENU_STATS)"
 }
 
 # ---------------------------------------------------------------------------
@@ -453,7 +480,8 @@ write_summary() {
                     "${MARKERS[$i]}" "${MARKER_EXIT_CODES[$i]}" "${MARKER_STAGES[$i]}"
             fi
         done
-        printf '\nscreen (non-gating): %s\n' "$SCREEN_STATS"
+        printf '\nscreen: %s (must be at least %s%% lit)\n' "$SCREEN_STATS" "$MIN_LIT"
+        printf 'menu opened with Meta+Alt+G (non-gating): %s\n' "$MENU_STATS"
         { printf '\ngate menu (non-gating):\n'; grep -a 'GATEOS-MENU:' "$SERIAL_LOG" 2>/dev/null | tr -d '\r' | sed 's/^/  /'; } || true
     } >"$SUMMARY"
     cat "$SUMMARY"
@@ -498,6 +526,14 @@ while (( SECONDS < DEADLINE )); do
     if (( MATCHED >= ${#MARKERS[@]} )); then
         log "all ${#MARKERS[@]} markers seen in order after ${SECONDS}s"
         linger_for_menu
+        # The markers cannot see the screen: run 47040599095 passed them all
+        # while the window manager crash-looped over a black screen.
+        measure_screen || true
+        if [[ -n "$SCREEN_LIT" && "$SCREEN_LIT" -lt "$MIN_LIT" ]]; then
+            warn "the desktop was not drawn: $SCREEN_STATS"
+            finish "$MATCHED" "FAIL (desktop not drawn: $SCREEN_STATS)" "$EXIT_BLANK_SCREEN"
+        fi
+        capture_menu || true
         finish "$MATCHED" "PASS" 0
     fi
 

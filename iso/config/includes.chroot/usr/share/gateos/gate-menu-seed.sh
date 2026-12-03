@@ -8,7 +8,12 @@
 # script through plasmashell's evaluateScript D-Bus method leaves the stock
 # layout alone and only appends one widget.
 #
-# UNVERIFIED on a real session. If it fails the panel is simply unchanged.
+# Verified in CI (run 47094295711): the widget appears at the right end of the
+# first panel. If seeding ever fails, the panel is simply unchanged.
+#
+# The widget also gets the global shortcut Meta+Alt+G. It opens the Gate Menu
+# from the keyboard, which is also how the boot test opens the menu to take a
+# screenshot of it.
 set -u
 
 PLASMOID_ID=io.gateos.menu
@@ -18,15 +23,17 @@ MARKER="${STATE_DIR}/gate-menu-seeded"
 [ -f "$MARKER" ] && exit 0
 command -v dbus-send >/dev/null 2>&1 || exit 0
 
-SCRIPT="var found = false;
+SHORTCUT="Meta+Alt+G"
+SCRIPT="var menu = null;
 var ps = panels();
 for (var i = 0; i < ps.length; i++) {
     var ws = ps[i].widgets();
     for (var j = 0; j < ws.length; j++) {
-        if (ws[j].type == '${PLASMOID_ID}') { found = true; }
+        if (ws[j].type == '${PLASMOID_ID}') { menu = ws[j]; }
     }
 }
-if (!found && ps.length > 0) { ps[0].addWidget('${PLASMOID_ID}'); }"
+if (!menu && ps.length > 0) { menu = ps[0].addWidget('${PLASMOID_ID}'); }
+if (menu) { menu.globalShortcut = '${SHORTCUT}'; }"
 
 tries=0
 while [ "$tries" -lt 30 ]; do

@@ -102,6 +102,7 @@ failure names the stage that broke without anyone opening a log.
 | `GATEOS-BOOT: session` | a Wayland or X11 compositor socket exists | 13 |
 | `GATEOS-BOOT: gateos-api` | `gateos-api.service` became active | 14 |
 | `GATEOS-CI-OK` | every stage above succeeded | 15 |
+| screen content | after the markers, a screendump must be at least 20% lit (`scripts/ci/screen_stats.py`); a black desktop fails | 16 |
 
 Other codes: `2` usage or missing prerequisite, `3` QEMU would not start, `30` kernel
 panic, `31` live medium not found, `32` systemd emergency mode, `33` bootloader failure.
