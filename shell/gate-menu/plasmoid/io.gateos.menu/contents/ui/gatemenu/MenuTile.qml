@@ -46,7 +46,7 @@ Button {
     display: rowMode ? AbstractButton.TextBesideIcon : AbstractButton.TextUnderIcon
     icon.source: Icons.source(tile.icon, iconBase)
     icon.name: Icons.themeName(tile.icon, tile.desktopId)
-    icon.color: theme.onSurface
+    icon.color: Icons.isMask(tile.icon) ? theme.onSurface : "transparent"
     icon.width: rowMode ? 24 : Math.min(48, Math.max(24, unit / 2))
     icon.height: icon.width
 

@@ -150,13 +150,13 @@
             "en": "Browser",
             "ar": "المتصفح"
           },
-          "icon": "app:",
-          "desktopId": "firefox.desktop",
+          "icon": "theme:internet-web-browser",
+          "desktopId": "org.kde.falkon.desktop",
           "provenance": "open-source",
           "distribution": "bundled",
           "requiresEnvironment": false,
           "visibleWhen": {
-            "appInstalled": "firefox.desktop"
+            "appInstalled": "org.kde.falkon.desktop"
           }
         },
         {
@@ -186,7 +186,7 @@
             "en": "Mail",
             "ar": "البريد"
           },
-          "icon": "app:",
+          "icon": "theme:internet-mail",
           "desktopId": "thunderbird.desktop",
           "provenance": "open-source",
           "distribution": "bundled",

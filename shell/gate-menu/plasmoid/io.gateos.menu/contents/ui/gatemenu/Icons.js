@@ -16,3 +16,9 @@ function themeName(ref, desktopId) {
         return desktopId.replace(/\.desktop$/, "")
     return ""
 }
+// Only the project's own gateos: icons are single-colour masks meant to be tinted.
+// Theme and application icons are full colour; tinting them paints a solid silhouette
+// (CI screenshot 47188139263 showed Terminal and Calculator as black squares).
+function isMask(ref) {
+    return !!ref && ref.indexOf("gateos:") === 0
+}
