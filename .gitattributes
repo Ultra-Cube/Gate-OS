@@ -5,3 +5,4 @@ examples/environments/*.yaml text eol=lf
 keys/*.pub -text
 # Shell scripts run on Linux: a CRLF checkout breaks the shebang ("bash\r").
 *.sh text eol=lf
+*.png binary

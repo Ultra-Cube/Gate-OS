@@ -1,0 +1,14 @@
+[Unit]
+Description=Gate-OS: start the live session on Plasma Wayland
+Documentation=https://github.com/Ultra-Cube/Gate-OS/blob/main/docs/BUILDING.md
+# casper writes /etc/sddm.conf during early boot; correct it before SDDM reads it.
+After=local-fs.target
+Before=display-manager.service sddm.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/lib/gateos/sddm-session.sh
+StandardOutput=journal+console
+
+[Install]
+WantedBy=display-manager.service

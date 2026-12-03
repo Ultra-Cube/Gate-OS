@@ -24,6 +24,11 @@ DESKTOP = SKEL / ".config" / "autostart" / "gateos-gate-menu-seed.desktop"
 MAX_VERSION = {
     "QtQuick": (2, 15),
     "QtQuick.Controls": (2, 15),
+    # Ships in qml-module-qtquick-controls2, the same package as QtQuick.Controls:
+    # Qt's own Default style imports it for IconLabel. Needed because the
+    # org.kde.desktop style paints a Button's label in its background, so a
+    # button with a custom background needs an explicit IconLabel content item.
+    "QtQuick.Controls.impl": (2, 15),
     "QtQuick.Layouts": (1, 15),
     "QtQml": (2, 15),
     "org.kde.plasma.plasmoid": (2, 0),

@@ -1,8 +1,10 @@
 # Installing and trying Gate-OS
 
-## Status: v2.0.0-alpha.1 developer pre-release
+## Status: v2.0.0-alpha.2 developer pre-release
 
-**[Download Gate-OS v2.0.0-alpha.1](https://github.com/Ultra-Cube/Gate-OS/releases/tag/v2.0.0-alpha.1)** — `gate-os-2.0.0-alpha.1-amd64.iso`, about 1.8 GiB.
+**[Download Gate-OS v2.0.0-alpha.2](https://github.com/Ultra-Cube/Gate-OS/releases/tag/v2.0.0-alpha.2)** — `gate-os-2.0.0-alpha.2-amd64.iso`, about 1.8 GiB. All releases: [Releases page](https://github.com/Ultra-Cube/Gate-OS/releases).
+
+> **Do not use alpha.1 in a virtual machine without a GPU:** it shows a black screen after boot. alpha.2 fixes this.
 
 This is a pre-release for developers who want to try Gate-OS and work on it. It is not for daily use. CI published it only after the image passed these checks under QEMU:
 
@@ -21,7 +23,7 @@ Known limits of this pre-release:
 
 ## Getting the ISO
 
-1. **Release (recommended):** download `gate-os-2.0.0-alpha.1-amd64.iso` and `SHA256SUMS` from the [release page](https://github.com/Ultra-Cube/Gate-OS/releases/tag/v2.0.0-alpha.1). The page also has the SPDX SBOM (`*.spdx.json`) and the package list (`*.packages`).
+1. **Release (recommended):** download `gate-os-2.0.0-alpha.2-amd64.iso` and `SHA256SUMS` from the [release page](https://github.com/Ultra-Cube/Gate-OS/releases/tag/v2.0.0-alpha.2). The page also has the SPDX SBOM (`*.spdx.json`) and the package list (`*.packages`).
 2. **Latest development build:** open the Actions tab, workflow **Build Gate-OS ISO**, choose a green run and download the `gate-os-iso-*` artifact. Downloading an artifact needs a GitHub login.
 3. **Build it yourself:** follow [BUILDING.md](BUILDING.md). This needs a Linux host with root or a GitHub-hosted `ubuntu-24.04` runner.
 

@@ -8,7 +8,7 @@
 
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
 [![CI](https://github.com/Ultra-Cube/Gate-OS/actions/workflows/ci.yml/badge.svg)](https://github.com/Ultra-Cube/Gate-OS/actions/workflows/ci.yml)
-[![Release](https://img.shields.io/badge/release-v2.0.0--alpha.1-orange.svg)](https://github.com/Ultra-Cube/Gate-OS/releases/tag/v2.0.0-alpha.1)
+[![Release](https://img.shields.io/badge/pre--release-v2.0.0--alpha.2-orange.svg)](https://github.com/Ultra-Cube/Gate-OS/releases)
 [![Docs](https://img.shields.io/badge/docs-index-brightgreen.svg)](docs/README.md)
 
 </div>
@@ -19,20 +19,18 @@
 
 ## Download
 
-**[Gate-OS v2.0.0-alpha.1](https://github.com/Ultra-Cube/Gate-OS/releases/tag/v2.0.0-alpha.1)** is a **developer pre-release**. It is for people who want to try Gate-OS and work on it. It is not for daily use.
+**[Gate-OS v2.0.0-alpha.2](https://github.com/Ultra-Cube/Gate-OS/releases/tag/v2.0.0-alpha.2)** is the current **developer pre-release**: all releases are on the [Releases page](https://github.com/Ultra-Cube/Gate-OS/releases). It is for people who want to try Gate-OS and work on it, not for daily use.
+
+> **Use alpha.2, not alpha.1.** On a virtual machine without a GPU (QEMU std VGA, VirtualBox without 3D), alpha.1 shows a black screen after boot. alpha.2 fixes this, and CI now fails any image whose desktop is not drawn. Details in the [CHANGELOG](CHANGELOG.md).
 
 Release assets:
 
-- `gate-os-2.0.0-alpha.1-amd64.iso` (1,955,266,560 bytes, about 1.8 GiB)
-- `SHA256SUMS`
+- `gate-os-<version>-amd64.iso` (about 1.8 GiB)
+- `SHA256SUMS`, and `<iso>.sha256`
 - the SPDX SBOM (`*.spdx.json`)
 - the package list (`*.packages`)
 
-ISO SHA-256:
-
-```text
-f3ce7beb5720bd5d9eae70666691eee8d72d19be84ed2bf3ed0aa1df32baf082
-```
+The SHA-256 of each ISO is in its `SHA256SUMS` and in the release notes.
 
 Verify the download before you boot it.
 
@@ -45,8 +43,8 @@ sha256sum -c SHA256SUMS --ignore-missing
 Windows PowerShell:
 
 ```powershell
-Get-FileHash .\gate-os-2.0.0-alpha.1-amd64.iso -Algorithm SHA256
-# The Hash value must equal f3ce7beb5720bd5d9eae70666691eee8d72d19be84ed2bf3ed0aa1df32baf082
+Get-FileHash .\gate-os-2.0.0-alpha.2-amd64.iso -Algorithm SHA256
+# Compare the Hash value with the line in SHA256SUMS
 ```
 
 Then follow [docs/INSTALL.md](docs/INSTALL.md) to boot it in QEMU or VirtualBox, write it to a USB stick, and install it.
@@ -58,6 +56,16 @@ Then follow [docs/INSTALL.md](docs/INSTALL.md) to boot it in QEMU or VirtualBox,
 - **The Calamares GUI installer is untested.** It has never run end to end. Use a VM or a disk you can wipe.
 - **Real hardware is untested.** Only QEMU with BIOS and OVMF (UEFI) has been tried. The proprietary NVIDIA driver is not included.
 - **The environment container images are placeholders.** Switching an environment applies its profile and services, but there is no real workload yet.
+
+## Screenshots
+
+These are real screenshots, taken by the CI boot proof inside QEMU (no GPU, software rendering) and kept in `docs/images/`. They are not mockups.
+
+| The live desktop (Plasma, Wayland) | The Gate Menu, opened with Meta+Alt+G |
+|---|---|
+| ![Gate-OS live desktop](docs/images/live-desktop.png) | ![Gate Menu open on the Everyday environment](docs/images/gate-menu-open.png) |
+
+The boot proof now fails if the desktop is not drawn. Before that check existed, v2.0.0-alpha.1 passed every boot marker while showing [a black screen](docs/images/black-screen-before-fix.png) on machines without a GPU; see the CHANGELOG entry for 2.0.0-alpha.2.
 
 ## Documentation
 
@@ -83,6 +91,7 @@ More entries are in [the full list](#documentation-map).
 
 ## Table of contents
 
+- [Screenshots](#screenshots)
 - [Status and evidence](#status-and-evidence)
 - [What Gate-OS is](#what-gate-os-is)
 - [Architecture](#architecture)
@@ -116,10 +125,10 @@ Gate-OS is an early open-source distribution project. Version `2.0.0a1` is a dev
 
 | Question | Answer | Evidence |
 |---|---|---|
-| Is there a release? | Yes, a developer pre-release: v2.0.0-alpha.1. | [release page](https://github.com/Ultra-Cube/Gate-OS/releases/tag/v2.0.0-alpha.1) |
+| Is there a release? | Yes, developer pre-releases; the current one is v2.0.0-alpha.2. | [Releases page](https://github.com/Ultra-Cube/Gate-OS/releases) |
 | Does it boot? | CI proves a live boot on BIOS and UEFI under QEMU. | [docs/AUDIT.md](docs/AUDIT.md) |
 | Can it be installed to disk? | CI proves a scripted install to a virtual disk on BIOS and UEFI, then boots the installed disk on its own. The Calamares GUI has not been run. | [docs/INSTALL-TEST.md](docs/INSTALL-TEST.md) |
-| Is the Gate Menu in the image? | Yes. The plasmoid is in the panel with seven menus and no QML errors. How it looks and behaves when opened is not yet verified. | [docs/GATE-MENU-EVIDENCE.md](docs/GATE-MENU-EVIDENCE.md) |
+| Is the Gate Menu in the image? | Yes. In CI it opens with Meta+Alt+G and shows the seven environment icons, the tile groups and the bottom row, with no QML errors (screenshots below). The Calamares-installed system and RTL have not been checked visually. | [GATE-MENU-EVIDENCE.md](docs/GATE-MENU-EVIDENCE.md) |
 | Are manifests signed? | Yes. The seven environment manifests are signed with the project key and the image enforces signatures. | [CHANGELOG.md](CHANGELOG.md) |
 | Are images digest-pinned? | No. Digest pinning is still relaxed in the image because the example container images are placeholders. | [docs/AUDIT.md](docs/AUDIT.md) |
 | Tests | 673 passed, 1 skipped. Coverage 93% (CI gate: 90%). | `make test-cov`, [tests/](tests/) |
@@ -263,7 +272,7 @@ Legend: **Works** is implemented with tests. **Partial** works with limits. **Pl
 | OTA update check and staged download | Partial | `gateos check-update` and `apply-update`. No rollback. |
 | Live ISO (live-build) | Works in CI | `iso/`, BIOS and UEFI |
 | Scripted install to a virtual disk | Works in CI | BIOS and UEFI |
-| Gate Menu plasmoid in the panel | Works in CI probe | Seven menus, no QML errors. Visual behavior unverified. |
+| Gate Menu plasmoid in the panel | Works, seen in CI screenshots | Opens with Meta+Alt+G; seven menus; no QML errors. Tile actions and RTL not yet checked visually. |
 | Calamares GUI installer | Untested | Config, branding and post-install hook exist in `iso/` |
 | GTK4 and Libadwaita shell | Source only | `gateos_manager/ui`, extra `ui`. Headless mode: `GATEOS_UI_NO_DISPLAY=1`. Not the shell shipped in the ISO. |
 | `.deb` package builder | Source only | `gateos_manager/packaging` has no production caller and no `.deb` is published |
@@ -519,7 +528,7 @@ Disable update checks with `GATEOS_UPDATE_DISABLE=1`. Verification follows the s
 
    ```bash
    lsblk -o NAME,SIZE,MODEL,TRAN
-   sudo dd if=gate-os-2.0.0-alpha.1-amd64.iso of=/dev/<your-usb-device> bs=4M status=progress conv=fsync
+   sudo dd if=gate-os-2.0.0-alpha.2-amd64.iso of=/dev/<your-usb-device> bs=4M status=progress conv=fsync
    sync
    ```
 
@@ -528,7 +537,7 @@ Disable update checks with `GATEOS_UPDATE_DISABLE=1`. Verification follows the s
 
    ```bash
    qemu-system-x86_64 -m 4096 -smp 2 -enable-kvm \
-     -cdrom gate-os-2.0.0-alpha.1-amd64.iso -boot d
+     -cdrom gate-os-2.0.0-alpha.2-amd64.iso -boot d
    ```
 
 4. The live session starts the Control API (`gateos-api.service`). Check it:
@@ -748,9 +757,9 @@ The only plan of record is [docs/ROADMAP.md](docs/ROADMAP.md). It keeps the Stee
 |---|---|
 | Live ISO, BIOS and UEFI boot proof | Done |
 | Scripted install proof, BIOS and UEFI | Done |
-| Gate Menu in the image | Done (rendering unverified) |
+| Gate Menu in the image | Done; rendering checked by CI screenshot |
 | Signed manifests, enforced by the image | Done |
-| SBOM and v2.0.0-alpha.1 pre-release | Done |
+| SBOM and v2.0.0-alpha.1 / alpha.2 pre-releases | Done |
 | Digest-pinned images, real container workloads | Next |
 | Calamares GUI run in a VM | Next |
 | GPG signing key and signed releases | Planned |

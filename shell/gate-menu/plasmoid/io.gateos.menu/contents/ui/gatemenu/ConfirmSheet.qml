@@ -1,5 +1,6 @@
 import QtQuick 2.15
 import QtQuick.Controls 2.15
+import QtQuick.Controls.impl 2.15
 import QtQuick.Layouts 1.15
 
 // Modal confirmation / progress sheet used before any environment switch or destructive power
@@ -80,6 +81,11 @@ Item {
                     text: sheet.confirmText
                     onClicked: sheet.accepted()
                     palette.buttonText: sheet.theme.onAccent
+                    contentItem: IconLabel {
+                        text: ok.text
+                        font: ok.font
+                        color: sheet.theme.onAccent
+                    }
                     background: Rectangle {
                         radius: 6
                         color: sheet.theme.accentStrong
