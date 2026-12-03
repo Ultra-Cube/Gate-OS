@@ -29,8 +29,8 @@ Run annotations (the boot-proof evidence) are readable without a token at [https
 
 | Item | Result | Evidence |
 |---|---|---|
-| Local test suite | 624 passed, 1 skipped (Python 3.14) | local `pytest -q` run reported 2026-11-30 |
-| Coverage | 92% on `gateos_manager` + `gateos_mcp` + `ultra_ai_mcp` at 624 tests (local). The CI gate is 90, but it has not run in CI: `ci.yml` triggers only on `main` and on pull requests. | `.github/workflows/ci.yml`; local measurement reported 2026-11-30 |
+| Test suite | 673 passed, 1 skipped | `lint-and-validate` in CI, 2026-11-30 |
+| Coverage | 93% on `gateos_manager` + `gateos_mcp` + `ultra_ai_mcp` at 673 tests; CI gate 90 passes on `main` | `lint-and-validate` in CI |
 | ISO build from `iso/` live-build tree | Passed; artifact `gate-os-0.0.6+ci.19-amd64.iso`, about 1.8 GiB, inside the 3.0 GiB budget of ADR-0002 | [CI run 46437480171](https://api.github.com/repos/Ultra-Cube/Gate-OS/actions/runs/46437480171/jobs), commit `23943d7` |
 | BIOS unattended boot proof | Passed, six serial markers in order ending in `GATEOS-CI-OK` | same run |
 | UEFI unattended boot proof | Passed, same six markers. `iso/mkiso-hybrid.sh` re-masters the binary tree with a standalone GRUB. | same run; `iso/mkiso-hybrid.sh` |
@@ -80,7 +80,7 @@ I0, I1, I2, I3, I4, I7, I8 and I9 follow the usage in [ADR-0002](decisions/ADR-0
 ### Phase 0 - Audit and ground truth
 
 - [x] Build shared AI workspace and protocol.
-- [x] Measure baseline (394 tests at the time; 624 passed, 1 skipped on 2026-11-30).
+- [x] Measure baseline (394 tests at the time; 673 passed, 1 skipped on 2026-11-30).
 - [x] Produce claims-vs-reality audit ([AUDIT.md](AUDIT.md)).
 - [x] Start third-party license register ([LICENSES-AND-THIRD-PARTY.md](LICENSES-AND-THIRD-PARTY.md)).
 - [x] Prioritize security, release, ISO, docs, and UI backlog.
@@ -157,7 +157,7 @@ Ticks below record what is done in code with tests, as of 2026-11-30 ([AUDIT.md]
 - [x] Container isolation defaults: no-new-privileges, `--cap-drop ALL`, read-only root with noexec tmpfs `/tmp`; `capAdd` and `readOnlyRootfs: false` in manifests opt back out. Evidence: `gateos_manager/security/isolation.py` and its tests.
 - [ ] WebSocket auth: uses the same `verify_token`; not separately hardened.
 - [ ] OTA rollback: none.
-- [ ] Coverage target at least 90%, measured and published as a CI artifact. Gate raised to 90 and widened to `gateos_mcp` and `ultra_ai_mcp`; 92% measured locally on 624 tests; the gate has not run in CI (`ci.yml` triggers only on `main` and pull requests).
+- [x] Coverage target at least 90%, measured and published as a CI artifact (93%, `coverage-xml` artifact). Gate raised to 90 and widened to `gateos_mcp` and `ultra_ai_mcp`; 92% measured locally on 624 tests; the gate has not run in CI (`ci.yml` triggers only on `main` and pull requests).
 - [x] CI dependency audit, SBOM and vulnerability evidence artifacts for the Python code, gated PyPI test/audit workflow.
 - [x] Operational `make docs`, `make iso`, `make qemu-boot` targets. Check `make iso` against `docs/BUILDING.md` before relying on it.
 - [ ] Signed ISO, image SBOM, release notes, upgrade notes (I9).

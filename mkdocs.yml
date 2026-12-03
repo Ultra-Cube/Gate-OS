@@ -79,6 +79,8 @@ nav:
     - Installation (pointer): installation/guide.md
     - Building the ISO: BUILDING.md
     - Install test: INSTALL-TEST.md
+    - Gate Menu runtime evidence: GATE-MENU-EVIDENCE.md
+    - SBOM and vulnerability process: operations/sbom-vulnerability.md
     - Quick Start: getting-started/quickstart.md
     - Configuration: getting-started/configuration.md
   - Architecture:
@@ -87,6 +89,7 @@ nav:
     - Switch Engine: architecture/switch-engine.md
     - Integration: architecture/INTEGRATION.md
     - Upstream Matrix: architecture/UPSTREAM.md
+    - Supply chain: architecture/supply-chain.md
   - API Reference:
     - Control API: api/control-api.md
     - WebSocket API: mobile/companion-api.md
@@ -96,8 +99,13 @@ nav:
     - Manifest Signing: security/signing.md
     - Audit: AUDIT.md
     - Third-party licenses: LICENSES-AND-THIRD-PARTY.md
+    - Threat model: security/threat-model.md
+    - Capability policy: security/capability-policy.md
   - AI-native:
     - Contract specification: ai-native/SPEC.md
+    - AI workspace protocol: ai-workspace/PROTOCOL.md
+    - MCP configuration: ai-workspace/mcp.md
+    - RE bundle: ai-workspace/RE-BUNDLE.md
   - Observability:
     - Prometheus Metrics: observability/metrics.md
     - OpenTelemetry: observability/otlp.md
@@ -117,6 +125,7 @@ nav:
     - Contributing: contributing.md
     - Plugin Guide: plugins/plugin-guide.md
     - Release Checklist: release-checklist.md
+    - Governance: contribution/governance.md
   - Diagrams:
     - System Architecture: diagrams/system-architecture.md
     - Env Switch Sequence: diagrams/env-switch-sequence.md
@@ -145,6 +154,21 @@ nav:
     - Documentation review: review/DOCS-REVIEW.md
     - Branch review: review/BRANCH-REVIEW.md
     - Gate Menu plan: review/GATE-MENU-PLAN.md
+  - Environments:
+    - Manifest authoring: environments/manifest-authoring.md
+    - Security environment: environments/security.md
+  - Product and Design:
+    - Features: product/features.md
+    - Requirements: plan/requirements.md
+    - Branding: ui-ux/branding.md
+    - Gate Menu spec: ui-ux/gate-menu.md
+    - Desktop integration: ui-ux/desktop-integration.md
+    - Arabic glossary: i18n/ARABIC-GLOSSARY.md
+  - Business and Legal:
+    - Vision and mission: business/vision-mission.md
+    - Market analysis: business/market-analysis.md
+    - Licensing: legal/licensing.md
+    - Team: stakeholders/team.md
   - Release Notes:
     - v1.0.0-beta (historical): release/v1.0.0-beta.md
 

@@ -13,9 +13,9 @@ Gate-OS is a Python environment-manager prototype with a growing test suite, plu
 
 | Metric | Value | Date | Evidence |
 |---|---|---|---|
-| Local tests | 624 passed, 1 skipped (Python 3.14) | 2026-11-30 | local `pytest -q` run reported by the orchestrator |
+| Tests | 673 passed, 1 skipped | 2026-11-30 | `lint-and-validate` in CI (PR #14, #16) and local `pytest -q` |
 | Local tests, earlier | 592 passed, 1 skipped (2026-11-30, earlier run); 431 passed, 1 skipped (2026-11-29); 403 collected, 401 passed, 2 failed (review round) | 2026-11 | [review/CODE-REVIEW.md](review/CODE-REVIEW.md) section 1.1 |
-| Coverage | 92% on `gateos_manager` + `gateos_mcp` + `ultra_ai_mcp`, measured at 624 tests (local) | 2026-11-30 | reported by the orchestrator; per-package figures not recorded |
+| Coverage | 93% on `gateos_manager` + `gateos_mcp` + `ultra_ai_mcp` at 673 tests; the CI gate is 90 and passes | 2026-11-30 | reported by the orchestrator; per-package figures not recorded |
 | CI coverage gate | 90, covering `gateos_manager`, `gateos_mcp` and `ultra_ai_mcp`. **Has not run in CI**: `ci.yml` triggers only on `main` and on pull requests. | 2026-11-30 | `.github/workflows/ci.yml` |
 | ISO build | Passed from the `iso/` live-build tree; artifact `gate-os-0.0.6+ci.19-amd64.iso` | CI run 46437480171, commit `23943d7` | [run jobs](https://api.github.com/repos/Ultra-Cube/Gate-OS/actions/runs/46437480171/jobs) |
 | ISO size | About 1.8 GiB, inside the 3.0 GiB budget | same run | same run, [ADR-0002](decisions/ADR-0002-i0-base-stack.md) |
@@ -38,8 +38,8 @@ Gate-OS is a Python environment-manager prototype with a growing test suite, plu
 | "Installable ISO" (old README) | A live ISO builds and boots in QEMU. The scripted installer installs it to a virtual disk and the installed system boots (BIOS and UEFI). The Calamares GUI path has never run, so a user-facing installer is not claimed. | CI run [46511309433](https://api.github.com/repos/Ultra-Cube/Gate-OS/actions/runs/46511309433/jobs); [INSTALL-TEST.md](INSTALL-TEST.md); `iso/config/includes.chroot/etc/calamares/` |
 | "Ubuntu 24.04 LTS ISO builder: shipped" via `gateos_manager/packaging/` (old README) | The shipped build path is `iso/build.sh`. `gateos_manager/packaging/` has no production caller. | [review/CODE-REVIEW.md](review/CODE-REVIEW.md) section 2.1; [BUILDING.md](BUILDING.md) |
 | "UEFI boot is expected to fail until I2" (old BUILDING.md) | Corrected. UEFI boots in CI through `iso/mkiso-hybrid.sh`. Secure Boot is not supported. | CI runs 46300700094, 46437480171; [BUILDING.md](BUILDING.md) |
-| 403 / 431 tests passing (old README) | 624 passed, 1 skipped on 2026-11-30. | local run |
-| 94% coverage (Phase 0 audit) | 92% measured at 624 tests across `gateos_manager`, `gateos_mcp`, `ultra_ai_mcp`. | orchestrator measurement |
+| 403 / 431 tests passing (old README) | 673 passed, 1 skipped on 2026-11-30. | local run |
+| 94% coverage (Phase 0 audit) | 93% measured at 673 tests, enforced in CI at 90% across `gateos_manager`, `gateos_mcp`, `ultra_ai_mcp`. | orchestrator measurement |
 | Coverage badge (old README) | `coverage.svg` and `coverage.xml` do not exist. Badge removed. | [review/DOCS-REVIEW.md](review/DOCS-REVIEW.md) section 3.6 |
 | 95% coverage gate (several docs) | The CI gate is 90 (raised from 70) and has not yet run in CI. | `.github/workflows/ci.yml` |
 | "pip install gives the manager" | Was false: the wheel contained no Python code. Fixed and tested in CI. | `.github/workflows/ci.yml` job `packaging` |
