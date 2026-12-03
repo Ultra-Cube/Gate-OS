@@ -115,3 +115,18 @@ QML loads without errors in the live Plasma 5.27 session.
 Still not verified: what the menu looks like and how it behaves (opening it,
 browsing environments, RTL). That needs a screendump with the menu open, or a
 person at a VM.
+
+## Visual check — runs 47040599095 to 47195408673
+
+The QML-error probe could not see the screen. The boot proof now takes screendumps, measures how much of the screen is lit (`scripts/ci/screen_stats.py`), opens the menu with its global shortcut Meta+Alt+G and keeps `<iso>.menu.png`.
+
+| Run | What the screenshot showed | Cause | Fix |
+|---|---|---|---|
+| 47040599095 | [Black screen with a cursor](images/black-screen-before-fix.png), lit 0.0% | The session came up on X11 (casper's `/etc/sddm.conf` overrides our drop-in), and `kwin_x11` segfaulted on llvmpipe in a restart loop | `gateos-sddm-session.service` selects Plasma Wayland |
+| 47090776339 | Black, lit 0.00% | `kwin_wayland`: *Failed to create AR24 framebuffer* on QEMU std VGA / bochs-drm | A systemd user environment generator sets `KWIN_COMPOSE=Q` when there is no GPU render node |
+| 47094295711 | [Full desktop](images/live-desktop.png), lit 99.99% | — | The screen check becomes a gate (exit 16 below 20% lit) |
+| 47108350946 | Menu opens, but tiles and sidebar are empty | `org.kde.desktop` paints a Button's label in its background, which the tiles override | Explicit `IconLabel` content items |
+| 47188139263 | Labels and sidebar icons show; app icons are solid black squares | Theme icons were tinted like mask icons | Tint only `gateos:` icons |
+| 47195408673 | [Menu correct](images/gate-menu-open.png): seven environment icons, Everyday tiles with real icons, bottom row | — | — |
+
+Still not checked visually: tile actions (launching an app, the switch confirmation), Arabic right-to-left layout, the other six environment menus, and the installed system's desktop.

@@ -599,14 +599,15 @@ jobs:
           SHA="$(cut -d' ' -f1 dist/iso/SHA256SUMS)"
           RUN_URL="${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
           cat > release-notes.md <<EOF
-          > **Pre-release for developers.** Gate-OS ${GITHUB_REF_NAME} is the first installable image. It is for trying out and developing Gate-OS, not for daily use.
+          > **Pre-release for developers.** Gate-OS ${GITHUB_REF_NAME} is an installable image for trying out and developing Gate-OS, not for daily use. What changed: [CHANGELOG.md](${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/blob/${GITHUB_REF_NAME}/CHANGELOG.md).
 
           **Gate-OS is built by Ultra Cube and belongs to the Ultra Zone community.**
 
           ## What this image proved in CI (run [${GITHUB_RUN_ID}](${RUN_URL}))
           - Boots unattended under QEMU on **BIOS and UEFI**: kernel, live filesystem, systemd, a Plasma Wayland session, and the Gate-OS control API.
           - **Installs to disk** on BIOS and UEFI with the scripted installer. The installed disk then boots on its own with \`gateos-api\` running.
-          - The **Gate Menu** plasmoid is in the panel with seven environment menus, and no QML errors were reported.
+          - The **desktop is drawn**: CI measures the screen and fails below 20% lit, so a black screen cannot ship.
+          - The **Gate Menu** opens with Meta+Alt+G and shows the seven environment icons and the tile groups, with no QML errors. A screenshot is in the boot evidence and in the README.
           - The seven environment manifests are **signed**, and the image enforces their signatures.
 
           ## Not verified yet
@@ -614,7 +615,7 @@ jobs:
           - Real hardware. Only QEMU/OVMF has been tested.
           - **Secure Boot is not supported**: the GRUB binary is unsigned. Disable Secure Boot to boot this image.
           - The environment container images are placeholders. Switching starts the profile and services, but no real workload yet.
-          - How the Gate Menu looks and behaves when opened, including the Arabic right-to-left layout.
+          - Gate Menu tile actions (launching apps, the switch confirmation) and the Arabic right-to-left layout have not been checked visually.
 
           ## Download and verify
           \`\`\`

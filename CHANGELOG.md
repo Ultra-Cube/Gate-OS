@@ -6,6 +6,24 @@ All notable changes to Gate-OS are recorded here. Format: [Keep a Changelog](htt
 
 ---
 
+## [2.0.0-alpha.2] - 2026-12-03 - Steel Gate developer pre-release
+
+Fixes a black desktop in alpha.1 on machines without a GPU, and checks the screen in CI from now on.
+
+### Fixed
+
+- **Black screen in alpha.1 on VMs without a GPU.** The live session started on X11, because casper's `/etc/sddm.conf` overrides the SDDM drop-in, and `kwin_x11` crashed on llvmpipe. On Wayland, `kwin_wayland` could not create its framebuffer on QEMU std VGA (bochs-drm). The session now starts on Plasma Wayland (`gateos-sddm-session.service`), and a systemd user environment generator selects KWin's software compositor when the machine has no GPU render node. Machines with a GPU are unaffected.
+- Gate Menu tiles and sidebar entries were drawn empty in the `org.kde.desktop` style; they now have explicit `IconLabel` content items.
+- Full-colour app icons were tinted into black squares; only `gateos:` icons are tinted now.
+- The Everyday Browser tile launches Falkon, which the image ships (Firefox is a snap stub on noble).
+- `scripts/dev-check.sh` had CRLF line endings; `*.sh` is now forced to LF.
+
+### Added
+
+- The boot proof measures the screen and fails if the desktop is less than 20% lit (exit 16), then opens the Gate Menu with Meta+Alt+G and keeps a screenshot. Real screenshots are in `docs/images/` and the README.
+- The Gate Menu widget has the global shortcut Meta+Alt+G.
+- README restored in full, and an index of all documents in `docs/README.md`.
+
 ## [2.0.0-alpha.1] - 2026-11-30 - Steel Gate developer pre-release
 
 The first installable Gate-OS image, published as a GitHub pre-release once it passed the boot and install proofs on BIOS and UEFI. It is not GPG-signed, and Secure Boot is not supported. See [docs/INSTALL.md](docs/INSTALL.md).
