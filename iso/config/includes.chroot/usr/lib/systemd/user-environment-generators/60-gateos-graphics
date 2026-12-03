@@ -1,0 +1,24 @@
+#!/bin/sh
+# systemd user environment generator: choose a KWin mode that can draw on
+# machines without a GPU.
+#
+# Why a generator: Plasma 5.27 starts KWin as a systemd user service
+# (plasma-kwin_wayland.service). That service never sees the scripts under
+# plasma-workspace/env/, so exporting KWIN_COMPOSE there had no effect (CI run
+# 47090776339). The systemd user manager runs this generator before it starts
+# any user service, and adds every KEY=VALUE line printed here to the
+# environment of all of them.
+#
+# What it fixes: on a plain VM display adapter (QEMU std VGA / bochs-drm,
+# no GPU render node) KWin's OpenGL path asks for an ARGB8888 framebuffer the
+# adapter rejects ("Failed to create AR24 framebuffer: Invalid argument"),
+# and the compositor dies in a loop, leaving a black screen. KWIN_COMPOSE=Q
+# selects KWin's software (QPainter) compositor, which does not use that path.
+#
+# Machines with a GPU expose /dev/dri/renderD* and are left alone. A value the
+# user already set is never overridden.
+[ -n "${KWIN_COMPOSE:-}" ] && exit 0
+for node in /dev/dri/renderD*; do
+    [ -e "$node" ] && exit 0
+done
+printf 'KWIN_COMPOSE=Q\n'
