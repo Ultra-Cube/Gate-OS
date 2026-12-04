@@ -43,7 +43,11 @@ Item {
     property string searchQuery: ""
 
     readonly property bool rtl: Qt.application.layoutDirection === Qt.RightToLeft
-    readonly property var current: store.menus[browsedEnv] !== undefined ? store.menus[browsedEnv] : null
+    // desktopIds reported installed by the control API; null = unknown (API
+    // not configured) in which case visibleWhen.appInstalled is not applied.
+    property var installedApps: null
+
+    readonly property var current: _filteredMenu(store.menus[browsedEnv] !== undefined ? store.menus[browsedEnv] : null)
     readonly property var fallbackTheme: ({
         accent: "#d9583f", accentStrong: "#a9342b", onAccent: "#fffdf8",
         surface: "#fffdf8", onSurface: "#17202a", line: "#d8d0c3"
@@ -91,6 +95,73 @@ Item {
 
     function tr(textObject) { return L10n.text(textObject, localeName) }
     function chrome(name, arg) { return L10n.chromeText(name, localeName, arg) }
+
+    // ---- visibleWhen evaluation ---------------------------------------------
+    // Only appInstalled and providerAvailable are enforceable today;
+    // inputDevice/online have no host signal yet and are treated as met.
+    function _providerDecl(envMenu, pid) {
+        var list = envMenu && envMenu.providers ? envMenu.providers : []
+        for (var i = 0; i < list.length; ++i)
+            if (list[i].id === pid)
+                return list[i]
+        return null
+    }
+
+    function _condOk(envMenu, cond) {
+        if (!cond)
+            return true
+        if (cond.appInstalled && installedApps !== null &&
+                installedApps.indexOf(cond.appInstalled) < 0)
+            return false
+        if (cond.providerAvailable) {
+            var p = _providerDecl(envMenu, cond.providerAvailable)
+            if (!p || p.enabled !== true)
+                return false
+        }
+        return true
+    }
+
+    function _filterTileArray(envMenu, tiles) {
+        var out = []
+        for (var i = 0; i < tiles.length; ++i) {
+            var t = tiles[i]
+            if (!_condOk(envMenu, t.visibleWhen))
+                continue
+            if (t.kind === "folder" && t.children)
+                t = Object.assign({}, t, {children: _filterTileArray(envMenu, t.children)})
+            out.push(t)
+        }
+        return out
+    }
+
+    // Shallow-clone the menu with visibleWhen-invisible tiles removed. The
+    // clone is rebuilt on every evaluation; QML bindings handle the churn.
+    function _filteredMenu(m) {
+        if (!m)
+            return null
+        var groups = []
+        var srcGroups = m.groups || []
+        for (var g = 0; g < srcGroups.length; ++g) {
+            var grp = srcGroups[g]
+            groups.push(Object.assign({}, grp, {
+                tiles: grp.tiles ? _filterTileArray(m, grp.tiles) : grp.tiles
+            }))
+        }
+        var out = Object.assign({}, m, {groups: groups})
+        if (m.sections) {
+            out.sections = m.sections.map(function (s) {
+                if (!s.items)
+                    return s
+                return Object.assign({}, s, {items: _filterTileArray(m, s.items)})
+            })
+        }
+        if (m.bottomRegion && m.bottomRegion.items) {
+            out.bottomRegion = Object.assign({}, m.bottomRegion, {
+                items: _filterTileArray(m, m.bottomRegion.items)
+            })
+        }
+        return out
+    }
 
     function envLabel(envId) {
         var entries = current ? current.sidebar.entries : []
@@ -363,6 +434,9 @@ Item {
         onEnterStateReceived: function (envId, snap) {
             menu.applyEnterSnapshot(envId, snap)
         }
+        onInstalledAppsReceived: function (ids) {
+            menu.installedApps = ids
+        }
         onSwitchFailed: function (envId, reason) {
             // The orchestrator rolls back on its own. Stay on the previewed menu and say so.
             menu.pending = null
@@ -375,6 +449,7 @@ Item {
         providerRuntime.attach(api)
         store.load(browsedEnv)
         api.fetchEnterState(browsedEnv)
+        api.fetchInstalledApps()
         currentView = defaultViewFor(browsedEnv)
     }
 

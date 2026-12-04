@@ -135,3 +135,16 @@ def test_provider_refresh_placeholder_is_unconfigured(client):
 
 def test_provider_refresh_unknown_env_404(client):
     assert client.post("/menu/nope/providers/x/refresh").status_code == 404
+
+
+# -- /apps/installed ------------------------------------------------------------
+
+
+def test_installed_apps_returns_desktop_id_list(client):
+    resp = client.get("/apps/installed")
+    assert resp.status_code == 200
+    body = resp.json()
+    assert isinstance(body["installed"], list)
+    # Whatever the test host has, entries must be bare .desktop filenames.
+    for entry in body["installed"]:
+        assert entry.endswith(".desktop")

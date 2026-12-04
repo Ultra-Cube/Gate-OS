@@ -20,6 +20,7 @@ QtObject {
     signal enterStateReceived(string envId, var state)
     signal providersReceived(string envId, var providers)
     signal providerDataReceived(string envId, string providerId, var result)
+    signal installedAppsReceived(var ids)
     signal requestFailed(string path, string reason)
 
     // Generic authenticated GET. onOk receives the parsed JSON body.
@@ -97,6 +98,12 @@ QtObject {
         xhr.open("POST", baseUrl + path)
         xhr.setRequestHeader("x-token", token)
         xhr.send()
+    }
+
+    function fetchInstalledApps() {
+        _get("/apps/installed", function (body) {
+            installedAppsReceived(body.installed || [])
+        })
     }
 
     // Explicit provider fetch — the renderer calls this only while the menu

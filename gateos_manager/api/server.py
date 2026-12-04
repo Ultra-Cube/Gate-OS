@@ -314,6 +314,50 @@ def _provider_registry(env: str, doc: dict[str, Any]) -> Any:
     return registry
 
 
+def _session_home() -> str:
+    # The API runs as gateosd; the interactive user's home is injected so
+    # per-user .desktop entries (flatpak/user apps) are visible too.
+    return os.environ.get("GATEOS_USER_HOME") or os.path.expanduser("~")
+
+
+_DESKTOP_DIRS = (
+    "/usr/share/applications",
+    "/var/lib/flatpak/exports/share/applications",
+    os.path.join(_session_home(), ".local/share/applications"),
+    os.path.join(_session_home(), ".local/share/flatpak/exports/share/applications"),
+)
+_INSTALLED_CACHE: dict[str, Any] = {"at": 0.0, "ids": []}
+_INSTALLED_TTL_S = 30.0
+
+
+def _installed_desktop_ids() -> list[str]:
+    """desktopIds with a .desktop file visible to the session user."""
+    import time
+
+    now = time.monotonic()
+    if now - _INSTALLED_CACHE["at"] < _INSTALLED_TTL_S:
+        return list(_INSTALLED_CACHE["ids"])
+    ids: set[str] = set()
+    for base in _DESKTOP_DIRS:
+        b = Path(base)
+        if not b.is_dir():
+            continue
+        try:
+            for f in b.glob("*.desktop"):
+                ids.add(f.name)
+        except OSError:
+            continue
+    _INSTALLED_CACHE["at"] = now
+    _INSTALLED_CACHE["ids"] = sorted(ids)
+    return _INSTALLED_CACHE["ids"]
+
+
+@app.get("/apps/installed", tags=["Menu"], dependencies=[Depends(require_auth)])
+def installed_apps() -> dict[str, Any]:
+    """desktopIds whose .desktop entry exists — feeds visibleWhen.appInstalled."""
+    return {"installed": _installed_desktop_ids()}
+
+
 @app.get("/menu/{env}/providers", tags=["Menu"], dependencies=[Depends(require_auth)])
 def get_menu_providers(env: str) -> dict[str, Any]:
     """Provider declarations for an environment menu, each annotated with its
