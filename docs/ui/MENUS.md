@@ -102,8 +102,14 @@ user-written location file (`~/.config/gateos/weather.json` or
 `<env>:<provider>` in `/var/lib/gateos/provider-consent.json`
 (`GATEOS_CONSENT_PATH` override); a consent-gated live tile renders
 "Tap to allow access" and grants via the consent endpoint on click.
+`media-server` is a Jellyfin client (latest music albums → the media
+"music" posterRow) reading `~/.config/gateos/jellyfin.json` or
+`/etc/gateos/jellyfin.json` (`GATEOS_JELLYFIN_CONFIG`; `url` + `api_key`
+sent as `X-Emby-Token`, never logged); example shipped at
+`/etc/gateos/jellyfin.json.example`.
 Everything else stays `placeholder`/`unconfigured` until it has consent,
-credentials or a bridge.
+credentials or a bridge (business/Odoo feeds, asset/design render,
+ultra-ai, games-continue).
 
 ## Rules that must not regress
 
