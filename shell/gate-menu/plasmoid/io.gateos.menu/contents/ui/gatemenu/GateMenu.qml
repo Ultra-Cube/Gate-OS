@@ -893,6 +893,30 @@ Item {
             closeRequested()
     }
 
+    // Ctrl+Alt+<digit> browses the environment at that sidebar position.
+    // Keyboard parity with the pointer sidebar and a deterministic hook for
+    // automated capture (QMP send-key chord) — browsing only, never switching.
+    Keys.onPressed: function (event) {
+        if (editMode || editTarget || phase === "switching" || phase === "confirming")
+            return
+        var need = Qt.ControlModifier | Qt.AltModifier
+        if ((event.modifiers & need) !== need)
+            return
+        var digit = -1
+        if (event.key >= Qt.Key_1 && event.key <= Qt.Key_7)
+            digit = event.key - Qt.Key_1
+        else if (event.key === Qt.Key_0)
+            digit = 9  // unreachable with 7 envs; keeps the mapping total
+        if (digit < 0)
+            return
+        var entries = current && current.sidebar && current.sidebar.entries
+                      ? current.sidebar.entries : []
+        if (digit < entries.length && entries[digit].id !== browsedEnv) {
+            selectEnvironment(entries[digit].id)
+            event.accepted = true
+        }
+    }
+
     MenuStore {
         id: store
         root: menu.menuRoot

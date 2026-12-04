@@ -103,8 +103,11 @@ key() {  # key <qcode> [hold-ms]
     local hold="${2:-150}"
     qmp "{\"execute\":\"send-key\",\"arguments\":{\"keys\":[{\"type\":\"qcode\",\"data\":\"$1\"}],\"hold-time\":$hold}}"
 }
-chord() {  # chord <key1> <key2> <key3> — simultaneous press (menu shortcut)
-    qmp "{\"execute\":\"send-key\",\"arguments\":{\"keys\":[{\"type\":\"qcode\",\"data\":\"$1\"},{\"type\":\"qcode\",\"data\":\"$2\"},{\"type\":\"qcode\",\"data\":\"$3\"}],\"hold-time\":200}}"
+chord() {  # chord <key> [key...] — simultaneous press (menu shortcuts)
+    local keys="" k
+    for k in "$@"; do keys+="{\"type\":\"qcode\",\"data\":\"$k\"},"; done
+    keys="${keys%,}"
+    qmp "{\"execute\":\"send-key\",\"arguments\":{\"keys\":[$keys],\"hold-time\":200}}"
 }
 type_text() {  # type_text <string> — US-layout keys only
     local s="$1" i ch
@@ -165,6 +168,17 @@ shot 01-desktop
 chord meta_l alt g
 sleep "${MENU_OPEN_SETTLE:-12}"
 shot 02-menu-everyday
+
+# Browse each sidebar environment via Ctrl+Alt+<digit> (GateMenu.qml
+# Keys.onPressed). Order = sidebar.entries order in menu.json.
+for n in 1 2 3 4 5 6 7; do
+    chord ctrl_l alt "$n"
+    sleep "${ENV_SETTLE:-6}"
+    shot "env-0${n}"
+done
+# Return to the default environment for the remaining shots.
+chord ctrl_l alt 1
+sleep "${ENV_SETTLE:-6}"
 
 # Type a query into the (autofocused?) search field is NOT guaranteed — the
 # menu focuses its root, not the search box. Tab to it is layout-dependent,
