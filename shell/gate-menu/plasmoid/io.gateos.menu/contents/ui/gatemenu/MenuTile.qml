@@ -27,6 +27,10 @@ Button {
     // EditMode: tiles become edit targets — accent border + pencil badge,
     // activation is routed to the edit sheet by the host instead of launching.
     property bool editMode: false
+    // Optional per-environment squircle plate (assets/icons/squircle/<env>.svg,
+    // staged to /usr/share/gateos/icons/squircle/). Rendered behind the icon;
+    // a missing file simply shows no plate.
+    property url squircleSource: ""
 
     signal activated(var tile)
 
@@ -84,12 +88,28 @@ Button {
         color: root.theme.onSurface
         opacity: root.enabled ? 1.0 : 0.6
     }
-    background: Rectangle {
-        radius: 8
-        color: root.hovered ? Qt.rgba(0, 0, 0, 0.06) : "transparent"
-        border.width: root.visualFocus || root.editMode ? 2 : 1
-        border.color: root.editMode ? root.theme.accentStrong
-                                    : (root.visualFocus ? root.theme.accentStrong : root.theme.line)
+    background: Item {
+        Rectangle {
+            anchors.fill: parent
+            radius: 8
+            color: root.hovered ? Qt.rgba(0, 0, 0, 0.06) : "transparent"
+            border.width: root.visualFocus || root.editMode ? 2 : 1
+            border.color: root.editMode ? root.theme.accentStrong
+                                        : (root.visualFocus ? root.theme.accentStrong : root.theme.line)
+        }
+        // Squircle icon plate, centered on the icon area (grid mode only).
+        Image {
+            visible: !root.rowMode && root.squircleSource !== "" && status === Image.Ready
+            source: root.squircleSource
+            width: Math.min(56, root.unit * 0.7)
+            height: width
+            anchors.centerIn: parent
+            // IconLabel stacks icon-over-label, so the glyph sits above the
+            // tile's vertical center; nudge the plate up to meet it.
+            anchors.verticalCenterOffset: -parent.height * 0.16
+            fillMode: Image.PreserveAspectFit
+            asynchronous: true
+        }
     }
 
     // EditMode badge (top-right corner in LTR; LayoutMirroring flips it).

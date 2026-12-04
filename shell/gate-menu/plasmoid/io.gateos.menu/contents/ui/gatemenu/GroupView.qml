@@ -20,6 +20,8 @@ Column {
     // EditMode: tiles show edit badges and taps route to the edit sheet; the
     // group title gains a small edit button for group-level actions.
     property bool editMode: false
+    // Per-environment squircle plate forwarded to each MenuTile.
+    property url squircleSource: ""
 
     signal tileActivated(var tile)
     signal groupEditRequested(var group)
@@ -109,6 +111,7 @@ Column {
                     iconBase: view.iconBase
                     providerRuntime: view.providerRuntime
                     editMode: view.editMode
+                    squircleSource: view.squircleSource
                     // Left/right move within the row (wrapping to the adjacent
                     // row's edge); up/down jump a whole row. Visual order is
                     // mirrored under RTL.
@@ -158,6 +161,7 @@ Column {
                         iconBase: view.iconBase
                         providerRuntime: view.providerRuntime
                         editMode: view.editMode
+                        squircleSource: view.squircleSource
                         // Horizontal shelf: arrows walk the row; RTL mirrors.
                         KeyNavigation.left: {
                             var t = view.rtl ? index + 1 : index - 1
