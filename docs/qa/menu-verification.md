@@ -15,6 +15,7 @@ from the real ISO in QEMU (`docs/qa/screens/`). Anything not yet run is marked
 | Per-env sections/controlStrip/providers (E1–E7 data) | code done | `menus/*/menu.json` v1.1; ajv-validated |
 | QML compiles on target Qt | **UNVERIFIED** (no Qt locally) | needs QEMU/CI qml lint |
 | Plasmoid renders new frame in ISO | **UNVERIFIED** | `gateos-gate-menu-probe` + screenshots |
+| Full-screen overlay and app launch | **Not implemented in the host shim** | `main.qml` opens a popup; launch callback logs the desktop ID |
 | EnterButton states visible on ISO | **UNVERIFIED** | screenshots idle/active/failed/not_installed |
 | Menu/provider/enter-state API endpoints | code done, CI pending | `tests/test_menu_api.py` (7 envs, dev→development mapping, 404s, placeholder invariants, builtin refresh) |
 | Built-in provider runtime (clock/system/ports/git/containers/mpris/media-session/waydroid/kodi/security-net/lab/audit) | code done, CI pending | `tests/test_menu_providers_builtin.py`; menus flip to `builtin`/`external` only for implemented ids; binding-path resolution regression test included |

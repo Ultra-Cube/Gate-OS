@@ -18,6 +18,9 @@ boot of the current commit.
   action, provider-backed sections, a sparse override API, and a persistent bottom region. The
   common components include `EnterButton.qml`, `EnvironmentSidebar.qml`, `MenuStore.qml`,
   `ProviderRuntime.qml`, and `SectionsView.qml`.
+- **Observed limitation:** `main.qml` currently hosts a compact panel button and a 720×720 popup;
+  it does not open the required full-screen overlay. Its app-launch callback logs the requested
+  desktop ID and closes the popup rather than launching the app.
 
 ## Implementation and evidence
 
@@ -40,9 +43,12 @@ boot of the current commit.
 
 ## Decisions and next evidence
 
-- **Observed discrepancy:** ADR-0003 says “Plasma 6” and references Qt 6 modules, while the
-  recorded ISO target is Plasma 5.27 / Qt 5.15. Resolve the target version in the ADR and build
-  before changing Qt-dependent QML or package lists.
+- **Decision status:** ADR-0003 now records Plasma 5.27 / Qt 5.15 as the current integration target,
+  keeps the DDE package set out of the image, and leaves Plasma 6 / DDE as future PoCs. The ADR
+  remains Proposed pending its integration checkpoint.
+- **Observed alternative:** UbuntuDDE's Launchpad PPA lists Noble packages but explicitly calls them
+  unsupported and the PPA untrusted. Package availability alone is not evidence that DDE is a better
+  Gate-OS base or that its ISO path is supported.
 - **Observed limitation of this session:** There is no local ISO or `qemu-system-x86_64`
   executable, so no additional real-system screenshot or boot claim can be made here. The
   existing QEMU screenshot script and CI job are the route to collect that evidence; the web
