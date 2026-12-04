@@ -36,10 +36,10 @@ _CONTAINER_IDS = {"container-status", "security-container"}
 _UNIMPLEMENTED = {
     "weather-default", "odoo-kpi", "business-today", "business-directory",
     "business-pipeline", "business-services", "business-alerts",
-    "asset-export", "design-recents", "design-render",
+    "asset-export", "design-render",
     "ultra-ai", "games-lastplayed", "games-recent", "games-continue",
-    "games-sources", "tasks-local", "media-server",
-    "media-indexer",
+    "games-sources",
+    "media-server",
 }
 
 
@@ -78,6 +78,11 @@ def _fetch_clock(context: dict[str, Any]) -> ProviderResult:
         "weekday": now.tm_wday,
         # Binding "calendar.today" used by the everyday glance tile.
         "calendar": {"today": time.strftime("%a, %d %b", now)},
+        # Section items for the "today" widgetRow.
+        "items": [
+            {"id": "tk-time", "label": time.strftime("%H:%M", now), "kind": "widget"},
+            {"id": "tk-date", "label": time.strftime("%a, %d %b %Y", now), "kind": "widget"},
+        ],
     })
 
 
@@ -132,6 +137,18 @@ def _fetch_system(context: dict[str, Any]) -> ProviderResult:
             if mem_pct is not None else f"Load {load1:.2f}"
         ),
     }
+    # Section items for the gaming "monitor" statStrip.
+    data["items"] = [
+        {"id": "st-mem", "label": f"RAM {mem_pct:.0f}%" if mem_pct is not None else "RAM —",
+         "kind": "widget"},
+        {"id": "st-load", "label": f"Load {load1:.2f}", "kind": "widget"},
+    ]
+    try:
+        free_gb = data["disk_free_bytes"] / (1024 ** 3)
+        data["items"].append({"id": "st-disk", "label": f"Disk {free_gb:.0f} GB free",
+                              "kind": "widget"})
+    except (KeyError, TypeError):
+        pass
     return _ok(data)
 
 
@@ -161,7 +178,16 @@ def _parse_tcp_table(path: str) -> list[dict[str, Any]]:
 def _fetch_ports(context: dict[str, Any]) -> ProviderResult:
     ports = _parse_tcp_table("/proc/net/tcp") + _parse_tcp_table("/proc/net/tcp6")
     ports.sort(key=lambda p: p["port"])
-    return _ok({"listening": ports, "count": len(ports)})
+    return _ok({
+        "listening": ports,
+        "count": len(ports),
+        # Section items for the security "open-ports" widgetRow.
+        "items": [
+            {"id": f"pt-{p['proto']}-{p['port']}",
+             "label": f"{p['proto']} {p['port']}", "kind": "widget"}
+            for p in ports[:12]
+        ],
+    })
 
 
 # -- git ----------------------------------------------------------------------
@@ -205,7 +231,15 @@ def _fetch_dev_recent(context: dict[str, Any]) -> ProviderResult:
         for p in (line.split("|", 2) for line in out.splitlines())
         if len(p) == 3
     ]
-    return _ok({"commits": entries})
+    return _ok({
+        "commits": entries,
+        # Section items for the development "workspaces" tileGroup.
+        "items": [
+            {"id": f"dc-{i}", "label": f"{e['hash']} {e['subject']}",
+             "sub": e["when"], "kind": "app"}
+            for i, e in enumerate(entries)
+        ],
+    })
 
 
 # -- MPRIS media players ------------------------------------------------------
@@ -275,7 +309,18 @@ def _fetch_mpris(context: dict[str, Any]) -> ProviderResult:
     players = _mpris_players()
     if players is None:
         return _unconfigured("session bus or gdbus unavailable")
-    return _ok({"players": players, "count": len(players)})
+    return _ok({
+        "players": players,
+        "count": len(players),
+        # Section items for the everyday "now-playing" widgetRow.
+        "items": [
+            {"id": f"mp-{i}",
+             "label": (p.get("title") or p.get("id") or "player"),
+             "sub": " — ".join(x for x in (p.get("artist"), p.get("status")) if x),
+             "kind": "widget"}
+            for i, p in enumerate(players[:6])
+        ],
+    })
 
 
 def _fetch_media_session(context: dict[str, Any]) -> ProviderResult:
@@ -372,10 +417,166 @@ def _fetch_kodi_bridge(context: dict[str, Any]) -> ProviderResult:
         except Exception:
             pass
         players.append(entry)
-    return _ok({"players": players, "count": len(players)})
+    return _ok({
+        "players": players,
+        "count": len(players),
+        # Section items for the media "continue" posterRow.
+        "items": [
+            {"id": f"kb-{i}",
+             "label": p.get("title") or p.get("showtitle") or "Kodi",
+             "sub": p.get("artist") or ("playing" if p.get("speed") else "paused"),
+             "kind": "media"}
+            for i, p in enumerate(players)
+        ],
+    })
 
 
-# -- network interfaces ---------------------------------------------------------
+# -- local file-backed providers -------------------------------------------------
+
+
+_MEDIA_EXTS = {
+    ".mkv", ".mp4", ".webm", ".avi", ".mov", ".m4v", ".ts",
+    ".mp3", ".flac", ".ogg", ".oga", ".wav", ".m4a", ".aac", ".opus",
+}
+_DESIGN_EXTS = {
+    ".kra", ".psd", ".psb", ".ai", ".svg", ".xcf", ".blend",
+    ".fcstd", ".sketch", ".pdn", ".ora", ".fig",
+}
+_SKIP_DIRS = {".cache", ".config", ".local", "node_modules", "__pycache__"}
+
+
+def _user_home() -> Path:
+    return Path(os.environ.get("GATEOS_USER_HOME") or Path.home())
+
+
+def _scan_recent_files(
+    dirs_env: str,
+    default_subdirs: list[str],
+    exts: set[str],
+    *,
+    max_depth: int = 3,
+    max_files: int = 4000,
+    top: int = 12,
+) -> list[dict[str, Any]]:
+    """Recent user files under configured directories, newest first.
+
+    Directories come from ``dirs_env`` (os.pathsep-separated, ``~`` expanded)
+    or sensible per-user defaults. Bounded walk: hidden dirs, dependency
+    caches and deep trees are pruned so a fetch stays cheap.
+    """
+    raw = os.environ.get(dirs_env)
+    roots: list[Path] = []
+    for part in (raw.split(os.pathsep) if raw else default_subdirs):
+        p = Path(part).expanduser()
+        if not p.is_absolute():
+            p = _user_home() / p
+        roots.append(p)
+
+    home = _user_home()
+    found: list[tuple[float, Path]] = []
+    for root in roots:
+        if not root.is_dir():
+            continue
+        scanned = 0
+        for dirpath, dirnames, filenames in os.walk(root):
+            dirnames[:] = [
+                d for d in dirnames
+                if not d.startswith(".") and d not in _SKIP_DIRS
+            ]
+            try:
+                depth = len(Path(dirpath).relative_to(root).parts)
+            except ValueError:
+                depth = 99
+            if depth >= max_depth:
+                dirnames[:] = []
+            for fn in filenames:
+                scanned += 1
+                if scanned > max_files:
+                    break
+                if Path(fn).suffix.lower() not in exts:
+                    continue
+                fp = Path(dirpath) / fn
+                try:
+                    found.append((fp.stat().st_mtime, fp))
+                except OSError:
+                    continue
+            if scanned > max_files:
+                break
+        if scanned > max_files:
+            break
+
+    found.sort(key=lambda t: -t[0])
+    items: list[dict[str, Any]] = []
+    for i, (_, fp) in enumerate(found[:top]):
+        try:
+            rel = str(fp.relative_to(home))
+        except ValueError:
+            rel = str(fp)
+        items.append({
+            "id": f"f{i}", "label": fp.stem, "sub": rel, "kind": "media",
+        })
+    return items
+
+
+def _fetch_media_indexer(context: dict[str, Any]) -> ProviderResult:
+    """Recently added media files under the user's media directories."""
+    items = _scan_recent_files(
+        "GATEOS_MEDIA_DIRS", ["Videos", "Music", "Pictures"], _MEDIA_EXTS,
+    )
+    return _ok({"items": items, "media": {"recent": items, "count": len(items)}})
+
+
+def _fetch_design_recents(context: dict[str, Any]) -> ProviderResult:
+    """Recently modified design project files."""
+    items = _scan_recent_files(
+        "GATEOS_DESIGN_DIRS", ["Documents"], _DESIGN_EXTS,
+    )
+    return _ok({"items": items, "design": {"recents": items, "count": len(items)}})
+
+
+def _fetch_tasks_local(context: dict[str, Any]) -> ProviderResult:
+    """Local tasks store at ~/.local/share/gateos/tasks.json.
+
+    Contract: ``{"tasks": [{"id","title","due":"YYYY-MM-DD","done":bool}]}``.
+    Written by Gate-OS task apps; read-only here.
+    """
+    path = Path(
+        os.environ.get("GATEOS_TASKS_FILE")
+        or (_user_home() / ".local" / "share" / "gateos" / "tasks.json")
+    )
+    if not path.is_file():
+        return _unconfigured("no local tasks store")
+    try:
+        doc = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as exc:
+        return _error(exc)
+    tasks = doc.get("tasks") if isinstance(doc, dict) else doc
+    if not isinstance(tasks, list):
+        return _unconfigured("tasks store has unexpected shape")
+
+    today = time.strftime("%Y-%m-%d")
+    open_tasks = [
+        t for t in tasks
+        if isinstance(t, dict) and not t.get("done")
+    ]
+    due_today = sum(
+        1 for t in open_tasks if str(t.get("due", ""))[:10] == today
+    )
+    upcoming = sum(
+        1 for t in open_tasks
+        if str(t.get("due", ""))[:10] > today
+    )
+    return _ok({
+        "tasks": {"total": len(open_tasks), "due_today": due_today,
+                  "upcoming": upcoming},
+        # Section items for the everyday "tasks" widgetRow.
+        "items": [
+            {"id": "tk-today", "label": {"en": "Today", "ar": "اليوم"},
+             "sub": f"{due_today} due", "kind": "widget"},
+            {"id": "tk-upcoming", "label": {"en": "Upcoming", "ar": "القادمة"},
+             "sub": f"{upcoming} later", "kind": "widget"},
+        ],
+    })
 
 
 def _hex_ip(raw: str) -> str:
@@ -421,7 +622,19 @@ def _fetch_security_net(context: dict[str, Any]) -> ProviderResult:
                     break
     except OSError:
         pass
-    return _ok({"interfaces": interfaces, "default_gateway": gateway})
+    return _ok({
+        "interfaces": interfaces,
+        "default_gateway": gateway,
+        # Section items: one chip per interface with its state/addresses.
+        "items": [
+            {"id": f"if-{i}", "label": iface["name"],
+             "sub": iface["operstate"] + (
+                 " · " + ", ".join(iface["addresses"][:2])
+                 if iface["addresses"] else ""),
+             "kind": "widget"}
+            for i, iface in enumerate(interfaces[:8])
+        ],
+    })
 
 
 # -- security audit log ----------------------------------------------------------
@@ -443,12 +656,17 @@ def _fetch_security_audit(context: dict[str, Any]) -> ProviderResult:
         return _unconfigured("journal unavailable or not readable")
     entries = [l.strip() for l in out.splitlines() if l.strip()][-8:]
     if not entries:
-        return _ok({"audit": {"recent": "no events", "entries": []}})
+        return _ok({"audit": {"recent": "no events", "entries": []}, "items": []})
     return _ok({
         "audit": {
             "recent": f"{len(entries)} events · {entries[-1][:80]}",
             "entries": entries,
         },
+        # Section items: newest first for list-style consumers.
+        "items": [
+            {"id": f"au-{i}", "label": e[:120], "kind": "app"}
+            for i, e in enumerate(reversed(entries))
+        ],
     })
 
 
@@ -459,7 +677,7 @@ def _fetch_security_lab(context: dict[str, Any]) -> ProviderResult:
     """Live view of the enforcement posture switches."""
     from gateos_manager.security import posture
 
-    return _ok({
+    flags = {
         "enforcing": posture.enforcing(),
         "require_manifest_signatures": posture.required(
             "GATEOS_REQUIRE_MANIFEST_SIGNATURES"),
@@ -468,6 +686,23 @@ def _fetch_security_lab(context: dict[str, Any]) -> ProviderResult:
             "GATEOS_UPDATE_REQUIRE_VERIFY"),
         "require_plugin_signatures": posture.required(
             "GATEOS_REQUIRE_PLUGIN_SIGNATURES"),
+    }
+    labels = {
+        "enforcing": "Enforcement",
+        "require_manifest_signatures": "Manifest signatures",
+        "require_digests": "Digest pins",
+        "require_update_verify": "Update verify",
+        "require_plugin_signatures": "Plugin signatures",
+    }
+    return _ok({
+        **flags,
+        "security_lab": flags,
+        # Section items for the security "lab" widgetRow (lb-* slots).
+        "items": [
+            {"id": f"lb-{i}", "label": labels[key],
+             "sub": "on" if flags[key] else "off", "kind": "widget"}
+            for i, key in enumerate(labels)
+        ],
     })
 
 
@@ -496,6 +731,12 @@ def _fetch_containers(context: dict[str, Any]) -> ProviderResult:
             "items": containers,
         },
         "count": len(containers),
+        # Section items for the development "containers" tileGroup.
+        "items": [
+            {"id": f"ct-{i}", "label": c["name"], "sub": c["status"],
+             "kind": "app"}
+            for i, c in enumerate(containers[:8])
+        ],
     })
 
 
@@ -517,6 +758,9 @@ _FETCHERS = {
     "security-net": _fetch_security_net,
     "security-lab": _fetch_security_lab,
     "security-audit": _fetch_security_audit,
+    "media-indexer": _fetch_media_indexer,
+    "design-recents": _fetch_design_recents,
+    "tasks-local": _fetch_tasks_local,
 }
 
 

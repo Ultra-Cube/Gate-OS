@@ -462,8 +462,8 @@
         "en": "Library index",
         "ar": "فهرس المكتبة"
       },
-      "status": "placeholder",
-      "enabled": false,
+      "status": "builtin",
+      "enabled": true,
       "privacyClass": "public",
       "refresh": {
         "interval_s": 300,

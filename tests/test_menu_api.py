@@ -102,18 +102,19 @@ def test_providers_listed_for_env_with_v11_menu(client):
     assert resp.status_code == 200
     body = resp.json()
     assert body["environment"] == "media"
-    # media-session is wired to MPRIS; the rest stay placeholders until
-    # their runtimes exist.
+    # media-session (MPRIS) and media-indexer (local file scan) are wired;
+    # media-server stays a placeholder until a LAN endpoint is configured.
     by_id = {p["id"]: p for p in body["providers"]}
     assert by_id["kodi-bridge"]["status"] == "external"
     assert by_id["kodi-bridge"]["enabled"] is True
     assert by_id["media-session"]["status"] == "builtin"
     assert by_id["media-session"]["enabled"] is True
+    assert by_id["media-indexer"]["status"] == "builtin"
+    assert by_id["media-indexer"]["enabled"] is True
     for p in body["providers"]:
         assert "runtime" in p
-    for pid in ("media-server", "media-indexer"):
-        assert by_id[pid]["status"] == "placeholder"
-        assert by_id[pid]["enabled"] is False
+    assert by_id["media-server"]["status"] == "placeholder"
+    assert by_id["media-server"]["enabled"] is False
 
 
 def test_providers_builtin_ids_are_enabled(client):

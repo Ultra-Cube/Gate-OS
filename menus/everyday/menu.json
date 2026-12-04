@@ -523,8 +523,8 @@
         "en": "Tasks",
         "ar": "المهام"
       },
-      "status": "placeholder",
-      "enabled": false,
+      "status": "builtin",
+      "enabled": true,
       "privacyClass": "personal",
       "offlineFallback": "empty"
     },

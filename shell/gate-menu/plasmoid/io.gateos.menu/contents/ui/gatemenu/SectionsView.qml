@@ -44,6 +44,53 @@ Item {
             return false
         return true
     }
+    // True once the provider produced an ok/stale result — the placeholder
+    // badge hides only then, not merely because the provider is enabled.
+    function providerHasData(id) {
+        if (!providerRuntime)
+            return false
+        var r = providerRuntime.resultFor(id)
+        return !!(r && (r.state === "ok" || r.state === "stale"))
+    }
+    // Items for a section: provider payload wins when it carries an `items`
+    // array (top-level or under <providerId>); otherwise the menu's static
+    // placeholder items render. Provider items are normalised to the same
+    // {id,label,sub,icon,action,desktopId} shape section cells already use.
+    function sectionItems(sd) {
+        var staticItems = (sd && sd.items) ? sd.items : []
+        if (!sd || !sd.provider || !providerRuntime)
+            return staticItems
+        var r = providerRuntime.resultFor(sd.provider)
+        if (!r || (r.state !== "ok" && r.state !== "stale") || !r.data)
+            return staticItems
+        var data = r.data
+        var list = null
+        if (data && Array.isArray(data.items))
+            list = data.items
+        else if (data && data[sd.provider] && Array.isArray(data[sd.provider].items))
+            list = data[sd.provider].items
+        if (list === null)
+            return staticItems
+        var out = []
+        for (var i = 0; i < list.length; ++i) {
+            var it = list[i]
+            if (!it || typeof it !== "object")
+                continue
+            var label = it.label !== undefined ? it.label : (it.title !== undefined ? it.title : it.name)
+            var sub = it.sub !== undefined ? it.sub : (it.detail !== undefined ? it.detail : it.artist)
+            out.push({
+                id: it.id || String(label || i),
+                kind: it.kind || "app",
+                label: (label && typeof label === "object") ? label : {en: String(label || ""), ar: String(label || "")},
+                sub: (sub && typeof sub === "object") ? sub : (sub ? {en: String(sub), ar: String(sub)} : undefined),
+                icon: it.icon,
+                action: it.action,
+                desktopId: it.desktopId,
+                _provider: true
+            })
+        }
+        return out
+    }
 
     Flickable {
         anchors.fill: parent
@@ -157,14 +204,14 @@ Item {
             height: implicitHeight
             property var sectionData: parent ? parent.sectionData : ({})
             readonly property string stype: sectionData ? sectionData.type : ""
-            readonly property bool live: sectionData && sectionData.provider ? view.providerLive(sectionData.provider) : false
+            readonly property bool live: sectionData && sectionData.provider ? view.providerHasData(sectionData.provider) : false
 
             implicitHeight: {
                 if (stype === "hero") return 180
                 if (stype === "statStrip") return 56
                 if (stype === "widgetRow") return 96
                 if (stype === "searchBar") return 44
-                if (stype === "appGrid") return Math.ceil(((sectionData.items || []).length) / 6) * 96 + 24
+                if (stype === "appGrid") return Math.ceil(view.sectionItems(sectionData).length / 6) * 96 + 24
                 return 140   // posterRow / mediaRow / tileGroup default
             }
 
@@ -198,9 +245,10 @@ Item {
                     border.color: view.theme.line
                     border.width: 1
 
-                    // Provider placeholder badge when bound and not live.
+                    // Provider placeholder badge while the bound provider has
+                    // no ok/stale result yet (loading, unconfigured, error).
                     Rectangle {
-                        visible: sec.sectionData && sec.sectionData.provider && !sec.live
+                        visible: sec.sectionData && sec.sectionData.provider && !view.providerHasData(sec.sectionData.provider)
                         anchors.top: parent.top
                         anchors.right: parent.right
                         anchors.margins: 6
@@ -224,7 +272,7 @@ Item {
 
                     Label {
                         anchors.centerIn: parent
-                        visible: !(sec.sectionData && sec.sectionData.items && sec.sectionData.items.length > 0)
+                        visible: view.sectionItems(sec.sectionData).length === 0
                         text: sec.sectionData && sec.sectionData.placeholder
                               ? view.tr(sec.sectionData.placeholder)
                               : (sec.sectionData && sec.sectionData.emptyState
@@ -252,7 +300,7 @@ Item {
                             spacing: 10
 
                             Repeater {
-                                model: sec.sectionData && sec.sectionData.items ? sec.sectionData.items : []
+                                model: view.sectionItems(sec.sectionData)
                                 Rectangle {
                                     id: card
                                     required property var modelData
@@ -301,11 +349,11 @@ Item {
                         anchors.fill: parent
                         anchors.margins: 10
                         visible: sec.stype === "appGrid" || sec.stype === "widgetRow" || sec.stype === "statStrip"
-                        columns: sec.stype === "statStrip" ? Math.max(1, (sec.sectionData.items || []).length) : 6
+                        columns: sec.stype === "statStrip" ? Math.max(1, view.sectionItems(sec.sectionData).length) : 6
                         spacing: 10
 
                         Repeater {
-                            model: sec.sectionData && sec.sectionData.items ? sec.sectionData.items : []
+                            model: view.sectionItems(sec.sectionData)
                             Rectangle {
                                 id: cell
                                 required property var modelData

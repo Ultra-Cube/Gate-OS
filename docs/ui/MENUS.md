@@ -80,10 +80,16 @@ tight timeout), `media-mpris`/`media-session` (MPRIS players via session-bus
 gdbus; session shapes `media.now_playing` for the live tile),
 `android-session` (`waydroid status`), `security-net` (/sys/class/net +
 addresses + default route), `security-lab` (enforcement posture flags),
-`security-audit` (recent gateos-api journal lines). Fetcher payloads carry
-the binding-addressable subtrees live tiles resolve (`system.summary`,
+`security-audit` (recent gateos-api journal lines),
+`media-indexer`/`design-recents` (bounded recent-file scans under
+`GATEOS_MEDIA_DIRS`/`GATEOS_DESIGN_DIRS`, default `~/Videos|Music|Pictures`
+and `~/Documents`), `tasks-local` (`~/.local/share/gateos/tasks.json`,
+override `GATEOS_TASKS_FILE`). Fetcher payloads carry the
+binding-addressable subtrees live tiles resolve (`system.summary`,
 `git.summary`, `containers.running`, `calendar.today`,
-`media.now_playing`, `audit.recent`). `kodi-bridge` is `status: external`:
+`media.now_playing`, `audit.recent`) and an `items` array that
+`SectionsView.sectionItems` prefers over a section's static placeholder
+items once the provider reports ok/stale. `kodi-bridge` is `status: external`:
 loopback Kodi JSON-RPC (`GATEOS_KODI_RPC`, default `127.0.0.1:8080`).
 Everything else stays `placeholder`/`unconfigured` until it has consent,
 credentials or a bridge.

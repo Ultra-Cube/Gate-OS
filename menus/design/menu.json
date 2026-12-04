@@ -419,8 +419,8 @@
         "en": "Recent projects",
         "ar": "المشاريع الأخيرة"
       },
-      "status": "placeholder",
-      "enabled": false,
+      "status": "builtin",
+      "enabled": true,
       "privacyClass": "personal",
       "offlineFallback": "cache"
     },

@@ -38,6 +38,7 @@ def test_fetchers_cover_declared_builtin_ids():
         "container-status", "security-container",
         "media-mpris", "media-session", "android-session", "kodi-bridge",
         "security-net", "security-lab", "security-audit",
+        "media-indexer", "design-recents", "tasks-local",
     }
     assert expected <= set(_FETCHERS)
 
@@ -51,6 +52,7 @@ def test_external_status_uses_builtin_fetcher():
 @pytest.mark.parametrize("pid", [
     "media-mpris", "media-session", "android-session", "kodi-bridge",
     "security-net", "security-lab", "security-audit",
+    "media-indexer", "design-recents", "tasks-local",
 ])
 def test_new_providers_never_raise(pid):
     """New local providers must always return a valid state — on a dev
@@ -152,6 +154,52 @@ def test_binding_paths_resolve_against_payloads(tmp_path):
         assert resolve(result.data, binding) is not None, (
             f"{pid}: binding {binding!r} does not resolve in {result.data!r}"
         )
+
+
+def test_media_indexer_scans_configured_dirs(tmp_path, monkeypatch):
+    media = tmp_path / "media"
+    media.mkdir()
+    (media / "clip one.mkv").write_bytes(b"x")
+    (media / "song.flac").write_bytes(b"x")
+    (media / "notes.txt").write_bytes(b"x")  # not a media ext
+    monkeypatch.setenv("GATEOS_MEDIA_DIRS", str(media))
+    registry = build_registry("media", _menu_with(["media-indexer"]))
+    result = registry.fetch("media-indexer", {})
+    assert result.state is ProviderState.OK
+    labels = [i["label"] for i in result.data["items"]]
+    assert "clip one" in labels and "song" in labels
+    assert "notes" not in labels
+
+
+def test_media_indexer_empty_dirs_ok(tmp_path, monkeypatch):
+    monkeypatch.setenv("GATEOS_MEDIA_DIRS", str(tmp_path / "nope"))
+    registry = build_registry("media", _menu_with(["media-indexer"]))
+    result = registry.fetch("media-indexer", {})
+    assert result.state is ProviderState.OK
+    assert result.data["items"] == []
+
+
+def test_tasks_local_reads_store(tmp_path, monkeypatch):
+    import json as _json
+    store = tmp_path / "tasks.json"
+    store.write_text(_json.dumps({"tasks": [
+        {"id": "1", "title": "a", "due": "2999-01-01"},
+        {"id": "2", "title": "b", "done": True},
+    ]}))
+    monkeypatch.setenv("GATEOS_TASKS_FILE", str(store))
+    registry = build_registry("everyday", _menu_with(["tasks-local"]))
+    result = registry.fetch("tasks-local", {})
+    assert result.state is ProviderState.OK
+    assert result.data["tasks"]["upcoming"] == 1
+    assert result.data["tasks"]["total"] == 1
+    assert len(result.data["items"]) == 2
+
+
+def test_tasks_local_unconfigured_without_store(tmp_path, monkeypatch):
+    monkeypatch.setenv("GATEOS_TASKS_FILE", str(tmp_path / "missing.json"))
+    registry = build_registry("everyday", _menu_with(["tasks-local"]))
+    result = registry.fetch("tasks-local", {})
+    assert result.state is ProviderState.UNCONFIGURED
 
 
 def test_all_results_have_valid_state_and_wire_shape():
