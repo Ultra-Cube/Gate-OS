@@ -982,11 +982,13 @@ def _fetch_weather(context: dict[str, Any]) -> ProviderResult:
         "glyph": glyph,
         # Binding "weather.summary" used by live tiles.
         "weather": {"summary": f"{summary} · {label}"},
-        # Section items for the everyday "weather" widgetRow.
+        # Section items for the everyday "weather" widgetRow. SectionsView
+        # renders label+sub, so the reading goes in `sub` (value kept for
+        # future consumers).
         "items": [
             {"id": "wx-now", "kind": "widget",
              "label": {"key": "item.wx-now", "en": "Now", "ar": "الآن"},
-             "value": summary, "sub": label},
+             "value": summary, "sub": f"{summary} · {label}"},
             {"id": "wx-feels", "kind": "widget",
              "label": {"key": "item.wx-feels", "en": "Feels like", "ar": "الإحساس"},
              "value": (f"{cur['apparent_temperature']:.0f}°C"
@@ -996,12 +998,14 @@ def _fetch_weather(context: dict[str, Any]) -> ProviderResult:
              "label": {"key": "item.wx-wind", "en": "Wind", "ar": "الرياح"},
              "value": (f"{cur['wind_speed_10m']:.0f} km/h"
                        if isinstance(cur.get("wind_speed_10m"), (int, float)) else "--"),
-             "sub": ""},
+             "sub": (f"{cur['wind_speed_10m']:.0f} km/h"
+                     if isinstance(cur.get("wind_speed_10m"), (int, float)) else "--")},
             {"id": "wx-hum", "kind": "widget",
              "label": {"key": "item.wx-hum", "en": "Humidity", "ar": "الرطوبة"},
              "value": (f"{cur['relative_humidity_2m']:.0f}%"
                        if isinstance(cur.get("relative_humidity_2m"), (int, float)) else "--"),
-             "sub": ""},
+             "sub": (f"{cur['relative_humidity_2m']:.0f}%"
+                     if isinstance(cur.get("relative_humidity_2m"), (int, float)) else "--")},
         ],
     }
     return _ok(data)
