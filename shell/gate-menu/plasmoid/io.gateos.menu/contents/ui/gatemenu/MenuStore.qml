@@ -39,6 +39,12 @@ QtObject {
         _accept(envId, doc)
     }
 
+    // Drop every cached document (e.g. when the control API session becomes
+    // available after file:// fallback loads) so menus refetch merged.
+    function clear() {
+        menus = ({})
+    }
+
     // Drop a cached document so the next load() refetches it (edit cancel).
     function invalidate(envId) {
         if (menus[envId] === undefined)

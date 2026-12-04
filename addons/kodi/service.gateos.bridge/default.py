@@ -25,9 +25,32 @@ TIMEOUT = 5
 
 
 def _api_token() -> str | None:
-    # The session exports the token for the logged-in user; never log it.
-    # (The API also accepts the x-token header used by the QML client.)
-    return os.environ.get("GATEOS_API_TOKEN")
+    # Credential sources, in order: an explicit session env var, the shared
+    # token file (group-readable by the desktop user — see gateos-api.service
+    # ExecStartPost), then the per-user session.json written by the Plasma
+    # env script. Never log the value.
+    token = os.environ.get("GATEOS_API_TOKEN")
+    if token:
+        return token.strip()
+    for path in (
+        "/var/lib/gateos/api.token",
+        os.path.expanduser("~/.config/gateos/session.json"),
+    ):
+        try:
+            with open(path, encoding="utf-8") as fh:
+                raw = fh.read().strip()
+        except OSError:
+            continue
+        if path.endswith(".json"):
+            try:
+                raw = json.loads(raw).get("token", "")
+            except ValueError:
+                continue
+        else:
+            raw = raw.splitlines()[0] if raw else ""
+        if raw:
+            return str(raw).strip()
+    return None
 
 
 def api_get(path: str):

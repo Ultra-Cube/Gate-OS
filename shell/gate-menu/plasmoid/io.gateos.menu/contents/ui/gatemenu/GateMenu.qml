@@ -818,6 +818,15 @@ Item {
         onInstalledAppsReceived: function (ids) {
             menu.installedApps = ids
         }
+        onSessionLoaded: function () {
+            // The API credential arrived after startup: any menus already
+            // fetched over file:// lack the server-side override merge, so
+            // drop the cache and reload through the API.
+            store.clear()
+            store.load(menu.browsedEnv)
+            api.fetchEnterState(menu.browsedEnv)
+            api.fetchInstalledApps()
+        }
         onSwitchFailed: function (envId, reason) {
             // The orchestrator rolls back on its own. Stay on the previewed menu and say so.
             menu.pending = null

@@ -11,6 +11,42 @@ QtObject {
     // Value for the x-token header. Supplied by the host, never stored in menu.json.
     property string token: ""
     property int timeoutMs: 20000
+    // Per-user session credential written by the Plasma env script
+    // (iso/config/includes.chroot/etc/xdg/plasma-workspace/env/85-gateos-api-session.sh).
+    // Read over file:// — allowed because the session exports
+    // QML_XHR_ALLOW_FILE_READ=1. Explicit baseUrl/token always win.
+    property url sessionUrl: "file:///home/gateos/.config/gateos/session.json"
+
+    signal sessionLoaded()
+
+    Component.onCompleted: _loadSession()
+
+    function _loadSession() {
+        if (baseUrl !== "" || token !== "")
+            return
+        var xhr = new XMLHttpRequest()
+        xhr.timeout = timeoutMs
+        xhr.onreadystatechange = function () {
+            if (xhr.readyState !== XMLHttpRequest.DONE)
+                return
+            // file:// reports status 0 on success (same convention as MenuStore).
+            if (xhr.status !== 0 && xhr.status !== 200)
+                return
+            var doc
+            try {
+                doc = JSON.parse(xhr.responseText)
+            } catch (e) {
+                return
+            }
+            if (doc && doc.baseUrl && doc.token) {
+                baseUrl = doc.baseUrl
+                token = doc.token
+                sessionLoaded()
+            }
+        }
+        xhr.open("GET", sessionUrl.toString())
+        xhr.send()
+    }
 
     signal switched(string envId)
     signal switchFailed(string envId, string reason)

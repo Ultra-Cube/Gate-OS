@@ -21,6 +21,8 @@ from the real ISO in QEMU (`docs/qa/screens/`). Anything not yet run is marked
 | Provider data path QML→API→tile | code done, **UNVERIFIED on ISO** | `ProviderRuntime.qml`, `fetchProvider`, MenuTile live binding; needs API token plumbing (see DECISIONS) |
 | Keyboard spatial navigation | code done, **UNVERIFIED on ISO** | `KeyNavigation` in GroupView (grid wrap + shelf, RTL-aware); gamepad still UNVERIFIED |
 | Static shell checks | passing locally | `node scripts/qa/menu-static-checks.mjs` — host-agnostic, qmldir, a11y names, no exec, inert menu data, provider status pairs |
+| EditMode (pin/hide/reorder/collapse, live preview, save) | code done, CI pending | `EditSheet.qml`, `GateMenu` edit state, `POST /overrides/preview` + `PUT /overrides`; `tests/test_menu_api.py` preview/GET cases; **UNVERIFIED on ISO** |
+| API session credential for desktop | code done, **UNVERIFIED on ISO** | `gateos-api.service` ExecStartPost chgrps token to group `gateos` (0640); `85-gateos-api-session.sh` writes `~/.config/gateos/session.json`; `ControlApiClient._loadSession` consumes it; Kodi bridge falls back to the same sources |
 
 ## S6 — upstream-untouched (this branch)
 
@@ -63,4 +65,4 @@ Store under `docs/qa/screens/`. Script: TBD (E8).
 - Kodi skin + bridge (S7/E3) — bridge corrected to port 8088 / `x-token`; still needs a session-visible token source (same blocker as the plasmoid)
 - Switch UX forced-failure rollback proof on ISO (S8)
 - ISO size ≤1.5 GiB budget + on-demand env bundles
-- **API token for the desktop session**: `/var/lib/gateos/api.token` is `gateosd`-owned; the plasmoid/Kodi bridge need a user-readable credential path (decision deferred — file:// fallback keeps menus browsable without it)
+- ~~API token for the desktop session~~ plumbing done (group-shared token + per-user session.json + QML/Kodi consumers); still **UNVERIFIED on ISO** until a QEMU boot confirms the plasmoid reaches the API
