@@ -233,6 +233,13 @@ def test_games_recent_unconfigured_without_lutris(tmp_path, monkeypatch):
     assert result.state is ProviderState.UNCONFIGURED
 
 
+def test_gvariant_str_unwraps_gdbus_scalars():
+    from gateos_manager.menu.providers_builtin import _gvariant_str
+    assert _gvariant_str("('Playing',)") == "Playing"
+    assert _gvariant_str("('Paused',)") == "Paused"
+    assert _gvariant_str("''") == ""
+
+
 def test_all_results_have_valid_state_and_wire_shape():
     from gateos_manager.menu.providers import result_to_wire
 

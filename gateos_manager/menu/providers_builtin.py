@@ -249,6 +249,7 @@ def _gvariant_str(raw: str) -> str:
     raw = raw.strip()
     if raw.startswith("(") and raw.endswith(")"):
         raw = raw[1:-1].strip()
+    raw = raw.rstrip(",").strip()
     if len(raw) >= 2 and raw[0] == raw[-1] and raw[0] in "'\"":
         raw = raw[1:-1]
     return raw
