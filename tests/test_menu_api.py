@@ -113,8 +113,11 @@ def test_providers_listed_for_env_with_v11_menu(client):
     assert by_id["media-indexer"]["enabled"] is True
     for p in body["providers"]:
         assert "runtime" in p
-    assert by_id["media-server"]["status"] == "placeholder"
-    assert by_id["media-server"]["enabled"] is False
+    # media-server (Jellyfin) is implemented but network+consent gated like
+    # weather: builtin/enabled, still UNCONFIGURED until the user opts in.
+    assert by_id["media-server"]["status"] == "builtin"
+    assert by_id["media-server"]["enabled"] is True
+    assert by_id["media-server"]["consent_required"] is True
 
 
 def test_providers_builtin_ids_are_enabled(client):

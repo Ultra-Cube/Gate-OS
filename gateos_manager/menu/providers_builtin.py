@@ -39,7 +39,6 @@ _UNIMPLEMENTED = {
     "business-pipeline", "business-services", "business-alerts",
     "asset-export", "design-render",
     "ultra-ai", "games-continue",
-    "media-server",
 }
 
 
@@ -1011,6 +1010,78 @@ def _fetch_weather(context: dict[str, Any]) -> ProviderResult:
     return _ok(data)
 
 
+# -- media server (Jellyfin; network + consent gated) --------------------------
+
+
+def _jellyfin_config() -> dict[str, Any] | None:
+    """Jellyfin connection: {url, api_key}. api_key is a Jellyfin "API Keys"
+    token sent as X-Emby-Token — never logged."""
+    candidates = []
+    env_path = os.environ.get("GATEOS_JELLYFIN_CONFIG")
+    if env_path:
+        candidates.append(Path(env_path))
+    home = os.environ.get("GATEOS_USER_HOME") or os.path.expanduser("~")
+    candidates.append(Path(home) / ".config/gateos/jellyfin.json")
+    candidates.append(Path("/etc/gateos/jellyfin.json"))
+    for path in candidates:
+        try:
+            data = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        url = str(data.get("url") or "").rstrip("/")
+        key = str(data.get("api_key") or "")
+        if url.startswith("http") and key:
+            return {"url": url, "api_key": key}
+    return None
+
+
+def _jf_get(cfg: dict[str, Any], path: str) -> Any:
+    req = urllib.request.Request(
+        cfg["url"] + path,
+        headers={"X-Emby-Token": cfg["api_key"], "Accept": "application/json"})
+    with urllib.request.urlopen(req, timeout=5) as res:
+        return json.loads(res.read().decode("utf-8"))
+
+
+def _fetch_media_server(context: dict[str, Any]) -> ProviderResult:
+    cfg = _jellyfin_config()
+    if cfg is None:
+        return _unconfigured("no Jellyfin config "
+                             "(~/.config/gateos/jellyfin.json)")
+    try:
+        info = _jf_get(cfg, "/System/Info/Public")
+    except Exception as exc:
+        return _error(exc)
+    server_name = str(info.get("ServerName") or "Media server")
+    version = str(info.get("Version") or "")
+    try:
+        albums = _jf_get(
+            cfg,
+            "/Items?IncludeItemTypes=MusicAlbum&SortBy=DateCreated"
+            "&SortOrder=Descending&Limit=12"
+            "&Fields=AlbumArtist,ProductionYear&EnableImageTypes=Primary")
+    except Exception:
+        albums = {"Items": []}
+    items = []
+    for i, album in enumerate((albums or {}).get("Items") or []):
+        title = str(album.get("Name") or "?")
+        artist = str(album.get("AlbumArtist") or "")
+        year = album.get("ProductionYear")
+        sub = " · ".join(x for x in (artist, str(year) if year else "") if x)
+        items.append({
+            "id": f"alb-{album.get('Id', i)}", "kind": "app",
+            "label": {"key": f"item.alb-{i}", "en": title, "ar": title},
+            "sub": {"en": sub, "ar": sub} if sub else None,
+            "icon": "audio-music",
+        })
+    return _ok({
+        "server": {"name": server_name, "version": version},
+        "summary": f"{server_name} {version}".strip(),
+        # Section items for the media "music" posterRow.
+        "items": items,
+    })
+
+
 _FETCHERS = {
     "time-local": _fetch_clock,
     "local-calendar": _fetch_clock,
@@ -1036,6 +1107,7 @@ _FETCHERS = {
     "games-sources": _fetch_games_sources,
     "games-recent": _fetch_games_recent,
     "games-lastplayed": _fetch_games_lastplayed,
+    "media-server": _fetch_media_server,
 }
 
 

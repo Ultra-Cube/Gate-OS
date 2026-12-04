@@ -336,3 +336,80 @@ def test_weather_fetch_maps_open_meteo_payload(tmp_path, monkeypatch):
     assert result.data["condition"] == "Light rain"
     assert result.data["weather"]["summary"].startswith("7")
     assert result.data["items"]
+
+
+# -- media-server provider (Jellyfin; network + consent) -----------------------
+
+
+def _media_doc() -> dict:
+    return {"providers": [{
+        "id": "media-server",
+        "title": {"en": "Media server", "ar": "خادم الوسائط"},
+        "status": "builtin", "enabled": True,
+        "privacyClass": "personal", "permissions": ["network"],
+    }]}
+
+
+def test_media_server_blocked_until_consent(tmp_path, monkeypatch):
+    monkeypatch.setenv("GATEOS_CONSENT_PATH", str(tmp_path / "c.json"))
+    monkeypatch.setenv("GATEOS_USER_HOME", str(tmp_path))
+    registry = build_registry("media", _media_doc())
+    result = registry.fetch("media-server", {})
+    assert result.state is ProviderState.UNCONFIGURED
+    assert "consent" in result.error
+
+
+def test_media_server_unconfigured_without_jellyfin_config(tmp_path, monkeypatch):
+    monkeypatch.setenv("GATEOS_CONSENT_PATH", str(tmp_path / "c.json"))
+    monkeypatch.setenv("GATEOS_JELLYFIN_CONFIG", str(tmp_path / "none.json"))
+    monkeypatch.setenv("GATEOS_USER_HOME", str(tmp_path))
+    registry = build_registry("media", _media_doc())
+    registry.consent("media-server")
+    result = registry.fetch("media-server", {})
+    assert result.state is ProviderState.UNCONFIGURED
+    assert "Jellyfin" in result.error
+
+
+def test_media_server_maps_jellyfin_payload(tmp_path, monkeypatch):
+    import io
+    import json as _json
+    import urllib.request
+
+    monkeypatch.setenv("GATEOS_CONSENT_PATH", str(tmp_path / "c.json"))
+    monkeypatch.setenv("GATEOS_USER_HOME", str(tmp_path))
+    (tmp_path / ".config/gateos").mkdir(parents=True)
+    (tmp_path / ".config/gateos/jellyfin.json").write_text(_json.dumps({
+        "url": "http://jellyfin.local:8096", "api_key": "k"}))
+
+    responses = {
+        "/System/Info/Public": {"ServerName": "Home", "Version": "10.9.1"},
+        "/Items": {"Items": [
+            {"Id": "a1", "Name": "OK Computer", "AlbumArtist": "Radiohead",
+             "ProductionYear": 1997},
+            {"Id": "a2", "Name": "Random Access Memories",
+             "AlbumArtist": "Daft Punk", "ProductionYear": 2013},
+        ]},
+    }
+
+    class _Resp(io.BytesIO):
+        def __enter__(self):
+            return self
+        def __exit__(self, *a):
+            return False
+
+    def fake_urlopen(req, timeout=0):
+        path = urllib.request.urlparse(req.full_url).path
+        # /Items query lives on the same path; distinguish by query.
+        if "Items" in req.full_url:
+            return _Resp(_json.dumps(responses["/Items"]).encode())
+        return _Resp(_json.dumps(responses["/System/Info/Public"]).encode())
+
+    monkeypatch.setattr(urllib.request, "urlopen", fake_urlopen)
+    registry = build_registry("media", _media_doc())
+    registry.consent("media-server")
+    result = registry.fetch("media-server", {})
+    assert result.state is ProviderState.OK
+    assert result.data["server"]["name"] == "Home"
+    assert len(result.data["items"]) == 2
+    assert result.data["items"][0]["label"]["en"] == "OK Computer"
+    assert "Radiohead" in result.data["items"][0]["sub"]["en"]

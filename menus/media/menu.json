@@ -444,8 +444,8 @@
         "en": "Media server",
         "ar": "خادم الوسائط"
       },
-      "status": "placeholder",
-      "enabled": false,
+      "status": "builtin",
+      "enabled": true,
       "privacyClass": "personal",
       "permissions": [
         "network"
