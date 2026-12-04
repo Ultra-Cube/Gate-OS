@@ -38,7 +38,7 @@ _UNIMPLEMENTED = {
     "odoo-kpi", "business-today", "business-directory",
     "business-pipeline", "business-services", "business-alerts",
     "asset-export", "design-render",
-    "ultra-ai", "games-continue",
+    "ultra-ai",
 }
 
 
@@ -594,6 +594,52 @@ def _fetch_games_lastplayed(context: dict[str, Any]) -> ProviderResult:
     return _ok({"items": items, "games": {"lastplayed": items, "count": len(items)}})
 
 
+def _retroarch_savestate_roms(limit: int = 12) -> list[dict[str, Any]]:
+    """ROMs with RetroArch savestates, newest state first.
+
+    RetroArch keeps states as ``<rom>.<slot>.state`` (+ ``.state.png``
+    previews) under ``~/.config/retroarch/states`` (or a custom
+    ``savestate_directory`` — only the default is scanned)."""
+    states_dir = _user_home() / ".config" / "retroarch" / "states"
+    if not states_dir.is_dir():
+        return []
+    roms: dict[str, float] = {}
+    try:
+        for f in states_dir.iterdir():
+            if not f.is_file() or not f.name.endswith(".state"):
+                continue
+            rom = f.name[: -len(".state")]
+            rom = rom.rsplit(".", 1)[0] if "." in rom else rom
+            if not rom:
+                continue
+            try:
+                mt = f.stat().st_mtime
+            except OSError:
+                continue
+            roms[rom] = max(mt, roms.get(rom, 0.0))
+    except OSError:
+        return []
+    ordered = sorted(roms.items(), key=lambda kv: kv[1], reverse=True)[:limit]
+    return [{
+        "id": f"ra-{i}", "label": rom, "sub": "savestate",
+        "kind": "game", "action": "open:retroarch",
+    } for i, (rom, _mt) in enumerate(ordered)]
+
+
+def _fetch_games_continue(context: dict[str, Any]) -> ProviderResult:
+    """"Continue playing": Lutris games with recorded playtime plus ROMs
+    with RetroArch savestates — both purely local, no permission needed."""
+    items: list[dict[str, Any]] = []
+    lutris = _lutris_recent_games(limit=8) or []
+    items.extend(lutris)
+    items.extend(_retroarch_savestate_roms(limit=8))
+    if not items:
+        return _unconfigured("no continue-playing data "
+                             "(lutris/retroarch not found)")
+    return _ok({"items": items,
+                "games": {"continue": items, "count": len(items)}})
+
+
 # -- local file-backed providers -------------------------------------------------
 
 
@@ -1107,6 +1153,7 @@ _FETCHERS = {
     "games-sources": _fetch_games_sources,
     "games-recent": _fetch_games_recent,
     "games-lastplayed": _fetch_games_lastplayed,
+    "games-continue": _fetch_games_continue,
     "media-server": _fetch_media_server,
 }
 

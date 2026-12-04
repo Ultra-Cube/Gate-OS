@@ -523,8 +523,8 @@
         "en": "Continue playing",
         "ar": "متابعة اللعب"
       },
-      "status": "placeholder",
-      "enabled": false,
+      "status": "builtin",
+      "enabled": true,
       "privacyClass": "personal",
       "offlineFallback": "cache"
     },

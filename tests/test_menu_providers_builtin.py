@@ -40,7 +40,7 @@ def test_fetchers_cover_declared_builtin_ids():
         "security-net", "security-lab", "security-audit",
         "media-indexer", "design-recents", "tasks-local",
         "games-sources", "games-recent", "games-lastplayed",
-        "weather-default",
+        "games-continue", "weather-default", "media-server",
     }
     assert expected <= set(_FETCHERS)
 
@@ -413,3 +413,26 @@ def test_media_server_maps_jellyfin_payload(tmp_path, monkeypatch):
     assert len(result.data["items"]) == 2
     assert result.data["items"][0]["label"]["en"] == "OK Computer"
     assert "Radiohead" in result.data["items"][0]["sub"]["en"]
+
+
+def test_games_continue_unconfigured_without_sources(tmp_path, monkeypatch):
+    monkeypatch.setenv("GATEOS_USER_HOME", str(tmp_path / "empty"))
+    registry = build_registry("gaming", _menu_with(["games-continue"]))
+    result = registry.fetch("games-continue", {})
+    assert result.state is ProviderState.UNCONFIGURED
+
+
+def test_games_continue_lists_savestate_roms(tmp_path, monkeypatch):
+    home = tmp_path / "home"
+    states = home / ".config" / "retroarch" / "states"
+    states.mkdir(parents=True)
+    (states / "sonic.1.state").write_text("x")
+    (states / "sonic.1.state.png").write_text("x")
+    (states / "zelda.0.state").write_text("x")
+    (states / "notes.txt").write_text("x")
+    monkeypatch.setenv("GATEOS_USER_HOME", str(home))
+    registry = build_registry("gaming", _menu_with(["games-continue"]))
+    result = registry.fetch("games-continue", {})
+    assert result.state is ProviderState.OK
+    labels = [i["label"] for i in result.data["items"]]
+    assert sorted(labels) == ["sonic", "zelda"]
