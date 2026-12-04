@@ -1,0 +1,102 @@
+# Everyday environment — manifest v2.0 (upstream-untouched model)
+# UNVERIFIED draft: upstream refs are placeholders pending the channel audit
+# (PROMPT-1 section 5.3). Not signed; lives outside examples/environments so
+# the signed-manifest test does not apply until the maintainer signs it.
+apiVersion: gateos.ultracube.v1alpha1
+kind: Environment
+schemaVersion: "2.0"
+metadata:
+  name: everyday
+  description: Calm workspace for daily browsing, mail, office and Android apps
+spec:
+  profile:
+    category: custom
+  menu:
+    ref: everyday/menu.json
+  containers:
+    - name: everyday-apps
+      image: ghcr.io/ultra-cube/everyday:latest
+      resources:
+        cpu: "1"
+        memory: 1Gi
+  env:
+    - name: GATEOS_ENV
+      value: everyday
+  security:
+    isolationLevel: balanced
+  components:
+    - id: browser
+      upstream:
+        source: apt
+        ref: falkon            # UNVERIFIED: candidate; final pick Chromium vs ungoogled-chromium pending license/size review
+        version_range: ">=24.04"
+      runMode: on-demand
+      integration:
+        surface: [desktop-file, config-dir]
+        ours: ["profile.gateos", "policies.gateos"]
+      backgroundPolicy:
+        inactive: stop
+      contractTests: ["tests/contracts/everyday_browser_smoke.py"]
+      license:
+        spdx: "GPL-3.0-or-later"
+        redistribution: bundled
+    - id: office-suite
+      upstream:
+        source: apt
+        ref: libreoffice
+        version_range: ">=24.04"
+      runMode: on-demand
+      integration:
+        surface: [desktop-file]
+        ours: []
+      backgroundPolicy:
+        inactive: stop
+      contractTests: ["tests/contracts/everyday_office_smoke.py"]
+      license:
+        spdx: "MPL-2.0"
+        redistribution: bundled
+    - id: mail-client
+      upstream:
+        source: apt
+        ref: thunderbird
+        version_range: ">=1:128"
+      runMode: on-demand
+      integration:
+        surface: [desktop-file, config-dir]
+        ours: ["account.gateos"]
+      backgroundPolicy:
+        inactive: stop
+      contractTests: ["tests/contracts/everyday_mail_smoke.py"]
+      license:
+        spdx: "MPL-2.0"
+        redistribution: bundled
+    - id: android-container
+      upstream:
+        source: apt
+        ref: waydroid
+        version_range: ">=1.4"
+      runMode: session
+      integration:
+        surface: [cli, config-dir]
+        ours: ["session-wrapper.gateos", "app-launchers.gateos", "shared-folder-bridge"]
+      backgroundPolicy:
+        inactive: stop        # container session stops when Everyday is inactive; never frozen mid-write
+      contractTests: ["tests/contracts/everyday_waydroid_smoke.py"]
+      license:
+        spdx: "GPL-3.0-only"
+        redistribution: bundled
+    - id: cloud-sync
+      upstream:
+        source: apt
+        ref: nextcloud-desktop
+        version_range: ">=3.13"
+      runMode: service
+      integration:
+        surface: [config-dir, dbus]
+        ours: ["sync-profile.gateos"]
+      backgroundPolicy:
+        inactive: keep
+      contractTests: ["tests/contracts/everyday_nextcloud_smoke.py"]
+      license:
+        spdx: "GPL-3.0-or-later"
+        redistribution: bundled

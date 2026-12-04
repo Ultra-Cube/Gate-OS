@@ -1,0 +1,87 @@
+# Media environment — manifest v2.0 (upstream-untouched model)
+# UNVERIFIED draft: Kodi is the shell-host; the skin and bridge are Gate-OS
+# add-ons (upstream untouched). Stremio licensing still under review —
+# not declared here until verified (PROMPT-1 section 5.3/5.4).
+apiVersion: gateos.ultracube.v1alpha1
+kind: Environment
+schemaVersion: "2.0"
+metadata:
+  name: media
+  description: Media center shell-host with poster rows and external players
+spec:
+  profile:
+    category: custom
+  menu:
+    ref: media/menu.json
+  containers:
+    - name: media-center
+      image: ghcr.io/ultra-cube/media:latest
+      resources:
+        cpu: "2"
+        memory: 2Gi
+  env:
+    - name: GATEOS_ENV
+      value: media
+  security:
+    isolationLevel: balanced
+  components:
+    - id: kodi
+      upstream:
+        source: apt
+        ref: kodi
+        version_range: ">=21,<23"     # UNVERIFIED: pin after skin API check on target Kodi version
+      runMode: shell-host
+      integration:
+        surface: [json-rpc, addon, skin]
+        ours: ["skin.gateos", "service.gateos.bridge"]
+      backgroundPolicy:
+        inactive: stop
+      contractTests: ["tests/contracts/media_kodi_smoke.py"]
+      license:
+        spdx: "GPL-2.0-or-later"
+        redistribution: bundled
+    - id: media-server
+      upstream:
+        source: apt
+        ref: jellyfin
+        version_range: ">=10.9"
+      runMode: service
+      integration:
+        surface: [rest, dbus]
+        ours: []
+      backgroundPolicy:
+        inactive: keep
+      contractTests: ["tests/contracts/media_jellyfin_smoke.py"]
+      license:
+        spdx: "GPL-2.0-only"
+        redistribution: bundled
+    - id: video-player
+      upstream:
+        source: apt
+        ref: vlc
+        version_range: ">=3.0.21"
+      runMode: on-demand
+      integration:
+        surface: [cli, url-scheme, desktop-file]
+        ours: []
+      backgroundPolicy:
+        inactive: stop
+      contractTests: ["tests/contracts/media_vlc_smoke.py"]
+      license:
+        spdx: "GPL-2.0-or-later"
+        redistribution: bundled
+    - id: audio-player
+      upstream:
+        source: apt
+        ref: elisa
+        version_range: ">=24.04"
+      runMode: on-demand
+      integration:
+        surface: [desktop-file, mpris]
+        ours: []
+      backgroundPolicy:
+        inactive: stop
+      contractTests: ["tests/contracts/media_elisa_smoke.py"]
+      license:
+        spdx: "GPL-3.0-or-later"
+        redistribution: bundled

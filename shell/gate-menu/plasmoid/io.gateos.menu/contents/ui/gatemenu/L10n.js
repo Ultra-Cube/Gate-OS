@@ -28,7 +28,12 @@ var chrome = {
     searchPlaceholder: {en: "Search apps, files, settings…", ar: "ابحث في التطبيقات والملفات والإعدادات…"},
     viewPinned: {en: "Pinned", ar: "المثبتة"},
     viewAllApps: {en: "All apps", ar: "كل التطبيقات"},
-    viewWidgets: {en: "Widgets", ar: "الودجات"}
+    viewWidgets: {en: "Widgets", ar: "الودجات"},
+    confirmStarts: {en: "Starts: %1", ar: "يبدأ: %1"},
+    confirmPauses: {en: "Pauses: %1", ar: "يوقف مؤقتاً: %1"},
+    confirmStops: {en: "Stops: %1", ar: "يوقف: %1"},
+    rollbackNote: {en: "If the switch fails, everything is rolled back automatically.", ar: "إذا فشل التبديل، يُستعاد كل شيء تلقائياً."},
+    backToDesktop: {en: "Back to main desktop", ar: "العودة إلى سطح المكتب الرئيسي"}
 }
 
 function isArabic(localeName) {

@@ -235,6 +235,28 @@ Item {
         api.switchEnvironment(pending.env)
     }
 
+    // ConfirmSheet body: lists what starts/pauses/stops from header.enter.confirm.
+    function confirmBody() {
+        if (!pending || pending.type !== "switch")
+            return ""
+        if (phase === "switching")
+            return chrome("switching", envLabel(pending.env))
+        var h = current && current.header ? current.header.enter : null
+        var cf = h && h.confirm ? h.confirm : {}
+        var lines = [chrome("switchBody", envLabel(pending.env))]
+        function names(arr) {
+            var out = []
+            for (var i = 0; i < (arr || []).length; ++i)
+                out.push(envLabel(arr[i]) !== arr[i] ? envLabel(arr[i]) : arr[i])
+            return out.join(", ")
+        }
+        if (cf.starts && cf.starts.length) lines.push(chrome("confirmStarts", names(cf.starts)))
+        if (cf.pauses && cf.pauses.length) lines.push(chrome("confirmPauses", names(cf.pauses)))
+        if (cf.stops && cf.stops.length) lines.push(chrome("confirmStops", names(cf.stops)))
+        lines.push(chrome("rollbackNote"))
+        return lines.join("\n")
+    }
+
     function cancel() {
         if (phase !== "confirming")
             return
@@ -491,11 +513,7 @@ Item {
                   ? menu.chrome("powerTitle", menu.chrome(menu.pending.action))
                   : menu.chrome("switchTitle", menu.envLabel(menu.pending.env)))
                : ""
-        body: menu.pending && menu.pending.type === "switch"
-              ? (menu.phase === "switching"
-                 ? menu.chrome("switching", menu.envLabel(menu.pending.env))
-                 : menu.chrome("switchBody", menu.envLabel(menu.pending.env)))
-              : ""
+        body: menu.confirmBody()
         confirmText: menu.chrome("confirm")
         cancelText: menu.chrome("cancel")
         onAccepted: menu.confirm()
