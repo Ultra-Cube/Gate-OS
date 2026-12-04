@@ -39,12 +39,14 @@ check_file() {
 }
 
 # Files staged by Gate-OS hooks live under predictable roots; scan them.
+# NOTE: no process substitution here — the script also runs inside the
+# live-build chroot where /dev/fd does not exist.
 for base in usr/share/gateos usr/lib/gateos etc/gateos usr/local/bin \
             usr/share/plasma/plasmoids usr/share/plasma/look-and-feel; do
   [[ -d "$ROOT/$base" ]] || continue
   while IFS= read -r f; do
     check_file "${f#"$ROOT"/}"
-  done < <(find "$ROOT/$base" -type f 2>/dev/null)
+  done <<< "$(find "$ROOT/$base" -type f 2>/dev/null)"
 done
 
 if [[ $fail -ne 0 ]]; then
