@@ -12,7 +12,8 @@ boot of the current commit.
 - **Observed:** Gate Menu is packaged as the `io.gateos.menu` Plasma applet. Its view code is in
   the QML module under `shell/gate-menu/`; the applet is not the GTK manager window. The seven
   environment definitions are `menus/*/menu.json`, validated against
-  [menu.schema.json](../schemas/menu.schema.json). They use schema v1.1 and selection behavior
+  [menu.schema.json](https://github.com/Ultra-Cube/Gate-OS/blob/main/docs/architecture/schemas/menu.schema.json).
+  They use schema v1.1 and selection behavior
   `browse`.
 - **Observed:** The menu has pinned groups, All Apps / Widgets view controls, search, an Enter
   action, provider-backed sections, a sparse override API, and a persistent bottom region. The
@@ -40,7 +41,8 @@ boot of the current commit.
   the full light/dark, LTR/RTL, tablet/desktop, or state matrix required by the specification.
 - **Unverified:** Tile launch and switch confirmation, forced-failure rollback, RTL rendering,
   touch/gamepad behavior, Calamares GUI installation, real hardware, and Secure Boot. Release
-  limitations are listed in [README.md](../README.md); current QA state is in
+  limitations are listed in the [project README](https://github.com/Ultra-Cube/Gate-OS/blob/main/README.md);
+  current QA state is in
   [menu-verification.md](qa/menu-verification.md).
 
 ## Decisions and next evidence
