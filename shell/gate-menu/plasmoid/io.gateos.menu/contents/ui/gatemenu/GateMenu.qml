@@ -279,6 +279,18 @@ Item {
             if (envId === menu.browsedEnv)
                 menu.failure = menu.chrome("loadFailed")
         }
+        onLoaded: function (envId) {
+            // Menu is on screen: kick off explicit provider fetches (visibility-driven,
+            // never polling while closed).
+            if (envId === menu.browsedEnv && menu.current)
+                providerRuntime.sync(menu.current.providers || [])
+        }
+    }
+
+    ProviderRuntime {
+        id: providerRuntime
+        apiClient: api
+        envId: menu.browsedEnv
     }
 
     ControlApiClient {
@@ -301,6 +313,7 @@ Item {
     }
 
     Component.onCompleted: {
+        providerRuntime.attach(api)
         store.load(browsedEnv)
         currentView = defaultViewFor(browsedEnv)
     }
@@ -469,6 +482,7 @@ Item {
                                 theme: menu.theme
                                 localeName: menu.localeName
                                 iconBase: menu.iconBase
+                                providerRuntime: providerRuntime
                                 onTileActivated: function (tile) { menu.activateTile(tile) }
                             }
                         }
@@ -482,6 +496,7 @@ Item {
                     sections: menu.current ? menu.current.sections : []
                     controlStrip: menu.current ? (menu.current.controlStrip || []) : []
                     providers: menu.current ? (menu.current.providers || []) : []
+                    providerRuntime: providerRuntime
                     menuData: menu.current
                     theme: menu.theme
                     localeName: menu.localeName

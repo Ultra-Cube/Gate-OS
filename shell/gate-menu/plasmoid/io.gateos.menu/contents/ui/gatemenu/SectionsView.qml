@@ -16,6 +16,7 @@ Item {
     property var providers: []
     property var menuData
     property var theme
+    property var providerRuntime: null
     property string localeName: "en_US"
     property url iconBase
 
@@ -30,10 +31,18 @@ Item {
                 return list[i]
         return null
     }
-    // A provider is "live" only when the menu declares it live AND enabled.
+    // A provider counts as live when the menu declares it builtin/external
+    // AND enabled. When the API annotates declarations with `runtime`, a
+    // provider whose last fetch failed is not live (stale cache still is).
     function providerLive(id) {
         var p = providerFor(id)
-        return p !== null && p.status === "live" && p.enabled === true
+        if (p === null || p.enabled !== true)
+            return false
+        if (p.status !== "builtin" && p.status !== "external")
+            return false
+        if (p.runtime && p.runtime.state === "error")
+            return false
+        return true
     }
 
     Flickable {
@@ -75,7 +84,8 @@ Item {
                                 if (!modelData.requires)
                                     return true
                                 var p = view.providerFor(modelData.requires)
-                                return p !== null && p.status !== "disabled"
+                                return p !== null && p.enabled === true &&
+                                       (p.status === "builtin" || p.status === "external")
                             }
                             visible: supported
                             implicitWidth: ctrlRow.implicitWidth + 16

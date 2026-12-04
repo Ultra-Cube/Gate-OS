@@ -14,6 +14,7 @@ Column {
     property var theme
     property string localeName: "en_US"
     property url iconBase
+    property var providerRuntime: null
 
     signal tileActivated(var tile)
 
@@ -63,6 +64,7 @@ Column {
                     theme: view.theme
                     localeName: view.localeName
                     iconBase: view.iconBase
+                    providerRuntime: view.providerRuntime
                     onActivated: function (t) { view.tileActivated(t) }
                 }
             }
@@ -92,6 +94,7 @@ Column {
                         theme: view.theme
                         localeName: view.localeName
                         iconBase: view.iconBase
+                        providerRuntime: view.providerRuntime
                         onActivated: function (t) { view.tileActivated(t) }
                     }
                 }

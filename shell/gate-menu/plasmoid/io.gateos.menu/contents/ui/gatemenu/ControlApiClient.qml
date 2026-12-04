@@ -19,6 +19,7 @@ QtObject {
     signal menuReceived(string envId, var doc)
     signal enterStateReceived(string envId, var state)
     signal providersReceived(string envId, var providers)
+    signal providerDataReceived(string envId, string providerId, var result)
     signal requestFailed(string path, string reason)
 
     // Generic authenticated GET. onOk receives the parsed JSON body.
@@ -65,6 +66,45 @@ QtObject {
     function fetchProviders(envId) {
         _get("/menu/" + encodeURIComponent(envId) + "/providers", function (body) {
             providersReceived(envId, body.providers || [])
+        })
+    }
+
+    // Authenticated POST returning the parsed JSON body (no status mapping —
+    // callers inspect the payload, e.g. provider refresh results).
+    function _post(path, onOk) {
+        if (baseUrl === "" || token === "") {
+            requestFailed(path, "control API is not configured")
+            return
+        }
+        var xhr = new XMLHttpRequest()
+        xhr.timeout = timeoutMs
+        xhr.onreadystatechange = function () {
+            if (xhr.readyState !== XMLHttpRequest.DONE)
+                return
+            if (xhr.status !== 200) {
+                requestFailed(path, xhr.status === 0 ? "no response" : "http " + xhr.status)
+                return
+            }
+            var body
+            try {
+                body = JSON.parse(xhr.responseText)
+            } catch (e) {
+                requestFailed(path, "invalid json")
+                return
+            }
+            onOk(body)
+        }
+        xhr.open("POST", baseUrl + path)
+        xhr.setRequestHeader("x-token", token)
+        xhr.send()
+    }
+
+    // Explicit provider fetch — the renderer calls this only while the menu
+    // is visible, honouring each provider's refresh.interval_s.
+    function fetchProvider(envId, providerId) {
+        _post("/menu/" + encodeURIComponent(envId) + "/providers/" +
+              encodeURIComponent(providerId) + "/refresh", function (body) {
+            providerDataReceived(envId, providerId, body.result || {})
         })
     }
 

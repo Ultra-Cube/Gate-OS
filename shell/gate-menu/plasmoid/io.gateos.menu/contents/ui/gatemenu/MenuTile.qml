@@ -21,6 +21,9 @@ Button {
     property var theme
     property string localeName: "en_US"
     property url iconBase
+    // Optional ProviderRuntime; live tiles resolve tile.binding against the
+    // last fetch result and fall back to their placeholder.
+    property var providerRuntime: null
 
     signal activated(var tile)
 
@@ -33,15 +36,20 @@ Button {
     readonly property bool isFolder: tile.kind === "folder"
     readonly property bool proprietary: tile.kind === "app" && tile.provenance === "proprietary"
     readonly property string label: L10n.text(tile.label, localeName)
+    readonly property var liveResult: isLive && providerRuntime ? providerRuntime.resultFor(tile.providerId) : null
+    readonly property bool liveOk: liveResult !== null &&
+        (liveResult.state === "ok" || liveResult.state === "stale")
+    readonly property string liveValue: liveOk ? providerRuntime.resolve(tile.providerId, tile.binding) : ""
 
     width: rowMode ? maxWidth : Math.min(maxWidth, span[0] * unit + (span[0] - 1) * gap)
     height: rowMode ? 48 : span[1] * unit + (span[1] - 1) * gap
     flat: true
     hoverEnabled: true
 
-    // Live tiles show their placeholder and are not interactive until a provider runtime exists.
+    // Live tiles render provider data when available, else their placeholder.
+    // They stay non-interactive: activation semantics belong to the provider.
     enabled: !isLive
-    text: isLive ? label + "\n" + L10n.text(tile.placeholder, localeName)
+    text: isLive ? label + "\n" + (liveValue !== "" ? liveValue : L10n.text(tile.placeholder, localeName))
                  : (isFolder ? label + " (" + tile.children.length + ")" : label)
     display: rowMode ? AbstractButton.TextBesideIcon : AbstractButton.TextUnderIcon
     icon.source: Icons.source(tile.icon, iconBase)

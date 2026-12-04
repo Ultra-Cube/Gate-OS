@@ -10,3 +10,4 @@ EnterButton 0.1 EnterButton.qml
 SearchBar 0.1 SearchBar.qml
 ViewSwitch 0.1 ViewSwitch.qml
 SectionsView 0.1 SectionsView.qml
+ProviderRuntime 0.1 ProviderRuntime.qml
