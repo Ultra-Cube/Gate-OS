@@ -16,6 +16,11 @@ from the real ISO in QEMU (`docs/qa/screens/`). Anything not yet run is marked
 | QML compiles on target Qt | **UNVERIFIED** (no Qt locally) | needs QEMU/CI qml lint |
 | Plasmoid renders new frame in ISO | **UNVERIFIED** | `gateos-gate-menu-probe` + screenshots |
 | EnterButton states visible on ISO | **UNVERIFIED** | screenshots idle/active/failed/not_installed |
+| Menu/provider/enter-state API endpoints | code done, CI pending | `tests/test_menu_api.py` (7 envs, dev→development mapping, 404s, placeholder invariants, builtin refresh) |
+| Built-in provider runtime (clock/system/ports/git/containers) | code done, CI pending | `tests/test_menu_providers_builtin.py`; menus flip to `builtin` only for implemented ids |
+| Provider data path QML→API→tile | code done, **UNVERIFIED on ISO** | `ProviderRuntime.qml`, `fetchProvider`, MenuTile live binding; needs API token plumbing (see DECISIONS) |
+| Keyboard spatial navigation | code done, **UNVERIFIED on ISO** | `KeyNavigation` in GroupView (grid wrap + shelf, RTL-aware); gamepad still UNVERIFIED |
+| Static shell checks | passing locally | `node scripts/qa/menu-static-checks.mjs` — host-agnostic, qmldir, a11y names, no exec, inert menu data, provider status pairs |
 
 ## S6 — upstream-untouched (this branch)
 
@@ -51,10 +56,11 @@ Store under `docs/qa/screens/`. Script: TBD (E8).
 
 ## Known gaps carried into E1–E8
 
-- `sections`/`controlStrip` content per environment (E1–E7)
-- Provider runtime (status stays `placeholder`; schema bump when live)
+- ~~`sections`/`controlStrip` content per environment~~ done (E1–E7 data)
+- ~~Provider runtime~~ partially done: builtin providers live; weather/MPRIS/Kodi/business feeds remain `placeholder` pending consent/configured endpoints
 - Squircle icon pipeline (S5/E5)
-- Upstream adapters + contract tests + ownership-scan CI (S6)
-- Kodi skin + bridge (S7/E3)
+- ~~Upstream adapters + contract tests + ownership-scan CI~~ partially done (manifest v2 + examples + scan script; CI wiring pending)
+- Kodi skin + bridge (S7/E3) — bridge corrected to port 8088 / `x-token`; still needs a session-visible token source (same blocker as the plasmoid)
 - Switch UX forced-failure rollback proof on ISO (S8)
 - ISO size ≤1.5 GiB budget + on-demand env bundles
+- **API token for the desktop session**: `/var/lib/gateos/api.token` is `gateosd`-owned; the plasmoid/Kodi bridge need a user-readable credential path (decision deferred — file:// fallback keeps menus browsable without it)

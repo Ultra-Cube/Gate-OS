@@ -20,12 +20,13 @@ import urllib.request
 
 import xbmc  # noqa: F401  (provided by Kodi at runtime)
 
-API_BASE = os.environ.get("GATEOS_API_URL", "http://127.0.0.1:8080")
+API_BASE = os.environ.get("GATEOS_API_URL", "http://127.0.0.1:8088")
 TIMEOUT = 5
 
 
 def _api_token() -> str | None:
     # The session exports the token for the logged-in user; never log it.
+    # (The API also accepts the x-token header used by the QML client.)
     return os.environ.get("GATEOS_API_TOKEN")
 
 
@@ -33,7 +34,7 @@ def api_get(path: str):
     token = _api_token()
     req = urllib.request.Request(API_BASE + path)
     if token:
-        req.add_header("X-GateOS-Token", token)
+        req.add_header("x-token", token)
     with urllib.request.urlopen(req, timeout=TIMEOUT) as res:
         return json.loads(res.read().decode("utf-8"))
 
@@ -49,7 +50,7 @@ def switch_environment(name: str) -> dict:
     token = _api_token()
     req = urllib.request.Request(
         f"{API_BASE}/switch/{name}", method="POST",
-        headers={"X-GateOS-Token": token or ""},
+        headers={"x-token": token or ""},
     )
     with urllib.request.urlopen(req, timeout=TIMEOUT) as res:
         return json.loads(res.read().decode("utf-8"))

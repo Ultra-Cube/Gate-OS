@@ -30,3 +30,26 @@ QML module as the baseline. A standalone Qt6/QML layer-shell client reusing the
 same module remains the fallback (option A) pending the PoC comparison and the
 Plasma 5→6 decision (Deepin-provided DDE packages for Ubuntu are a documented
 alternative under evaluation — see `docs/AUDIT-SHELL.md` §4).
+
+## D4 — desktop-session API credential for Gate Menu/Kodi bridge: **deferred** (open)
+
+`gateos-api.service` writes its token to `/var/lib/gateos/api.token`
+(`gateosd`-owned, mode 0600). The Plasma plasmoid and the Kodi bridge run
+in the interactive `gateos` session and currently have **no** credential
+path, so `ControlApiClient.baseUrl/token` stay empty and `MenuStore` uses
+the `file://` fallback (`/usr/share/gateos/menus`). Menu browsing, the
+EnterButton state machine and provider *declarations* therefore work on
+the ISO today; live provider fetches, enter-state facts and `/switch`
+calls need one of:
+
+1. a second, user-scoped token file provisioned at session start
+   (e.g. systemd `ExecStartPost` + `setfacl`, or a `gateos-menu-session`
+   oneshot that installs a 0400 copy owned by `gateos`), or
+2. a local relay socket with peer-credentials auth (more code, cleaner
+   revocation), or
+3. accepting the file:// fallback permanently for menus and keeping the
+   API token out of the session entirely (switch then needs another
+   privileged path).
+
+Decision deferred to the ISO verification phase — it needs a real boot to
+check casper user creation order and `/home/gateos` availability.
