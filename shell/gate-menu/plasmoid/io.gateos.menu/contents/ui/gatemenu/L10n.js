@@ -55,7 +55,8 @@ var chrome = {
     rename: {en: "Rename", ar: "إعادة تسمية"},
     newName: {en: "New name", ar: "الاسم الجديد"},
     resizeTile: {en: "Resize tile", ar: "تغيير حجم البلاطة"},
-    resetToDefault: {en: "Reset to default", ar: "استعادة الافتراضي"}
+    resetToDefault: {en: "Reset to default", ar: "استعادة الافتراضي"},
+    providerConsent: {en: "Tap to allow access", ar: "المس للسماح بالوصول"}
 }
 
 function isArabic(localeName) {

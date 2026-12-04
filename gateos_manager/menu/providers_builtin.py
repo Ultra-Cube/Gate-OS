@@ -15,6 +15,7 @@ import json
 import os
 import subprocess
 import time
+import urllib.request
 from pathlib import Path
 from typing import Any
 
@@ -32,14 +33,64 @@ _GIT_IDS = {"git-status", "dev-recent"}
 _CONTAINER_IDS = {"container-status", "security-container"}
 
 # Provider ids declared in menus/*/menu.json that intentionally have no
-# built-in implementation yet (network/accounts/3rd-party bridges).
+# built-in implementation yet (accounts/3rd-party bridges).
 _UNIMPLEMENTED = {
-    "weather-default", "odoo-kpi", "business-today", "business-directory",
+    "odoo-kpi", "business-today", "business-directory",
     "business-pipeline", "business-services", "business-alerts",
     "asset-export", "design-render",
     "ultra-ai", "games-continue",
     "media-server",
 }
+
+
+# -- provider consent persistence ---------------------------------------------
+#
+# Opt-in consent for permissioned providers (network/accounts/location/...)
+# is stored per "<env>:<provider-id>" in a small JSON file so it survives
+# restarts. The API process owns the file; QML never touches it directly.
+
+
+def _consent_file() -> Path:
+    return Path(os.environ.get(
+        "GATEOS_CONSENT_PATH", "/var/lib/gateos/provider-consent.json"))
+
+
+def _read_consents() -> dict[str, bool]:
+    try:
+        data = json.loads(_consent_file().read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    consents = data.get("consents")
+    return dict(consents) if isinstance(consents, dict) else {}
+
+
+def _write_consents(consents: dict[str, bool]) -> None:
+    path = _consent_file()
+    try:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        tmp = path.with_suffix(".tmp")
+        tmp.write_text(json.dumps({"consents": consents}, indent=1),
+                       encoding="utf-8")
+        tmp.replace(path)
+    except OSError:
+        pass  # consent is best-effort; a read-only fs just re-asks next boot
+
+
+def load_consents(env_id: str) -> set[str]:
+    """Provider ids this environment's user has consented to."""
+    prefix = f"{env_id}:"
+    return {key[len(prefix):] for key, ok in _read_consents().items()
+            if ok and key.startswith(prefix)}
+
+
+def set_consent(env_id: str, provider_id: str, granted: bool) -> None:
+    consents = _read_consents()
+    key = f"{env_id}:{provider_id}"
+    if granted:
+        consents[key] = True
+    else:
+        consents.pop(key, None)
+    _write_consents(consents)
 
 
 def _ok(data: Any) -> ProviderResult:
@@ -853,9 +904,113 @@ def _fetch_containers(context: dict[str, Any]) -> ProviderResult:
     })
 
 
+# -- weather (network + consent gated) ----------------------------------------
+
+# WMO weather interpretation codes -> (label, icon-ish glyph). Kept small;
+# unknown codes fall back to "Unknown".
+_WMO = {
+    0: ("Clear sky", "sun"), 1: ("Mostly clear", "sun"),
+    2: ("Partly cloudy", "sun-cloud"), 3: ("Overcast", "cloud"),
+    45: ("Fog", "fog"), 48: ("Rime fog", "fog"),
+    51: ("Light drizzle", "rain"), 53: ("Drizzle", "rain"), 55: ("Heavy drizzle", "rain"),
+    56: ("Freezing drizzle", "rain"), 57: ("Freezing drizzle", "rain"),
+    61: ("Light rain", "rain"), 63: ("Rain", "rain"), 65: ("Heavy rain", "rain"),
+    66: ("Freezing rain", "rain"), 67: ("Freezing rain", "rain"),
+    71: ("Light snow", "snow"), 73: ("Snow", "snow"), 75: ("Heavy snow", "snow"),
+    77: ("Snow grains", "snow"),
+    80: ("Light showers", "rain"), 81: ("Showers", "rain"), 82: ("Heavy showers", "rain"),
+    85: ("Snow showers", "snow"), 86: ("Snow showers", "snow"),
+    95: ("Thunderstorm", "storm"), 96: ("Thunderstorm + hail", "storm"),
+    99: ("Thunderstorm + hail", "storm"),
+}
+
+
+def _weather_config() -> dict[str, Any] | None:
+    """Location for the weather provider. Read-only config the user writes;
+    no geolocation permission is needed because nothing asks the OS."""
+    candidates = []
+    env_path = os.environ.get("GATEOS_WEATHER_CONFIG")
+    if env_path:
+        candidates.append(Path(env_path))
+    home = os.environ.get("GATEOS_USER_HOME") or os.path.expanduser("~")
+    candidates.append(Path(home) / ".config/gateos/weather.json")
+    candidates.append(Path("/etc/gateos/weather.json"))
+    for path in candidates:
+        try:
+            data = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        try:
+            lat, lon = float(data["latitude"]), float(data["longitude"])
+        except (KeyError, TypeError, ValueError):
+            continue
+        return {"latitude": lat, "longitude": lon,
+                "label": str(data.get("label") or "")}
+    return None
+
+
+def _fetch_weather(context: dict[str, Any]) -> ProviderResult:
+    cfg = _weather_config()
+    if cfg is None:
+        return _unconfigured("no location configured "
+                             "(~/.config/gateos/weather.json)")
+    url = (
+        "https://api.open-meteo.com/v1/forecast"
+        f"?latitude={cfg['latitude']}&longitude={cfg['longitude']}"
+        "&current=temperature_2m,relative_humidity_2m,apparent_temperature,"
+        "weather_code,wind_speed_10m&timezone=auto&forecast_days=1"
+    )
+    try:
+        with urllib.request.urlopen(url, timeout=5) as res:
+            payload = json.loads(res.read().decode("utf-8"))
+    except Exception as exc:
+        return _error(exc)
+    cur = payload.get("current") or {}
+    code = int(cur.get("weather_code") or -1)
+    label, glyph = _WMO.get(code, ("Unknown", "cloud"))
+    temp = cur.get("temperature_2m")
+    place = cfg["label"] or "Current location"
+    summary = f"{temp:.0f}°C" if isinstance(temp, (int, float)) else "--"
+    data = {
+        "location": place,
+        "temperature_c": temp,
+        "feels_like_c": cur.get("apparent_temperature"),
+        "humidity": cur.get("relative_humidity_2m"),
+        "wind_kmh": cur.get("wind_speed_10m"),
+        "weather_code": code,
+        "condition": label,
+        "glyph": glyph,
+        # Binding "weather.summary" used by live tiles.
+        "weather": {"summary": f"{summary} · {label}"},
+        # Section items for the everyday "weather" widgetRow.
+        "items": [
+            {"id": "wx-now", "kind": "widget",
+             "label": {"key": "item.wx-now", "en": "Now", "ar": "الآن"},
+             "value": summary, "sub": label},
+            {"id": "wx-feels", "kind": "widget",
+             "label": {"key": "item.wx-feels", "en": "Feels like", "ar": "الإحساس"},
+             "value": (f"{cur['apparent_temperature']:.0f}°C"
+                       if isinstance(cur.get("apparent_temperature"), (int, float)) else "--"),
+             "sub": place},
+            {"id": "wx-wind", "kind": "widget",
+             "label": {"key": "item.wx-wind", "en": "Wind", "ar": "الرياح"},
+             "value": (f"{cur['wind_speed_10m']:.0f} km/h"
+                       if isinstance(cur.get("wind_speed_10m"), (int, float)) else "--"),
+             "sub": ""},
+            {"id": "wx-hum", "kind": "widget",
+             "label": {"key": "item.wx-hum", "en": "Humidity", "ar": "الرطوبة"},
+             "value": (f"{cur['relative_humidity_2m']:.0f}%"
+                       if isinstance(cur.get("relative_humidity_2m"), (int, float)) else "--"),
+             "sub": ""},
+        ],
+    }
+    return _ok(data)
+
+
 _FETCHERS = {
     "time-local": _fetch_clock,
     "local-calendar": _fetch_clock,
+    "weather-default": _fetch_weather,
     "system-status": _fetch_system,
     "sys-stats": _fetch_system,
     "sys-ports": _fetch_ports,
@@ -888,6 +1043,7 @@ def build_registry(env_id: str, menu_doc: dict[str, Any]) -> ProviderRegistry:
     placeholder state instead of an error.
     """
     registry = ProviderRegistry()
+    registry.consented.update(load_consents(env_id))
     for decl in menu_doc.get("providers") or []:
         pid = decl.get("id")
         if not pid:

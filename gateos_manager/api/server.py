@@ -513,12 +513,48 @@ def get_menu_providers(env: str) -> dict[str, Any]:
     providers = []
     for decl in doc.get("providers") or []:
         entry = dict(decl)
-        cached = registry.cached(decl.get("id", ""))
+        pid = decl.get("id", "")
+        entry["consented"] = pid in registry.consented
+        entry["consent_required"] = registry.needs_consent(pid)
+        cached = registry.cached(pid)
         entry["runtime"] = result_to_wire(cached) if cached is not None else {
             "state": "unconfigured", "data": None, "error": "", "fetched_at": 0.0,
         }
         providers.append(entry)
     return {"environment": env, "providers": providers}
+
+
+@app.post("/menu/{env}/providers/{provider_id}/consent", tags=["Menu"], dependencies=[Depends(require_auth)])
+def set_provider_consent(env: str, provider_id: str, body: dict[str, Any]) -> dict[str, Any]:
+    """Grant or revoke opt-in consent for a permissioned provider. Consent is
+    persisted per environment so it survives restarts; revoking also drops the
+    cached result."""
+    from gateos_manager.menu.model import load_with_overrides
+    from gateos_manager.menu.providers import result_to_wire
+    from gateos_manager.menu.providers_builtin import set_consent
+
+    path = _menu_path(env)
+    if path is None:
+        raise HTTPException(status_code=404, detail="Menu not found")
+    doc = load_with_overrides(path)
+    registry = _provider_registry(env, doc)
+    provider = registry.providers.get(provider_id)
+    if provider is None:
+        raise HTTPException(status_code=404, detail="Provider not found")
+    granted = bool(body.get("granted"))
+    set_consent(env, provider_id, granted)
+    if granted:
+        registry.consent(provider_id)
+        # Warm the cache so the UI gets data (or a real error) immediately.
+        result = registry.cached(provider_id) or registry.fetch(
+            provider_id, {"env": env})
+    else:
+        registry.revoke(provider_id)
+        result = registry.cached(provider_id)
+    return {"environment": env, "provider": provider_id, "granted": granted,
+            "result": result_to_wire(result) if result is not None else {
+                "state": "unconfigured", "data": None, "error": "",
+                "fetched_at": 0.0, "stale_after_s": 0.0}}
 
 
 @app.post("/menu/{env}/providers/{provider_id}/refresh", tags=["Menu"], dependencies=[Depends(require_auth)])

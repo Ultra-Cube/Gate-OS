@@ -162,6 +162,17 @@ QtObject {
         })
     }
 
+    // Grant/revoke opt-in consent for a permissioned provider. The server
+    // persists the choice and returns the fresh runtime result, which is
+    // routed through the same providerDataReceived signal as a refresh.
+    function setProviderConsent(envId, providerId, granted) {
+        _send("POST", "/menu/" + encodeURIComponent(envId) + "/providers/" +
+              encodeURIComponent(providerId) + "/consent",
+              {granted: granted === true}, function (body) {
+            providerDataReceived(envId, providerId, body.result || {})
+        })
+    }
+
     // ---- user overrides (EditMode) ------------------------------------------
     // The draft is a sparse gateos.menu-overrides.v1 patch. preview merges it
     // server-side without writing; save persists it. Both return the merged

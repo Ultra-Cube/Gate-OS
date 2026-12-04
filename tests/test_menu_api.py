@@ -123,9 +123,12 @@ def test_providers_builtin_ids_are_enabled(client):
     by_id = {p["id"]: p for p in resp.json()["providers"]}
     assert by_id["time-local"]["status"] == "builtin"
     assert by_id["time-local"]["enabled"] is True
-    # Unimplemented providers stay placeholders.
-    assert by_id["weather-default"]["status"] == "placeholder"
-    assert by_id["weather-default"]["enabled"] is False
+    # Weather is implemented but network-gated: it needs consent + a
+    # configured location before it can return data.
+    assert by_id["weather-default"]["status"] == "builtin"
+    assert by_id["weather-default"]["enabled"] is True
+    assert by_id["weather-default"]["consent_required"] is True
+    assert by_id["weather-default"]["consented"] is False
 
 
 def test_provider_refresh_builtin_clock(client):
@@ -146,6 +149,66 @@ def test_provider_refresh_placeholder_is_unconfigured(client):
 
 def test_provider_refresh_unknown_env_404(client):
     assert client.post("/menu/nope/providers/x/refresh").status_code == 404
+
+
+# -- provider consent ---------------------------------------------------------
+
+
+@pytest.fixture()
+def consent_env(tmp_path, monkeypatch):
+    """Isolated consent store + fresh provider registries per test."""
+    monkeypatch.setenv("GATEOS_CONSENT_PATH", str(tmp_path / "consent.json"))
+    monkeypatch.setenv("GATEOS_WEATHER_CONFIG", str(tmp_path / "nope.json"))
+    monkeypatch.setenv("GATEOS_USER_HOME", str(tmp_path))
+    from gateos_manager.api import server
+    server._PROVIDER_REGISTRIES.clear()
+    yield
+    server._PROVIDER_REGISTRIES.clear()
+
+
+def test_weather_requires_consent_before_fetch(client, consent_env):
+    resp = client.post("/menu/everyday/providers/weather-default/refresh")
+    assert resp.status_code == 200
+    result = resp.json()["result"]
+    assert result["state"] == "unconfigured"
+    assert "consent" in result["error"]
+
+
+def test_consent_endpoint_grants_and_persists(client, consent_env, tmp_path):
+    resp = client.post("/menu/everyday/providers/weather-default/consent",
+                       json={"granted": True})
+    assert resp.status_code == 200
+    body = resp.json()
+    assert body["granted"] is True
+    # With consent but no location config the provider reports its real
+    # blocker instead of "consent required".
+    assert "consent" not in body["result"]["error"]
+    # Persisted to disk.
+    import json as _json
+    stored = _json.loads((tmp_path / "consent.json").read_text())
+    assert stored["consents"]["everyday:weather-default"] is True
+    # Registry flags flip.
+    provs = client.get("/menu/everyday/providers").json()["providers"]
+    wx = next(p for p in provs if p["id"] == "weather-default")
+    assert wx["consented"] is True and wx["consent_required"] is False
+
+
+def test_consent_revoke_drops_cache_and_consent(client, consent_env):
+    client.post("/menu/everyday/providers/weather-default/consent",
+                json={"granted": True})
+    resp = client.post("/menu/everyday/providers/weather-default/consent",
+                       json={"granted": False})
+    assert resp.status_code == 200
+    assert resp.json()["granted"] is False
+    refresh = client.post(
+        "/menu/everyday/providers/weather-default/refresh").json()["result"]
+    assert "consent" in refresh["error"]
+
+
+def test_consent_unknown_provider_404(client, consent_env):
+    resp = client.post("/menu/everyday/providers/nope/consent",
+                       json={"granted": True})
+    assert resp.status_code == 404
 
 
 # -- /apps/installed ------------------------------------------------------------

@@ -142,6 +142,11 @@ class ProviderRegistry:
     def _needs_consent(self, provider: Provider) -> bool:
         return bool(set(provider.permissions) & _OPT_IN_PERMISSIONS) and provider.id not in self.consented
 
+    def needs_consent(self, provider_id: str) -> bool:
+        """True when the provider exists, is enabled, and still lacks opt-in."""
+        provider = self.providers.get(provider_id)
+        return provider is not None and self._needs_consent(provider)
+
     def fetch(self, provider_id: str, context: dict[str, Any] | None = None) -> ProviderResult:
         """Fetch one provider. Returns a result for every outcome; never raises
         for provider-internal failures (they become ERROR results)."""

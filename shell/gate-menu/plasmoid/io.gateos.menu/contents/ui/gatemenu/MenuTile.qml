@@ -47,6 +47,10 @@ Button {
     readonly property bool liveOk: liveResult !== null &&
         (liveResult.state === "ok" || liveResult.state === "stale")
     readonly property string liveValue: liveOk ? providerRuntime.resolve(tile.providerId, tile.binding) : ""
+    // Consent-gated provider: the only interactive live state — tapping it
+    // grants opt-in, then the provider fetches normally.
+    readonly property bool liveNeedsConsent: isLive && providerRuntime !== null &&
+        providerRuntime.needsConsent(tile.providerId)
 
     width: rowMode ? maxWidth : Math.min(maxWidth, span[0] * unit + (span[0] - 1) * gap)
     height: rowMode ? 48 : span[1] * unit + (span[1] - 1) * gap
@@ -54,9 +58,12 @@ Button {
     hoverEnabled: true
 
     // Live tiles render provider data when available, else their placeholder.
-    // They stay non-interactive: activation semantics belong to the provider.
-    enabled: !isLive
-    text: isLive ? label + "\n" + (liveValue !== "" ? liveValue : L10n.text(tile.placeholder, localeName))
+    // They stay non-interactive except while consent is missing: that state
+    // is the one activation a provider is allowed to have.
+    enabled: !isLive || liveNeedsConsent
+    text: isLive ? label + "\n" + (liveNeedsConsent
+                 ? L10n.chromeText("providerConsent", localeName)
+                 : (liveValue !== "" ? liveValue : L10n.text(tile.placeholder, localeName)))
                  : (isFolder ? label + " (" + tile.children.length + ")" : label)
     display: rowMode ? AbstractButton.TextBesideIcon : AbstractButton.TextUnderIcon
     icon.source: Icons.source(tile.icon, iconBase)
@@ -69,7 +76,12 @@ Button {
     ToolTip.visible: hovered && proprietary
     ToolTip.text: L10n.chromeText("proprietary", localeName)
 
-    onClicked: activated(tile)
+    onClicked: {
+        if (liveNeedsConsent)
+            providerRuntime.grantConsent(tile.providerId)
+        else
+            activated(tile)
+    }
 
     // The default content item draws icon + text and reads these palette roles.
     palette.buttonText: theme.onSurface

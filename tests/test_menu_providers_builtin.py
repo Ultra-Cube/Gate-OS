@@ -40,6 +40,7 @@ def test_fetchers_cover_declared_builtin_ids():
         "security-net", "security-lab", "security-audit",
         "media-indexer", "design-recents", "tasks-local",
         "games-sources", "games-recent", "games-lastplayed",
+        "weather-default",
     }
     assert expected <= set(_FETCHERS)
 
@@ -251,3 +252,87 @@ def test_all_results_have_valid_state_and_wire_shape():
         wire = result_to_wire(registry.fetch(pid, {"repo": "/nonexistent"}))
         assert wire["state"] in VALID_STATES
         assert set(wire) >= {"state", "data", "error", "fetched_at"}
+
+
+# -- weather provider (network + consent) -------------------------------------
+
+
+def _weather_doc() -> dict:
+    return {"providers": [{
+        "id": "weather-default",
+        "title": {"en": "Weather", "ar": "الطقس"},
+        "status": "builtin", "enabled": True,
+        "privacyClass": "personal", "permissions": ["network"],
+    }]}
+
+
+def test_weather_blocked_until_consent(tmp_path, monkeypatch):
+    monkeypatch.setenv("GATEOS_CONSENT_PATH", str(tmp_path / "c.json"))
+    monkeypatch.setenv("GATEOS_USER_HOME", str(tmp_path))
+    registry = build_registry("everyday", _weather_doc())
+    result = registry.fetch("weather-default", {})
+    assert result.state is ProviderState.UNCONFIGURED
+    assert "consent" in result.error
+
+
+def test_weather_consent_persisted_and_loaded(tmp_path, monkeypatch):
+    from gateos_manager.menu.providers_builtin import set_consent
+
+    monkeypatch.setenv("GATEOS_CONSENT_PATH", str(tmp_path / "c.json"))
+    monkeypatch.setenv("GATEOS_USER_HOME", str(tmp_path))
+    set_consent("everyday", "weather-default", True)
+    # A fresh registry (new process simulation) picks the consent up.
+    registry = build_registry("everyday", _weather_doc())
+    result = registry.fetch("weather-default", {})
+    # Past the consent gate; fails later on missing location config — the
+    # important part is that "consent required" is gone.
+    assert result.state is ProviderState.UNCONFIGURED
+    assert "consent" not in result.error
+    assert "location" in result.error
+
+
+def test_weather_unconfigured_without_location(tmp_path, monkeypatch):
+    monkeypatch.setenv("GATEOS_CONSENT_PATH", str(tmp_path / "c.json"))
+    monkeypatch.setenv("GATEOS_WEATHER_CONFIG", str(tmp_path / "none.json"))
+    monkeypatch.setenv("GATEOS_USER_HOME", str(tmp_path))
+    registry = build_registry("everyday", _weather_doc())
+    registry.consent("weather-default")
+    result = registry.fetch("weather-default", {})
+    assert result.state is ProviderState.UNCONFIGURED
+    assert "location" in result.error
+
+
+def test_weather_fetch_maps_open_meteo_payload(tmp_path, monkeypatch):
+    import io
+    import json as _json
+    import urllib.request
+
+    from gateos_manager.menu import providers_builtin as pb
+
+    monkeypatch.setenv("GATEOS_CONSENT_PATH", str(tmp_path / "c.json"))
+    monkeypatch.setenv("GATEOS_USER_HOME", str(tmp_path))
+    (tmp_path / ".config/gateos").mkdir(parents=True)
+    (tmp_path / ".config/gateos/weather.json").write_text(_json.dumps({
+        "latitude": 52.37, "longitude": 4.90, "label": "Amsterdam"}))
+
+    payload = {"current": {
+        "temperature_2m": 7.2, "relative_humidity_2m": 81,
+        "apparent_temperature": 4.1, "weather_code": 61,
+        "wind_speed_10m": 22.0}}
+
+    class _Resp(io.BytesIO):
+        def __enter__(self):
+            return self
+        def __exit__(self, *a):
+            return False
+
+    monkeypatch.setattr(urllib.request, "urlopen",
+                        lambda url, timeout=0: _Resp(_json.dumps(payload).encode()))
+    registry = build_registry("everyday", _weather_doc())
+    registry.consent("weather-default")
+    result = registry.fetch("weather-default", {})
+    assert result.state is ProviderState.OK
+    assert result.data["temperature_c"] == 7.2
+    assert result.data["condition"] == "Light rain"
+    assert result.data["weather"]["summary"].startswith("7")
+    assert result.data["items"]

@@ -63,6 +63,21 @@ QtObject {
         apiClient.fetchProvider(envId, pid)
     }
 
+    // A provider blocked only by missing opt-in consent (network/accounts/
+    // location/...). The tile turns into a consent affordance in that state.
+    function needsConsent(pid) {
+        var r = results[pid]
+        return r !== null && r !== undefined &&
+            r.state === "unconfigured" && /consent/i.test(r.error || "")
+    }
+
+    // Grant consent, then re-fetch so the tile flips to ok/stale/error.
+    function grantConsent(pid) {
+        if (!apiClient || apiClient.baseUrl === "" || envId === "")
+            return
+        apiClient.setProviderConsent(envId, pid, true)
+    }
+
     // Fetch every enabled builtin/external provider that has no fresh result.
     // `providers` is the menu document's providers array.
     function sync(providers) {
