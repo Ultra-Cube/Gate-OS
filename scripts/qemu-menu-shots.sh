@@ -8,12 +8,13 @@
 #
 #   01-desktop.png       live desktop before the menu opens
 #   02-menu-everyday.png Gate Menu open on the default environment
-#   03-menu-search.png   search field with a query typed (results filtered)
+#   env-01.png..env-07.png Gate Menu browsed to each environment
+#   03-menu-search.png   best-effort search attempt
 #   04-menu-esc.png      menu closed again (Esc)
 #
-# Per-environment and RTL captures are NOT automated yet: switching the
-# browsed environment needs either sidebar pointer coordinates (fragile) or a
-# debug hook in the plasmoid — tracked in docs/qa/menu-verification.md.
+# Per-environment captures use the menu's Ctrl+Alt+1..7 test shortcut.
+# RTL, theme, viewport, and interaction-state matrix captures are not automated
+# yet; see docs/qa/menu-verification.md.
 #
 # Usage:  scripts/qemu-menu-shots.sh <iso> [--out dir] [--timeout seconds]
 # Exit:   0 all shots captured, 2 usage/prereq, 3 QEMU failed to start,
