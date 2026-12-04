@@ -16,8 +16,8 @@
 #   4. Anything under a Gate-OS-owned prefix -> always OK.
 #
 # Performance notes (this runs over ~20k files in the chroot):
-#   * Ownership is resolved with ONE `dpkg -S <dir>` call per scan root —
-#     dpkg prefix-matches directories — instead of one call per file.
+#   * Ownership is resolved with ONE `dpkg-query -S <root>/*` call per scan
+#     root instead of one call per file.
 #   * Package md5sums are loaded lazily into an associative array the first
 #     time a package is queried, so each md5sums file is read once.
 #
@@ -51,13 +51,13 @@ declare -A _OWNER=()    # "$rel" -> dpkg owner spec (pkg or pkg:arch)
 declare -A _MD5=()      # "spec::$rel" -> expected md5
 declare -A _LOADED=()   # spec -> 1 once its md5sums file has been read
 
-# resolve_owners <scan-root> — one dpkg -S call per directory. Output lines
-# look like "pkg: /abs/path" or "pkg:arch: /abs/path"; store the rel path.
+# resolve_owners <scan-root> — query all packaged paths below one scan root.
+# Output lines look like "pkg: /abs/path" or "pkg:arch: /abs/path".
 resolve_owners() {
   local base="$1" line spec path rel
   [[ -d "$ROOT/$base" ]] || return 0
-  # dpkg -S prefix-matches directories: one call covers every packaged file
-  # under the root. Strip our chroot prefix mentally — dpkg sees "/$base/".
+  # dpkg-query's wildcard matches packaged files recursively under the root.
+  # Strip our chroot prefix mentally — dpkg sees "/$base/*".
   while IFS= read -r line; do
     [[ "$line" == *": "* ]] || continue
     spec="${line%: *}"
@@ -65,7 +65,7 @@ resolve_owners() {
     # path looks like /usr/share/... — make it relative to /
     rel="${path#/}"
     [[ "$rel" == "$base"* ]] && _OWNER["$rel"]="$spec"
-  done <<< "$(dpkg -S "/$base/" 2>/dev/null || true)"
+  done <<< "$(dpkg-query -S "/$base/*" 2>/dev/null || true)"
 }
 
 # expected_md5 <spec> <rel> — lazily loads the package's md5sums once.
