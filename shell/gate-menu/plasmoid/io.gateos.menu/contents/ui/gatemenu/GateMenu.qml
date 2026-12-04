@@ -53,6 +53,9 @@ Item {
     // file://-loaded menus are read-only.
     property bool editMode: false
     property var editDraft: null          // overrides patch in progress
+    property string editPrompt: ""        // non-empty: EditSheet shows text entry
+    property string editPromptInitial: ""
+    property var editTextTarget: null     // {kind, id, field} awaiting text submit
     property var editBase: null           // menu doc snapshot from edit start
     property var editTarget: null         // {kind:"tile"|"group", id, groupId, ...}
     property var editActions: []
@@ -528,6 +531,48 @@ Item {
         return editDraft.groups[groupId]
     }
 
+    function _ensureGroupTilePatch(groupId, tileId) {
+        var gp = _ensureGroupPatch(groupId)
+        if (!gp.tiles)
+            gp.tiles = {}
+        if (!gp.tiles[tileId])
+            gp.tiles[tileId] = {}
+        return gp.tiles[tileId]
+    }
+
+    // Does the draft already carry any deviation for this tile?
+    function _tileHasPatch(groupId, tileId) {
+        var gp = editDraft && editDraft.groups ? editDraft.groups[groupId] : null
+        if (!gp)
+            return false
+        if (gp.tiles && gp.tiles[tileId])
+            return true
+        return (gp.hidden || []).indexOf(tileId) >= 0
+    }
+
+    function _groupHasPatch(groupId) {
+        var gp = editDraft && editDraft.groups ? editDraft.groups[groupId] : null
+        return !!(gp && Object.keys(gp).length)
+    }
+
+    function _resetTilePatch(groupId, tileId) {
+        var gp = editDraft && editDraft.groups ? editDraft.groups[groupId] : null
+        if (!gp)
+            return
+        if (gp.tiles && gp.tiles[tileId]) {
+            delete gp.tiles[tileId]
+            if (!Object.keys(gp.tiles).length)
+                delete gp.tiles
+        }
+        if (gp.hidden) {
+            gp.hidden = gp.hidden.filter(function (id) { return id !== tileId })
+            if (!gp.hidden.length)
+                delete gp.hidden
+        }
+        if (!Object.keys(gp).length && editDraft.groups)
+            delete editDraft.groups[groupId]
+    }
+
     function _touchDraft() {
         // Reassign so QML bindings (editHiddenItems etc.) see the mutation.
         editDraft = _cloneJson(editDraft)
@@ -594,6 +639,9 @@ Item {
         editActions = []
         editError = ""
         editSeedPending = false
+        editPrompt = ""
+        editPromptInitial = ""
+        editTextTarget = null
     }
 
     function saveEdit() {
@@ -669,6 +717,11 @@ Item {
         var collapsed = loc.group._collapsed === true
         acts.push({id: collapsed ? "expand" : "collapse",
                    label: chrome(collapsed ? "expandGroup" : "collapseGroup")})
+        acts.push({id: "rename", label: chrome("rename")})
+        if (loc.tile.kind !== "folder")
+            acts.push({id: "resize", label: chrome("resizeTile")})
+        acts.push({id: "reset", label: chrome("resetToDefault"),
+                   enabled: _tileHasPatch(loc.groupId, tile.id)})
         editActions = acts
     }
 
@@ -684,7 +737,9 @@ Item {
         editActions = [
             {id: collapsed ? "expand" : "collapse", label: chrome(collapsed ? "expandGroup" : "collapseGroup")},
             {id: "move-earlier", label: chrome("moveEarlier"), enabled: index > 0},
-            {id: "move-later", label: chrome("moveLater"), enabled: index >= 0 && index < groups.length - 1}
+            {id: "move-later", label: chrome("moveLater"), enabled: index >= 0 && index < groups.length - 1},
+            {id: "rename", label: chrome("rename")},
+            {id: "reset", label: chrome("resetToDefault"), enabled: _groupHasPatch(group.id)}
         ]
     }
 
@@ -729,6 +784,12 @@ Item {
                 return
             var tmp = ids[j]; ids[j] = ids[swap]; ids[swap] = tmp
             _ensureGroupPatch(gid).tileOrder = ids
+        } else if (actionId === "resize") {
+            var sizes = ["small", "medium", "wide", "large", "hero"]
+            var cur = sizes.indexOf(loc.tile.size)
+            _ensureGroupTilePatch(gid, tid).size = sizes[(cur + 1) % sizes.length]
+        } else if (actionId === "reset") {
+            _resetTilePatch(gid, tid)
         } else if (actionId === "collapse" || actionId === "expand") {
             _ensureGroupPatch(gid).collapsed = actionId === "collapse"
         } else {
@@ -751,8 +812,46 @@ Item {
                 return
             var tmp = ids[j]; ids[j] = ids[swap]; ids[swap] = tmp
             editDraft.groupOrder = ids
+        } else if (actionId === "reset") {
+            if (editDraft.groups)
+                delete editDraft.groups[gid]
         } else {
             return
+        }
+        _touchDraft()
+        _previewEdit()
+    }
+
+    // Rename goes through the sheet's text-entry mode: applyEditAction parks
+    // the target in editTextTarget and shows the prompt instead.
+    function _openRenamePrompt() {
+        if (!editTarget)
+            return
+        editTextTarget = {kind: editTarget.kind, id: editTarget.id,
+                          field: editTarget.kind === "group" ? "title" : "label"}
+        editPromptInitial = editTarget.label || ""
+        editPrompt = chrome("newName")
+    }
+
+    function onEditTextSubmitted(text) {
+        var target = editTextTarget
+        editPrompt = ""
+        editPromptInitial = ""
+        editTextTarget = null
+        editTarget = null
+        editActions = []
+        if (!target || !editDraft)
+            return
+        var value = String(text || "").trim()
+        if (!value || value.length > 160)
+            return
+        if (target.kind === "tile") {
+            var loc = _findTileLocation(target.id)
+            if (!loc)
+                return
+            _ensureGroupTilePatch(loc.groupId, target.id).label = value
+        } else {
+            _ensureGroupPatch(target.id).title = value
         }
         _touchDraft()
         _previewEdit()
@@ -761,6 +860,10 @@ Item {
     function applyEditAction(actionId) {
         if (!editDraft || editBusy)
             return
+        if (actionId === "rename") {
+            _openRenamePrompt()
+            return
+        }
         if (editTarget && editTarget.kind === "tile")
             _applyTileEdit(actionId)
         else if (editTarget && editTarget.kind === "group")
@@ -774,6 +877,9 @@ Item {
     function onEditSheetDismissed() {
         editTarget = null
         editActions = []
+        editPrompt = ""
+        editPromptInitial = ""
+        editTextTarget = null
     }
 
     Keys.onEscapePressed: {
@@ -1242,8 +1348,12 @@ Item {
         actions: menu.editActions
         busy: menu.editBusy
         dismissText: menu.chrome("close")
+        promptText: menu.editPrompt
+        promptInitial: menu.editPromptInitial
+        confirmText: menu.chrome("confirm")
         theme: menu.theme
         onActionTriggered: function (actionId) { menu.applyEditAction(actionId) }
+        onTextSubmitted: function (text) { menu.onEditTextSubmitted(text) }
         onDismissed: menu.onEditSheetDismissed()
     }
 }

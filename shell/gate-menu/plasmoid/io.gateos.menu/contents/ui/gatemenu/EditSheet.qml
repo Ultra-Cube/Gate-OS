@@ -16,8 +16,15 @@ Item {
     property bool busy: false
     property string dismissText: "✕"
     property var theme
+    // Text-entry mode: when promptText is non-empty the action list is
+    // replaced by a single-line field pre-filled with promptInitial; Enter
+    // or the confirm button emits textSubmitted.
+    property string promptText: ""
+    property string promptInitial: ""
+    property string confirmText: "✓"
 
     signal actionTriggered(string actionId)
+    signal textSubmitted(string text)
     signal dismissed()
 
     // Swallow input behind the sheet.
@@ -64,10 +71,50 @@ Item {
                 indeterminate: true
             }
 
+            // -- text prompt mode ------------------------------------------------
+            Label {
+                Layout.fillWidth: true
+                visible: sheet.promptText !== "" && !sheet.busy
+                text: sheet.promptText
+                color: sheet.theme.onSurface
+                font.pixelSize: 14
+                wrapMode: Text.WordWrap
+            }
+
+            TextField {
+                id: promptField
+                Layout.fillWidth: true
+                visible: sheet.promptText !== "" && !sheet.busy
+                text: sheet.promptInitial
+                color: sheet.theme.onSurface
+                placeholderTextColor: sheet.theme.onSurface
+                opacity: 0.6
+                selectByMouse: true
+                Accessible.name: sheet.promptText
+                onVisibleChanged: if (visible) { selectAll(); forceActiveFocus() }
+                Keys.onPressed: function (event) {
+                    if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
+                        sheet.textSubmitted(text)
+                        event.accepted = true
+                    }
+                }
+            }
+
+            RowLayout {
+                Layout.fillWidth: true
+                visible: sheet.promptText !== "" && !sheet.busy
+                Item { Layout.fillWidth: true }
+                Button {
+                    text: sheet.confirmText
+                    Accessible.name: sheet.confirmText
+                    onClicked: sheet.textSubmitted(promptField.text)
+                }
+            }
+
             Flickable {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
-                visible: !sheet.busy
+                visible: !sheet.busy && sheet.promptText === ""
                 contentHeight: actionCol.implicitHeight
                 clip: true
 

@@ -51,7 +51,11 @@ var chrome = {
     moveEarlier: {en: "Move earlier", ar: "نقل إلى الأمام"},
     moveLater: {en: "Move later", ar: "نقل إلى الخلف"},
     collapseGroup: {en: "Collapse group", ar: "طي المجموعة"},
-    expandGroup: {en: "Expand group", ar: "توسيع المجموعة"}
+    expandGroup: {en: "Expand group", ar: "توسيع المجموعة"},
+    rename: {en: "Rename", ar: "إعادة تسمية"},
+    newName: {en: "New name", ar: "الاسم الجديد"},
+    resizeTile: {en: "Resize tile", ar: "تغيير حجم البلاطة"},
+    resetToDefault: {en: "Reset to default", ar: "استعادة الافتراضي"}
 }
 
 function isArabic(localeName) {
