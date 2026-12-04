@@ -1,0 +1,62 @@
+{
+  "schemaVersion": "gateos.squircles.v1",
+  "exponent": 4,
+  "icons": [
+    {
+      "id": "gateos:squircle-business",
+      "file": "squircle/business.svg",
+      "env": "business",
+      "accent": "#5d6b78",
+      "accentStrong": "#17202a",
+      "sha256": "a8a1b387f383b8d24240e589679095d5eb167b907f87efa3ef1e6be4e3f78d79"
+    },
+    {
+      "id": "gateos:squircle-design",
+      "file": "squircle/design.svg",
+      "env": "design",
+      "accent": "#a96616",
+      "accentStrong": "#a9342b",
+      "sha256": "7b0356ecd9b84e6ba0bd9a2a7e50474954a206f2d6769d1de107fe89f2009ac1"
+    },
+    {
+      "id": "gateos:squircle-dev",
+      "file": "squircle/dev.svg",
+      "env": "dev",
+      "accent": "#1261a0",
+      "accentStrong": "#1261a0",
+      "sha256": "4534e5d5dab81aa19f0654008aee32d74dd40c5bca922721ec7bea13a4022d17"
+    },
+    {
+      "id": "gateos:squircle-everyday",
+      "file": "squircle/everyday.svg",
+      "env": "everyday",
+      "accent": "#d9583f",
+      "accentStrong": "#a9342b",
+      "sha256": "58530824c9cea28774d07f7e2f8052022c1e5e0e5967b78c57558e09af7c4452"
+    },
+    {
+      "id": "gateos:squircle-gaming",
+      "file": "squircle/gaming.svg",
+      "env": "gaming",
+      "accent": "#d9583f",
+      "accentStrong": "#b83232",
+      "sha256": "7ad7de3d83ef69eacf45d2b8faf4343315834eba6fbd163b51b4e615a264cb61"
+    },
+    {
+      "id": "gateos:squircle-media",
+      "file": "squircle/media.svg",
+      "env": "media",
+      "accent": "#a96616",
+      "accentStrong": "#a9342b",
+      "sha256": "a085450c0d8770edae27f704badf07b23a9a91dbdbc81449088dcb5369b7d4ce"
+    },
+    {
+      "id": "gateos:squircle-security",
+      "file": "squircle/security.svg",
+      "env": "security",
+      "accent": "#277d57",
+      "accentStrong": "#277d57",
+      "sha256": "c298a815b2300ad1cd60ffe883382b44f286c58d88ddce736321bff11e13f5ca"
+    }
+  ]
+}

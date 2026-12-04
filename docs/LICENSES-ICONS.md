@@ -30,3 +30,13 @@ of the upstream icon; attribution stays with the upstream theme.
 - [ ] Any third-party font additions
 - [ ] Kodi base-skin license/attribution for `skin.gateos` (S7)
 - [ ] Stremio component licensing review (kept untouched; nothing bundled)
+
+## Generated squircles (E5)
+
+`assets/icons/squircle/<env>.svg` are produced by
+`scripts/icons/build-squircles.mjs` from the accent colors declared in each
+`menus/<env>/menu.json`. They are pure generated geometry — no upstream
+pixels, no third-party artwork — so they carry the repository licence and
+need no attribution. `SQUIRCLES.manifest.json` records sha256 digests for
+reproducibility. The staged copies live at
+`/usr/share/gateos/icons/squircle/` on the ISO.
