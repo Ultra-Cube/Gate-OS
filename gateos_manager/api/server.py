@@ -358,6 +358,67 @@ def installed_apps() -> dict[str, Any]:
     return {"installed": _installed_desktop_ids()}
 
 
+def _overrides_schema_path() -> Path:
+    staged = Path("/usr/share/gateos/schemas/menu-overrides.schema.json")
+    if staged.is_file():
+        return staged
+    return Path("schemas/menu-overrides.schema.json")
+
+
+def _overrides_file_for(menu_doc: dict[str, Any]) -> Path | None:
+    """Resolve the per-user overrides path declared by the menu document."""
+    spec = menu_doc.get("userOverrides")
+    if isinstance(spec, str) and spec.startswith("~/"):
+        home = os.environ.get("GATEOS_USER_HOME") or os.path.expanduser("~")
+        return Path(home) / spec[2:]
+    return None
+
+
+@app.put("/menu/{env}/overrides", tags=["Menu"], dependencies=[Depends(require_auth)])
+def put_menu_overrides(env: str, payload: dict[str, Any]) -> dict[str, Any]:
+    """Write the sparse user-override overlay for an environment.
+
+    Validates against schemas/menu-overrides.schema.json, requires the
+    document's environment to match, then stores it at the path declared by
+    the menu's ``userOverrides`` field (GATEOS_USER_HOME-aware). Returns the
+    re-merged menu document. This is the write path EditMode will use.
+    """
+    import json
+    import jsonschema
+
+    from gateos_manager.menu.model import load_menu, load_with_overrides
+
+    path = _menu_path(env)
+    if path is None:
+        raise HTTPException(status_code=404, detail="Menu not found")
+    shipped = load_menu(path)
+    if payload.get("environment") not in (None, env):
+        raise HTTPException(status_code=422, detail="override environment mismatch")
+    payload = dict(payload)
+    payload.setdefault("environment", env)
+    payload.setdefault("schemaVersion", "gateos.menu-overrides.v1")
+    payload.setdefault("baseRevision", shipped.get("revision", 1))
+    try:
+        schema = json.loads(_overrides_schema_path().read_text(encoding="utf-8"))
+        jsonschema.validate(payload, schema)
+    except FileNotFoundError:
+        raise HTTPException(status_code=500, detail="overrides schema not installed")
+    except jsonschema.ValidationError as exc:
+        raise HTTPException(status_code=422, detail=f"invalid overrides: {exc.message}")
+
+    target = _overrides_file_for(shipped)
+    if target is None:
+        raise HTTPException(status_code=409, detail="menu declares no userOverrides path")
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    try:
+        target.chmod(0o600)
+    except OSError:
+        pass
+    info("menu.overrides.write", environment=env, path=str(target))
+    return load_with_overrides(path)
+
+
 @app.get("/menu/{env}/providers", tags=["Menu"], dependencies=[Depends(require_auth)])
 def get_menu_providers(env: str) -> dict[str, Any]:
     """Provider declarations for an environment menu, each annotated with its

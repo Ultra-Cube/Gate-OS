@@ -148,3 +148,29 @@ def test_installed_apps_returns_desktop_id_list(client):
     # Whatever the test host has, entries must be bare .desktop filenames.
     for entry in body["installed"]:
         assert entry.endswith(".desktop")
+
+
+# -- PUT /menu/{env}/overrides ---------------------------------------------------
+
+
+def test_put_overrides_writes_and_merges(client, tmp_path, monkeypatch):
+    monkeypatch.setenv("GATEOS_USER_HOME", str(tmp_path))
+    resp = client.put("/menu/everyday/overrides", json={})
+    assert resp.status_code == 200
+    doc = resp.json()
+    assert doc["environment"] == "everyday"
+    # The sparse file landed under the declared userOverrides path.
+    overlay = tmp_path / ".local/share/gateos/menu/everyday.user.json"
+    assert overlay.is_file()
+    # A second GET serves the merged document.
+    assert client.get("/menu/everyday").json()["environment"] == "everyday"
+
+
+def test_put_overrides_rejects_env_mismatch(client, tmp_path, monkeypatch):
+    monkeypatch.setenv("GATEOS_USER_HOME", str(tmp_path))
+    resp = client.put("/menu/everyday/overrides", json={"environment": "gaming"})
+    assert resp.status_code == 422
+
+
+def test_put_overrides_unknown_env_404(client):
+    assert client.put("/menu/nope/overrides", json={}).status_code == 404
