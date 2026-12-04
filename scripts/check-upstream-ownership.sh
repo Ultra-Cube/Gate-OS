@@ -70,11 +70,11 @@ resolve_owners() {
 
 # expected_md5 <spec> <rel> — lazily loads the package's md5sums once.
 expected_md5() {
-  local spec="$1" rel="$2" sums
+  local IFS=$' \t\n' spec="$1" rel="$2" sums
   if [[ -z "${_LOADED[$spec]:-}" ]]; then
     _LOADED[$spec]=1
-    sums="/var/lib/dpkg/info/${spec}.md5sums"
-    if [[ -f "$sums" ]]; then
+    sums="$(dpkg-query --control-path "$spec" md5sums 2>/dev/null || true)"
+    if [[ -n "$sums" && -f "$sums" ]]; then
       local sum p
       while read -r sum p; do
         [[ -n "$sum" && -n "$p" ]] || continue
