@@ -88,22 +88,37 @@ def test_load_menus_dir_rejects_dir_env_mismatch(tmp_path):
         load_menus_dir(tmp_path)
 
 
-def test_override_hidden_tile_marks_it():
+def test_override_hidden_tile_is_removed():
     out = apply_overrides(_menu(), _override(groups={"g1": {"hidden": ["t2"]}}))
-    tiles = {t["id"]: t for t in out["groups"][0]["tiles"]}
-    assert tiles["t2"].get("_hidden") is True
-    assert "_hidden" not in tiles["t1"]
+    ids = [t["id"] for t in out["groups"][0]["tiles"]]
+    assert ids == ["t1"]
 
 
 def test_override_hidden_inside_folder_children():
     menu = _menu()
+    menu["groups"][0]["tiles"][0]["kind"] = "folder"
+    menu["groups"][0]["tiles"][0]["children"] = [
+        {"id": "c1", "kind": "app", "size": "small",
+         "label": {"key": "c1", "en": "C1", "ar": "C1"},
+         "desktopId": "c.desktop", "provenance": "open-source", "distribution": "bundled"},
+        {"id": "c2", "kind": "app", "size": "small",
+         "label": {"key": "c2", "en": "C2", "ar": "C2"},
+         "desktopId": "d.desktop", "provenance": "open-source", "distribution": "bundled"}]
+    out = apply_overrides(menu, _override(groups={"g1": {"hidden": ["c1"]}}))
+    children = out["groups"][0]["tiles"][0]["children"]
+    assert [c["id"] for c in children] == ["c2"]
+
+
+def test_override_hiding_last_folder_child_drops_folder():
+    menu = _menu()
+    menu["groups"][0]["tiles"][0]["kind"] = "folder"
     menu["groups"][0]["tiles"][0]["children"] = [
         {"id": "c1", "kind": "app", "size": "small",
          "label": {"key": "c1", "en": "C1", "ar": "C1"},
          "desktopId": "c.desktop", "provenance": "open-source", "distribution": "bundled"}]
     out = apply_overrides(menu, _override(groups={"g1": {"hidden": ["c1"]}}))
-    child = out["groups"][0]["tiles"][0]["children"][0]
-    assert child.get("_hidden") is True
+    # t1 folder emptied -> dropped; only t2 remains.
+    assert [t["id"] for t in out["groups"][0]["tiles"]] == ["t2"]
 
 
 def test_override_rename_and_resize_tile():
@@ -178,7 +193,7 @@ def test_load_with_overrides_merges_file(tmp_path):
     opath = tmp_path / "user.json"
     opath.write_text(json.dumps(_override(groups={"g1": {"hidden": ["t2"]}})), encoding="utf-8")
     loaded = load_with_overrides(mpath, overrides_path=opath)
-    assert loaded["groups"][0]["tiles"][1].get("_hidden") is True
+    assert [t["id"] for t in loaded["groups"][0]["tiles"]] == ["t1"]
     assert loaded["_baseRevision"] == 1
 
 

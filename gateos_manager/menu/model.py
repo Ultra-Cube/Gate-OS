@@ -129,6 +129,18 @@ def apply_overrides(menu: dict[str, Any], overrides: dict[str, Any] | None) -> d
                 if child.get("id") in hidden_tiles:
                     child["_hidden"] = True
 
+        # Hidden tiles must actually leave the document — marking alone would
+        # still render them. Folders keep only visible children.
+        def _visible(t: dict[str, Any]) -> bool:
+            return not t.get("_hidden")
+
+        for tile in tiles:
+            if tile.get("children"):
+                tile["children"] = [c for c in tile["children"] if _visible(c)]
+        # A folder emptied by hiding loses its reason to exist.
+        tiles = [t for t in tiles if _visible(t) and not (t.get("kind") == "folder" and not t.get("children"))]
+        group["tiles"] = tiles
+
         # Explicit tile order, then appended user tiles, then leftovers.
         tile_order = patch.get("tileOrder")
         added = patch.get("added") or []
