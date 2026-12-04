@@ -7,12 +7,12 @@ import QtQuick.Layouts 1.15
 // Mirrors gateos_manager.menu.enter.EnterButton (the canonical state machine,
 // unit-tested in tests/test_menu_enter.py). States:
 //   not_installed | idle | confirming | switching | active | failed | unavailable
-// The component is dumb: the host computes `state` and `detail`, and reacts to
+// The component is dumb: the host computes `buttonState` and `detail`, and reacts to
 // pressed()/retry()/details() signals.
 Rectangle {
     id: btn
 
-    property string state: "idle"
+    property string buttonState: "idle"
     property string label: ""
     property string detail: ""
     property bool busy: false
@@ -22,23 +22,23 @@ Rectangle {
     signal retry()
     signal details()
 
-    readonly property bool enabled_: state === "idle" || state === "not_installed" || state === "failed"
+    readonly property bool enabled_: buttonState === "idle" || buttonState === "not_installed" || buttonState === "failed"
     implicitWidth: Math.max(implicitContentWidth + 24, 140)
     implicitHeight: 44   // >= 48dp touch target scaled by density
     radius: 8
     color: {
-        if (state === "active") return Qt.darker(theme.accent, 1.2)
+        if (buttonState === "active") return Qt.darker(theme.accent, 1.2)
         if (!enabled_) return Qt.rgba(0, 0, 0, 0.12)
-        if (state === "failed") return theme.accentStrong
+        if (buttonState === "failed") return theme.accentStrong
         return theme.accentStrong
     }
-    border.width: state === "unavailable" ? 1 : 0
+    border.width: buttonState === "unavailable" ? 1 : 0
     border.color: theme.line
 
     contentItem: RowLayout {
         spacing: 8
         BusyIndicator {
-            visible: btn.busy || btn.state === "switching" || btn.state === "confirming"
+            visible: btn.busy || btn.buttonState === "switching" || btn.buttonState === "confirming"
             running: visible
             implicitWidth: 20; implicitHeight: 20
             palette.windowText: btn.theme.onAccent
@@ -58,7 +58,7 @@ Rectangle {
         enabled: btn.enabled_ && !btn.busy
         cursorShape: enabled ? Qt.PointingHandCursor : Qt.ForbiddenCursor
         onClicked: {
-            if (btn.state === "failed")
+            if (btn.buttonState === "failed")
                 btn.retry()
             else
                 btn.pressed()
@@ -67,7 +67,7 @@ Rectangle {
 
     // Details affordance for failed/unavailable states.
     Rectangle {
-        visible: btn.state === "failed" || btn.state === "unavailable"
+        visible: btn.buttonState === "failed" || btn.buttonState === "unavailable"
         anchors.right: parent.right
         anchors.verticalCenter: parent.verticalCenter
         width: 28; height: 28; radius: 14
@@ -88,5 +88,5 @@ Rectangle {
 
     Accessible.role: Accessible.Button
     Accessible.name: btn.label
-    Accessible.description: btn.state + (btn.detail !== "" ? " — " + btn.detail : "")
+    Accessible.description: btn.buttonState + (btn.detail !== "" ? " — " + btn.detail : "")
 }

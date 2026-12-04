@@ -9,7 +9,9 @@ from gateos_manager.menu.enter import EnterButton, EnterState, InvalidTransition
 def _btn(**facts):
     base = {"installed": True, "active": False, "available": True, "setup_supported": True}
     base.update(facts)
-    return EnterButton(base)
+    # dry_run is a constructor flag, not an environment fact.
+    dry_run = base.pop("dry_run", False)
+    return EnterButton(base, dry_run=dry_run)
 
 
 def test_idle_is_default_for_installed_available_env():

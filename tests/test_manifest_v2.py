@@ -15,7 +15,8 @@ RUN_MODES = {"shell-host", "service", "on-demand", "session"}
 SOURCES = {"apt", "flatpak", "oci", "git", "vendor"}
 REDIST = {"bundled", "optional", "user-downloaded"}
 SURFACES = {"cli", "url-scheme", "dbus", "json-rpc", "rest", "ipc",
-            "config-dir", "plugin-dir", "desktop-file", "systemd-dropin", "patch-series"}
+            "config-dir", "plugin-dir", "desktop-file", "systemd-dropin", "patch-series",
+            "addon", "skin", "mpris"}
 POLICIES = {"keep", "freeze", "stop"}
 
 

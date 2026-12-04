@@ -5,7 +5,7 @@
 # Gate-OS owns only its own artifacts; upstream package files are never modified.
 $schema: http://json-schema.org/draft-07/schema#
 title: EnvironmentManifest
-version: 2.0
+version: "2.0"
 type: object
 required:
   - kind
@@ -110,7 +110,7 @@ properties:
                   type: array
                   items:
                     type: string
-                    enum: [cli, url-scheme, dbus, json-rpc, rest, ipc, config-dir, plugin-dir, desktop-file, systemd-dropin, patch-series]
+                    enum: [cli, url-scheme, dbus, json-rpc, rest, ipc, config-dir, plugin-dir, desktop-file, systemd-dropin, patch-series, addon, skin, mpris]
                 ours:
                   type: array
                   items: {type: string}

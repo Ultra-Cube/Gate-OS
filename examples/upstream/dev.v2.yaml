@@ -7,7 +7,7 @@ kind: Environment
 schemaVersion: "2.0"
 metadata:
   name: dev
-  description: Development environment: IDEs, terminals, containers and diff tools
+  description: "Development environment: IDEs, terminals, containers and diff tools"
 spec:
   profile:
     category: custom

@@ -980,7 +980,7 @@ Item {
 
                             EnterButton {
                                 id: enterBtn
-                                state: menu.enterState
+                                buttonState: menu.enterState
                                 label: menu.enterLabel
                                 detail: menu.enterDetail
                                 busy: menu.phase === "switching"

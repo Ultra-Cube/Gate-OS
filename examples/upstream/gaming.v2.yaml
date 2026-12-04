@@ -7,7 +7,7 @@ kind: Environment
 schemaVersion: "2.0"
 metadata:
   name: gaming
-  description: Gaming environment: launchers, emulation and streaming tools
+  description: "Gaming environment: launchers, emulation and streaming tools"
 spec:
   profile:
     category: custom

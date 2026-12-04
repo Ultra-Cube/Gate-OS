@@ -7,7 +7,7 @@ kind: Environment
 schemaVersion: "2.0"
 metadata:
   name: design
-  description: Design environment: raster, vector, photo, 3D and publishing tools
+  description: "Design environment: raster, vector, photo, 3D and publishing tools"
 spec:
   profile:
     category: custom

@@ -13,4 +13,7 @@ keys/*.pub -text
 *.qml text eol=lf
 *.js text eol=lf
 *.qmldir text eol=lf
+# Web simulator files are LF-checked by tests/test_web_simulator.py.
+*.html text eol=lf
+*.css text eol=lf
 *.png binary
