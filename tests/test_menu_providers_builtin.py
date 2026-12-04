@@ -1,0 +1,105 @@
+"""Contract tests for the built-in provider runtime.
+
+Covers gateos_manager.menu.providers_builtin: implemented providers must
+return one of the five ProviderState values with JSON-safe data, and
+unimplemented/declared providers must stay UNCONFIGURED — never raise.
+"""
+from __future__ import annotations
+
+import time
+
+import pytest
+
+from gateos_manager.menu.providers import ProviderState
+from gateos_manager.menu.providers_builtin import (
+    _FETCHERS,
+    _StaticProvider,
+    build_registry,
+)
+
+VALID_STATES = {s.value for s in ProviderState}
+
+
+def _menu_with(ids: list[str]) -> dict:
+    return {
+        "providers": [
+            {"id": pid, "title": {"en": pid, "ar": pid}, "status": "builtin",
+             "enabled": True, "privacyClass": "public"}
+            for pid in ids
+        ]
+    }
+
+
+def test_fetchers_cover_declared_builtin_ids():
+    """Every id flipped to builtin in menus must have a fetcher."""
+    expected = {
+        "time-local", "local-calendar", "system-status", "sys-stats",
+        "sys-ports", "security-ports", "git-status", "dev-recent",
+        "container-status", "security-container",
+    }
+    assert expected <= set(_FETCHERS)
+
+
+def test_clock_provider_returns_ok_with_time():
+    registry = build_registry("everyday", _menu_with(["time-local"]))
+    result = registry.fetch("time-local", {})
+    assert result.state is ProviderState.OK
+    assert result.data["time"]
+    assert result.data["unix"] == pytest.approx(time.time(), abs=60)
+
+
+def test_system_provider_reads_proc():
+    registry = build_registry("gaming", _menu_with(["sys-stats"]))
+    result = registry.fetch("sys-stats", {})
+    # On any Linux CI runner /proc exists; on other platforms this may be
+    # sparse but must still be a valid OK/ERROR result, never a raise.
+    assert result.state in (ProviderState.OK, ProviderState.ERROR)
+    if result.state is ProviderState.OK:
+        assert "mem_total_bytes" in result.data
+
+
+def test_ports_provider_returns_list():
+    registry = build_registry("security", _menu_with(["security-ports"]))
+    result = registry.fetch("security-ports", {})
+    assert result.state in (ProviderState.OK, ProviderState.ERROR)
+    if result.state is ProviderState.OK:
+        assert isinstance(result.data["listening"], list)
+
+
+def test_git_provider_unconfigured_without_repo(tmp_path):
+    registry = build_registry("dev", _menu_with(["git-status"]))
+    result = registry.fetch("git-status", {"repo": str(tmp_path)})
+    assert result.state is ProviderState.UNCONFIGURED
+
+
+def test_unknown_provider_is_unconfigured():
+    registry = build_registry("everyday", _menu_with([]))
+    result = registry.fetch("does-not-exist", {})
+    assert result.state is ProviderState.UNCONFIGURED
+
+
+def test_disabled_provider_is_unconfigured():
+    doc = _menu_with(["time-local"])
+    doc["providers"][0]["enabled"] = False
+    registry = build_registry("everyday", doc)
+    result = registry.fetch("time-local", {})
+    assert result.state is ProviderState.UNCONFIGURED
+
+
+def test_static_provider_always_unconfigured():
+    p = _StaticProvider("weather-default", {"id": "weather-default"})
+    result = p.fetch({})
+    assert result.state is ProviderState.UNCONFIGURED
+
+
+def test_all_results_have_valid_state_and_wire_shape():
+    from gateos_manager.menu.providers import result_to_wire
+
+    registry = build_registry(
+        "everyday",
+        _menu_with(["time-local", "sys-stats", "git-status"]),
+    )
+    for pid in ("time-local", "sys-stats", "git-status"):
+        wire = result_to_wire(registry.fetch(pid, {"repo": "/nonexistent"}))
+        assert wire["state"] in VALID_STATES
+        assert set(wire) >= {"state", "data", "error", "fetched_at"}

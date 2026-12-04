@@ -474,8 +474,8 @@
         "en": "System status",
         "ar": "حالة النظام"
       },
-      "status": "placeholder",
-      "enabled": false,
+      "status": "builtin",
+      "enabled": true,
       "privacyClass": "public"
     },
     {
@@ -546,8 +546,8 @@
         "en": "System stats",
         "ar": "إحصاءات النظام"
       },
-      "status": "placeholder",
-      "enabled": false,
+      "status": "builtin",
+      "enabled": true,
       "privacyClass": "public",
       "refresh": {
         "interval_s": 2,

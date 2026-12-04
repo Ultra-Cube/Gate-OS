@@ -285,18 +285,60 @@ def get_enter_state(env: str) -> dict[str, Any]:
     }
 
 
+_PROVIDER_REGISTRIES: dict[str, Any] = {}
+
+
+def _provider_registry(env: str, doc: dict[str, Any]) -> Any:
+    """Lazily build (and cache) the provider registry for an environment."""
+    from gateos_manager.menu.providers_builtin import build_registry
+
+    registry = _PROVIDER_REGISTRIES.get(env)
+    if registry is None:
+        registry = build_registry(env, doc)
+        _PROVIDER_REGISTRIES[env] = registry
+    return registry
+
+
 @app.get("/menu/{env}/providers", tags=["Menu"], dependencies=[Depends(require_auth)])
 def get_menu_providers(env: str) -> dict[str, Any]:
-    """Provider declarations for an environment menu (placeholders only until
-    the provider runtime lands; consumers must tolerate status=placeholder)."""
+    """Provider declarations for an environment menu, each annotated with its
+    last runtime state (``runtime.state``). Placeholder providers report
+    ``unconfigured`` until fetched; fetching is explicit via the refresh
+    endpoint so listing stays cheap and never blocks on a provider."""
+    from gateos_manager.menu.model import load_with_overrides
+    from gateos_manager.menu.providers import result_to_wire
+
     path = _menu_path(env)
     if path is None:
         raise HTTPException(status_code=404, detail="Menu not found")
-    from gateos_manager.menu.model import load_with_overrides
-
     doc = load_with_overrides(path)
-    providers = doc.get("providers") or []
+    registry = _provider_registry(env, doc)
+    providers = []
+    for decl in doc.get("providers") or []:
+        entry = dict(decl)
+        cached = registry.cached(decl.get("id", ""))
+        entry["runtime"] = result_to_wire(cached) if cached is not None else {
+            "state": "unconfigured", "data": None, "error": "", "fetched_at": 0.0,
+        }
+        providers.append(entry)
     return {"environment": env, "providers": providers}
+
+
+@app.post("/menu/{env}/providers/{provider_id}/refresh", tags=["Menu"], dependencies=[Depends(require_auth)])
+def refresh_menu_provider(env: str, provider_id: str) -> dict[str, Any]:
+    """Explicit provider fetch (called by the renderer only while the menu is
+    visible). Honours the registry's consent and refresh-interval rules."""
+    from gateos_manager.menu.model import load_with_overrides
+    from gateos_manager.menu.providers import result_to_wire
+
+    path = _menu_path(env)
+    if path is None:
+        raise HTTPException(status_code=404, detail="Menu not found")
+    doc = load_with_overrides(path)
+    registry = _provider_registry(env, doc)
+    context = {"env": env, "repo": os.environ.get("GATEOS_DEV_REPO", "")}
+    result = registry.fetch(provider_id, context)
+    return {"environment": env, "provider": provider_id, "result": result_to_wire(result)}
 
 
 @app.post("/shutdown", response_model=ShutdownResponse, tags=["Control"], summary="Graceful shutdown (token required)",

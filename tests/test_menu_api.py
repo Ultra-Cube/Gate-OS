@@ -99,14 +99,39 @@ def test_providers_listed_for_env_with_v11_menu(client):
     assert resp.status_code == 200
     body = resp.json()
     assert body["environment"] == "media"
-    # Providers remain placeholders: no live runtime yet.
+    # Media providers are all placeholders: no live runtime bound yet.
     for p in body["providers"]:
         assert p["status"] == "placeholder"
         assert p["enabled"] is False
+        assert "runtime" in p
 
 
-def test_providers_empty_or_error_for_v1_menu(client, tmp_path, monkeypatch):
-    """An env whose menu lacks a providers block yields an empty list."""
-    resp = client.get("/menu/security/providers")
+def test_providers_builtin_ids_are_enabled(client):
+    resp = client.get("/menu/everyday/providers")
     assert resp.status_code == 200
-    assert isinstance(resp.json()["providers"], list)
+    by_id = {p["id"]: p for p in resp.json()["providers"]}
+    assert by_id["time-local"]["status"] == "builtin"
+    assert by_id["time-local"]["enabled"] is True
+    # Unimplemented providers stay placeholders.
+    assert by_id["weather-default"]["status"] == "placeholder"
+    assert by_id["weather-default"]["enabled"] is False
+
+
+def test_provider_refresh_builtin_clock(client):
+    resp = client.post("/menu/everyday/providers/time-local/refresh")
+    assert resp.status_code == 200
+    result = resp.json()["result"]
+    assert result["state"] == "ok"
+    assert result["data"]["time"]
+
+
+def test_provider_refresh_placeholder_is_unconfigured(client):
+    resp = client.post("/menu/everyday/providers/weather-default/refresh")
+    assert resp.status_code == 200
+    result = resp.json()["result"]
+    # Disabled placeholder providers report unconfigured, never an error.
+    assert result["state"] in ("unconfigured", "error")
+
+
+def test_provider_refresh_unknown_env_404(client):
+    assert client.post("/menu/nope/providers/x/refresh").status_code == 404

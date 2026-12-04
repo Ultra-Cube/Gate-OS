@@ -474,8 +474,8 @@
         "en": "Local calendar",
         "ar": "التقويم المحلي"
       },
-      "status": "placeholder",
-      "enabled": false,
+      "status": "builtin",
+      "enabled": true,
       "privacyClass": "personal"
     },
     {

@@ -267,8 +267,8 @@
       "properties": {
         "id": {"$ref": "#/$defs/id"},
         "title": {"$ref": "#/$defs/text"},
-        "status": {"const": "placeholder", "description": "No provider runtime exists yet. Tiles bound to this provider render their placeholder. When the runtime ships, this const is relaxed in a schema bump."},
-        "enabled": {"const": false, "description": "Providers stay disabled until the provider runtime exists and passes contract tests."},
+        "status": {"type": "string", "enum": ["placeholder", "builtin", "external"], "description": "placeholder: no runtime, tiles render their placeholder. builtin: implemented in gateos_manager.menu.providers_builtin. external: backed by a 3rd-party bridge (e.g. Kodi)."},
+        "enabled": {"type": "boolean", "default": false, "description": "placeholder providers must stay disabled; builtin/external providers may be enabled once the runtime and contract tests exist."},
         "privacyClass": {"type": "string", "enum": ["public", "personal", "sensitive"]},
         "permissions": {"type": "array", "uniqueItems": true, "items": {"type": "string", "maxLength": 64}, "description": "Capabilities the provider needs (e.g. network, accounts.weather). Opt-in consent is required for network/account providers."},
         "refresh": {
@@ -281,7 +281,11 @@
         },
         "offlineFallback": {"type": "string", "enum": ["cache", "placeholder", "empty"], "default": "placeholder"},
         "schema": {"type": "string", "maxLength": 200, "description": "Optional JSON Schema id/URL describing the provider payload."}
-      }
+      },
+      "allOf": [{
+        "if": {"properties": {"status": {"const": "placeholder"}}, "required": ["status"]},
+        "then": {"properties": {"enabled": {"const": false}}}
+      }]
     },
     "header": {
       "type": "object", "required": ["enter"], "additionalProperties": false,

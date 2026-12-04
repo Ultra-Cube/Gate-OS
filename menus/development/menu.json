@@ -429,8 +429,8 @@
         "en": "Container status",
         "ar": "حالة الحاويات"
       },
-      "status": "placeholder",
-      "enabled": false,
+      "status": "builtin",
+      "enabled": true,
       "privacyClass": "public"
     },
     {
@@ -440,8 +440,8 @@
         "en": "Repository status",
         "ar": "حالة المستودع"
       },
-      "status": "placeholder",
-      "enabled": false,
+      "status": "builtin",
+      "enabled": true,
       "privacyClass": "personal"
     },
     {
@@ -451,8 +451,8 @@
         "en": "Recent projects",
         "ar": "المشاريع الأخيرة"
       },
-      "status": "placeholder",
-      "enabled": false,
+      "status": "builtin",
+      "enabled": true,
       "privacyClass": "personal",
       "offlineFallback": "cache"
     },
@@ -463,8 +463,8 @@
         "en": "Listening ports",
         "ar": "المنافذ المفتوحة"
       },
-      "status": "placeholder",
-      "enabled": false,
+      "status": "builtin",
+      "enabled": true,
       "privacyClass": "public",
       "refresh": {
         "interval_s": 10,

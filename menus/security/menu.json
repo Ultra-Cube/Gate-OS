@@ -420,8 +420,8 @@
         "en": "Listening ports",
         "ar": "المنافذ المفتوحة"
       },
-      "status": "placeholder",
-      "enabled": false,
+      "status": "builtin",
+      "enabled": true,
       "privacyClass": "public",
       "refresh": {
         "interval_s": 30,
@@ -435,8 +435,8 @@
         "en": "Tool container",
         "ar": "حاوية الأدوات"
       },
-      "status": "placeholder",
-      "enabled": false,
+      "status": "builtin",
+      "enabled": true,
       "privacyClass": "sensitive"
     }
   ],

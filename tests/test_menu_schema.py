@@ -149,7 +149,13 @@ def test_menu_ids_are_unique_and_live_tiles_have_placeholder_providers(path):
     providers = {p["id"]: p for p in menu.get("providers", [])}
     assert len(providers) == len(menu.get("providers", []))
     for provider in providers.values():
-        assert provider["status"] == "placeholder" and provider["enabled"] is False
+        # placeholder providers must stay disabled; builtin/external ones may
+        # be enabled once the runtime and contract tests exist.
+        assert provider["status"] in ("placeholder", "builtin", "external")
+        if provider["status"] == "placeholder":
+            assert provider["enabled"] is False
+        else:
+            assert provider["enabled"] is True
     live_tiles = [t for t in _tiles(menu) if t["kind"] == "live"]
     for tile in live_tiles:
         assert tile["providerId"] in providers, tile["id"]
@@ -336,6 +342,8 @@ def _unknown_component(doc):
 
 
 def _enabled_provider(doc):
+    # A placeholder provider must never be enabled (schema if/then rule).
+    doc["providers"][0]["status"] = "placeholder"
     doc["providers"][0]["enabled"] = True
 
 

@@ -471,8 +471,8 @@
         "en": "Local calendar",
         "ar": "التقويم المحلي"
       },
-      "status": "placeholder",
-      "enabled": false,
+      "status": "builtin",
+      "enabled": true,
       "privacyClass": "personal"
     },
     {
@@ -482,8 +482,8 @@
         "en": "System status",
         "ar": "حالة النظام"
       },
-      "status": "placeholder",
-      "enabled": false,
+      "status": "builtin",
+      "enabled": true,
       "privacyClass": "public"
     },
     {
@@ -493,8 +493,8 @@
         "en": "Clock & date",
         "ar": "الوقت والتاريخ"
       },
-      "status": "placeholder",
-      "enabled": false,
+      "status": "builtin",
+      "enabled": true,
       "privacyClass": "public",
       "refresh": {
         "interval_s": 60,
