@@ -12,9 +12,14 @@
 #      -> OK (a stock upstream file we never touched).
 #   2. File owned by a dpkg package but modified -> VIOLATION.
 #   3. File not owned by any package inside an upstream-managed tree
-#      (/usr/share/plasma, /usr/lib, /usr/share, /etc outside Gate-OS
-#      prefixes) -> VIOLATION (Gate-OS must use its own prefixes).
+#      -> VIOLATION (Gate-OS must use its own prefixes).
 #   4. Anything under a Gate-OS-owned prefix -> always OK.
+#
+# Performance notes (this runs over ~20k files in the chroot):
+#   * Ownership is resolved with ONE `dpkg -S <dir>` call per scan root —
+#     dpkg prefix-matches directories — instead of one call per file.
+#   * Package md5sums are loaded lazily into an associative array the first
+#     time a package is queried, so each md5sums file is read once.
 #
 # Gate-OS-owned prefixes (our artifacts may live here):
 GATEOS_OWNED_PREFIXES=(
@@ -38,35 +43,66 @@ UPSTREAM_MANAGED_ROOTS=(
 set -euo pipefail
 ROOT="${1:-}"
 [[ -n "$ROOT" && -d "$ROOT" ]] || { echo "usage: $0 <includes.chroot dir>" >&2; exit 2; }
+ROOT="${ROOT%/}"
 
 fail=0
 
-# expected_md5 <pkg-spec> <rel-path>
-# pkg-spec is the dpkg -S owner token, e.g. "plasma-workspace-data" or
-# "libc6:amd64"; info files are named <pkg-spec>.md5sums.
+declare -A _OWNER=()    # "$rel" -> dpkg owner spec (pkg or pkg:arch)
+declare -A _MD5=()      # "spec::$rel" -> expected md5
+declare -A _LOADED=()   # spec -> 1 once its md5sums file has been read
+
+# resolve_owners <scan-root> — one dpkg -S call per directory. Output lines
+# look like "pkg: /abs/path" or "pkg:arch: /abs/path"; store the rel path.
+resolve_owners() {
+  local base="$1" line spec path rel
+  [[ -d "$ROOT/$base" ]] || return 0
+  # dpkg -S prefix-matches directories: one call covers every packaged file
+  # under the root. Strip our chroot prefix mentally — dpkg sees "/$base/".
+  while IFS= read -r line; do
+    [[ "$line" == *": "* ]] || continue
+    spec="${line%: *}"
+    path="${line##*: }"
+    # path looks like /usr/share/... — make it relative to /
+    rel="${path#/}"
+    [[ "$rel" == "$base"* ]] && _OWNER["$rel"]="$spec"
+  done <<< "$(dpkg -S "/$base/" 2>/dev/null || true)"
+}
+
+# expected_md5 <spec> <rel> — lazily loads the package's md5sums once.
 expected_md5() {
-  local spec="$1" rel="$2" sums line
-  sums="/var/lib/dpkg/info/${spec}.md5sums"
-  [[ -f "$sums" ]] || return 1
-  # Entries look like: "<md5>  ./usr/share/..." or "<md5>  usr/share/..."
-  line="$(grep -F "  ./${rel}" "$sums" | head -1 || true)"
-  [[ -z "$line" ]] && line="$(grep -F "  ${rel}" "$sums" | head -1 || true)"
-  [[ -z "$line" ]] && return 1
-  printf '%s' "${line%% *}"
+  local spec="$1" rel="$2" sums
+  if [[ -z "${_LOADED[$spec]:-}" ]]; then
+    _LOADED[$spec]=1
+    sums="/var/lib/dpkg/info/${spec}.md5sums"
+    if [[ -f "$sums" ]]; then
+      local sum p
+      while read -r sum p; do
+        [[ -n "$sum" && -n "$p" ]] || continue
+        p="${p#./}"; p="${p#/}"
+        _MD5["$spec::$p"]="$sum"
+      done < "$sums"
+    fi
+  fi
+  printf '%s' "${_MD5["$spec::$rel"]:-}"
 }
 
 check_file() {
-  local rel="$1" abs="/$1" owner_line owner spec want got
+  local rel="$1" abs="/$1" spec want got
   for p in "${GATEOS_OWNED_PREFIXES[@]}"; do
     [[ "$abs" == "$p"* || "$abs" == "${p%/}" ]] && return 0
   done
 
-  owner_line="$(dpkg -S "$rel" 2>/dev/null | head -1 || true)"
-  if [[ -n "$owner_line" ]]; then
-    # "pkg: /path" or "pkg:arch: /path" — owner spec is everything before
-    # the last ": " separator.
-    spec="${owner_line%: *}"
-    want="$(expected_md5 "$spec" "$rel" || true)"
+  spec="${_OWNER[$rel]:-}"
+  if [[ -n "$spec" ]]; then
+    # dpkg -S can report "pkgA, pkgB: /path" for diverted/co-owned files;
+    # try each candidate until one has an md5sums entry.
+    want=""
+    local IFS=',' cand
+    for cand in $spec; do
+      cand="${cand# }"; cand="${cand% }"
+      want="$(expected_md5 "$cand" "$rel")"
+      [[ -n "$want" ]] && { spec="$cand"; break; }
+    done
     if [[ -z "$want" ]]; then
       echo "OWNERSHIP VIOLATION: $abs is owned by '$spec' but has no md5sums entry (modified or unverifiable)" >&2
       fail=1
@@ -91,11 +127,18 @@ check_file() {
   done
 }
 
-# Files staged by Gate-OS hooks live under predictable roots; scan them.
-# NOTE: no process substitution here — the script also runs inside the
-# live-build chroot where /dev/fd does not exist.
-for base in usr/share/gateos usr/lib/gateos etc/gateos usr/local/bin \
-            usr/share/plasma/plasmoids usr/share/plasma/look-and-feel; do
+SCAN_BASES=(
+  usr/share/gateos usr/lib/gateos etc/gateos usr/local/bin
+  usr/share/plasma/plasmoids usr/share/plasma/look-and-feel
+)
+
+# Phase 1: build the owner map (one dpkg -S per base).
+for base in "${SCAN_BASES[@]}"; do
+  resolve_owners "$base"
+done
+
+# Phase 2: walk files and check.
+for base in "${SCAN_BASES[@]}"; do
   [[ -d "$ROOT/$base" ]] || continue
   while IFS= read -r f; do
     check_file "${f#"$ROOT"/}"
