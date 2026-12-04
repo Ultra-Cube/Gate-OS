@@ -1,0 +1,68 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-12-04T19:53:43.465261Z",
+  "channels": {
+    "stable": null,
+    "beta": {
+      "version": "2.0.0-alpha.2",
+      "codename": "Steel Gate",
+      "releasedAt": "2026-12-03T22:40:50Z",
+      "notesUrl": "https://github.com/Ultra-Cube/Gate-OS/releases/tag/v2.0.0-alpha.2",
+      "minUpgradeFrom": null,
+      "securityFix": false,
+      "tag": "v2.0.0-alpha.2",
+      "assets": [
+        {
+          "kind": "iso",
+          "name": "gate-os-2.0.0-alpha.2-amd64.iso",
+          "size": 1953349632,
+          "sha256": "5596f72bc568bb0fe2bbfdca73aa9033db292526d0af2783686a8558ff9bb36e",
+          "urls": [
+            {
+              "provider": "github",
+              "url": "https://github.com/Ultra-Cube/Gate-OS/releases/download/v2.0.0-alpha.2/gate-os-2.0.0-alpha.2-amd64.iso"
+            }
+          ]
+        },
+        {
+          "kind": "checksums",
+          "name": "gate-os-2.0.0-alpha.2-amd64.iso.sha256",
+          "size": 98,
+          "sha256": "0aeb31ded6d36309a48d34df97d5e889a3f450e5bbe4742f6fc47dc5abd8a0b4",
+          "urls": [
+            {
+              "provider": "github",
+              "url": "https://github.com/Ultra-Cube/Gate-OS/releases/download/v2.0.0-alpha.2/gate-os-2.0.0-alpha.2-amd64.iso.sha256"
+            }
+          ]
+        },
+        {
+          "kind": "sbom",
+          "name": "gate-os-2.0.0-alpha.2-amd64.iso.spdx.json",
+          "size": 949138,
+          "sha256": "1a17680f817d25fd2f57cfd1f95f8752a9c07a05b8954c67be4758b11b52ed28",
+          "urls": [
+            {
+              "provider": "github",
+              "url": "https://github.com/Ultra-Cube/Gate-OS/releases/download/v2.0.0-alpha.2/gate-os-2.0.0-alpha.2-amd64.iso.spdx.json"
+            }
+          ]
+        },
+        {
+          "kind": "checksums",
+          "name": "SHA256SUMS",
+          "size": 100,
+          "sha256": "9d8939dcc627db36f17daf97a13a6b405e19d554789651fb8bde670afc76d306",
+          "urls": [
+            {
+              "provider": "github",
+              "url": "https://github.com/Ultra-Cube/Gate-OS/releases/download/v2.0.0-alpha.2/SHA256SUMS"
+            }
+          ]
+        }
+      ]
+    },
+    "nightly": null
+  },
+  "publicKeyFingerprint": "sha256:ae8fa2d5537ea55dde5c9dbfc5f9818eaab49cf1c8edbe8bd5314ea3c9cf1c50"
+}
