@@ -91,6 +91,18 @@ const read = (f) => readFileSync(join(QML_DIR, f), "utf8");
     }
   }
   problems.length ? fail("menu-data", problems.join("; ")) : ok(`menu-data invariants (${envDirs.length} envs)`);
+
+  // Squircle plate assets: every environment needs a generated tinted SVG
+  // under assets/icons/squircle/<environment>.svg (staged by
+  // iso/stage-gate-menu.sh and resolved by GateMenu.squircleUrlFor).
+  const squircleDir = join(ROOT, "assets", "icons", "squircle");
+  const missingSquircle = envDirs.filter((d) => {
+    const env = JSON.parse(readFileSync(join(MENUS_DIR, d, "menu.json"), "utf8")).environment;
+    return !existsSync(join(squircleDir, `${env}.svg`));
+  });
+  missingSquircle.length
+    ? fail("squircles", `missing assets/icons/squircle/<env>.svg for: ${missingSquircle.join(", ")}`)
+    : ok(`squircles present for all ${envDirs.length} envs`);
 }
 
 // -- 6. Schema sanity ----------------------------------------------------------

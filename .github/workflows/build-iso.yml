@@ -392,6 +392,20 @@ jobs:
           retention-days: 14
           if-no-files-found: error
 
+      # Gate-OS artifacts must never overwrite files owned by upstream
+      # packages. The scan needs the ISO's own dpkg database, so it runs
+      # inside the live-build chroot while it still exists.
+      - name: Upstream ownership scan
+        if: success() && github.event.inputs.dry_run != 'true' && github.event.inputs.check_only != 'true'
+        run: |
+          CHROOT=/mnt/gateos-lb-build/chroot
+          if [ ! -d "$CHROOT/usr" ]; then
+            printf '::warning::chroot absent after lb build; ownership scan skipped\n'
+            exit 0
+          fi
+          sudo cp scripts/check-upstream-ownership.sh "$CHROOT/tmp/check-upstream-ownership.sh"
+          sudo chroot "$CHROOT" bash /tmp/check-upstream-ownership.sh /
+
       - name: Upload build logs on failure
         if: failure()
         uses: actions/upload-artifact@v7
