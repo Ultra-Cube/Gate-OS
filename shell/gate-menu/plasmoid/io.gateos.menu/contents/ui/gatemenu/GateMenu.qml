@@ -100,6 +100,49 @@ Item {
         return envId
     }
 
+    // ---- local search -------------------------------------------------------
+    // Flatten every tile (groups + one-level folder children) for matching.
+    function _flattenTiles(m) {
+        var out = []
+        var groups = m && m.groups ? m.groups : []
+        for (var g = 0; g < groups.length; ++g) {
+            var tiles = groups[g].tiles || []
+            for (var i = 0; i < tiles.length; ++i) {
+                var t = tiles[i]
+                out.push(t)
+                if (t.kind === "folder" && t.children)
+                    for (var c = 0; c < t.children.length; ++c)
+                        out.push(t.children[c])
+            }
+        }
+        return out
+    }
+
+    function _tileMatches(t, q) {
+        var haystacks = [t.id, t.desktopId || ""]
+        var label = t.label || {}
+        haystacks.push(label.en || "", label.ar || "", label.key || "")
+        var blob = haystacks.join(" ").toLowerCase()
+        return blob.indexOf(q) >= 0
+    }
+
+    readonly property string trimmedQuery: searchQuery ? searchQuery.trim().toLowerCase() : ""
+    readonly property bool searching: trimmedQuery !== ""
+    readonly property var searchResults: {
+        if (!searching || !current)
+            return []
+        var tiles = _flattenTiles(current)
+        var out = []
+        for (var i = 0; i < tiles.length; ++i) {
+            var t = tiles[i]
+            // Live tiles match too; action tiles stay reachable via chrome.
+            if (t.kind === "app" || t.kind === "live" || t.kind === "folder")
+                if (_tileMatches(t, trimmedQuery))
+                    out.push(t)
+        }
+        return out
+    }
+
     // Sidebar click. Browse only: no API call, no process, no unit.
     function defaultViewFor(envId) {
         var m = store.menus[envId]
@@ -478,7 +521,7 @@ Item {
                     Layout.fillWidth: true
                     Layout.fillHeight: true
                     clip: true
-                    visible: menu.currentView === "pinned" || !menu.hasSections
+                    visible: (menu.currentView === "pinned" || !menu.hasSections) && !menu.searching
                     contentWidth: width
                     contentHeight: groupColumn.implicitHeight + 16
                     boundsBehavior: Flickable.StopAtBounds
@@ -510,7 +553,7 @@ Item {
                 SectionsView {
                     Layout.fillWidth: true
                     Layout.fillHeight: true
-                    visible: menu.currentView !== "pinned" && menu.hasSections
+                    visible: menu.currentView !== "pinned" && menu.hasSections && !menu.searching
                     sections: menu.current ? menu.current.sections : []
                     controlStrip: menu.current ? (menu.current.controlStrip || []) : []
                     providers: menu.current ? (menu.current.providers || []) : []
@@ -521,6 +564,47 @@ Item {
                     iconBase: menu.iconBase
                     onItemActivated: function (item) { menu.activateSectionItem(item) }
                     onControlTriggered: function (id, action) { menu.controlAction(id, action) }
+                }
+
+                // Local search results: matching tiles from every group,
+                // rendered through the same GroupView tile path.
+                Flickable {
+                    id: searchResultsView
+                    Layout.fillWidth: true
+                    Layout.fillHeight: true
+                    clip: true
+                    visible: menu.searching
+                    contentWidth: width
+                    contentHeight: searchColumn.implicitHeight + 16
+                    boundsBehavior: Flickable.StopAtBounds
+
+                    Column {
+                        id: searchColumn
+                        x: 8
+                        width: searchResultsView.width - 16
+                        spacing: 8
+
+                        Label {
+                            visible: menu.searchResults.length === 0
+                            text: menu.chrome("searchEmpty")
+                            color: menu.theme.onSurface
+                            opacity: 0.6
+                        }
+
+                        GroupView {
+                            width: searchColumn.width
+                            visible: menu.searchResults.length > 0
+                            hideTitle: true
+                            group: ({"id": "search", "presentation": "grid", "tiles": menu.searchResults})
+                            menuData: menu.current
+                            theme: menu.theme
+                            localeName: menu.localeName
+                            iconBase: menu.iconBase
+                            providerRuntime: providerRuntime
+                            rtl: menu.rtl
+                            onTileActivated: function (tile) { menu.activateTile(tile) }
+                        }
+                    }
                 }
 
                 BottomRegion {

@@ -16,6 +16,7 @@ Column {
     property url iconBase
     property var providerRuntime: null
     property bool rtl: false
+    property bool hideTitle: false
 
     signal tileActivated(var tile)
 
@@ -27,6 +28,7 @@ Column {
     spacing: 8
 
     Label {
+        visible: !view.hideTitle
         text: L10n.text(view.group.title, view.localeName)
         color: view.theme.onSurface
         font.bold: true

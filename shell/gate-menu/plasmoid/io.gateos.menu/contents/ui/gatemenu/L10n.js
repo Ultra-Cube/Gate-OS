@@ -33,7 +33,9 @@ var chrome = {
     confirmPauses: {en: "Pauses: %1", ar: "يوقف مؤقتاً: %1"},
     confirmStops: {en: "Stops: %1", ar: "يوقف: %1"},
     rollbackNote: {en: "If the switch fails, everything is rolled back automatically.", ar: "إذا فشل التبديل، يُستعاد كل شيء تلقائياً."},
-    backToDesktop: {en: "Back to main desktop", ar: "العودة إلى سطح المكتب الرئيسي"}
+    backToDesktop: {en: "Back to main desktop", ar: "العودة إلى سطح المكتب الرئيسي"},
+    searchEmpty: {en: "No matches", ar: "لا توجد نتائج"},
+    searchResults: {en: "Results", ar: "النتائج"}
 }
 
 function isArabic(localeName) {
