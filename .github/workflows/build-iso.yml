@@ -22,6 +22,7 @@ on:
     paths:
       - "iso/**"
       - "scripts/qemu-boot-test.sh"
+      - "scripts/qemu-menu-shots.sh"
       - ".github/workflows/build-iso.yml"
   workflow_dispatch:
     inputs:
@@ -76,9 +77,10 @@ jobs:
           bash -n iso/preflight.sh
           bash -n iso/mkiso-hybrid.sh
           bash -n scripts/qemu-boot-test.sh
+          bash -n scripts/qemu-menu-shots.sh
           # Informational: the live-build hooks are POSIX sh and ShellCheck's
           # style advice there is not a merge gate yet.
-          shellcheck -S error iso/build.sh iso/preflight.sh iso/mkiso-hybrid.sh scripts/qemu-boot-test.sh
+          shellcheck -S error iso/build.sh iso/preflight.sh iso/mkiso-hybrid.sh scripts/qemu-boot-test.sh scripts/qemu-menu-shots.sh
 
       # Calamares reads YAML at install time, on a machine with no network and
       # a user watching a progress bar. A typo there is only discovered by
@@ -477,6 +479,26 @@ jobs:
             cat "$SUM"
             printf '```\n'
           } >> "$GITHUB_STEP_SUMMARY"
+
+      # E8 evidence: drive the live session through the menu input script and
+      # capture the screenshot set under dist/qemu-menu-shots/. Non-gating on
+      # first runs — a missing shot must not mask a green boot; promote to
+      # gating once the matrix is stable (docs/qa/menu-verification.md).
+      - name: Capture the menu screenshot set
+        if: always() && steps.boot.outcome == 'success'
+        continue-on-error: true
+        shell: bash
+        run: |
+          ISO="$(find dist/iso -name '*.iso' -print -quit)"
+          bash scripts/qemu-menu-shots.sh "$ISO" --out dist/qemu-menu-shots --timeout 420
+
+      - name: Upload menu screenshots
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: gate-os-menu-shots-${{ matrix.firmware }}-${{ needs.build.outputs.version }}
+          path: dist/qemu-menu-shots/
+          if-no-files-found: warn
 
       - name: Upload boot evidence
         if: always()
