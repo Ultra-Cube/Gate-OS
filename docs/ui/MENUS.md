@@ -107,9 +107,17 @@ user-written location file (`~/.config/gateos/weather.json` or
 `/etc/gateos/jellyfin.json` (`GATEOS_JELLYFIN_CONFIG`; `url` + `api_key`
 sent as `X-Emby-Token`, never logged); example shipped at
 `/etc/gateos/jellyfin.json.example`.
-Everything else stays `placeholder`/`unconfigured` until it has consent,
-credentials or a bridge (business/Odoo feeds, asset/design render,
-ultra-ai, games-continue).
+`games-continue` is local-only (Lutris recents + RetroArch savestate
+ROMs). The six Odoo providers (`odoo-kpi` live-tile bindings
+`odoo.invoices.open`/`odoo.tasks.due`, plus business-today/directory/
+pipeline/services/alerts sections) use Odoo JSON-RPC against
+`~/.config/gateos/odoo.json` or `/etc/gateos/odoo.json`
+(`GATEOS_ODOO_CONFIG`; `url`+`db`+`login`+`api_key` as the RPC password);
+`/etc/gateos/odoo.json.example` is shipped. Model/method choices
+(res.partner, sale.order, project.task, mail.activity, account.move) are
+the standard Community apps and need a live audit — UNVERIFIED.
+Still `placeholder`: `asset-export`, `design-render` (need a render
+backend), `ultra-ai` (sensitive AI backend).
 
 ## Rules that must not regress
 

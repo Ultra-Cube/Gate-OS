@@ -59,7 +59,7 @@ Store under `docs/qa/screens/`. Script: `scripts/qemu-menu-shots.sh` (wired as a
 ## Known gaps carried into E1–E8
 
 - ~~`sections`/`controlStrip` content per environment~~ done (E1–E7 data)
-- ~~Provider runtime~~ partially done: builtin providers live incl. MPRIS, Waydroid, Kodi JSON-RPC, security-net/lab, weather (Open-Meteo), media-server (Jellyfin) — both network+consent+config gated; business/Odoo, games-continue, design/asset, ultra-ai remain `placeholder` pending endpoint specs/credentials
+- ~~Provider runtime~~ mostly done: builtin providers live incl. MPRIS, Waydroid, Kodi JSON-RPC, security-net/lab, weather (Open-Meteo), media-server (Jellyfin), games-continue (local), and all six Odoo business providers (JSON-RPC, consent+config gated, model choices UNVERIFIED pending live audit); only asset-export/design-render/ultra-ai remain `placeholder` (need render/AI backends)
 - ~~Squircle icon pipeline (S5/E5)~~ done: per-env tinted squircles generated under `shell/gate-menu/icons/squircle/` (open-licensed sources + license records), wired into `MenuTile`/`GroupView`/`GateMenu` via `squircleUrlFor()`; visual check still needs ISO screenshots
 - ~~Upstream adapters + contract tests + ownership-scan CI~~ partially done (manifest v2 + examples + scan wired into `build-iso.yml` chroot step; contract smokes still need ISO run)
 - Kodi skin + bridge (S7/E3) — bridge corrected to port 8088 / `x-token`; still needs a session-visible token source (same blocker as the plasmoid)
