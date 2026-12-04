@@ -1,0 +1,86 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://gate-os.ucubetech.com/schemas/releases-manifest.schema.json",
+  "title": "Gate-OS releases manifest",
+  "description": "Single contract consumed by the website, /api/releases.json and `gateos check-update`. Published as a release asset and at https://gate-os.ucubetech.com/api/releases.json. The file itself is detached-signed (releases-manifest.json.sig, base64 Ed25519 over the exact file bytes).",
+  "type": "object",
+  "required": ["schemaVersion", "generatedAt", "channels", "publicKeyFingerprint"],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": { "type": "integer", "const": 1 },
+    "generatedAt": { "type": "string", "format": "date-time" },
+    "publicKeyFingerprint": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "description": "SHA-256 fingerprint of the Ed25519 release public key, hex encoded."
+    },
+    "channels": {
+      "type": "object",
+      "required": ["stable", "beta", "nightly"],
+      "additionalProperties": false,
+      "properties": {
+        "stable": { "$ref": "#/$defs/channelOrNull" },
+        "beta": { "$ref": "#/$defs/channelOrNull" },
+        "nightly": { "$ref": "#/$defs/channelOrNull" }
+      }
+    }
+  },
+  "$defs": {
+    "channelOrNull": {
+      "oneOf": [
+        { "type": "null" },
+        { "$ref": "#/$defs/channel" }
+      ]
+    },
+    "channel": {
+      "type": "object",
+      "required": ["version", "codename", "releasedAt", "notesUrl", "minUpgradeFrom", "securityFix", "assets"],
+      "additionalProperties": false,
+      "properties": {
+        "version": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+([.-][0-9A-Za-z.-]+)?$" },
+        "codename": { "type": "string" },
+        "releasedAt": { "type": "string", "format": "date-time" },
+        "notesUrl": { "type": "string", "format": "uri" },
+        "minUpgradeFrom": {
+          "type": ["string", "null"],
+          "description": "Lowest version this release can upgrade from; null means any."
+        },
+        "securityFix": { "type": "boolean" },
+        "tag": { "type": "string", "description": "Git tag, e.g. v2.0.0 or nightly-20261204." },
+        "assets": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/asset" }
+        }
+      }
+    },
+    "asset": {
+      "type": "object",
+      "required": ["kind", "name", "size", "sha256", "urls"],
+      "additionalProperties": false,
+      "properties": {
+        "kind": { "type": "string", "enum": ["iso", "checksums", "signature", "sbom", "manifest"] },
+        "name": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,200}$",
+          "description": "Asset file name; allow-list validated by consumers."
+        },
+        "size": { "type": "integer", "minimum": 0 },
+        "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "signatureUrl": { "type": "string", "format": "uri" },
+        "urls": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["provider", "url"],
+            "additionalProperties": false,
+            "properties": {
+              "provider": { "type": "string", "enum": ["github", "mirror", "torrent"] },
+              "url": { "type": "string", "format": "uri" }
+            }
+          }
+        }
+      }
+    }
+  }
+}
