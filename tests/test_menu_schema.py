@@ -97,7 +97,7 @@ def _contrast(a: str, b: str) -> float:
 def test_schemas_are_valid_draft_2020_12():
     Draft202012Validator.check_schema(MENU_SCHEMA)
     Draft202012Validator.check_schema(OVERRIDES_SCHEMA)
-    assert MENU_SCHEMA["$id"].endswith("/menu.v1.json")
+    assert MENU_SCHEMA["$id"].endswith("/menu.v1.1.json")
     assert OVERRIDES_SCHEMA["$id"].endswith("/menu-overrides.v1.json")
 
 

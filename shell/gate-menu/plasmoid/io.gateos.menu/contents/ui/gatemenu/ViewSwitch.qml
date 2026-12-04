@@ -1,0 +1,56 @@
+import QtQuick 2.15
+import QtQuick.Controls 2.15
+import QtQuick.Layouts 1.15
+
+// Segmented Pinned | All apps | Widgets switch. The active view is persisted
+// per environment by the host (user overrides).
+Rectangle {
+    id: sw
+
+    property var views: ["pinned"]
+    property string currentView: "pinned"
+    property var theme
+    property string localeName: "en_US"
+
+    signal viewSelected(string view)
+
+    implicitHeight: 36
+    radius: 18
+    color: Qt.rgba(0, 0, 0, 0.06)
+    border.color: sw.theme.line
+    border.width: 1
+
+    Row {
+        anchors.fill: parent
+        anchors.margins: 3
+        spacing: 2
+
+        Repeater {
+            model: sw.views
+
+            Rectangle {
+                id: seg
+                required property var modelData
+                readonly property bool active: modelData === sw.currentView
+                width: Math.max(64, label.implicitWidth + 20)
+                height: parent.height
+                radius: 15
+                color: active ? sw.theme.accentStrong : "transparent"
+
+                Label {
+                    id: label
+                    anchors.centerIn: parent
+                    text: modelData === "pinned" ? "▦" : modelData === "all-apps" ? "⊞" : "◫"
+                    color: seg.active ? sw.theme.onAccent : sw.theme.onSurface
+                    font.pixelSize: 13
+                    Accessible.name: modelData
+                }
+                MouseArea {
+                    anchors.fill: parent
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: sw.viewSelected(modelData)
+                }
+            }
+        }
+    }
+}

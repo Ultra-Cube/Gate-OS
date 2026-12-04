@@ -1,7 +1,7 @@
 {
-  "schemaVersion": "gateos.menu.v1",
+  "schemaVersion": "gateos.menu.v1.1",
   "environment": "business",
-  "revision": 1,
+  "revision": 2,
   "meta": {
     "title": {
       "key": "env.business.title",
@@ -478,5 +478,56 @@
       "enabled": false,
       "privacyClass": "personal"
     }
-  ]
+  ],
+  "header": {
+    "title": {
+      "key": "env.business.title",
+      "en": "Business",
+      "ar": "الأعمال"
+    },
+    "estimate": {
+      "ramGb": [
+        2,
+        6
+      ],
+      "gpu": "none"
+    },
+    "enter": {
+      "label": {
+        "key": "menu.business.enter",
+        "en": "Enter Business",
+        "ar": "الدخول إلى الأعمال"
+      },
+      "setupLabel": {
+        "key": "menu.business.setup",
+        "en": "Set up Business",
+        "ar": "إعداد الأعمال"
+      },
+      "confirm": {
+        "starts": [
+          "business-services"
+        ],
+        "pauses": [],
+        "stops": []
+      }
+    }
+  },
+  "views": [
+    "pinned",
+    "all-apps"
+  ],
+  "search": {
+    "enabled": true,
+    "scopes": [
+      "environment",
+      "everywhere"
+    ],
+    "askUltraAI": false
+  },
+  "pinnedToTaskbar": [
+    "writer",
+    "calc",
+    "mail"
+  ],
+  "userOverrides": "~/.local/share/gateos/menu/business.user.json"
 }

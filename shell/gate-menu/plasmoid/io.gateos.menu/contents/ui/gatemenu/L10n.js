@@ -20,7 +20,15 @@ var chrome = {
     logout: {en: "Log out", ar: "تسجيل الخروج"},
     suspend: {en: "Suspend", ar: "تعليق"},
     reboot: {en: "Restart", ar: "إعادة التشغيل"},
-    shutdown: {en: "Shut down", ar: "إيقاف التشغيل"}
+    shutdown: {en: "Shut down", ar: "إيقاف التشغيل"},
+    enterActive: {en: "You're in %1", ar: "أنت في %1"},
+    enterRetry: {en: "Retry", ar: "إعادة المحاولة"},
+    enterUnavailable: {en: "Unavailable", ar: "غير متاح"},
+    enterDetails: {en: "Details", ar: "التفاصيل"},
+    searchPlaceholder: {en: "Search apps, files, settings…", ar: "ابحث في التطبيقات والملفات والإعدادات…"},
+    viewPinned: {en: "Pinned", ar: "المثبتة"},
+    viewAllApps: {en: "All apps", ar: "كل التطبيقات"},
+    viewWidgets: {en: "Widgets", ar: "الودجات"}
 }
 
 function isArabic(localeName) {

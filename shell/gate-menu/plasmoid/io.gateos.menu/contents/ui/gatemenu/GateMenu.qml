@@ -31,9 +31,16 @@ Item {
     // browsing: looking at the active env. previewing: looking at another one.
     // confirming: sheet is up. switching: request in flight.
     property string phase: "browsing"
-    property var pending: null          // {type: "switch"|"power", env, launch, action}
+    property var pending: null          // {type: "switch"|"power"|"setup", env, launch, action}
     property string failure: ""
     property bool sidebarExpanded: false
+    // Host-provided environment facts for the EnterButton state machine:
+    //   envId -> {installed, available, unavailable_reason, setup_supported}
+    property var envFacts: ({})
+    // Per-environment view preference (pinned | all-apps | widgets).
+    property string currentView: "pinned"
+    property var viewPrefs: ({})
+    property string searchQuery: ""
 
     readonly property bool rtl: Qt.application.layoutDirection === Qt.RightToLeft
     readonly property var current: store.menus[browsedEnv] !== undefined ? store.menus[browsedEnv] : null
@@ -42,6 +49,41 @@ Item {
         surface: "#fffdf8", onSurface: "#17202a", line: "#d8d0c3"
     })
     readonly property var theme: current ? current.theme : fallbackTheme
+    readonly property var menuViews: current && current.views ? current.views : ["pinned"]
+    readonly property bool hasSections: current && current.sections && current.sections.length > 0
+
+    // EnterButton state — mirrors gateos_manager.menu.enter.EnterButton.
+    readonly property string enterState: {
+        if (phase === "switching") return "switching"
+        if (phase === "confirming") return "confirming"
+        if (browsedEnv === activeEnv) return "active"
+        var f = envFacts[browsedEnv] || {}
+        if (f.available === false) return "unavailable"
+        if (f.installed === false)
+            return f.setup_supported === false ? "unavailable" : "not_installed"
+        if (failure !== "") return "failed"
+        return "idle"
+    }
+    readonly property string enterDetail: {
+        if (enterState === "unavailable") {
+            var f = envFacts[browsedEnv] || {}
+            return f.unavailable_reason || ""
+        }
+        if (enterState === "failed") return failure
+        return ""
+    }
+    readonly property string enterLabel: {
+        var h = current && current.header ? current.header.enter : null
+        if (enterState === "not_installed" && h && h.setupLabel)
+            return tr(h.setupLabel)
+        if (enterState === "idle" && h && h.label)
+            return tr(h.label)
+        if (enterState === "active") return chrome("enterActive", envLabel(browsedEnv))
+        if (enterState === "failed") return chrome("enterRetry")
+        if (enterState === "unavailable") return chrome("enterUnavailable")
+        if (enterState === "switching") return chrome("switching", envLabel(browsedEnv))
+        return chrome("goto")
+    }
 
     LayoutMirroring.enabled: rtl
     LayoutMirroring.childrenInherit: true
@@ -59,6 +101,22 @@ Item {
     }
 
     // Sidebar click. Browse only: no API call, no process, no unit.
+    function defaultViewFor(envId) {
+        var m = store.menus[envId]
+        var declared = m && m.views ? m.views : ["pinned"]
+        var remembered = viewPrefs[envId]
+        if (remembered && declared.indexOf(remembered) >= 0)
+            return remembered
+        // Sections-driven views need sections; fall back to pinned when empty.
+        var hasSections = m && m.sections && m.sections.length > 0
+        for (var i = 0; i < declared.length; ++i) {
+            var v = declared[i]
+            if (v === "pinned" || hasSections)
+                return v
+        }
+        return "pinned"
+    }
+
     function selectEnvironment(envId) {
         if (phase === "confirming" || phase === "switching")
             return
@@ -66,6 +124,7 @@ Item {
         browsedEnv = envId
         store.load(envId)
         phase = envId === activeEnv ? "browsing" : "previewing"
+        currentView = defaultViewFor(envId)
     }
 
     // The explicit "go to this environment" button.
@@ -74,6 +133,36 @@ Item {
             return
         pending = {type: "switch", env: browsedEnv, launch: ""}
         phase = "confirming"
+    }
+
+    // EnterButton press. Browse stays free; only idle/failed begin a confirm,
+    // not_installed begins the on-demand setup flow, active returns to desktop.
+    function onEnterPressed() {
+        if (enterState === "idle" || enterState === "failed") {
+            gotoEnvironment()
+        } else if (enterState === "not_installed") {
+            pending = {type: "setup", env: browsedEnv, launch: ""}
+            phase = "confirming"
+        } else if (enterState === "active") {
+            actionRequested("back-to-desktop", "")
+        }
+    }
+
+    function onEnterRetry() {
+        failure = ""
+        gotoEnvironment()
+    }
+
+    function onEnterDetails() {
+        actionRequested("enter-details", browsedEnv + (enterDetail !== "" ? ":" + enterDetail : ""))
+    }
+
+    function selectView(viewId) {
+        currentView = viewId
+        var prefs = {}
+        for (var k in viewPrefs) prefs[k] = viewPrefs[k]
+        prefs[browsedEnv] = viewId
+        viewPrefs = prefs
     }
 
     function activateTile(tile) {
@@ -88,6 +177,25 @@ Item {
             actionRequested(tile.action, tile.target || "")
         }
         // folder and live tiles are not interactive in this skeleton.
+    }
+
+    // Section items (hero/poster/app-grid cells) activate like app tiles when
+    // they carry a desktopId; everything else is a host action.
+    function activateSectionItem(item) {
+        if (!item)
+            return
+        if (item.desktopId) {
+            activateTile({kind: "app", desktopId: item.desktopId,
+                          requiresEnvironment: item.requiresEnvironment === true})
+        } else if (item.action) {
+            actionRequested(item.action, item.id || "")
+        }
+    }
+
+    function controlAction(controlId, action) {
+        // ControlStrip actions go through the orchestrator/launcher; the menu
+        // never executes them directly.
+        actionRequested("control:" + controlId, action || "")
     }
 
     function bottomAction(action) {
@@ -111,6 +219,14 @@ Item {
             return
         if (pending.type === "power") {
             actionRequested(pending.action, "")
+            pending = null
+            phase = browsedEnv === activeEnv ? "browsing" : "previewing"
+            return
+        }
+        if (pending.type === "setup") {
+            // On-demand bundle download is owned by the host/orchestrator.
+            // Emit the request; the button returns to idle/not_installed via envFacts.
+            actionRequested("env-setup", pending.env)
             pending = null
             phase = browsedEnv === activeEnv ? "browsing" : "previewing"
             return
@@ -161,7 +277,10 @@ Item {
         }
     }
 
-    Component.onCompleted: store.load(browsedEnv)
+    Component.onCompleted: {
+        store.load(browsedEnv)
+        currentView = defaultViewFor(browsedEnv)
+    }
 
     Rectangle {
         anchors.fill: parent
@@ -189,65 +308,124 @@ Item {
                 Layout.fillHeight: true
                 spacing: 0
 
-                // Header: title, "still in" banner and the explicit go-to button.
+                // Header: title, status, search scope, view switch and EnterButton.
                 Rectangle {
                     Layout.fillWidth: true
-                    implicitHeight: headerRow.implicitHeight + 16
+                    implicitHeight: headerCol.implicitHeight + 16
                     color: "transparent"
 
-                    RowLayout {
-                        id: headerRow
+                    ColumnLayout {
+                        id: headerCol
                         anchors.fill: parent
                         anchors.margins: 8
-                        spacing: 12
+                        spacing: 8
 
-                        ColumnLayout {
+                        RowLayout {
                             Layout.fillWidth: true
-                            Label {
-                                text: menu.current ? menu.tr(menu.current.meta.title) : menu.browsedEnv
-                                color: menu.theme.onSurface
-                                font.pixelSize: 24
-                                font.bold: true
-                            }
-                            Label {
-                                visible: menu.phase === "previewing"
-                                text: menu.chrome("stillIn", menu.envLabel(menu.activeEnv))
-                                color: menu.theme.onSurface
-                                opacity: 0.8
-                            }
-                            Label {
-                                visible: menu.failure !== ""
-                                text: menu.failure
-                                color: menu.theme.accentStrong
-                                wrapMode: Text.WordWrap
+                            spacing: 12
+
+                            ColumnLayout {
                                 Layout.fillWidth: true
+                                spacing: 2
+                                Label {
+                                    text: menu.current && menu.current.header && menu.current.header.title
+                                          ? menu.tr(menu.current.header.title)
+                                          : (menu.current ? menu.tr(menu.current.meta.title) : menu.browsedEnv)
+                                    color: menu.theme.onSurface
+                                    font.pixelSize: 24
+                                    font.bold: true
+                                }
+                                Label {
+                                    visible: menu.phase === "previewing"
+                                    text: menu.chrome("stillIn", menu.envLabel(menu.activeEnv))
+                                    color: menu.theme.onSurface
+                                    opacity: 0.8
+                                }
+                                Label {
+                                    visible: menu.current && menu.current.header && menu.current.header.subtitle
+                                    text: menu.current ? menu.tr(menu.current.header.subtitle) : ""
+                                    color: menu.theme.onSurface
+                                    opacity: 0.65
+                                    font.pixelSize: 12
+                                }
+                                Label {
+                                    visible: menu.failure !== ""
+                                    text: menu.failure
+                                    color: menu.theme.accentStrong
+                                    wrapMode: Text.WordWrap
+                                    Layout.fillWidth: true
+                                }
+                            }
+
+                            // Resource estimate chip (ram/gpu) when declared.
+                            Rectangle {
+                                visible: menu.current && menu.current.header && menu.current.header.estimate
+                                implicitWidth: estText.implicitWidth + 16
+                                implicitHeight: 24
+                                radius: 12
+                                color: Qt.rgba(0, 0, 0, 0.06)
+                                border.color: menu.theme.line
+                                border.width: 1
+                                Text {
+                                    id: estText
+                                    anchors.centerIn: parent
+                                    text: {
+                                        var e = menu.current.header.estimate
+                                        var ram = e.ramGb ? e.ramGb[0] + "–" + e.ramGb[1] + " GB" : ""
+                                        return ram + (e.gpu && e.gpu !== "none" ? " · GPU " + e.gpu : "")
+                                    }
+                                    color: menu.theme.onSurface
+                                    opacity: 0.7
+                                    font.pixelSize: 11
+                                }
+                            }
+
+                            EnterButton {
+                                id: enterBtn
+                                state: menu.enterState
+                                label: menu.enterLabel
+                                detail: menu.enterDetail
+                                busy: menu.phase === "switching"
+                                theme: menu.theme
+                                onPressed: menu.onEnterPressed()
+                                onRetry: menu.onEnterRetry()
+                                onDetails: menu.onEnterDetails()
                             }
                         }
 
-                        Button {
-                            id: gotoButton
-                            visible: menu.phase === "previewing" || menu.phase === "confirming"
-                            enabled: menu.phase === "previewing"
-                            text: menu.current ? menu.tr(menu.current.sidebar.gotoButton.label) : menu.chrome("goto")
-                            onClicked: menu.gotoEnvironment()
-                            contentItem: Label {
-                                text: gotoButton.text
-                                color: menu.theme.onAccent
-                                horizontalAlignment: Text.AlignHCenter
+                        RowLayout {
+                            Layout.fillWidth: true
+                            spacing: 10
+
+                            SearchBar {
+                                Layout.fillWidth: true
+                                placeholder: menu.chrome("searchPlaceholder")
+                                query: menu.searchQuery
+                                theme: menu.theme
+                                askUltraAI: menu.current && menu.current.search ? menu.current.search.askUltraAI === true : false
+                                onQueryChanged: function (q) { menu.searchQuery = q }
+                                onActivated: function () { menu.actionRequested("menu-search", menu.searchQuery) }
                             }
-                            background: Rectangle {
-                                radius: 6
-                                color: gotoButton.enabled ? menu.theme.accentStrong : menu.theme.line
+
+                            ViewSwitch {
+                                visible: menu.menuViews.length > 1
+                                views: menu.menuViews
+                                currentView: menu.currentView
+                                theme: menu.theme
+                                localeName: menu.localeName
+                                onViewSelected: function (v) { menu.selectView(v) }
                             }
                         }
                     }
                 }
 
+                // Pinned view = named tile groups; other views render sections.
                 Flickable {
                     id: scroller
                     Layout.fillWidth: true
                     Layout.fillHeight: true
                     clip: true
+                    visible: menu.currentView === "pinned" || !menu.hasSections
                     contentWidth: width
                     contentHeight: groupColumn.implicitHeight + 16
                     boundsBehavior: Flickable.StopAtBounds
@@ -272,6 +450,21 @@ Item {
                             }
                         }
                     }
+                }
+
+                SectionsView {
+                    Layout.fillWidth: true
+                    Layout.fillHeight: true
+                    visible: menu.currentView !== "pinned" && menu.hasSections
+                    sections: menu.current ? menu.current.sections : []
+                    controlStrip: menu.current ? (menu.current.controlStrip || []) : []
+                    providers: menu.current ? (menu.current.providers || []) : []
+                    menuData: menu.current
+                    theme: menu.theme
+                    localeName: menu.localeName
+                    iconBase: menu.iconBase
+                    onItemActivated: function (item) { menu.activateSectionItem(item) }
+                    onControlTriggered: function (id, action) { menu.controlAction(id, action) }
                 }
 
                 BottomRegion {

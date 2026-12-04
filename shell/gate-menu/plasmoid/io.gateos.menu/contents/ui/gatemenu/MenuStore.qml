@@ -42,7 +42,7 @@ QtObject {
                 failed(envId, "invalid json")
                 return
             }
-            if (!doc || doc.schemaVersion !== "gateos.menu.v1" || doc.environment !== envId) {
+            if (!doc || (doc.schemaVersion !== "gateos.menu.v1" && doc.schemaVersion !== "gateos.menu.v1.1") || doc.environment !== envId) {
                 failed(envId, "unexpected menu document")
                 return
             }

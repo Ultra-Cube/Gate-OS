@@ -1,7 +1,7 @@
 {
-  "schemaVersion": "gateos.menu.v1",
+  "schemaVersion": "gateos.menu.v1.1",
   "environment": "dev",
-  "revision": 1,
+  "revision": 2,
   "meta": {
     "title": {
       "key": "env.dev.title",
@@ -444,5 +444,56 @@
       "enabled": false,
       "privacyClass": "personal"
     }
-  ]
+  ],
+  "header": {
+    "title": {
+      "key": "env.dev.title",
+      "en": "Development",
+      "ar": "التطوير"
+    },
+    "estimate": {
+      "ramGb": [
+        2,
+        6
+      ],
+      "gpu": "none"
+    },
+    "enter": {
+      "label": {
+        "key": "menu.dev.enter",
+        "en": "Enter Development",
+        "ar": "الدخول إلى التطوير"
+      },
+      "setupLabel": {
+        "key": "menu.dev.setup",
+        "en": "Set up Development",
+        "ar": "إعداد التطوير"
+      },
+      "confirm": {
+        "starts": [
+          "dev-session"
+        ],
+        "pauses": [],
+        "stops": []
+      }
+    }
+  },
+  "views": [
+    "pinned",
+    "all-apps"
+  ],
+  "search": {
+    "enabled": true,
+    "scopes": [
+      "environment",
+      "everywhere"
+    ],
+    "askUltraAI": false
+  },
+  "pinnedToTaskbar": [
+    "vscodium",
+    "terminal",
+    "podman-desktop"
+  ],
+  "userOverrides": "~/.local/share/gateos/menu/dev.user.json"
 }

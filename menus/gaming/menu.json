@@ -1,7 +1,7 @@
 {
-  "schemaVersion": "gateos.menu.v1",
+  "schemaVersion": "gateos.menu.v1.1",
   "environment": "gaming",
-  "revision": 1,
+  "revision": 2,
   "meta": {
     "title": {
       "key": "env.gaming.title",
@@ -489,5 +489,59 @@
       "enabled": false,
       "privacyClass": "sensitive"
     }
-  ]
+  ],
+  "header": {
+    "title": {
+      "key": "env.gaming.title",
+      "en": "Gaming",
+      "ar": "الألعاب"
+    },
+    "estimate": {
+      "ramGb": [
+        4,
+        8
+      ],
+      "gpu": "recommended"
+    },
+    "enter": {
+      "label": {
+        "key": "menu.gaming.enter",
+        "en": "Enter Gaming",
+        "ar": "الدخول إلى الألعاب"
+      },
+      "setupLabel": {
+        "key": "menu.gaming.setup",
+        "en": "Set up Gaming",
+        "ar": "إعداد الألعاب"
+      },
+      "confirm": {
+        "starts": [
+          "gaming-session"
+        ],
+        "pauses": [
+          "office-suite"
+        ],
+        "stops": []
+      }
+    }
+  },
+  "views": [
+    "pinned",
+    "all-apps",
+    "widgets"
+  ],
+  "search": {
+    "enabled": true,
+    "scopes": [
+      "environment",
+      "everywhere"
+    ],
+    "askUltraAI": false
+  },
+  "pinnedToTaskbar": [
+    "steam",
+    "lutris",
+    "retroarch"
+  ],
+  "userOverrides": "~/.local/share/gateos/menu/gaming.user.json"
 }

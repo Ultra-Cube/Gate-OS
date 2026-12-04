@@ -1,7 +1,7 @@
 {
-  "schemaVersion": "gateos.menu.v1",
+  "schemaVersion": "gateos.menu.v1.1",
   "environment": "design",
-  "revision": 1,
+  "revision": 2,
   "meta": {
     "title": {
       "key": "env.design.title",
@@ -412,5 +412,56 @@
       "enabled": false,
       "privacyClass": "public"
     }
-  ]
+  ],
+  "header": {
+    "title": {
+      "key": "env.design.title",
+      "en": "Design",
+      "ar": "التصميم"
+    },
+    "estimate": {
+      "ramGb": [
+        4,
+        8
+      ],
+      "gpu": "recommended"
+    },
+    "enter": {
+      "label": {
+        "key": "menu.design.enter",
+        "en": "Enter Design",
+        "ar": "الدخول إلى التصميم"
+      },
+      "setupLabel": {
+        "key": "menu.design.setup",
+        "en": "Set up Design",
+        "ar": "إعداد التصميم"
+      },
+      "confirm": {
+        "starts": [
+          "design-session"
+        ],
+        "pauses": [],
+        "stops": []
+      }
+    }
+  },
+  "views": [
+    "pinned",
+    "all-apps"
+  ],
+  "search": {
+    "enabled": true,
+    "scopes": [
+      "environment",
+      "everywhere"
+    ],
+    "askUltraAI": false
+  },
+  "pinnedToTaskbar": [
+    "gimp",
+    "krita",
+    "blender"
+  ],
+  "userOverrides": "~/.local/share/gateos/menu/design.user.json"
 }

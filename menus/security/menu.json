@@ -1,7 +1,7 @@
 {
-  "schemaVersion": "gateos.menu.v1",
+  "schemaVersion": "gateos.menu.v1.1",
   "environment": "security",
-  "revision": 1,
+  "revision": 2,
   "meta": {
     "title": {
       "key": "env.security.title",
@@ -387,5 +387,60 @@
       "enabled": false,
       "privacyClass": "sensitive"
     }
-  ]
+  ],
+  "header": {
+    "title": {
+      "key": "env.security.title",
+      "en": "Security",
+      "ar": "الأمان"
+    },
+    "estimate": {
+      "ramGb": [
+        2,
+        4
+      ],
+      "gpu": "none"
+    },
+    "enter": {
+      "label": {
+        "key": "menu.security.enter",
+        "en": "Enter Security",
+        "ar": "الدخول إلى الأمان"
+      },
+      "setupLabel": {
+        "key": "menu.security.setup",
+        "en": "Set up Security",
+        "ar": "إعداد الأمان"
+      },
+      "confirm": {
+        "starts": [
+          "security-lab"
+        ],
+        "pauses": [],
+        "stops": []
+      },
+      "unavailableReason": {
+        "key": "menu.security.unavail",
+        "en": "Requires the isolated security lab container",
+        "ar": "يتطلب حاوية مختبر الأمان المعزولة"
+      }
+    }
+  },
+  "views": [
+    "pinned",
+    "all-apps"
+  ],
+  "search": {
+    "enabled": true,
+    "scopes": [
+      "environment",
+      "everywhere"
+    ],
+    "askUltraAI": false
+  },
+  "pinnedToTaskbar": [
+    "terminal",
+    "wireshark"
+  ],
+  "userOverrides": "~/.local/share/gateos/menu/security.user.json"
 }

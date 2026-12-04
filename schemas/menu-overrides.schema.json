@@ -8,7 +8,7 @@
   "additionalProperties": false,
   "properties": {
     "schemaVersion": {"const": "gateos.menu-overrides.v1"},
-    "environment": {"$ref": "https://gate-os.ucubetech.com/schemas/menu.v1.json#/$defs/envId"},
+    "environment": {"$ref": "https://gate-os.ucubetech.com/schemas/menu.v1.1.json#/$defs/envId"},
     "baseRevision": {"type": "integer", "minimum": 1, "description": "The menu.json revision this patch was authored against."},
     "updatedAt": {"type": "string", "format": "date-time"},
     "sidebarOrder": {"$ref": "#/$defs/idList"},
@@ -23,16 +23,16 @@
           "hidden": {"$ref": "#/$defs/idList"},
           "collapsed": {"type": "boolean"},
           "title": {"type": "string", "minLength": 1, "maxLength": 160, "description": "User-renamed group. Plain string, not an i18n key."},
-          "added": {"type": "array", "maxItems": 128, "items": {"$ref": "https://gate-os.ucubetech.com/schemas/menu.v1.json#/$defs/tileNoFolder"}},
+          "added": {"type": "array", "maxItems": 128, "items": {"$ref": "https://gate-os.ucubetech.com/schemas/menu.v1.1.json#/$defs/tileNoFolder"}},
           "tiles": {
             "type": "object",
             "propertyNames": {"$ref": "#/$defs/id"},
             "additionalProperties": {
               "type": "object", "additionalProperties": false,
               "properties": {
-                "size": {"$ref": "https://gate-os.ucubetech.com/schemas/menu.v1.json#/$defs/tileSize"},
+                "size": {"$ref": "https://gate-os.ucubetech.com/schemas/menu.v1.1.json#/$defs/tileSize"},
                 "label": {"type": "string", "minLength": 1, "maxLength": 160},
-                "icon": {"$ref": "https://gate-os.ucubetech.com/schemas/menu.v1.json#/$defs/iconRef"},
+                "icon": {"$ref": "https://gate-os.ucubetech.com/schemas/menu.v1.1.json#/$defs/iconRef"},
                 "pinned": {"type": "boolean"}
               }
             }

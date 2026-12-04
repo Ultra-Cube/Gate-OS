@@ -1,7 +1,7 @@
 {
-  "schemaVersion": "gateos.menu.v1",
+  "schemaVersion": "gateos.menu.v1.1",
   "environment": "everyday",
-  "revision": 1,
+  "revision": 2,
   "meta": {
     "title": {
       "key": "env.everyday.title",
@@ -486,5 +486,58 @@
       "enabled": false,
       "privacyClass": "public"
     }
-  ]
+  ],
+  "header": {
+    "title": {
+      "key": "env.everyday.title",
+      "en": "Everyday",
+      "ar": "اليومية"
+    },
+    "estimate": {
+      "ramGb": [
+        2,
+        4
+      ],
+      "gpu": "none"
+    },
+    "enter": {
+      "label": {
+        "key": "menu.everyday.enter",
+        "en": "Enter Everyday",
+        "ar": "الدخول إلى اليومية"
+      },
+      "setupLabel": {
+        "key": "menu.everyday.setup",
+        "en": "Set up Everyday",
+        "ar": "إعداد اليومية"
+      },
+      "confirm": {
+        "starts": [
+          "everyday-session"
+        ],
+        "pauses": [],
+        "stops": []
+      }
+    }
+  },
+  "views": [
+    "all-apps",
+    "pinned",
+    "widgets"
+  ],
+  "search": {
+    "enabled": true,
+    "scopes": [
+      "environment",
+      "everywhere"
+    ],
+    "askUltraAI": false
+  },
+  "pinnedToTaskbar": [
+    "browser",
+    "files",
+    "mail",
+    "documents"
+  ],
+  "userOverrides": "~/.local/share/gateos/menu/everyday.user.json"
 }

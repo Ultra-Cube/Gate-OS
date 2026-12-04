@@ -1,7 +1,7 @@
 {
-  "schemaVersion": "gateos.menu.v1",
+  "schemaVersion": "gateos.menu.v1.1",
   "environment": "media",
-  "revision": 1,
+  "revision": 2,
   "meta": {
     "title": {
       "key": "env.media.title",
@@ -426,5 +426,56 @@
       "enabled": false,
       "privacyClass": "personal"
     }
-  ]
+  ],
+  "header": {
+    "title": {
+      "key": "env.media.title",
+      "en": "Media",
+      "ar": "الوسائط"
+    },
+    "estimate": {
+      "ramGb": [
+        2,
+        6
+      ],
+      "gpu": "recommended"
+    },
+    "enter": {
+      "label": {
+        "key": "menu.media.enter",
+        "en": "Enter Media",
+        "ar": "الدخول إلى الوسائط"
+      },
+      "setupLabel": {
+        "key": "menu.media.setup",
+        "en": "Set up Media",
+        "ar": "إعداد الوسائط"
+      },
+      "confirm": {
+        "starts": [
+          "media-center"
+        ],
+        "pauses": [],
+        "stops": []
+      }
+    }
+  },
+  "views": [
+    "pinned",
+    "all-apps"
+  ],
+  "search": {
+    "enabled": true,
+    "scopes": [
+      "environment",
+      "everywhere"
+    ],
+    "askUltraAI": false
+  },
+  "pinnedToTaskbar": [
+    "kodi",
+    "vlc",
+    "elisa"
+  ],
+  "userOverrides": "~/.local/share/gateos/menu/media.user.json"
 }
