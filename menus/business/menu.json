@@ -463,9 +463,12 @@
         "en": "Odoo figures",
         "ar": "أرقام Odoo"
       },
-      "status": "placeholder",
-      "enabled": false,
-      "privacyClass": "personal"
+      "status": "builtin",
+      "enabled": true,
+      "privacyClass": "personal",
+      "permissions": [
+        "network"
+      ]
     },
     {
       "id": "local-calendar",
@@ -485,8 +488,8 @@
         "en": "Today feed",
         "ar": "موجز اليوم"
       },
-      "status": "placeholder",
-      "enabled": false,
+      "status": "builtin",
+      "enabled": true,
       "privacyClass": "personal",
       "permissions": [
         "network"
@@ -503,8 +506,8 @@
         "en": "People directory",
         "ar": "دليل الأشخاص"
       },
-      "status": "placeholder",
-      "enabled": false,
+      "status": "builtin",
+      "enabled": true,
       "privacyClass": "personal",
       "permissions": [
         "network"
@@ -521,8 +524,8 @@
         "en": "Sales pipeline",
         "ar": "مسار المبيعات"
       },
-      "status": "placeholder",
-      "enabled": false,
+      "status": "builtin",
+      "enabled": true,
       "privacyClass": "personal",
       "permissions": [
         "network"
@@ -539,8 +542,8 @@
         "en": "Suite services",
         "ar": "خدمات المجموعة"
       },
-      "status": "placeholder",
-      "enabled": false,
+      "status": "builtin",
+      "enabled": true,
       "privacyClass": "personal",
       "permissions": [
         "network"
@@ -557,8 +560,8 @@
         "en": "Alerts",
         "ar": "التنبيهات"
       },
-      "status": "placeholder",
-      "enabled": false,
+      "status": "builtin",
+      "enabled": true,
       "privacyClass": "personal",
       "permissions": [
         "network"

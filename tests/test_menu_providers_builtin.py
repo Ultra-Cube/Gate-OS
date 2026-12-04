@@ -41,6 +41,8 @@ def test_fetchers_cover_declared_builtin_ids():
         "media-indexer", "design-recents", "tasks-local",
         "games-sources", "games-recent", "games-lastplayed",
         "games-continue", "weather-default", "media-server",
+        "odoo-kpi", "business-today", "business-directory",
+        "business-pipeline", "business-services", "business-alerts",
     }
     assert expected <= set(_FETCHERS)
 
@@ -436,3 +438,106 @@ def test_games_continue_lists_savestate_roms(tmp_path, monkeypatch):
     assert result.state is ProviderState.OK
     labels = [i["label"] for i in result.data["items"]]
     assert sorted(labels) == ["sonic", "zelda"]
+
+
+# -- Odoo business providers (network + consent) -------------------------------
+
+
+def _odoo_doc() -> dict:
+    return {"providers": [{
+        "id": pid, "title": {"en": pid, "ar": pid},
+        "status": "builtin", "enabled": True,
+        "privacyClass": "personal", "permissions": ["network"],
+    } for pid in ("odoo-kpi", "business-today", "business-directory",
+                  "business-pipeline", "business-services", "business-alerts")]}
+
+
+def test_odoo_blocked_until_consent(tmp_path, monkeypatch):
+    monkeypatch.setenv("GATEOS_CONSENT_PATH", str(tmp_path / "c.json"))
+    monkeypatch.setenv("GATEOS_USER_HOME", str(tmp_path))
+    registry = build_registry("business", _odoo_doc())
+    result = registry.fetch("odoo-kpi", {})
+    assert result.state is ProviderState.UNCONFIGURED
+    assert "consent" in result.error
+
+
+def test_odoo_unconfigured_without_config(tmp_path, monkeypatch):
+    monkeypatch.setenv("GATEOS_CONSENT_PATH", str(tmp_path / "c.json"))
+    monkeypatch.setenv("GATEOS_ODOO_CONFIG", str(tmp_path / "none.json"))
+    monkeypatch.setenv("GATEOS_USER_HOME", str(tmp_path))
+    registry = build_registry("business", _odoo_doc())
+    registry.consent("odoo-kpi")
+    result = registry.fetch("odoo-kpi", {})
+    assert result.state is ProviderState.UNCONFIGURED
+    assert "Odoo" in result.error
+
+
+def _odoo_fake_urlopen(table):
+    """table: {(service, method, model): result}. authenticate -> 7."""
+    import io
+    import json as _json
+    import urllib.request
+
+    class _Resp(io.BytesIO):
+        def __enter__(self):
+            return self
+        def __exit__(self, *a):
+            return False
+
+    def fake(req, timeout=0):
+        body = _json.loads(req.data.decode("utf-8"))
+        params = body["params"]
+        if params["service"] == "common":
+            return _Resp(_json.dumps({"result": 7}).encode())
+        model = params["args"][3]
+        method = params["args"][4]
+        key = (params["service"], method, model)
+        return _Resp(_json.dumps({"result": table.get(key, [])}).encode())
+
+    return fake
+
+
+def test_odoo_kpi_bindings_and_counts(tmp_path, monkeypatch):
+    import json as _json
+    import urllib.request
+
+    monkeypatch.setenv("GATEOS_CONSENT_PATH", str(tmp_path / "c.json"))
+    monkeypatch.setenv("GATEOS_USER_HOME", str(tmp_path))
+    (tmp_path / ".config/gateos").mkdir(parents=True)
+    (tmp_path / ".config/gateos/odoo.json").write_text(_json.dumps({
+        "url": "http://odoo.local", "db": "gate", "login": "u",
+        "api_key": "k"}))
+    monkeypatch.setattr(urllib.request, "urlopen", _odoo_fake_urlopen({
+        ("object", "search_count", "account.move"): 5,
+        ("object", "search_count", "project.task"): 3,
+    }))
+    registry = build_registry("business", _odoo_doc())
+    for pid in registry.providers:
+        registry.consent(pid)
+    result = registry.fetch("odoo-kpi", {})
+    assert result.state is ProviderState.OK
+    assert result.data["odoo"]["invoices"]["open"] == 5
+    assert result.data["odoo"]["tasks"]["due"] == 3
+
+
+def test_odoo_directory_items(tmp_path, monkeypatch):
+    import json as _json
+    import urllib.request
+
+    monkeypatch.setenv("GATEOS_CONSENT_PATH", str(tmp_path / "c.json"))
+    monkeypatch.setenv("GATEOS_USER_HOME", str(tmp_path))
+    (tmp_path / ".config/gateos").mkdir(parents=True)
+    (tmp_path / ".config/gateos/odoo.json").write_text(_json.dumps({
+        "url": "http://odoo.local", "db": "gate", "login": "u",
+        "api_key": "k"}))
+    monkeypatch.setattr(urllib.request, "urlopen", _odoo_fake_urlopen({
+        ("object", "search_read", "res.partner"): [
+            {"name": "Acme", "function": "PM", "city": "Berlin",
+             "email": "a@x"}],
+    }))
+    registry = build_registry("business", _odoo_doc())
+    registry.consent("business-directory")
+    result = registry.fetch("business-directory", {})
+    assert result.state is ProviderState.OK
+    assert result.data["items"][0]["label"]["en"] == "Acme"
+    assert "PM" in result.data["items"][0]["sub"]

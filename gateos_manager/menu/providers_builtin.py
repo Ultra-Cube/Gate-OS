@@ -35,8 +35,6 @@ _CONTAINER_IDS = {"container-status", "security-container"}
 # Provider ids declared in menus/*/menu.json that intentionally have no
 # built-in implementation yet (accounts/3rd-party bridges).
 _UNIMPLEMENTED = {
-    "odoo-kpi", "business-today", "business-directory",
-    "business-pipeline", "business-services", "business-alerts",
     "asset-export", "design-render",
     "ultra-ai",
 }
@@ -1056,6 +1054,258 @@ def _fetch_weather(context: dict[str, Any]) -> ProviderResult:
     return _ok(data)
 
 
+# -- Odoo business providers (network + consent gated) ------------------------
+#
+# All business-* providers and odoo-kpi talk to a user-configured Odoo
+# instance over JSON-RPC. Config: ~/.config/gateos/odoo.json or
+# /etc/gateos/odoo.json (GATEOS_ODOO_CONFIG) with {url, db, login, api_key}.
+# api_key is used as the RPC password. Model/method choices are the standard
+# Community apps (contacts, sales, project, activities) — they need a live
+# audit against the real instance (docs/qa/menu-verification.md).
+
+
+def _odoo_config() -> dict[str, Any] | None:
+    candidates = []
+    env_path = os.environ.get("GATEOS_ODOO_CONFIG")
+    if env_path:
+        candidates.append(Path(env_path))
+    home = os.environ.get("GATEOS_USER_HOME") or os.path.expanduser("~")
+    candidates.append(Path(home) / ".config/gateos/odoo.json")
+    candidates.append(Path("/etc/gateos/odoo.json"))
+    for path in candidates:
+        try:
+            data = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        url = str(data.get("url") or "").rstrip("/")
+        db = str(data.get("db") or "")
+        login = str(data.get("login") or "")
+        key = str(data.get("api_key") or data.get("password") or "")
+        if url.startswith("http") and db and login and key:
+            return {"url": url, "db": db, "login": login, "api_key": key}
+    return None
+
+
+_ODOO_AUTH_CACHE: dict[str, tuple[float, int]] = {}
+
+
+def _odoo_uid(cfg: dict[str, Any]) -> int:
+    """Authenticate -> uid, cached for 5 minutes per config."""
+    cache_key = f"{cfg['url']}|{cfg['db']}|{cfg['login']}"
+    hit = _ODOO_AUTH_CACHE.get(cache_key)
+    if hit and time.time() - hit[0] < 300:
+        return hit[1]
+    body = {"jsonrpc": "2.0", "method": "call", "id": 1, "params": {
+        "service": "common", "method": "authenticate",
+        "args": [cfg["db"], cfg["login"], cfg["api_key"], {}]}}
+    req = urllib.request.Request(
+        cfg["url"] + "/jsonrpc", data=json.dumps(body).encode("utf-8"),
+        headers={"Content-Type": "application/json"})
+    with urllib.request.urlopen(req, timeout=8) as res:
+        payload = json.loads(res.read().decode("utf-8"))
+    if payload.get("error"):
+        raise ProviderError(str(payload["error"])[:200])
+    uid = payload.get("result")
+    if not isinstance(uid, int) or uid <= 0:
+        raise ProviderError("odoo authentication failed")
+    _ODOO_AUTH_CACHE[cache_key] = (time.time(), uid)
+    return uid
+
+
+def _odoo_call(cfg: dict[str, Any], model: str, method: str,
+               args: list[Any] | None = None,
+               kwargs: dict[str, Any] | None = None) -> Any:
+    uid = _odoo_uid(cfg)
+    body = {"jsonrpc": "2.0", "method": "call", "id": 1, "params": {
+        "service": "object", "method": "execute_kw",
+        "args": [cfg["db"], uid, cfg["api_key"], model, method,
+                 args or [], kwargs or {}]}}
+    req = urllib.request.Request(
+        cfg["url"] + "/jsonrpc", data=json.dumps(body).encode("utf-8"),
+        headers={"Content-Type": "application/json"})
+    with urllib.request.urlopen(req, timeout=8) as res:
+        payload = json.loads(res.read().decode("utf-8"))
+    if payload.get("error"):
+        raise ProviderError(str(payload["error"])[:200])
+    return payload.get("result")
+
+
+def _odoo_ready() -> dict[str, Any] | ProviderResult:
+    cfg = _odoo_config()
+    if cfg is None:
+        return _unconfigured("no Odoo config "
+                             "(~/.config/gateos/odoo.json)")
+    return cfg
+
+
+def _m2o(value: Any) -> str:
+    """many2one fields arrive as [id, display_name]."""
+    if isinstance(value, (list, tuple)) and len(value) == 2:
+        return str(value[1])
+    return ""
+
+
+def _fetch_odoo_directory(context: dict[str, Any]) -> ProviderResult:
+    cfg = _odoo_ready()
+    if isinstance(cfg, ProviderResult):
+        return cfg
+    rows = _odoo_call(cfg, "res.partner", "search_read", kwargs={
+        "domain": [], "fields": ["name", "function", "city", "email"],
+        "limit": 12, "order": "id desc"}) or []
+    items = [{
+        "id": f"ct-{i}", "kind": "app",
+        "label": {"key": f"item.ct-{i}",
+                  "en": str(r.get("name") or "?"),
+                  "ar": str(r.get("name") or "?")},
+        "sub": " · ".join(x for x in (
+            str(r.get("function") or ""), str(r.get("city") or "")) if x),
+    } for i, r in enumerate(rows)]
+    return _ok({"items": items,
+                "people": {"count": len(items), "items": items}})
+
+
+def _fetch_odoo_pipeline(context: dict[str, Any]) -> ProviderResult:
+    cfg = _odoo_ready()
+    if isinstance(cfg, ProviderResult):
+        return cfg
+    rows = _odoo_call(cfg, "sale.order", "search_read", kwargs={
+        "domain": [("state", "in", ["sale", "done"])],
+        "fields": ["name", "partner_id", "amount_total", "state",
+                   "date_order"],
+        "limit": 12, "order": "date_order desc"}) or []
+    items = []
+    for i, r in enumerate(rows):
+        amount = r.get("amount_total")
+        sub = " · ".join(x for x in (
+            _m2o(r.get("partner_id")),
+            f"{amount:,.0f}" if isinstance(amount, (int, float)) else "",
+            str(r.get("state") or "")) if x)
+        items.append({
+            "id": f"so-{i}", "kind": "app",
+            "label": {"key": f"item.so-{i}",
+                      "en": str(r.get("name") or "?"),
+                      "ar": str(r.get("name") or "?")},
+            "sub": sub,
+        })
+    return _ok({"items": items,
+                "pipeline": {"count": len(items), "items": items}})
+
+
+def _fetch_odoo_today(context: dict[str, Any]) -> ProviderResult:
+    cfg = _odoo_ready()
+    if isinstance(cfg, ProviderResult):
+        return cfg
+    today = time.strftime("%Y-%m-%d")
+    rows = _odoo_call(cfg, "project.task", "search_read", kwargs={
+        "domain": [("date_deadline", "=", today)],
+        "fields": ["name", "project_id", "user_ids"],
+        "limit": 8, "order": "id"}) or []
+    items = [{
+        "id": f"tk-{i}", "kind": "app",
+        "label": {"key": f"item.tk-{i}",
+                  "en": str(r.get("name") or "?"),
+                  "ar": str(r.get("name") or "?")},
+        "sub": _m2o(r.get("project_id")),
+    } for i, r in enumerate(rows)]
+    return _ok({"today": {"due": len(items), "items": items},
+                "items": items})
+
+
+def _fetch_odoo_alerts(context: dict[str, Any]) -> ProviderResult:
+    cfg = _odoo_ready()
+    if isinstance(cfg, ProviderResult):
+        return cfg
+    uid = _odoo_uid(cfg)
+    today = time.strftime("%Y-%m-%d")
+    rows = _odoo_call(cfg, "mail.activity", "search_read", kwargs={
+        "domain": [("user_id", "=", uid)],
+        "fields": ["summary", "res_model", "date_deadline"],
+        "limit": 8, "order": "date_deadline"}) or []
+    items = [{
+        "id": f"ac-{i}", "kind": "app",
+        "label": {"key": f"item.ac-{i}",
+                  "en": str(r.get("summary") or "activity"),
+                  "ar": str(r.get("summary") or "activity")},
+        "sub": " · ".join(x for x in (
+            str(r.get("res_model") or ""),
+            str(r.get("date_deadline") or "")) if x),
+    } for i, r in enumerate(rows)]
+    overdue = sum(1 for r in rows
+                  if str(r.get("date_deadline") or "") < today)
+    return _ok({"alerts": {"open": len(items), "overdue": overdue,
+                          "items": items},
+                "items": items})
+
+
+def _fetch_odoo_services(context: dict[str, Any]) -> ProviderResult:
+    """statStrip: headline counts from the three core Odoo apps."""
+    cfg = _odoo_ready()
+    if isinstance(cfg, ProviderResult):
+        return cfg
+
+    def count(model: str, domain: list[Any]) -> int:
+        try:
+            return int(_odoo_call(cfg, model, "search_count",
+                                  args=[domain]) or 0)
+        except Exception:
+            return -1
+
+    partners = count("res.partner", [])
+    orders = count("sale.order", [("state", "in", ["sale", "done"])])
+    tasks = count("project.task", [("state", "not in", ["1", "1_done"])])
+
+    def stat(en: str, ar: str, n: int) -> dict[str, Any]:
+        return {"id": en.lower().replace(" ", "-"), "kind": "record",
+                "label": {"en": f"{en}: {n}" if n >= 0 else en,
+                          "ar": f"{ar}: {n}" if n >= 0 else ar}}
+
+    items = [
+        stat("Contacts", "جهات الاتصال", partners),
+        stat("Open orders", "طلبات مفتوحة", orders),
+        stat("Open tasks", "مهام مفتوحة", tasks),
+    ]
+    return _ok({"services": {"contacts": partners, "orders": orders,
+                            "tasks": tasks, "items": items},
+                "items": items})
+
+
+def _fetch_odoo_kpi(context: dict[str, Any]) -> ProviderResult:
+    """Live-tile bindings: odoo.invoices.open, odoo.tasks.due (+ more)."""
+    cfg = _odoo_ready()
+    if isinstance(cfg, ProviderResult):
+        return cfg
+
+    def count(model: str, domain: list[Any]) -> int:
+        try:
+            return int(_odoo_call(cfg, model, "search_count",
+                                  args=[domain]) or 0)
+        except Exception:
+            return -1
+
+    today = time.strftime("%Y-%m-%d")
+    invoices_open = count("account.move", [
+        ("move_type", "in", ["out_invoice", "out_refund"]),
+        ("payment_state", "in", ["not_paid", "partial"]),
+        ("state", "=", "posted")])
+    tasks_due = count("project.task", [
+        ("date_deadline", "<=", today),
+        ("state", "not in", ["1", "1_done"])])
+    return _ok({
+        "odoo": {
+            "invoices": {"open": invoices_open},
+            "tasks": {"due": tasks_due},
+        },
+        "items": [
+            {"id": "kpi-inv", "kind": "record",
+             "label": {"en": f"Open invoices: {invoices_open}",
+                       "ar": f"فواتير مفتوحة: {invoices_open}"}},
+            {"id": "kpi-tasks", "kind": "record",
+             "label": {"en": f"Tasks due: {tasks_due}",
+                       "ar": f"مهام مستحقة: {tasks_due}"}},
+        ],
+    })
+
+
 # -- media server (Jellyfin; network + consent gated) --------------------------
 
 
@@ -1155,6 +1405,12 @@ _FETCHERS = {
     "games-lastplayed": _fetch_games_lastplayed,
     "games-continue": _fetch_games_continue,
     "media-server": _fetch_media_server,
+    "odoo-kpi": _fetch_odoo_kpi,
+    "business-today": _fetch_odoo_today,
+    "business-directory": _fetch_odoo_directory,
+    "business-pipeline": _fetch_odoo_pipeline,
+    "business-services": _fetch_odoo_services,
+    "business-alerts": _fetch_odoo_alerts,
 }
 
 
