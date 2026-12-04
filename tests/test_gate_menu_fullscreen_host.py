@@ -14,12 +14,16 @@ def test_panel_button_opens_plasma_full_screen_dialog() -> None:
 
     assert "import org.kde.plasma.core 2.0 as PlasmaCore" in source
     assert "onClicked: root.menuOpen = !root.menuOpen" in source
+    assert "Plasmoid.fullRepresentation: Component" in source
+    assert "target: plasmoid" in source
+    assert "onExpandedChanged:" in source
+    assert "root.menuOpen = true" in source
+    assert "plasmoid.expanded = false" in source
     assert "PlasmaCore.Dialog {" in source
     assert "location: PlasmaCore.Types.FullScreen" in source
     assert "visibility: Window.FullScreen" in source
     assert "visible: root.menuOpen" in source
     assert "visualParent: root" in source
-    assert "Plasmoid.fullRepresentation" not in source
     assert "implicitWidth: 720" not in source
     assert "implicitHeight: 720" not in source
     assert "qml-module-qtquick-window2" in ISO_PACKAGES.read_text(encoding="utf-8")

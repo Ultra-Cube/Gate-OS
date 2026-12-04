@@ -41,7 +41,9 @@ Plasma APIs; only `main.qml` is the Plasma-specific host shim.
   hosts the existing `GateMenu` module; its `mode: "fullscreen"` setting does not itself
   control the host window geometry. The environment rail remains browse-only, environment
   entry still goes through the confirmation flow, Escape closes the menu (or cancels an
-  active confirmation), and opening the dialog moves keyboard focus to the menu.
+  active confirmation), and opening the dialog moves keyboard focus to the menu. The
+  seeded `Meta+Alt+G` shortcut toggles the applet's expanded state; the host converts that
+  activation into opening the full-screen dialog and immediately collapses the empty popup.
 - The host uses Plasma's `FullScreen` dialog location and Qt Quick full-screen window
   state rather than hard-coded popup dimensions. The resulting geometry, panel overlap,
   focus activation, RTL rendering, and behavior on the target ISO still require runtime

@@ -18,6 +18,25 @@ Item {
     Plasmoid.toolTipMainText: "Gate Menu"
     Plasmoid.toolTipSubText: root.activeEnv
 
+    // Plasma's global shortcut toggles expanded. Route that activation to the
+    // full-screen dialog, then collapse the otherwise-empty applet popup.
+    Plasmoid.fullRepresentation: Component {
+        Item {
+            implicitWidth: 1
+            implicitHeight: 1
+        }
+    }
+
+    Connections {
+        target: plasmoid
+        onExpandedChanged: {
+            if (plasmoid.expanded) {
+                root.menuOpen = true
+                plasmoid.expanded = false
+            }
+        }
+    }
+
     Plasmoid.compactRepresentation: Component {
         MouseArea {
             implicitWidth: 32
