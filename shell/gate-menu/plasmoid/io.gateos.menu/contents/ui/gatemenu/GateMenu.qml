@@ -274,6 +274,7 @@ Item {
     MenuStore {
         id: store
         root: menu.menuRoot
+        apiClient: api
         onFailed: function (envId, reason) {
             if (envId === menu.browsedEnv)
                 menu.failure = menu.chrome("loadFailed")

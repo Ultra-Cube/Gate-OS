@@ -15,6 +15,59 @@ QtObject {
     signal switched(string envId)
     signal switchFailed(string envId, string reason)
 
+    // Read endpoints consumed by MenuStore / EnterButton / provider tiles.
+    signal menuReceived(string envId, var doc)
+    signal enterStateReceived(string envId, var state)
+    signal providersReceived(string envId, var providers)
+    signal requestFailed(string path, string reason)
+
+    // Generic authenticated GET. onOk receives the parsed JSON body.
+    function _get(path, onOk) {
+        if (baseUrl === "" || token === "") {
+            requestFailed(path, "control API is not configured")
+            return
+        }
+        var xhr = new XMLHttpRequest()
+        xhr.timeout = timeoutMs
+        xhr.onreadystatechange = function () {
+            if (xhr.readyState !== XMLHttpRequest.DONE)
+                return
+            if (xhr.status !== 200) {
+                requestFailed(path, xhr.status === 0 ? "no response" : "http " + xhr.status)
+                return
+            }
+            var body
+            try {
+                body = JSON.parse(xhr.responseText)
+            } catch (e) {
+                requestFailed(path, "invalid json")
+                return
+            }
+            onOk(body)
+        }
+        xhr.open("GET", baseUrl + path)
+        xhr.setRequestHeader("x-token", token)
+        xhr.send()
+    }
+
+    function fetchMenu(envId) {
+        _get("/menu/" + encodeURIComponent(envId), function (doc) {
+            menuReceived(envId, doc)
+        })
+    }
+
+    function fetchEnterState(envId) {
+        _get("/menu/" + encodeURIComponent(envId) + "/enter-state", function (state) {
+            enterStateReceived(envId, state)
+        })
+    }
+
+    function fetchProviders(envId) {
+        _get("/menu/" + encodeURIComponent(envId) + "/providers", function (body) {
+            providersReceived(envId, body.providers || [])
+        })
+    }
+
     function switchEnvironment(envId) {
         if (baseUrl === "" || token === "") {
             switchFailed(envId, "control API is not configured")

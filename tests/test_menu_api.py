@@ -1,0 +1,112 @@
+"""Contract tests for the Gate Menu control-API endpoints.
+
+These cover the surface that the QML ControlApiClient / MenuStore consume on the
+ISO: menu document listing, per-environment menu document, EnterButton state
+snapshots and provider status. They are intentionally read-only (no switching).
+"""
+from __future__ import annotations
+
+import pytest
+from fastapi.testclient import TestClient
+
+from gateos_manager.api.server import _load_all, app
+from pathlib import Path
+
+SCHEMA = Path("docs/architecture/schemas/environment-manifest.schema.yaml")
+
+ENV_IDS = ["everyday", "gaming", "dev", "design", "media", "security", "business"]
+
+
+@pytest.fixture(scope="module", autouse=True)
+def load_env_cache():
+    _load_all(SCHEMA)
+
+
+@pytest.fixture()
+def client(permissive_auth):
+    return TestClient(app)
+
+
+# -- /menu/environments -------------------------------------------------------
+
+
+def test_menu_environments_lists_all_seven(client):
+    resp = client.get("/menu")
+    assert resp.status_code == 200
+    body = resp.json()
+    assert sorted(body["environments"]) == sorted(ENV_IDS)
+    assert body["active"] in ENV_IDS + [""]
+
+
+# -- /menu/{env} ---------------------------------------------------------------
+
+
+def test_menu_document_serves_v11_schema(client):
+    resp = client.get("/menu/media")
+    assert resp.status_code == 200
+    doc = resp.json()
+    assert doc["schemaVersion"] == "gateos.menu.v1.1"
+    assert doc["environment"] == "media"
+    # v1.1 blocks must be present in the served document
+    for key in ("header", "views", "sections", "search", "controlStrip"):
+        assert key in doc, f"missing {key} in served menu"
+
+
+def test_menu_document_dev_dir_mapping(client):
+    """env id 'dev' maps to menus/development/menu.json on disk."""
+    resp = client.get("/menu/dev")
+    assert resp.status_code == 200
+    assert resp.json()["environment"] == "dev"
+
+
+def test_menu_document_404_for_unknown_env(client):
+    assert client.get("/menu/not-an-env").status_code == 404
+
+
+def test_menu_document_is_valid_json_structure(client):
+    for env in ENV_IDS:
+        resp = client.get(f"/menu/{env}")
+        assert resp.status_code == 200, env
+        doc = resp.json()
+        assert doc["items"], f"{env} menu has no items"
+        for item in doc["items"]:
+            assert "id" in item and "labelKey" in item
+
+
+# -- /menu/{env}/enter-state ---------------------------------------------------
+
+
+def test_enter_state_returns_snapshot(client):
+    resp = client.get("/menu/everyday/enter-state")
+    assert resp.status_code == 200
+    body = resp.json()
+    assert body["environment"] == "everyday"
+    assert body["state"] in {
+        "not_installed", "idle", "confirming", "switching", "active", "failed", "unavailable",
+    }
+    assert "label_key" in body and "busy" in body
+
+
+def test_enter_state_404_for_unknown_env(client):
+    assert client.get("/menu/nope/enter-state").status_code == 404
+
+
+# -- /menu/{env}/providers -----------------------------------------------------
+
+
+def test_providers_listed_for_env_with_v11_menu(client):
+    resp = client.get("/menu/media/providers")
+    assert resp.status_code == 200
+    body = resp.json()
+    assert body["environment"] == "media"
+    # Providers remain placeholders: no live runtime yet.
+    for p in body["providers"]:
+        assert p["status"] == "placeholder"
+        assert p["enabled"] is False
+
+
+def test_providers_empty_or_error_for_v1_menu(client, tmp_path, monkeypatch):
+    """An env whose menu lacks a providers block yields an empty list."""
+    resp = client.get("/menu/security/providers")
+    assert resp.status_code == 200
+    assert isinstance(resp.json()["providers"], list)

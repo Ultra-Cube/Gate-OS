@@ -1,6 +1,7 @@
 """FastAPI control API (experimental)."""
 from __future__ import annotations
 
+import os
 import uuid
 from contextlib import asynccontextmanager
 from pathlib import Path
@@ -195,6 +196,107 @@ def switch_environment(
     _metrics_registry.inc("gateos_switch_total", labels={"env": name, "status": result["status"]})
     broadcast_sync(_make_message("switch_done", active_env=name, payload={"status": result["status"], "correlation_id": correlation_id}))
     return SwitchResponse(status=result["status"], environment=name, correlation_id=correlation_id)
+
+
+# ---------------------------------------------------------------- Gate Menu
+# The menu documents are data, not code: GET /menu/{env} serves the merged
+# shipped+user-override document; GET /menu/{env}/enter-state serves the
+# EnterButton state machine snapshot (gateos_manager.menu.enter).
+
+_MENU_ROOT = Path(os.environ.get("GATEOS_MENUS_DIR", "menus"))
+# env id -> on-disk directory (only non-identity mappings)
+_MENU_ENV_DIRS = {"dev": "development"}
+_MENU_DIR_ENVS = {v: k for k, v in _MENU_ENV_DIRS.items()}
+
+
+def _menu_env_ids() -> list[str]:
+    if not _MENU_ROOT.is_dir():
+        return []
+    ids = []
+    for p in _MENU_ROOT.glob("*/menu.json"):
+        directory = p.parent.name
+        ids.append(_MENU_DIR_ENVS.get(directory, directory))
+    return sorted(ids)
+
+
+def _menu_path(env: str) -> Path | None:
+    if env not in _menu_env_ids():
+        return None
+    directory = _MENU_ENV_DIRS.get(env, env)
+    candidate = _MENU_ROOT / directory / "menu.json"
+    return candidate if candidate.is_file() else None
+
+
+def _active_environment() -> str | None:
+    """Best-effort active env: state file written by the orchestrator, else env."""
+    for candidate in (Path("/run/gateos/active-env"), Path("/var/lib/gateos/active-env")):
+        try:
+            if candidate.is_file():
+                name = candidate.read_text(encoding="utf-8").strip()
+                if name:
+                    return name
+        except OSError:
+            continue
+    return os.environ.get("GATEOS_ACTIVE_ENV") or None
+
+
+@app.get("/menu", tags=["Menu"], dependencies=[Depends(require_auth)])
+def list_menus() -> dict[str, Any]:  # pragma: no cover - thin wrapper
+    return {"environments": _menu_env_ids(), "active": _active_environment()}
+
+
+@app.get("/menu/{env}", tags=["Menu"], dependencies=[Depends(require_auth)])
+def get_menu(env: str) -> dict[str, Any]:
+    from gateos_manager.menu.model import load_with_overrides
+
+    path = _menu_path(env)
+    if path is None:
+        raise HTTPException(status_code=404, detail="Menu not found")
+    return load_with_overrides(path)
+
+
+@app.get("/menu/{env}/enter-state", tags=["Menu"], dependencies=[Depends(require_auth)])
+def get_enter_state(env: str) -> dict[str, Any]:
+    """EnterButton snapshot for one environment (7-state machine)."""
+    from gateos_manager.menu.enter import EnterButton
+
+    if env not in _menu_env_ids():
+        raise HTTPException(status_code=404, detail="Menu not found")
+    active = _active_environment()
+    manifest = Path("examples/environments") / f"{env}.yaml"
+    facts = {
+        "installed": manifest.is_file(),
+        "active": active == env,
+        "available": True,
+        "setup_supported": False,   # on-demand bundles are not implemented yet
+        "unavailable_reason": "",
+    }
+    btn = EnterButton(facts)
+    snap = btn.snapshot()
+    return {
+        "environment": env,
+        "state": snap.state.value,
+        "label_key": snap.label_key,
+        "detail": snap.detail,
+        "busy": snap.busy,
+        "cancellable": snap.cancellable,
+        "can_retry": snap.can_retry,
+        "active_environment": active,
+    }
+
+
+@app.get("/menu/{env}/providers", tags=["Menu"], dependencies=[Depends(require_auth)])
+def get_menu_providers(env: str) -> dict[str, Any]:
+    """Provider declarations for an environment menu (placeholders only until
+    the provider runtime lands; consumers must tolerate status=placeholder)."""
+    path = _menu_path(env)
+    if path is None:
+        raise HTTPException(status_code=404, detail="Menu not found")
+    from gateos_manager.menu.model import load_with_overrides
+
+    doc = load_with_overrides(path)
+    providers = doc.get("providers") or []
+    return {"environment": env, "providers": providers}
 
 
 @app.post("/shutdown", response_model=ShutdownResponse, tags=["Control"], summary="Graceful shutdown (token required)",
