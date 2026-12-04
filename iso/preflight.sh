@@ -211,6 +211,18 @@ if [[ -f "$API_UNIT" ]]; then
     fi
 fi
 
+# Per-environment slices: all seven must exist so a missing slice cannot
+# silently drop an environment's resource ceiling.
+SLICES_OK=1
+for env in everyday gaming dev design media security business; do
+    [[ -f "config/includes.chroot/usr/lib/systemd/system/gateos-${env}.slice" ]] || SLICES_OK=0
+done
+if [[ "$SLICES_OK" == 1 ]]; then
+    pass 'all seven gateos-<env>.slice units present'
+else
+    fail 25 'one or more gateos-<env>.slice units missing under usr/lib/systemd/system'
+fi
+
 # live-config dialect in a casper image: username= and hostname= are silently
 # ignored by casper, which is why /etc/casper.conf exists instead.
 if grep -qE 'bootappend-live.*(username=|hostname=)' auto/config 2>/dev/null; then
