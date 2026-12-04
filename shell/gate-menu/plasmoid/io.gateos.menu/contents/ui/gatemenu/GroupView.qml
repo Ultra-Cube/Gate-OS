@@ -15,6 +15,7 @@ Column {
     property string localeName: "en_US"
     property url iconBase
     property var providerRuntime: null
+    property bool rtl: false
 
     signal tileActivated(var tile)
 
@@ -50,12 +51,22 @@ Column {
     Component {
         id: flow
         Flow {
+            id: flowBox
             width: view.width
             spacing: view.gap
+            // Spatial keyboard navigation. The Flow is row-major; `cols`
+            // approximates the visual column count from tile width. In RTL the
+            // visual left/right targets swap because Flow mirrors placement.
+            readonly property int cols: view.presentation === "list"
+                ? 1
+                : Math.max(1, Math.floor(width / (view.unit * 2 + view.gap)))
             Repeater {
                 model: view.tiles
                 MenuTile {
                     required property var modelData
+                    // `index` is injected by the Repeater (Qt5 context property,
+                    // Qt6 attached model data) — do not redeclare it.
+                    readonly property int cols: flowBox.cols
                     tile: modelData
                     unit: view.unit
                     gap: view.gap
@@ -65,6 +76,24 @@ Column {
                     localeName: view.localeName
                     iconBase: view.iconBase
                     providerRuntime: view.providerRuntime
+                    // Left/right move within the row (wrapping to the adjacent
+                    // row's edge); up/down jump a whole row. Visual order is
+                    // mirrored under RTL.
+                    KeyNavigation.left: {
+                        var leftIdx = index % cols === 0 ? index + cols - 1 : index - 1
+                        var rightIdx = index % cols === cols - 1 ? index - cols + 1 : index + 1
+                        var target = view.rtl ? rightIdx : leftIdx
+                        return target >= 0 && target < view.tiles.length ? flowBox.children[target] : null
+                    }
+                    KeyNavigation.right: {
+                        var leftIdx = index % cols === 0 ? index + cols - 1 : index - 1
+                        var rightIdx = index % cols === cols - 1 ? index - cols + 1 : index + 1
+                        var target = view.rtl ? leftIdx : rightIdx
+                        return target >= 0 && target < view.tiles.length ? flowBox.children[target] : null
+                    }
+                    KeyNavigation.up: index - cols >= 0 ? flowBox.children[index - cols] : null
+                    KeyNavigation.down: index + cols < view.tiles.length ? flowBox.children[index + cols] : null
+                    KeyNavigation.tab: index + 1 < view.tiles.length ? flowBox.children[index + 1] : null
                     onActivated: function (t) { view.tileActivated(t) }
                 }
             }
@@ -95,6 +124,16 @@ Column {
                         localeName: view.localeName
                         iconBase: view.iconBase
                         providerRuntime: view.providerRuntime
+                        // Horizontal shelf: arrows walk the row; RTL mirrors.
+                        KeyNavigation.left: {
+                            var t = view.rtl ? index + 1 : index - 1
+                            return t >= 0 && t < view.tiles.length ? shelfRow.children[t] : null
+                        }
+                        KeyNavigation.right: {
+                            var t = view.rtl ? index - 1 : index + 1
+                            return t >= 0 && t < view.tiles.length ? shelfRow.children[t] : null
+                        }
+                        KeyNavigation.tab: index + 1 < view.tiles.length ? shelfRow.children[index + 1] : null
                         onActivated: function (t) { view.tileActivated(t) }
                     }
                 }

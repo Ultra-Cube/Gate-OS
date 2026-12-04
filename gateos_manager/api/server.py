@@ -203,7 +203,16 @@ def switch_environment(
 # shipped+user-override document; GET /menu/{env}/enter-state serves the
 # EnterButton state machine snapshot (gateos_manager.menu.enter).
 
-_MENU_ROOT = Path(os.environ.get("GATEOS_MENUS_DIR", "menus"))
+def _default_menus_dir() -> str:
+    # ISO staging installs menus to /usr/share/gateos/menus; the repo checkout
+    # keeps them in ./menus for development and tests.
+    staged = Path("/usr/share/gateos/menus")
+    if staged.is_dir():
+        return str(staged)
+    return "menus"
+
+
+_MENU_ROOT = Path(os.environ.get("GATEOS_MENUS_DIR", _default_menus_dir()))
 # env id -> on-disk directory (only non-identity mappings)
 _MENU_ENV_DIRS = {"dev": "development"}
 _MENU_DIR_ENVS = {v: k for k, v in _MENU_ENV_DIRS.items()}
@@ -263,7 +272,12 @@ def get_enter_state(env: str) -> dict[str, Any]:
     if env not in _menu_env_ids():
         raise HTTPException(status_code=404, detail="Menu not found")
     active = _active_environment()
-    manifest = Path("examples/environments") / f"{env}.yaml"
+    # Manifests are seeded to /etc/gateos/environments on the ISO; fall back to
+    # the repo checkout for development.
+    env_dir = Path(os.environ.get("GATEOS_ENVIRONMENTS_DIR", "/etc/gateos/environments"))
+    if not env_dir.is_dir():
+        env_dir = Path("examples/environments")
+    manifest = env_dir / f"{env}.yaml"
     facts = {
         "installed": manifest.is_file(),
         "active": active == env,
@@ -282,6 +296,7 @@ def get_enter_state(env: str) -> dict[str, Any]:
         "cancellable": snap.cancellable,
         "can_retry": snap.can_retry,
         "active_environment": active,
+        "facts": facts,
     }
 
 

@@ -117,12 +117,25 @@ Item {
         return "pinned"
     }
 
+    // Fold an API enter-state snapshot into envFacts so enterState/enterDetail
+    // stay computed locally (single source of truth for labels).
+    function applyEnterSnapshot(envId, snap) {
+        if (!snap || !snap.facts)
+            return
+        var next = {}
+        for (var k in envFacts)
+            next[k] = envFacts[k]
+        next[envId] = snap.facts
+        envFacts = next
+    }
+
     function selectEnvironment(envId) {
         if (phase === "confirming" || phase === "switching")
             return
         failure = ""
         browsedEnv = envId
         store.load(envId)
+        api.fetchEnterState(envId)
         phase = envId === activeEnv ? "browsing" : "previewing"
         currentView = defaultViewFor(envId)
     }
@@ -304,6 +317,9 @@ Item {
             if (launch !== "")
                 menu.launchRequested(launch)
         }
+        onEnterStateReceived: function (envId, snap) {
+            menu.applyEnterSnapshot(envId, snap)
+        }
         onSwitchFailed: function (envId, reason) {
             // The orchestrator rolls back on its own. Stay on the previewed menu and say so.
             menu.pending = null
@@ -315,6 +331,7 @@ Item {
     Component.onCompleted: {
         providerRuntime.attach(api)
         store.load(browsedEnv)
+        api.fetchEnterState(browsedEnv)
         currentView = defaultViewFor(browsedEnv)
     }
 
@@ -483,6 +500,7 @@ Item {
                                 localeName: menu.localeName
                                 iconBase: menu.iconBase
                                 providerRuntime: providerRuntime
+                                rtl: menu.rtl
                                 onTileActivated: function (tile) { menu.activateTile(tile) }
                             }
                         }

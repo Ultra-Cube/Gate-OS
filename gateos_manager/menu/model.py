@@ -9,6 +9,7 @@ defaults never clobber user edits because the two are merged at load time.
 from __future__ import annotations
 
 import json
+import os
 from pathlib import Path
 from typing import Any
 
@@ -166,7 +167,12 @@ def load_with_overrides(menu_path: str | Path, overrides_path: str | Path | None
     if overrides_path is None:
         spec = menu.get("userOverrides")
         if isinstance(spec, str) and spec.startswith("~/"):
-            overrides_path = Path.home() / spec[2:]
+            # The API runs as the gateosd service account; on the ISO the
+            # interactive user's home is injected via GATEOS_USER_HOME so
+            # overrides land in the desktop user's ~/.local/share/gateos.
+            home = os.environ.get("GATEOS_USER_HOME")
+            base = Path(home) if home else Path.home()
+            overrides_path = base / spec[2:]
     if overrides_path is not None:
         op = Path(overrides_path)
         if op.is_file():
