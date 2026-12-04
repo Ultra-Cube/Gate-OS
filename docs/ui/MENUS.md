@@ -68,6 +68,7 @@ desktop" · `failed` → Retry + details (rollback reported by orchestrator) ·
 | `GET /menu/{env}/enter-state` | EnterButton snapshot + facts |
 | `GET /menu/{env}/providers` | declarations + last runtime state |
 | `POST /menu/{env}/providers/{id}/refresh` | explicit provider fetch (renderer calls only while visible) |
+| `POST /menu/{env}/providers/{id}/consent` | `{granted: bool}` — opt-in for permissioned providers; persisted per env, warms/drops cache |
 | `POST /switch/{env}` | orchestrated environment switch (unchanged) |
 
 ## Built-in providers (`gateos_manager/menu/providers_builtin.py`)
@@ -93,6 +94,14 @@ binding-addressable subtrees live tiles resolve (`system.summary`,
 `SectionsView.sectionItems` prefers over a section's static placeholder
 items once the provider reports ok/stale. `kodi-bridge` is `status: external`:
 loopback Kodi JSON-RPC (`GATEOS_KODI_RPC`, default `127.0.0.1:8080`).
+`weather-default` is the first network provider: Open-Meteo current
+weather (no API key), gated by `permissions:["network"]` consent and a
+user-written location file (`~/.config/gateos/weather.json` or
+`/etc/gateos/weather.json`, `GATEOS_WEATHER_CONFIG` override; fields
+`latitude`/`longitude`/`label`). Consent persists per
+`<env>:<provider>` in `/var/lib/gateos/provider-consent.json`
+(`GATEOS_CONSENT_PATH` override); a consent-gated live tile renders
+"Tap to allow access" and grants via the consent endpoint on click.
 Everything else stays `placeholder`/`unconfigured` until it has consent,
 credentials or a bridge.
 
