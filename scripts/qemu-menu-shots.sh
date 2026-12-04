@@ -112,7 +112,8 @@ type_text() {  # type_text <string> — US-layout keys only
         ch="${s:i:1}"
         case "$ch" in
             ' ') key spc ;;
-            *)   key "shift-$ch" ;;  # shift covers letters->uppercase; digits need shift too
+            [a-z0-9]) key "$ch" ;;    # US layout: unshifted = lowercase/digit
+            *)   key "shift-$ch" ;;    # digits/punct need shift on US layout
         esac
         sleep 0.05
     done

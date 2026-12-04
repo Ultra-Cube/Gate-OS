@@ -46,7 +46,7 @@ from the real ISO in QEMU (`docs/qa/screens/`). Anything not yet run is marked
 
 7 environments × {dark, light} × {LTR, RTL} × {1024×600, 800×1280, 1920×1080}
 × states {idle, switching, active, failed, not_installed} + Everyday EditMode.
-Store under `docs/qa/screens/`. Script: TBD (E8).
+Store under `docs/qa/screens/`. Script: `scripts/qemu-menu-shots.sh` (wired as a CI step in `build-iso.yml`; first run is evidence-gathering, non-blocking).
 
 ## Manual device checklist (real hardware — not tested)
 
@@ -60,8 +60,8 @@ Store under `docs/qa/screens/`. Script: TBD (E8).
 
 - ~~`sections`/`controlStrip` content per environment~~ done (E1–E7 data)
 - ~~Provider runtime~~ partially done: builtin providers live incl. MPRIS, Waydroid, Kodi JSON-RPC, security-net/lab; weather/business/games/design/asset feeds remain `placeholder` pending consent/configured endpoints
-- Squircle icon pipeline (S5/E5)
-- ~~Upstream adapters + contract tests + ownership-scan CI~~ partially done (manifest v2 + examples + scan script; CI wiring pending)
+- ~~Squircle icon pipeline (S5/E5)~~ done: per-env tinted squircles generated under `shell/gate-menu/icons/squircle/` (open-licensed sources + license records), wired into `MenuTile`/`GroupView`/`GateMenu` via `squircleUrlFor()`; visual check still needs ISO screenshots
+- ~~Upstream adapters + contract tests + ownership-scan CI~~ partially done (manifest v2 + examples + scan wired into `build-iso.yml` chroot step; contract smokes still need ISO run)
 - Kodi skin + bridge (S7/E3) — bridge corrected to port 8088 / `x-token`; still needs a session-visible token source (same blocker as the plasmoid)
 - Switch UX forced-failure rollback proof on ISO (S8)
 - ISO size ≤1.5 GiB budget + on-demand env bundles
