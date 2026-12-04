@@ -39,6 +39,7 @@ def test_fetchers_cover_declared_builtin_ids():
         "media-mpris", "media-session", "android-session", "kodi-bridge",
         "security-net", "security-lab", "security-audit",
         "media-indexer", "design-recents", "tasks-local",
+        "games-sources", "games-recent", "games-lastplayed",
     }
     assert expected <= set(_FETCHERS)
 
@@ -53,6 +54,7 @@ def test_external_status_uses_builtin_fetcher():
     "media-mpris", "media-session", "android-session", "kodi-bridge",
     "security-net", "security-lab", "security-audit",
     "media-indexer", "design-recents", "tasks-local",
+    "games-sources", "games-recent", "games-lastplayed",
 ])
 def test_new_providers_never_raise(pid):
     """New local providers must always return a valid state — on a dev
@@ -199,6 +201,35 @@ def test_tasks_local_unconfigured_without_store(tmp_path, monkeypatch):
     monkeypatch.setenv("GATEOS_TASKS_FILE", str(tmp_path / "missing.json"))
     registry = build_registry("everyday", _menu_with(["tasks-local"]))
     result = registry.fetch("tasks-local", {})
+    assert result.state is ProviderState.UNCONFIGURED
+
+
+def test_games_recent_reads_lutris_db(tmp_path, monkeypatch):
+    import sqlite3
+    home = tmp_path / "home"
+    lutris = home / ".local" / "share" / "lutris"
+    lutris.mkdir(parents=True)
+    db = lutris / "pga.db"
+    con = sqlite3.connect(db)
+    con.execute(
+        "CREATE TABLE games (name TEXT, runner TEXT, lastplayed INTEGER, playtime INTEGER)")
+    con.execute(
+        "INSERT INTO games VALUES ('Hades','legendary',1700000000,7200)")
+    con.execute(
+        "INSERT INTO games VALUES ('Old Game','lutris',0,100)")
+    con.commit()
+    con.close()
+    monkeypatch.setenv("GATEOS_USER_HOME", str(home))
+    registry = build_registry("gaming", _menu_with(["games-recent"]))
+    result = registry.fetch("games-recent", {})
+    assert result.state is ProviderState.OK
+    assert [i["label"] for i in result.data["items"]] == ["Hades"]
+
+
+def test_games_recent_unconfigured_without_lutris(tmp_path, monkeypatch):
+    monkeypatch.setenv("GATEOS_USER_HOME", str(tmp_path / "empty-home"))
+    registry = build_registry("gaming", _menu_with(["games-recent"]))
+    result = registry.fetch("games-recent", {})
     assert result.state is ProviderState.UNCONFIGURED
 
 

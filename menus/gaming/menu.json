@@ -496,8 +496,8 @@
         "en": "Last played",
         "ar": "آخر لعبة"
       },
-      "status": "placeholder",
-      "enabled": false,
+      "status": "builtin",
+      "enabled": true,
       "privacyClass": "public",
       "permissions": [
         "network"
@@ -511,8 +511,8 @@
         "en": "Recently played",
         "ar": "لعبت مؤخراً"
       },
-      "status": "placeholder",
-      "enabled": false,
+      "status": "builtin",
+      "enabled": true,
       "privacyClass": "personal",
       "offlineFallback": "cache"
     },
@@ -535,8 +535,8 @@
         "en": "Game sources",
         "ar": "مصادر الألعاب"
       },
-      "status": "placeholder",
-      "enabled": false,
+      "status": "builtin",
+      "enabled": true,
       "privacyClass": "public"
     },
     {

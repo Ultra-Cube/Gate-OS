@@ -37,8 +37,7 @@ _UNIMPLEMENTED = {
     "weather-default", "odoo-kpi", "business-today", "business-directory",
     "business-pipeline", "business-services", "business-alerts",
     "asset-export", "design-render",
-    "ultra-ai", "games-lastplayed", "games-recent", "games-continue",
-    "games-sources",
+    "ultra-ai", "games-continue",
     "media-server",
 }
 
@@ -431,6 +430,119 @@ def _fetch_kodi_bridge(context: dict[str, Any]) -> ProviderResult:
     })
 
 
+# -- game sources ---------------------------------------------------------------
+
+
+def _path_exists(*paths: str | Path) -> bool:
+    return any(Path(p).exists() for p in paths)
+
+
+def _fetch_games_sources(context: dict[str, Any]) -> ProviderResult:
+    """Which game launchers/sources are actually installed.
+
+    Detection is filesystem-only: Steam ships on the ISO, the rest are
+    user-installed (deb/rpm, flatpak or native dir). Items keep the same
+    ids/actions as the static placeholders so taps behave identically.
+    """
+    home = _user_home()
+    flatpak_exports = Path("/var/lib/flatpak/exports/bin")
+    items: list[dict[str, Any]] = []
+    if _path_exists(
+        "/usr/share/applications/steam.desktop",
+        "/usr/games/steam", "/usr/bin/steam",
+        home / ".steam", home / ".local/share/Steam",
+        flatpak_exports / "com.valvesoftware.Steam",
+    ):
+        items.append({"id": "src-steam", "label": "Steam",
+                      "kind": "app", "action": "open:steam"})
+    if _path_exists(
+        home / ".local/share/lutris", home / ".config/lutris",
+        "/usr/games/lutris", "/usr/bin/lutris",
+        flatpak_exports / "net.lutris.Lutris",
+    ):
+        items.append({"id": "src-lutris", "label": "Lutris",
+                      "kind": "app", "action": "open:lutris"})
+    if _path_exists(
+        home / ".config/heroic",
+        home / ".var/app/com.heroicgameslauncher.hgl",
+        flatpak_exports / "com.heroicgameslauncher.hgl",
+        "/usr/bin/heroic",
+    ):
+        items.append({"id": "src-heroic", "label": "Heroic",
+                      "kind": "app", "action": "open:heroic"})
+    if _path_exists(
+        "/usr/share/applications/org.libretro.RetroArch.desktop",
+        "/usr/games/retroarch", "/usr/bin/retroarch",
+        home / ".config/retroarch",
+    ):
+        items.append({"id": "src-retro", "label": "RetroArch",
+                      "kind": "app", "action": "open:retroarch"})
+    if _path_exists(
+        home / ".local/share/waydroid", "/var/lib/waydroid",
+        "/usr/bin/waydroid",
+    ):
+        items.append({"id": "src-android", "label": "Android games",
+                      "kind": "app", "action": "open:android-games"})
+    return _ok({
+        "items": items,
+        "games": {"sources": items, "count": len(items)},
+    })
+
+
+def _lutris_recent_games(limit: int = 12) -> list[dict[str, Any]] | None:
+    """Recently played games from the Lutris database, newest first.
+
+    Returns ``None`` when Lutris is not installed or the DB is unreadable —
+    callers map that to UNCONFIGURED. Read-only ``mode=ro`` connection.
+    """
+    import sqlite3
+
+    db = _user_home() / ".local" / "share" / "lutris" / "pga.db"
+    if not db.is_file():
+        return None
+    try:
+        con = sqlite3.connect(f"file:{db}?mode=ro", uri=True, timeout=1.0)
+        try:
+            rows = con.execute(
+                "SELECT name, runner, lastplayed, playtime FROM games "
+                "WHERE lastplayed > 0 ORDER BY lastplayed DESC LIMIT ?",
+                (limit,),
+            ).fetchall()
+        finally:
+            con.close()
+    except Exception:
+        return None
+    items: list[dict[str, Any]] = []
+    for i, (name, runner, lastplayed, playtime) in enumerate(rows):
+        sub_parts = []
+        if runner:
+            sub_parts.append(str(runner))
+        if playtime:
+            sub_parts.append(f"{int(playtime) // 3600}h played")
+        items.append({
+            "id": f"lg-{i}",
+            "label": name or "game",
+            "sub": " · ".join(sub_parts),
+            "kind": "game",
+            "action": "open:lutris",
+        })
+    return items
+
+
+def _fetch_games_recent(context: dict[str, Any]) -> ProviderResult:
+    items = _lutris_recent_games()
+    if items is None:
+        return _unconfigured("lutris database not available")
+    return _ok({"items": items, "games": {"recent": items, "count": len(items)}})
+
+
+def _fetch_games_lastplayed(context: dict[str, Any]) -> ProviderResult:
+    items = _lutris_recent_games()
+    if items is None:
+        return _unconfigured("lutris database not available")
+    return _ok({"items": items, "games": {"lastplayed": items, "count": len(items)}})
+
+
 # -- local file-backed providers -------------------------------------------------
 
 
@@ -761,6 +873,9 @@ _FETCHERS = {
     "media-indexer": _fetch_media_indexer,
     "design-recents": _fetch_design_recents,
     "tasks-local": _fetch_tasks_local,
+    "games-sources": _fetch_games_sources,
+    "games-recent": _fetch_games_recent,
+    "games-lastplayed": _fetch_games_lastplayed,
 }
 
 

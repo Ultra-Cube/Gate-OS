@@ -84,7 +84,9 @@ addresses + default route), `security-lab` (enforcement posture flags),
 `media-indexer`/`design-recents` (bounded recent-file scans under
 `GATEOS_MEDIA_DIRS`/`GATEOS_DESIGN_DIRS`, default `~/Videos|Music|Pictures`
 and `~/Documents`), `tasks-local` (`~/.local/share/gateos/tasks.json`,
-override `GATEOS_TASKS_FILE`). Fetcher payloads carry the
+override `GATEOS_TASKS_FILE`), `games-sources` (filesystem detection of
+Steam/Lutris/Heroic/RetroArch/Waydroid games), `games-recent` and
+`games-lastplayed` (Lutris `pga.db`, read-only sqlite). Fetcher payloads carry the
 binding-addressable subtrees live tiles resolve (`system.summary`,
 `git.summary`, `containers.running`, `calendar.today`,
 `media.now_playing`, `audit.recent`) and an `items` array that
