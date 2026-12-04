@@ -19,6 +19,7 @@ from pathlib import Path
 from typing import Any
 
 from gateos_manager.menu.providers import (
+    ProviderError,
     ProviderRegistry,
     ProviderResult,
     ProviderState,
@@ -37,9 +38,8 @@ _UNIMPLEMENTED = {
     "business-pipeline", "business-services", "business-alerts",
     "asset-export", "design-recents", "design-render",
     "ultra-ai", "games-lastplayed", "games-recent", "games-continue",
-    "games-sources", "tasks-local", "android-session", "media-mpris",
-    "media-session", "kodi-bridge", "media-server", "media-indexer",
-    "security-audit", "security-lab", "security-net",
+    "games-sources", "tasks-local", "media-session", "media-server",
+    "media-indexer", "security-audit",
 }
 
 
@@ -189,6 +189,210 @@ def _fetch_dev_recent(context: dict[str, Any]) -> ProviderResult:
     return _ok({"commits": entries})
 
 
+# -- MPRIS media players ------------------------------------------------------
+
+
+def _gvariant_str(raw: str) -> str:
+    """Best-effort unwrap of a gdbus ``('Value',)`` / ``<''>`` scalar."""
+    raw = raw.strip()
+    if raw.startswith("(") and raw.endswith(")"):
+        raw = raw[1:-1].strip()
+    if len(raw) >= 2 and raw[0] == raw[-1] and raw[0] in "'\"":
+        raw = raw[1:-1]
+    return raw
+
+
+def _fetch_mpris(context: dict[str, Any]) -> ProviderResult:
+    """Active MPRIS players via the session bus (Plasma/KDE apps)."""
+    import re
+
+    code, out = _run(
+        ["gdbus", "call", "--session", "--dest", "org.freedesktop.DBus",
+         "--object-path", "/org/freedesktop/DBus",
+         "--method", "org.freedesktop.DBus.ListNames"],
+        timeout=2.0,
+    )
+    if code != 0:
+        return _unconfigured("session bus or gdbus unavailable")
+    names = re.findall(r"'(org\.mpris\.MediaPlayer2\.[^']+)'", out)[:4]
+    if not names:
+        return _ok({"players": [], "count": 0})
+
+    players: list[dict[str, Any]] = []
+    for name in names:
+        entry: dict[str, Any] = {"id": name.rsplit(".", 1)[-1]}
+        code, status = _run(
+            ["gdbus", "call", "--session", "--dest", name,
+             "--object-path", "/org/mpris/MediaPlayer2",
+             "--method", "org.freedesktop.DBus.Properties.Get",
+             "org.mpris.MediaPlayer2.Player", "PlaybackStatus"],
+            timeout=1.5,
+        )
+        if code == 0:
+            entry["status"] = _gvariant_str(status).lower()
+        code, meta = _run(
+            ["gdbus", "call", "--session", "--dest", name,
+             "--object-path", "/org/mpris/MediaPlayer2",
+             "--method", "org.freedesktop.DBus.Properties.Get",
+             "org.mpris.MediaPlayer2.Player", "Metadata"],
+            timeout=1.5,
+        )
+        if code == 0:
+            title = re.search(r"xesam:title':\s*<\s*'([^']*)'", meta)
+            artist = re.search(r"xesam:artist':\s*<\s*\[([^\]]*)\]", meta)
+            if title:
+                entry["title"] = title.group(1)
+            if artist:
+                entry["artist"] = ", ".join(
+                    re.findall(r"'([^']*)'", artist.group(1))
+                )
+        players.append(entry)
+    return _ok({"players": players, "count": len(players)})
+
+
+# -- Android container (Waydroid) ----------------------------------------------
+
+
+def _fetch_android_session(context: dict[str, Any]) -> ProviderResult:
+    code, out = _run(["waydroid", "status"], timeout=4.0)
+    if code == 127 or not out:
+        return _unconfigured("waydroid not installed or not responding")
+    info: dict[str, str] = {}
+    for line in out.splitlines():
+        if ":" in line:
+            key, _, value = line.partition(":")
+            info[key.strip().lower().replace(" ", "_")] = value.strip()
+    session = info.get("session", "")
+    return _ok({
+        "session": session or "unknown",
+        "container": info.get("container", ""),
+        "running": "RUNNING" in session.upper(),
+    })
+
+
+# -- Kodi bridge (loopback JSON-RPC) --------------------------------------------
+
+
+def _fetch_kodi_bridge(context: dict[str, Any]) -> ProviderResult:
+    """Now-playing state from the local Kodi JSON-RPC webserver."""
+    import urllib.request
+
+    endpoint = os.environ.get(
+        "GATEOS_KODI_RPC", "http://127.0.0.1:8080/jsonrpc"
+    ).rstrip("/")
+
+    def call(method: str, params: dict[str, Any] | None = None) -> Any:
+        body = json.dumps({
+            "jsonrpc": "2.0", "id": 1, "method": method,
+            "params": params or {},
+        }).encode("utf-8")
+        req = urllib.request.Request(
+            endpoint, data=body,
+            headers={"Content-Type": "application/json"},
+        )
+        with urllib.request.urlopen(req, timeout=1.5) as resp:
+            payload = json.loads(resp.read().decode("utf-8"))
+        if "error" in payload:
+            raise ProviderError(str(payload["error"])[:200])
+        return payload.get("result")
+
+    try:
+        active = call("Player.GetActivePlayers") or []
+    except Exception:
+        return _unconfigured("kodi json-rpc unreachable")
+
+    players: list[dict[str, Any]] = []
+    for player in active[:2]:
+        pid = player.get("playerid")
+        entry: dict[str, Any] = {"playerid": pid}
+        try:
+            item = (call("Player.GetItem", {
+                "playerid": pid,
+                "properties": ["title", "showtitle", "artist", "album"],
+            }) or {}).get("item") or {}
+            entry.update({k: item[k] for k in
+                          ("title", "showtitle", "artist", "album")
+                          if item.get(k)})
+            props = call("Player.GetProperties", {
+                "playerid": pid,
+                "properties": ["speed", "time"],
+            }) or {}
+            entry["speed"] = props.get("speed")
+            entry["position"] = props.get("time", {}).get("label", "")
+        except Exception:
+            pass
+        players.append(entry)
+    return _ok({"players": players, "count": len(players)})
+
+
+# -- network interfaces ---------------------------------------------------------
+
+
+def _hex_ip(raw: str) -> str:
+    try:
+        return ".".join(str(int(raw[i:i + 2], 16)) for i in (6, 4, 2, 0))
+    except ValueError:
+        return ""
+
+
+def _fetch_security_net(context: dict[str, Any]) -> ProviderResult:
+    sys_net = Path("/sys/class/net")
+    if not sys_net.is_dir():
+        return _unconfigured("sysfs network data unavailable")
+    interfaces: list[dict[str, Any]] = []
+    for iface in sorted(sys_net.iterdir()):
+        try:
+            operstate = (iface / "operstate").read_text().strip()
+        except OSError:
+            operstate = "unknown"
+        interfaces.append({"name": iface.name, "operstate": operstate})
+
+    addresses: dict[str, list[str]] = {}
+    code, out = _run(["ip", "-o", "-4", "addr", "show"], timeout=2.0)
+    if code == 0:
+        for line in out.splitlines():
+            # e.g. "2: eth0    inet 10.0.2.15/24 brd ..."
+            parts = line.split()
+            if len(parts) >= 4 and parts[2] == "inet":
+                addresses.setdefault(parts[1].rstrip(":"), []).append(
+                    parts[3].split("/")[0]
+                )
+    for iface in interfaces:
+        iface["addresses"] = addresses.get(iface["name"], [])
+
+    gateway = ""
+    try:
+        with open("/proc/net/route", "r", encoding="utf-8") as fh:
+            next(fh, None)
+            for line in fh:
+                cols = line.split()
+                if len(cols) >= 3 and cols[1] == "00000000":
+                    gateway = _hex_ip(cols[2])
+                    break
+    except OSError:
+        pass
+    return _ok({"interfaces": interfaces, "default_gateway": gateway})
+
+
+# -- security lab posture -------------------------------------------------------
+
+
+def _fetch_security_lab(context: dict[str, Any]) -> ProviderResult:
+    """Live view of the enforcement posture switches."""
+    from gateos_manager.security import posture
+
+    return _ok({
+        "enforcing": posture.enforcing(),
+        "require_manifest_signatures": posture.required(
+            "GATEOS_REQUIRE_MANIFEST_SIGNATURES"),
+        "require_digests": posture.required("GATEOS_REQUIRE_DIGESTS"),
+        "require_update_verify": posture.required(
+            "GATEOS_UPDATE_REQUIRE_VERIFY"),
+        "require_plugin_signatures": posture.required(
+            "GATEOS_REQUIRE_PLUGIN_SIGNATURES"),
+    })
+
+
 # -- containers ---------------------------------------------------------------
 
 
@@ -218,6 +422,11 @@ _FETCHERS = {
     "dev-recent": _fetch_dev_recent,
     "container-status": _fetch_containers,
     "security-container": _fetch_containers,
+    "media-mpris": _fetch_mpris,
+    "android-session": _fetch_android_session,
+    "kodi-bridge": _fetch_kodi_bridge,
+    "security-net": _fetch_security_net,
+    "security-lab": _fetch_security_lab,
 }
 
 

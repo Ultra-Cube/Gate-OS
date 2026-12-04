@@ -433,8 +433,8 @@
         "en": "Media center",
         "ar": "مركز الوسائط"
       },
-      "status": "placeholder",
-      "enabled": false,
+      "status": "external",
+      "enabled": true,
       "privacyClass": "public"
     },
     {

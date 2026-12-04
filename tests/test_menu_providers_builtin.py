@@ -36,8 +36,28 @@ def test_fetchers_cover_declared_builtin_ids():
         "time-local", "local-calendar", "system-status", "sys-stats",
         "sys-ports", "security-ports", "git-status", "dev-recent",
         "container-status", "security-container",
+        "media-mpris", "android-session", "kodi-bridge",
+        "security-net", "security-lab",
     }
     assert expected <= set(_FETCHERS)
+
+
+def test_external_status_uses_builtin_fetcher():
+    """kodi-bridge is declared status=external in media/menu.json but still
+    resolves through the same registry/fetcher table."""
+    assert "kodi-bridge" in _FETCHERS
+
+
+@pytest.mark.parametrize("pid", [
+    "media-mpris", "android-session", "kodi-bridge",
+    "security-net", "security-lab",
+])
+def test_new_providers_never_raise(pid):
+    """New local providers must always return a valid state — on a dev
+    machine without gdbus/waydroid/kodi/sysfs they report UNCONFIGURED."""
+    registry = build_registry("x", _menu_with([pid]))
+    result = registry.fetch(pid, {})
+    assert result.state in VALID_STATES
 
 
 def test_clock_provider_returns_ok_with_time():

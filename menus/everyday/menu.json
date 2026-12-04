@@ -508,8 +508,8 @@
         "en": "Media player",
         "ar": "مشغّل الوسائط"
       },
-      "status": "placeholder",
-      "enabled": false,
+      "status": "builtin",
+      "enabled": true,
       "privacyClass": "personal",
       "refresh": {
         "interval_s": 5,
@@ -554,8 +554,8 @@
         "en": "Android container",
         "ar": "حاوية أندرويد"
       },
-      "status": "placeholder",
-      "enabled": false,
+      "status": "builtin",
+      "enabled": true,
       "privacyClass": "public"
     }
   ],
