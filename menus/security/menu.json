@@ -666,6 +666,36 @@
           "action": "open:exportreport"
         }
       ]
+    },
+    {
+      "id": "open-ports",
+      "type": "widgetRow",
+      "title": {
+        "key": "sec.openPorts",
+        "en": "Open ports",
+        "ar": "المنافذ المفتوحة"
+      },
+      "provider": "security-ports",
+      "items": [
+        {
+          "id": "sp-listeners",
+          "kind": "widget",
+          "label": {
+            "key": "item.sp-listeners",
+            "en": "Listeners",
+            "ar": "المستمعون"
+          }
+        },
+        {
+          "id": "sp-exposure",
+          "kind": "widget",
+          "label": {
+            "key": "item.sp-exposure",
+            "en": "Exposure",
+            "ar": "التعرّض"
+          }
+        }
+      ]
     }
   ],
   "controlStrip": [

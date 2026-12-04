@@ -5,4 +5,12 @@ examples/environments/*.yaml text eol=lf
 keys/*.pub -text
 # Shell scripts run on Linux: a CRLF checkout breaks the shebang ("bash\r").
 *.sh text eol=lf
+# Icon SVGs are sha256-pinned in ICONS.manifest.json — bytes must stay LF.
+*.svg text eol=lf
+# Menu/schema JSON is validated and hashed byte-wise in tests.
+*.json text eol=lf
+# QML/JS ships to the Linux ISO; CRLF breaks qmlscene parsing edge cases.
+*.qml text eol=lf
+*.js text eol=lf
+*.qmldir text eol=lf
 *.png binary

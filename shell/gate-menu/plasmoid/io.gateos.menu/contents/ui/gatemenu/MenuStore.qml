@@ -33,6 +33,23 @@ QtObject {
         loaded(envId)
     }
 
+    // Replace an already-loaded document with a server-merged preview (EditMode
+    // calls this after every draft mutation). Same validation as _accept.
+    function replace(envId, doc) {
+        _accept(envId, doc)
+    }
+
+    // Drop a cached document so the next load() refetches it (edit cancel).
+    function invalidate(envId) {
+        if (menus[envId] === undefined)
+            return
+        var next = {}
+        for (var k in menus)
+            if (k !== envId)
+                next[k] = menus[k]
+        menus = next
+    }
+
     function load(envId) {
         if (menus[envId] !== undefined) {
             loaded(envId)

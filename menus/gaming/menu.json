@@ -776,6 +776,45 @@
           "action": "open:android-games"
         }
       ]
+    },
+    {
+      "id": "last-played",
+      "type": "posterRow",
+      "title": {
+        "key": "sec.lastPlayed",
+        "en": "Last played",
+        "ar": "لُعبت آخر مرة"
+      },
+      "provider": "games-lastplayed",
+      "items": [
+        {
+          "id": "lp-1",
+          "kind": "game",
+          "label": {
+            "key": "item.lp-1",
+            "en": "Game",
+            "ar": "لعبة"
+          }
+        },
+        {
+          "id": "lp-2",
+          "kind": "game",
+          "label": {
+            "key": "item.lp-2",
+            "en": "Game",
+            "ar": "لعبة"
+          }
+        },
+        {
+          "id": "lp-3",
+          "kind": "game",
+          "label": {
+            "key": "item.lp-3",
+            "en": "Game",
+            "ar": "لعبة"
+          }
+        }
+      ]
     }
   ],
   "controlStrip": [

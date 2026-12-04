@@ -17,8 +17,12 @@ Column {
     property var providerRuntime: null
     property bool rtl: false
     property bool hideTitle: false
+    // EditMode: tiles show edit badges and taps route to the edit sheet; the
+    // group title gains a small edit button for group-level actions.
+    property bool editMode: false
 
     signal tileActivated(var tile)
+    signal groupEditRequested(var group)
 
     readonly property int unit: menuData && menuData.layout && menuData.layout.gridUnitPx ? menuData.layout.gridUnitPx : 88
     readonly property int gap: menuData && menuData.layout && menuData.layout.gapPx !== undefined ? menuData.layout.gapPx : 8
@@ -29,14 +33,38 @@ Column {
 
     spacing: 8
 
-    Label {
+    Row {
         visible: !view.hideTitle
-        text: L10n.text(view.group.title, view.localeName)
-        color: view.theme.onSurface
-        font.bold: true
-        font.pixelSize: 16
-        // Heading level for screen readers.
-        Accessible.role: Accessible.Heading
+        spacing: 6
+
+        Label {
+            text: L10n.text(view.group.title, view.localeName)
+            color: view.theme.onSurface
+            font.bold: true
+            font.pixelSize: 16
+            // Heading level for screen readers.
+            Accessible.role: Accessible.Heading
+        }
+
+        // Group-level edit affordance (collapse/reorder) — EditMode only.
+        Rectangle {
+            visible: view.editMode
+            width: 20
+            height: 20
+            radius: 10
+            color: view.theme.line
+            Text {
+                anchors.centerIn: parent
+                text: "✎"
+                color: view.theme.onSurface
+                font.pixelSize: 10
+            }
+            MouseArea {
+                anchors.fill: parent
+                cursorShape: Qt.PointingHandCursor
+                onClicked: view.groupEditRequested(view.group)
+            }
+        }
     }
 
     Label {
@@ -80,6 +108,7 @@ Column {
                     localeName: view.localeName
                     iconBase: view.iconBase
                     providerRuntime: view.providerRuntime
+                    editMode: view.editMode
                     // Left/right move within the row (wrapping to the adjacent
                     // row's edge); up/down jump a whole row. Visual order is
                     // mirrored under RTL.
@@ -128,6 +157,7 @@ Column {
                         localeName: view.localeName
                         iconBase: view.iconBase
                         providerRuntime: view.providerRuntime
+                        editMode: view.editMode
                         // Horizontal shelf: arrows walk the row; RTL mirrors.
                         KeyNavigation.left: {
                             var t = view.rtl ? index + 1 : index - 1

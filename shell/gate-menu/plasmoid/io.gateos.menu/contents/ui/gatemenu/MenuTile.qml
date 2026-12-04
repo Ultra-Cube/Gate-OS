@@ -24,6 +24,9 @@ Button {
     // Optional ProviderRuntime; live tiles resolve tile.binding against the
     // last fetch result and fall back to their placeholder.
     property var providerRuntime: null
+    // EditMode: tiles become edit targets — accent border + pencil badge,
+    // activation is routed to the edit sheet by the host instead of launching.
+    property bool editMode: false
 
     signal activated(var tile)
 
@@ -84,7 +87,26 @@ Button {
     background: Rectangle {
         radius: 8
         color: root.hovered ? Qt.rgba(0, 0, 0, 0.06) : "transparent"
-        border.width: root.visualFocus ? 2 : 1
-        border.color: root.visualFocus ? root.theme.accentStrong : root.theme.line
+        border.width: root.visualFocus || root.editMode ? 2 : 1
+        border.color: root.editMode ? root.theme.accentStrong
+                                    : (root.visualFocus ? root.theme.accentStrong : root.theme.line)
+    }
+
+    // EditMode badge (top-right corner in LTR; LayoutMirroring flips it).
+    Rectangle {
+        visible: root.editMode
+        width: 20
+        height: 20
+        radius: 10
+        anchors.top: parent.top
+        anchors.right: parent.right
+        anchors.margins: 4
+        color: root.theme.accentStrong
+        Text {
+            anchors.centerIn: parent
+            text: "✎"
+            color: root.theme.onAccent
+            font.pixelSize: 11
+        }
     }
 }

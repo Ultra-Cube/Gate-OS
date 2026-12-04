@@ -894,6 +894,96 @@
           "action": "open:more"
         }
       ]
+    },
+    {
+      "id": "weather",
+      "type": "widgetRow",
+      "title": {
+        "key": "sec.weather",
+        "en": "Weather",
+        "ar": "الطقس"
+      },
+      "provider": "weather-default",
+      "items": [
+        {
+          "id": "wx-now",
+          "kind": "widget",
+          "label": {
+            "key": "item.wx-now",
+            "en": "Now",
+            "ar": "الآن"
+          }
+        },
+        {
+          "id": "wx-week",
+          "kind": "widget",
+          "label": {
+            "key": "item.wx-week",
+            "en": "Week",
+            "ar": "الأسبوع"
+          }
+        }
+      ]
+    },
+    {
+      "id": "tasks",
+      "type": "widgetRow",
+      "title": {
+        "key": "sec.tasks",
+        "en": "Tasks",
+        "ar": "المهام"
+      },
+      "provider": "tasks-local",
+      "items": [
+        {
+          "id": "tk-today",
+          "kind": "widget",
+          "label": {
+            "key": "item.tk-today",
+            "en": "Today",
+            "ar": "اليوم"
+          }
+        },
+        {
+          "id": "tk-upcoming",
+          "kind": "widget",
+          "label": {
+            "key": "item.tk-upcoming",
+            "en": "Upcoming",
+            "ar": "القادمة"
+          }
+        }
+      ]
+    },
+    {
+      "id": "now-playing",
+      "type": "widgetRow",
+      "title": {
+        "key": "sec.nowPlaying",
+        "en": "Now playing",
+        "ar": "يُشغَّل الآن"
+      },
+      "provider": "media-mpris",
+      "items": [
+        {
+          "id": "np-track",
+          "kind": "widget",
+          "label": {
+            "key": "item.np-track",
+            "en": "Track",
+            "ar": "المقطع"
+          }
+        },
+        {
+          "id": "np-transport",
+          "kind": "widget",
+          "label": {
+            "key": "item.np-transport",
+            "en": "Controls",
+            "ar": "التحكم"
+          }
+        }
+      ]
     }
   ],
   "controlStrip": [

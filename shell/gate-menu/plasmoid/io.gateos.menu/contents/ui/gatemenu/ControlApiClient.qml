@@ -70,9 +70,9 @@ QtObject {
         })
     }
 
-    // Authenticated POST returning the parsed JSON body (no status mapping —
-    // callers inspect the payload, e.g. provider refresh results).
-    function _post(path, onOk) {
+    // Authenticated request with an optional JSON body. onOk receives the
+    // parsed JSON body; failures go to requestFailed like the GET path.
+    function _send(method, path, body, onOk) {
         if (baseUrl === "" || token === "") {
             requestFailed(path, "control API is not configured")
             return
@@ -86,18 +86,29 @@ QtObject {
                 requestFailed(path, xhr.status === 0 ? "no response" : "http " + xhr.status)
                 return
             }
-            var body
+            var parsed
             try {
-                body = JSON.parse(xhr.responseText)
+                parsed = JSON.parse(xhr.responseText)
             } catch (e) {
                 requestFailed(path, "invalid json")
                 return
             }
-            onOk(body)
+            onOk(parsed)
         }
-        xhr.open("POST", baseUrl + path)
+        xhr.open(method, baseUrl + path)
         xhr.setRequestHeader("x-token", token)
-        xhr.send()
+        if (body !== undefined) {
+            xhr.setRequestHeader("Content-Type", "application/json")
+            xhr.send(JSON.stringify(body))
+        } else {
+            xhr.send()
+        }
+    }
+
+    // Authenticated POST returning the parsed JSON body (no status mapping —
+    // callers inspect the payload, e.g. provider refresh results).
+    function _post(path, onOk) {
+        _send("POST", path, undefined, onOk)
     }
 
     function fetchInstalledApps() {
@@ -113,6 +124,23 @@ QtObject {
               encodeURIComponent(providerId) + "/refresh", function (body) {
             providerDataReceived(envId, providerId, body.result || {})
         })
+    }
+
+    // ---- user overrides (EditMode) ------------------------------------------
+    // The draft is a sparse gateos.menu-overrides.v1 patch. preview merges it
+    // server-side without writing; save persists it. Both return the merged
+    // menu document, which the caller feeds back into MenuStore.replace().
+
+    function fetchOverrides(envId, onOk) {
+        _get("/menu/" + encodeURIComponent(envId) + "/overrides", onOk)
+    }
+
+    function previewOverrides(envId, draft, onOk) {
+        _send("POST", "/menu/" + encodeURIComponent(envId) + "/overrides/preview", draft, onOk)
+    }
+
+    function saveOverrides(envId, draft, onOk) {
+        _send("PUT", "/menu/" + encodeURIComponent(envId) + "/overrides", draft, onOk)
     }
 
     function switchEnvironment(envId) {

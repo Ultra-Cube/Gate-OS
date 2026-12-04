@@ -35,7 +35,23 @@ var chrome = {
     rollbackNote: {en: "If the switch fails, everything is rolled back automatically.", ar: "إذا فشل التبديل، يُستعاد كل شيء تلقائياً."},
     backToDesktop: {en: "Back to main desktop", ar: "العودة إلى سطح المكتب الرئيسي"},
     searchEmpty: {en: "No matches", ar: "لا توجد نتائج"},
-    searchResults: {en: "Results", ar: "النتائج"}
+    searchResults: {en: "Results", ar: "النتائج"},
+    close: {en: "Close", ar: "إغلاق"},
+    edit: {en: "Edit", ar: "تخصيص"},
+    editSave: {en: "Save", ar: "حفظ"},
+    editSaving: {en: "Saving…", ar: "جارٍ الحفظ…"},
+    editCancel: {en: "Cancel edit", ar: "إلغاء التخصيص"},
+    editHint: {en: "Editing — tap a tile or group title to change it. Changes preview live; Save keeps them.", ar: "وضع التخصيص — المس بلاطة أو عنوان مجموعة لتغييرها. تُعرض التغييرات مباشرة؛ الحفظ يُبقيها."},
+    editHidden: {en: "Hidden (%1) — tap to restore", ar: "مخفية (%1) — المس للاستعادة"},
+    editFailed: {en: "Could not update the menu preview", ar: "تعذر تحديث معاينة القائمة"},
+    pinTaskbar: {en: "Pin to taskbar", ar: "تثبيت في شريط المهام"},
+    unpinTaskbar: {en: "Unpin from taskbar", ar: "إزالة من شريط المهام"},
+    hideTile: {en: "Hide", ar: "إخفاء"},
+    unhideTile: {en: "Show again", ar: "إظهار مجدداً"},
+    moveEarlier: {en: "Move earlier", ar: "نقل إلى الأمام"},
+    moveLater: {en: "Move later", ar: "نقل إلى الخلف"},
+    collapseGroup: {en: "Collapse group", ar: "طي المجموعة"},
+    expandGroup: {en: "Expand group", ar: "توسيع المجموعة"}
 }
 
 function isArabic(localeName) {
