@@ -106,9 +106,8 @@ Rules:
 
 - The loader service that validates, merges and watches menu files (GM-05). The skeleton reads files with
   `XMLHttpRequest`, which Qt blocks for `file://` URLs unless `QML_XHR_ALLOW_FILE_READ=1` is set.
-- A full-screen host surface, a production launcher service for `desktopId` requests, a custom
-  taskbar, paged launcher, and gamepad/touch input. The current shim is a popup and logs launch
-  requests rather than starting applications.
+- The production launcher service for `desktopId` requests (GM-15), a custom taskbar, paged
+  launcher, and gamepad/touch input.
 - The licence of the in-house icon set. `assets/icons/ICONS.manifest.json` declares GPL-3.0-or-later; the root
   `LICENSE` is a custom text, so the owner must confirm.
 - Whether `everyday` and `business` get their own `spec.profile.category` values. The manifests added with
@@ -116,10 +115,22 @@ Rules:
 - A future move to Plasma 6 / Qt 6, standalone layer-shell, or a DDE-hosted desktop. Each needs a separate
   compatibility PoC and an updated ISO boot/screenshot proof before adoption.
 
+## Implementation updates
+
+- The Plasma shim now opens a `PlasmaCore.Dialog` with full-screen location and Qt Quick full-screen
+  visibility. `Meta+Alt+G` activation is routed through the applet's expanded state to that dialog.
+  This is source-level wiring only; target-session behavior still needs QEMU/ISO verification.
+- Application launch remains intentionally unimplemented. The current launch callback logs the
+  `desktopId` and closes the overlay. The API system service runs as `gateosd` and does not have the
+  interactive session's `XDG_RUNTIME_DIR` or D-Bus environment, so launching a GUI app directly from
+  that service would not reliably start it in the user's session. Do not execute a command from
+  `menu.json`; GM-15 requires a user-session launcher that accepts a validated desktop ID over
+  identity-bound IPC and performs `.desktop` activation.
+
 ## Verification status
 
 The JSON Schemas, seven menus, manifest links, and icon manifest are checked by `tests/test_menu_schema.py`.
 QEMU evidence recorded in [GATE-MENU-EVIDENCE.md](../GATE-MENU-EVIDENCE.md) confirms the applet loaded without
 QML errors and the Everyday menu was visible on earlier commits. Those screenshots do not prove the current
-`a418373` tree or the full seven-environment/RTL/touch matrix; see
+host wiring or the full seven-environment/RTL/touch matrix; see
 [`docs/AUDIT-MENUS.md`](../AUDIT-MENUS.md) and [`menu-verification.md`](../qa/menu-verification.md).

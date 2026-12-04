@@ -15,8 +15,8 @@ from the real ISO in QEMU (`docs/qa/screens/`). Anything not yet run is marked
 | Per-env sections/controlStrip/providers (E1–E7 data) | code done | `menus/*/menu.json` v1.1; ajv-validated |
 | QML compiles on target Qt | **UNVERIFIED** (no Qt locally) | needs QEMU/CI qml lint |
 | Plasmoid renders new frame in ISO | **UNVERIFIED** | `gateos-gate-menu-probe` + screenshots |
-| Full-screen overlay | Host wiring added; **UNVERIFIED on ISO** | `main.qml` now uses `PlasmaCore.Dialog` with `FullScreen` location; needs target Plasma/QML validation and screenshot |
-| App launch | **Not implemented in the host shim** | Launch callback logs the desktop ID and closes the overlay |
+| Full-screen overlay | Host wiring added; **UNVERIFIED on ISO** | `main.qml` uses `PlasmaCore.Dialog` with `FullScreen` location; `Meta+Alt+G` is routed through the applet's expanded state; needs target Plasma/QML validation and screenshot |
+| App launch | **Blocked / not implemented** | Launch callback logs the desktop ID and closes the overlay. The system API runs as `gateosd` without the interactive session bus; GM-15 needs a user-session helper with identity-bound IPC and `.desktop` activation |
 | EnterButton states visible on ISO | **UNVERIFIED** | screenshots idle/active/failed/not_installed |
 | Menu/provider/enter-state API endpoints | code done, CI pending | `tests/test_menu_api.py` (7 envs, dev→development mapping, 404s, placeholder invariants, builtin refresh) |
 | Built-in provider runtime (clock/system/ports/git/containers/mpris/media-session/waydroid/kodi/security-net/lab/audit) | code done, CI pending | `tests/test_menu_providers_builtin.py`; menus flip to `builtin`/`external` only for implemented ids; binding-path resolution regression test included |
