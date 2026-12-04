@@ -90,7 +90,7 @@ def _fetch_clock(context: dict[str, Any]) -> ProviderResult:
 
 def _read_first(path: str) -> str:
     try:
-        with open(path, "r", encoding="utf-8") as fh:
+        with open(path, encoding="utf-8") as fh:
             return fh.readline().strip()
     except OSError:
         return ""
@@ -99,7 +99,7 @@ def _read_first(path: str) -> str:
 def _meminfo() -> dict[str, int]:
     values: dict[str, int] = {}
     try:
-        with open("/proc/meminfo", "r", encoding="utf-8") as fh:
+        with open("/proc/meminfo", encoding="utf-8") as fh:
             for line in fh:
                 key, _, rest = line.partition(":")
                 parts = rest.split()
@@ -157,7 +157,7 @@ def _fetch_system(context: dict[str, Any]) -> ProviderResult:
 def _parse_tcp_table(path: str) -> list[dict[str, Any]]:
     ports: list[dict[str, Any]] = []
     try:
-        with open(path, "r", encoding="utf-8") as fh:
+        with open(path, encoding="utf-8") as fh:
             next(fh, None)  # header
             for line in fh:
                 cols = line.split()
@@ -204,7 +204,7 @@ def _fetch_git(context: dict[str, Any]) -> ProviderResult:
     branch = _git(repo, "rev-parse", "--abbrev-ref", "HEAD")
     status = _git(repo, "status", "--porcelain")
     ahead = _git(repo, "rev-list", "--count", "@{u}..HEAD") if branch else ""
-    dirty = len([l for l in status.splitlines() if l.strip()])
+    dirty = len([ln for ln in status.splitlines() if ln.strip()])
     return _ok({
         "repo": str(repo),
         "branch": branch or "HEAD",
@@ -513,7 +513,7 @@ def _lutris_recent_games(limit: int = 12) -> list[dict[str, Any]] | None:
     except Exception:
         return None
     items: list[dict[str, Any]] = []
-    for i, (name, runner, lastplayed, playtime) in enumerate(rows):
+    for i, (name, runner, _lastplayed, playtime) in enumerate(rows):
         sub_parts = []
         if runner:
             sub_parts.append(str(runner))
@@ -725,7 +725,7 @@ def _fetch_security_net(context: dict[str, Any]) -> ProviderResult:
 
     gateway = ""
     try:
-        with open("/proc/net/route", "r", encoding="utf-8") as fh:
+        with open("/proc/net/route", encoding="utf-8") as fh:
             next(fh, None)
             for line in fh:
                 cols = line.split()
@@ -766,7 +766,7 @@ def _fetch_security_audit(context: dict[str, Any]) -> ProviderResult:
     )
     if code != 0:
         return _unconfigured("journal unavailable or not readable")
-    entries = [l.strip() for l in out.splitlines() if l.strip()][-8:]
+    entries = [ln.strip() for ln in out.splitlines() if ln.strip()][-8:]
     if not entries:
         return _ok({"audit": {"recent": "no events", "entries": []}, "items": []})
     return _ok({

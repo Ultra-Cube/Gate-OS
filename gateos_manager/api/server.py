@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import os
 import uuid
-from contextlib import asynccontextmanager
+from contextlib import asynccontextmanager, suppress
 from pathlib import Path
 from typing import Any
 
@@ -431,9 +431,9 @@ def _validated_overrides_payload(env: str, shipped: dict[str, Any], payload: dic
     try:
         _overrides_validator().validate(payload)
     except FileNotFoundError:
-        raise HTTPException(status_code=500, detail="overrides schema not installed")
+        raise HTTPException(status_code=500, detail="overrides schema not installed") from None
     except jsonschema.ValidationError as exc:
-        raise HTTPException(status_code=422, detail=f"invalid overrides: {exc.message}")
+        raise HTTPException(status_code=422, detail=f"invalid overrides: {exc.message}") from None
     return payload
 
 
@@ -490,10 +490,8 @@ def put_menu_overrides(env: str, payload: dict[str, Any]) -> dict[str, Any]:
         raise HTTPException(status_code=409, detail="menu declares no userOverrides path")
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    try:
+    with suppress(OSError):
         target.chmod(0o600)
-    except OSError:
-        pass
     info("menu.overrides.write", environment=env, path=str(target))
     return load_with_overrides(path)
 

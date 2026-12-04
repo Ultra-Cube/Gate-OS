@@ -145,7 +145,6 @@ def apply_overrides(menu: dict[str, Any], overrides: dict[str, Any] | None) -> d
         tile_order = patch.get("tileOrder")
         added = patch.get("added") or []
         if tile_order or added:
-            existing = _by_id(tiles)
             new_tiles = list(added)
             for t in new_tiles:
                 t["_added"] = True
