@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Gate-OS palette. ARGB. Mirrors the dark Gate Menu tokens; light theme
+     and RTL pass are tracked in README.md. -->
+<colors>
+  <color name="GateBackground">FF0E1116</color>
+  <color name="GateSurface">FF161B22</color>
+  <color name="GateSurfaceAlt">FF1C2330</color>
+  <color name="GateAccent">FF4C8DFF</color>
+  <color name="GateAccentStrong">FF79A8FF</color>
+  <color name="GateText">FFE6EDF3</color>
+  <color name="GateTextDim">FF8B949E</color>
+  <color name="GateLine">FF2B333D</color>
+  <color name="White">FFFFFFFF</color>
+  <color name="Black">FF000000</color>
+</colors>

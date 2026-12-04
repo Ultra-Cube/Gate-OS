@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<includes>
+  <!-- Shared building blocks. Named colors live in Colours.xml; literal
+       ARGB is used inside controls where a variable is not supported. -->
+
+  <include name="GateBackground">
+    <control type="image">
+      <left>0</left>
+      <top>0</top>
+      <right>1920</right>
+      <bottom>1080</bottom>
+      <texture>media/bg.png</texture>
+      <colordiffuse>FF0E1116</colordiffuse>
+      <aspectratio align="center" aligny="center">keep</aspectratio>
+    </control>
+  </include>
+
+  <include name="GateTitle">
+    <control type="label">
+      <left>120</left>
+      <top>90</top>
+      <width>1200</width>
+      <height>80</height>
+      <font>font40</font>
+      <textcolor>FFE6EDF3</textcolor>
+      <label>$INFO[Window.Property(GateTitle)]</label>
+    </control>
+  </include>
+</includes>

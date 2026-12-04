@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Font families resolve through fontconfig; DejaVu is guaranteed on the
+     Gate-OS ISO (fonts-dejavu-core). Sizes in points. -->
+<fonts>
+  <fontset id="Default">
+    <font id="Default" name="DejaVu Sans"/>
+    <font id="DefaultBold" name="DejaVu Sans Bold"/>
+    <font id="font8" name="DejaVu Sans"/>
+    <font id="font10" name="DejaVu Sans"/>
+    <font id="font12" name="DejaVu Sans"/>
+    <font id="font13" name="DejaVu Sans"/>
+    <font id="font14" name="DejaVu Sans"/>
+    <font id="font16" name="DejaVu Sans"/>
+    <font id="font20" name="DejaVu Sans"/>
+    <font id="font24" name="DejaVu Sans Bold"/>
+    <font id="font30" name="DejaVu Sans Bold"/>
+    <font id="font32" name="DejaVu Sans Bold"/>
+    <font id="font40" name="DejaVu Sans Bold"/>
+  </fontset>
+  <fontset id="Large" name="Large">
+    <font id="Default" name="DejaVu Sans"/>
+    <font id="font20" name="DejaVu Sans"/>
+    <font id="font24" name="DejaVu Sans Bold"/>
+    <font id="font30" name="DejaVu Sans Bold"/>
+    <font id="font40" name="DejaVu Sans Bold"/>
+  </fontset>
+</fonts>

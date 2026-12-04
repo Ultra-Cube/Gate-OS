@@ -1,10 +1,21 @@
 # Gate-OS Kodi skin — project notes
 
-Status: **skeleton** (S7 in progress). This add-on is Gate-OS-owned; Kodi core
-stays untouched. Before release:
+Status: **minimal skeleton** (S7). This add-on is Gate-OS-owned; Kodi core
+stays untouched. Current contents: `skin.xml`, `1080i/` with `Font.xml`,
+`Colours.xml`, `Includes.xml` (shared `GateBackground`), and a minimal
+`Home.xml` (title, tagline, environment-router button →
+`plugin://service.gateos.bridge/`, Videos/Music/Pictures shortcuts).
+`media/bg.png` is a generated 1×1 white pixel tinted via `colordiffuse`.
 
-- [ ] Choose/verify base skin license + attribution requirements.
-- [ ] Implement `1080i`/`720p`/`1080p` XML includes under `xml/`.
-- [ ] Poster-row home screen matching the Media `menu.json` sections.
+Before release:
+
+- [ ] Verify in QEMU that Kodi installs/selects the skin and `Home.xml`
+      renders (texture path resolution + `RunPlugin`/`ActivateWindow`
+      builtins are **UNVERIFIED** until then).
+- [ ] Choose/verify base skin license + attribution requirements (we ship
+      original XML + generated pixel; no third-party artwork bundled).
+- [ ] Implement `720p`/`1080p` variants (only `1080i` exists today).
+- [ ] Poster-row home screen matching the Media `menu.json` sections,
+      fed by the bridge's Kodi JSON-RPC helpers.
 - [ ] RTL layout pass for Arabic labels.
 - [ ] License record in `docs/LICENSES-ICONS.md`.
