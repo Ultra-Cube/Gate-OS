@@ -47,14 +47,13 @@ MAX_SMALL_ASSET = 8 * 1024 * 1024  # hash anything smaller; ISO hash comes via S
 
 
 def gh(path: str, token: str) -> object:
-    req = urllib.request.Request(
-        f"{API}{path}",
-        headers={
-            "Accept": "application/vnd.github+json",
-            "Authorization": f"Bearer {token}",
-            "User-Agent": "gateos-manifest-builder",
-        },
-    )
+    headers = {
+        "Accept": "application/vnd.github+json",
+        "User-Agent": "gateos-manifest-builder",
+    }
+    if token and token != "public":
+        headers["Authorization"] = f"Bearer {token}"
+    req = urllib.request.Request(f"{API}{path}", headers=headers)
     with urllib.request.urlopen(req, timeout=30) as resp:  # nosec B310
         return json.loads(resp.read().decode())
 
@@ -99,10 +98,10 @@ def pick_channels(releases: list[dict]) -> dict[str, dict | None]:
 
 
 def download(url: str, token: str) -> bytes:
-    req = urllib.request.Request(
-        url,
-        headers={"User-Agent": "gateos-manifest-builder", "Accept": "application/octet-stream"},
-    )
+    headers = {"User-Agent": "gateos-manifest-builder", "Accept": "application/octet-stream"}
+    if token and token != "public":
+        headers["Authorization"] = f"Bearer {token}"
+    req = urllib.request.Request(url, headers=headers)
     with urllib.request.urlopen(req, timeout=60) as resp:  # nosec B310
         return resp.read()
 
@@ -135,7 +134,7 @@ def asset_entries(release: dict, token: str, mirrors: dict) -> list[dict]:
         for line in sums_text.splitlines():
             parts = line.split()
             if len(parts) >= 2:
-                fname = parts[-1].lstrip("*")
+                fname = parts[-1].lstrip("*").removeprefix("./")
                 for e in entries:
                     if e["name"] == fname and not e["sha256"]:
                         e["sha256"] = parts[0].lower()
@@ -202,9 +201,7 @@ def main() -> int:
     ap.add_argument("--out", required=True, type=Path)
     args = ap.parse_args()
 
-    token = os.getenv("GH_TOKEN") or os.getenv("GITHUB_TOKEN")
-    if not token:
-        raise SystemExit("GH_TOKEN or GITHUB_TOKEN required")
+    token = os.getenv("GH_TOKEN") or os.getenv("GITHUB_TOKEN") or "public"
 
     releases = gh(f"/repos/{REPO}/releases?per_page=100", token)
     chosen = pick_channels(releases)
