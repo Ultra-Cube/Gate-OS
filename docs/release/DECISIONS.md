@@ -5,6 +5,7 @@
 `v2.0.0-alpha.2` stays a **pre-release**, not "Latest".
 
 Reasons:
+
 - Installer GUI path, real hardware, Secure Boot and placeholder environment
   bundles are still unverified (§7 items open).
 - The "Latest" badge signals stability to newcomers.

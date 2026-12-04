@@ -5,7 +5,7 @@ model. On-ISO rendering is **UNVERIFIED** until the next QEMU boot proof.
 
 ## Architecture
 
-```
+```text
 menus/<env>/menu.json          shipped defaults (schema gateos.menu.v1.1)
         │  +  ~/.local/share/gateos/menu/<env>.user.json   sparse user overlay
         ▼
