@@ -29,6 +29,7 @@ breeze-icon-theme
 breeze-cursor-theme
 qml-module-qtquick-controls2
 qml-module-qtquick-layouts
+qml-module-qtquick-window2
 
 # ── The few applications the live session genuinely needs ───────────────────
 dolphin

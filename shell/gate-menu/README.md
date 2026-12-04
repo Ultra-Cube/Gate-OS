@@ -34,12 +34,21 @@ requires another environment goes through confirmation before the Control API is
 failed switch the UI retains the preview and reports the failure. The QML module does not import
 Plasma APIs; only `main.qml` is the Plasma-specific host shim.
 
-## Current ISO surface and limits
+## Current host code and verification status
 
-- `main.qml` exposes the applet as a compact panel button and a 720×720 popup. The specification's
-  full-screen overlay is **not wired**; the `mode` property alone does not provide a full-screen
-  surface.
-- App activation in the current shim logs the requested desktop ID and closes the popup; a
+- The compact panel button opens a Plasma 5 `PlasmaCore.Dialog` at
+  `PlasmaCore.Types.FullScreen` and Qt Quick `Window.FullScreen` visibility. The dialog
+  hosts the existing `GateMenu` module; its `mode: "fullscreen"` setting does not itself
+  control the host window geometry. The environment rail remains browse-only, environment
+  entry still goes through the confirmation flow, Escape closes the menu (or cancels an
+  active confirmation), and opening the dialog moves keyboard focus to the menu.
+- The host uses Plasma's `FullScreen` dialog location and Qt Quick full-screen window
+  state rather than hard-coded popup dimensions. The resulting geometry, panel overlap,
+  focus activation, RTL rendering, and behavior on the target ISO still require runtime
+  verification.
+- Earlier commits have QEMU evidence for QML loading and the Everyday menu. This new
+  full-screen host change has not been built into or tested on an ISO.
+- App activation in the current shim logs the requested desktop ID and closes the menu; a
   production launch service is **not connected**.
 - Search, Pinned / All Apps / Widgets controls, provider-backed sections, edit mode, and RTL
   mirroring exist in the view code. Their behavior on the current ISO remains **UNVERIFIED**.

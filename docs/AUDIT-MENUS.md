@@ -18,9 +18,11 @@ boot of the current commit.
   action, provider-backed sections, a sparse override API, and a persistent bottom region. The
   common components include `EnterButton.qml`, `EnvironmentSidebar.qml`, `MenuStore.qml`,
   `ProviderRuntime.qml`, and `SectionsView.qml`.
-- **Observed limitation:** `main.qml` currently hosts a compact panel button and a 720×720 popup;
-  it does not open the required full-screen overlay. Its app-launch callback logs the requested
-  desktop ID and closes the popup rather than launching the app.
+- **Observed update:** the current worktree wires the compact panel button to a
+  `PlasmaCore.Dialog` with `FullScreen` location and Qt Quick full-screen visibility. This wiring
+  has not been validated in the target Plasma session or on an ISO.
+- **Observed limitation:** app activation in `main.qml` still logs the requested desktop ID and
+  closes the overlay rather than launching the app.
 
 ## Implementation and evidence
 
