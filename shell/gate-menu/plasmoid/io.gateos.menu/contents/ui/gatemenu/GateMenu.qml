@@ -607,6 +607,25 @@ Item {
                                 }
                             }
 
+                            // Optional status chip (e.g. "not installed",
+                            // "update available") declared in header.statusChip.
+                            Rectangle {
+                                visible: menu.current && menu.current.header && menu.current.header.statusChip
+                                implicitWidth: chipText.implicitWidth + 16
+                                implicitHeight: 24
+                                radius: 12
+                                color: Qt.rgba(0, 0, 0, 0.06)
+                                border.color: menu.theme.accent
+                                border.width: 1
+                                Text {
+                                    id: chipText
+                                    anchors.centerIn: parent
+                                    text: menu.current ? menu.tr(menu.current.header.statusChip) : ""
+                                    color: menu.theme.accentStrong
+                                    font.pixelSize: 11
+                                }
+                            }
+
                             EnterButton {
                                 id: enterBtn
                                 state: menu.enterState
