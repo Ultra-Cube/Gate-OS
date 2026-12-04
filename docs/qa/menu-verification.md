@@ -17,7 +17,7 @@ from the real ISO in QEMU (`docs/qa/screens/`). Anything not yet run is marked
 | Plasmoid renders new frame in ISO | **UNVERIFIED** | `gateos-gate-menu-probe` + screenshots |
 | EnterButton states visible on ISO | **UNVERIFIED** | screenshots idle/active/failed/not_installed |
 | Menu/provider/enter-state API endpoints | code done, CI pending | `tests/test_menu_api.py` (7 envs, dev→development mapping, 404s, placeholder invariants, builtin refresh) |
-| Built-in provider runtime (clock/system/ports/git/containers/mpris/waydroid/kodi/security-net/security-lab) | code done, CI pending | `tests/test_menu_providers_builtin.py`; menus flip to `builtin`/`external` only for implemented ids |
+| Built-in provider runtime (clock/system/ports/git/containers/mpris/media-session/waydroid/kodi/security-net/lab/audit) | code done, CI pending | `tests/test_menu_providers_builtin.py`; menus flip to `builtin`/`external` only for implemented ids; binding-path resolution regression test included |
 | Provider data path QML→API→tile | code done, **UNVERIFIED on ISO** | `ProviderRuntime.qml`, `fetchProvider`, MenuTile live binding; needs API token plumbing (see DECISIONS) |
 | Keyboard spatial navigation | code done, **UNVERIFIED on ISO** | `KeyNavigation` in GroupView (grid wrap + shelf, RTL-aware); gamepad still UNVERIFIED |
 | Static shell checks | passing locally | `node scripts/qa/menu-static-checks.mjs` — host-agnostic, qmldir, a11y names, no exec, inert menu data, provider status pairs |

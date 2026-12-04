@@ -38,8 +38,8 @@ _UNIMPLEMENTED = {
     "business-pipeline", "business-services", "business-alerts",
     "asset-export", "design-recents", "design-render",
     "ultra-ai", "games-lastplayed", "games-recent", "games-continue",
-    "games-sources", "tasks-local", "media-session", "media-server",
-    "media-indexer", "security-audit",
+    "games-sources", "tasks-local", "media-server",
+    "media-indexer",
 }
 
 
@@ -76,6 +76,8 @@ def _fetch_clock(context: dict[str, Any]) -> ProviderResult:
         "time": time.strftime("%H:%M", now),
         "date": time.strftime("%Y-%m-%d", now),
         "weekday": now.tm_wday,
+        # Binding "calendar.today" used by the everyday glance tile.
+        "calendar": {"today": time.strftime("%a, %d %b", now)},
     })
 
 
@@ -121,6 +123,15 @@ def _fetch_system(context: dict[str, Any]) -> ProviderResult:
         data["disk_free_bytes"] = st.f_bavail * st.f_frsize
     except OSError:
         pass
+    load1 = data["loadavg"][0] if data["loadavg"] else 0.0
+    mem_pct = data.get("mem_used_pct")
+    data["system"] = {
+        # Binding "system.summary" (status tile) and "system.gpu" (metric).
+        "summary": (
+            f"RAM {mem_pct:.0f}% · Load {load1:.2f}"
+            if mem_pct is not None else f"Load {load1:.2f}"
+        ),
+    }
     return _ok(data)
 
 
@@ -168,11 +179,19 @@ def _fetch_git(context: dict[str, Any]) -> ProviderResult:
     branch = _git(repo, "rev-parse", "--abbrev-ref", "HEAD")
     status = _git(repo, "status", "--porcelain")
     ahead = _git(repo, "rev-list", "--count", "@{u}..HEAD") if branch else ""
+    dirty = len([l for l in status.splitlines() if l.strip()])
     return _ok({
         "repo": str(repo),
         "branch": branch or "HEAD",
-        "dirty_files": len([l for l in status.splitlines() if l.strip()]),
+        "dirty_files": dirty,
         "ahead": int(ahead) if ahead.isdigit() else 0,
+        # Binding "git.summary" used by the development repo-status tile.
+        "git": {
+            "summary": (
+                f"{branch or 'HEAD'} · {dirty} changed"
+                + (f" · ↑{int(ahead)}" if ahead.isdigit() and int(ahead) else "")
+            )
+        },
     })
 
 
@@ -202,8 +221,12 @@ def _gvariant_str(raw: str) -> str:
     return raw
 
 
-def _fetch_mpris(context: dict[str, Any]) -> ProviderResult:
-    """Active MPRIS players via the session bus (Plasma/KDE apps)."""
+def _mpris_players() -> list[dict[str, Any]] | None:
+    """Enumerate MPRIS players on the session bus.
+
+    Returns ``None`` when the bus/gdbus is unavailable (caller maps that to
+    UNCONFIGURED); an empty list means the bus answered with no players.
+    """
     import re
 
     code, out = _run(
@@ -213,11 +236,8 @@ def _fetch_mpris(context: dict[str, Any]) -> ProviderResult:
         timeout=2.0,
     )
     if code != 0:
-        return _unconfigured("session bus or gdbus unavailable")
+        return None
     names = re.findall(r"'(org\.mpris\.MediaPlayer2\.[^']+)'", out)[:4]
-    if not names:
-        return _ok({"players": [], "count": 0})
-
     players: list[dict[str, Any]] = []
     for name in names:
         entry: dict[str, Any] = {"id": name.rsplit(".", 1)[-1]}
@@ -247,7 +267,37 @@ def _fetch_mpris(context: dict[str, Any]) -> ProviderResult:
                     re.findall(r"'([^']*)'", artist.group(1))
                 )
         players.append(entry)
+    return players
+
+
+def _fetch_mpris(context: dict[str, Any]) -> ProviderResult:
+    """Active MPRIS players via the session bus (Plasma/KDE apps)."""
+    players = _mpris_players()
+    if players is None:
+        return _unconfigured("session bus or gdbus unavailable")
     return _ok({"players": players, "count": len(players)})
+
+
+def _fetch_media_session(context: dict[str, Any]) -> ProviderResult:
+    """Now-playing summary for the media environment's live tile.
+
+    Binding ``media.now_playing`` resolves to a display string; the raw
+    player list stays available under ``media.players``.
+    """
+    players = _mpris_players()
+    if players is None:
+        return _unconfigured("session bus or gdbus unavailable")
+    playing = next(
+        (p for p in players if p.get("status") == "playing"), players[0] if players else None
+    )
+    now_playing = ""
+    if playing:
+        title = playing.get("title") or playing.get("id") or ""
+        artist = playing.get("artist") or ""
+        now_playing = f"{title} — {artist}" if artist else title
+    return _ok({
+        "media": {"now_playing": now_playing, "players": players},
+    })
 
 
 # -- Android container (Waydroid) ----------------------------------------------
@@ -374,6 +424,34 @@ def _fetch_security_net(context: dict[str, Any]) -> ProviderResult:
     return _ok({"interfaces": interfaces, "default_gateway": gateway})
 
 
+# -- security audit log ----------------------------------------------------------
+
+
+def _fetch_security_audit(context: dict[str, Any]) -> ProviderResult:
+    """Recent gateos-api journal entries — the local audit trail.
+
+    Binding ``audit.recent`` resolves to a one-line summary; the raw lines
+    stay under ``audit.entries``. Read-only; needs journal read access,
+    which the gateosd unit normally has via systemd-journal.
+    """
+    unit = os.environ.get("GATEOS_API_UNIT", "gateos-api.service")
+    code, out = _run(
+        ["journalctl", "-u", unit, "-n", "8", "--no-pager", "-o", "cat"],
+        timeout=3.0,
+    )
+    if code != 0:
+        return _unconfigured("journal unavailable or not readable")
+    entries = [l.strip() for l in out.splitlines() if l.strip()][-8:]
+    if not entries:
+        return _ok({"audit": {"recent": "no events", "entries": []}})
+    return _ok({
+        "audit": {
+            "recent": f"{len(entries)} events · {entries[-1][:80]}",
+            "entries": entries,
+        },
+    })
+
+
 # -- security lab posture -------------------------------------------------------
 
 
@@ -408,7 +486,17 @@ def _fetch_containers(context: dict[str, Any]) -> ProviderResult:
         for p in (line.split("|") for line in out.splitlines())
         if len(p) >= 3
     ]
-    return _ok({"containers": containers, "count": len(containers)})
+    running = [c for c in containers if c["state"].upper() == "RUNNING"]
+    return _ok({
+        # Binding "containers.running" used by the development containers tile;
+        # "items" keeps the raw list for list-style consumers.
+        "containers": {
+            "running": f"{len(running)} running",
+            "names": [c["name"] for c in running][:8],
+            "items": containers,
+        },
+        "count": len(containers),
+    })
 
 
 _FETCHERS = {
@@ -423,10 +511,12 @@ _FETCHERS = {
     "container-status": _fetch_containers,
     "security-container": _fetch_containers,
     "media-mpris": _fetch_mpris,
+    "media-session": _fetch_media_session,
     "android-session": _fetch_android_session,
     "kodi-bridge": _fetch_kodi_bridge,
     "security-net": _fetch_security_net,
     "security-lab": _fetch_security_lab,
+    "security-audit": _fetch_security_audit,
 }
 
 

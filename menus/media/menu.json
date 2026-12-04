@@ -422,8 +422,8 @@
         "en": "Media session",
         "ar": "جلسة الوسائط"
       },
-      "status": "placeholder",
-      "enabled": false,
+      "status": "builtin",
+      "enabled": true,
       "privacyClass": "personal"
     },
     {

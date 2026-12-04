@@ -36,8 +36,8 @@ def test_fetchers_cover_declared_builtin_ids():
         "time-local", "local-calendar", "system-status", "sys-stats",
         "sys-ports", "security-ports", "git-status", "dev-recent",
         "container-status", "security-container",
-        "media-mpris", "android-session", "kodi-bridge",
-        "security-net", "security-lab",
+        "media-mpris", "media-session", "android-session", "kodi-bridge",
+        "security-net", "security-lab", "security-audit",
     }
     assert expected <= set(_FETCHERS)
 
@@ -49,8 +49,8 @@ def test_external_status_uses_builtin_fetcher():
 
 
 @pytest.mark.parametrize("pid", [
-    "media-mpris", "android-session", "kodi-bridge",
-    "security-net", "security-lab",
+    "media-mpris", "media-session", "android-session", "kodi-bridge",
+    "security-net", "security-lab", "security-audit",
 ])
 def test_new_providers_never_raise(pid):
     """New local providers must always return a valid state — on a dev
@@ -110,6 +110,48 @@ def test_static_provider_always_unconfigured():
     p = _StaticProvider("weather-default", {"id": "weather-default"})
     result = p.fetch({})
     assert result.state is ProviderState.UNCONFIGURED
+
+
+def test_binding_paths_resolve_against_payloads(tmp_path):
+    """Live tiles resolve tile.binding as a dotted path into result.data —
+    the fetchers must expose the documented subtrees (system.summary,
+    git.summary, containers.running, calendar.today, media.now_playing,
+    audit.recent) or the tiles render their placeholder forever."""
+
+    def resolve(data, binding):
+        cur = data
+        for part in binding.split("."):
+            if not isinstance(cur, dict) or part not in cur:
+                return None
+            cur = cur[part]
+        return cur
+
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    import subprocess
+    subprocess.run(["git", "init", "-q"], cwd=repo, check=False)
+    (repo / "f.txt").write_text("x")
+    subprocess.run(["git", "add", "f.txt"], cwd=repo, check=False)
+    subprocess.run(
+        ["git", "-c", "user.email=t@t", "-c", "user.name=t",
+         "commit", "-qm", "init"], cwd=repo, check=False)
+
+    checks = [
+        ("sys-stats", "system.summary", {}),
+        ("time-local", "calendar.today", {}),
+        ("container-status", "containers.running", {}),
+        ("git-status", "git.summary", {"repo": str(repo)}),
+        ("media-session", "media.now_playing", {}),
+        ("security-audit", "audit.recent", {}),
+    ]
+    for pid, binding, ctx in checks:
+        registry = build_registry("x", _menu_with([pid]))
+        result = registry.fetch(pid, ctx)
+        if result.state is not ProviderState.OK:
+            continue  # environmental (no journal/bus/repo) — shape untestable
+        assert resolve(result.data, binding) is not None, (
+            f"{pid}: binding {binding!r} does not resolve in {result.data!r}"
+        )
 
 
 def test_all_results_have_valid_state_and_wire_shape():

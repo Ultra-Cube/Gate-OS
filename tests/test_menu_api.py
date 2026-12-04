@@ -102,14 +102,16 @@ def test_providers_listed_for_env_with_v11_menu(client):
     assert resp.status_code == 200
     body = resp.json()
     assert body["environment"] == "media"
-    # kodi-bridge is wired to the local Kodi JSON-RPC (external); the rest
-    # stay placeholders until their runtimes exist.
+    # media-session is wired to MPRIS; the rest stay placeholders until
+    # their runtimes exist.
     by_id = {p["id"]: p for p in body["providers"]}
     assert by_id["kodi-bridge"]["status"] == "external"
     assert by_id["kodi-bridge"]["enabled"] is True
+    assert by_id["media-session"]["status"] == "builtin"
+    assert by_id["media-session"]["enabled"] is True
     for p in body["providers"]:
         assert "runtime" in p
-    for pid in ("media-session", "media-server", "media-indexer"):
+    for pid in ("media-server", "media-indexer"):
         assert by_id[pid]["status"] == "placeholder"
         assert by_id[pid]["enabled"] is False
 

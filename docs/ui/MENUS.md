@@ -76,13 +76,17 @@ Read-only, local-only, no external network: `time-local`/`local-calendar`
 (clock), `system-status`/`sys-stats` (/proc loadavg+meminfo+disk),
 `sys-ports`/`security-ports` (LISTEN sockets), `git-status`/`dev-recent`
 (repo in context), `container-status`/`security-container` (docker ps,
-tight timeout), `media-mpris` (MPRIS players via session-bus gdbus),
+tight timeout), `media-mpris`/`media-session` (MPRIS players via session-bus
+gdbus; session shapes `media.now_playing` for the live tile),
 `android-session` (`waydroid status`), `security-net` (/sys/class/net +
-addresses + default route), `security-lab` (enforcement posture flags).
-`kodi-bridge` is `status: external`: loopback Kodi JSON-RPC
-(`GATEOS_KODI_RPC`, default `127.0.0.1:8080`). Everything else stays
-`placeholder`/`unconfigured` until it has consent, credentials or a
-bridge.
+addresses + default route), `security-lab` (enforcement posture flags),
+`security-audit` (recent gateos-api journal lines). Fetcher payloads carry
+the binding-addressable subtrees live tiles resolve (`system.summary`,
+`git.summary`, `containers.running`, `calendar.today`,
+`media.now_playing`, `audit.recent`). `kodi-bridge` is `status: external`:
+loopback Kodi JSON-RPC (`GATEOS_KODI_RPC`, default `127.0.0.1:8080`).
+Everything else stays `placeholder`/`unconfigured` until it has consent,
+credentials or a bridge.
 
 ## Rules that must not regress
 

@@ -383,8 +383,8 @@
         "en": "Local audit log",
         "ar": "سجل التدقيق المحلي"
       },
-      "status": "placeholder",
-      "enabled": false,
+      "status": "builtin",
+      "enabled": true,
       "privacyClass": "sensitive"
     },
     {
