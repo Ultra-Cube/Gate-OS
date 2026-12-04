@@ -358,11 +358,38 @@ def installed_apps() -> dict[str, Any]:
     return {"installed": _installed_desktop_ids()}
 
 
-def _overrides_schema_path() -> Path:
-    staged = Path("/usr/share/gateos/schemas/menu-overrides.schema.json")
+def _schema_file(name: str) -> Path:
+    """Locate a staged schema on the ISO, falling back to the repo checkout."""
+    staged = Path("/usr/share/gateos/schemas") / name
     if staged.is_file():
         return staged
-    return Path("schemas/menu-overrides.schema.json")
+    return Path("schemas") / name
+
+
+def _overrides_schema_path() -> Path:
+    return _schema_file("menu-overrides.schema.json")
+
+
+def _overrides_validator():
+    """Draft 2020-12 validator for menu-overrides with local $ref resolution.
+
+    The overrides schema references the menu schema by its canonical $id
+    (https://gate-os.ucubetech.com/schemas/menu.v1.1.json). A Registry maps
+    that URI to the staged/local file so validation never hits the network.
+    """
+    import json
+
+    from jsonschema import Draft202012Validator
+    from referencing import Registry, Resource
+    from referencing.jsonschema import DRAFT202012
+
+    overrides = json.loads(_overrides_schema_path().read_text(encoding="utf-8"))
+    menu = json.loads(_schema_file("menu.schema.json").read_text(encoding="utf-8"))
+    registry = Registry().with_resources([
+        (menu["$id"], Resource(menu, DRAFT202012)),
+        (overrides["$id"], Resource(overrides, DRAFT202012)),
+    ])
+    return Draft202012Validator(overrides, registry=registry)
 
 
 def _overrides_file_for(menu_doc: dict[str, Any]) -> Path | None:
@@ -372,6 +399,71 @@ def _overrides_file_for(menu_doc: dict[str, Any]) -> Path | None:
         home = os.environ.get("GATEOS_USER_HOME") or os.path.expanduser("~")
         return Path(home) / spec[2:]
     return None
+
+
+def _stored_overrides_for(menu_doc: dict[str, Any]) -> dict[str, Any] | None:
+    target = _overrides_file_for(menu_doc)
+    if target is None or not target.is_file():
+        return None
+    try:
+        import json
+
+        data = json.loads(target.read_text(encoding="utf-8"))
+        return data if isinstance(data, dict) else None
+    except (OSError, ValueError):
+        return None
+
+
+def _validated_overrides_payload(env: str, shipped: dict[str, Any], payload: dict[str, Any]) -> dict[str, Any]:
+    """Normalise and schema-validate an overrides patch for ``env``.
+
+    Shared by the write (PUT) and preview (POST .../preview) endpoints so a
+    draft that previews cleanly is guaranteed to save cleanly.
+    """
+    import jsonschema
+
+    if payload.get("environment") not in (None, env):
+        raise HTTPException(status_code=422, detail="override environment mismatch")
+    payload = dict(payload)
+    payload.setdefault("environment", env)
+    payload.setdefault("schemaVersion", "gateos.menu-overrides.v1")
+    payload.setdefault("baseRevision", shipped.get("revision", 1))
+    try:
+        _overrides_validator().validate(payload)
+    except FileNotFoundError:
+        raise HTTPException(status_code=500, detail="overrides schema not installed")
+    except jsonschema.ValidationError as exc:
+        raise HTTPException(status_code=422, detail=f"invalid overrides: {exc.message}")
+    return payload
+
+
+@app.get("/menu/{env}/overrides", tags=["Menu"], dependencies=[Depends(require_auth)])
+def get_menu_overrides(env: str) -> dict[str, Any]:
+    """Return the stored user-override patch for an environment ({} if none)."""
+    from gateos_manager.menu.model import load_menu
+
+    path = _menu_path(env)
+    if path is None:
+        raise HTTPException(status_code=404, detail="Menu not found")
+    stored = _stored_overrides_for(load_menu(path))
+    return stored if stored is not None else {}
+
+
+@app.post("/menu/{env}/overrides/preview", tags=["Menu"], dependencies=[Depends(require_auth)])
+def preview_menu_overrides(env: str, payload: dict[str, Any]) -> dict[str, Any]:
+    """Merge a draft overrides patch over the shipped menu without writing it.
+
+    EditMode calls this after every mutation so the UI live-previews exactly
+    what PUT /menu/{env}/overrides would persist.
+    """
+    from gateos_manager.menu.model import apply_overrides, load_menu
+
+    path = _menu_path(env)
+    if path is None:
+        raise HTTPException(status_code=404, detail="Menu not found")
+    shipped = load_menu(path)
+    patch = _validated_overrides_payload(env, shipped, payload)
+    return apply_overrides(shipped, patch)
 
 
 @app.put("/menu/{env}/overrides", tags=["Menu"], dependencies=[Depends(require_auth)])
@@ -384,7 +476,6 @@ def put_menu_overrides(env: str, payload: dict[str, Any]) -> dict[str, Any]:
     re-merged menu document. This is the write path EditMode will use.
     """
     import json
-    import jsonschema
 
     from gateos_manager.menu.model import load_menu, load_with_overrides
 
@@ -392,19 +483,7 @@ def put_menu_overrides(env: str, payload: dict[str, Any]) -> dict[str, Any]:
     if path is None:
         raise HTTPException(status_code=404, detail="Menu not found")
     shipped = load_menu(path)
-    if payload.get("environment") not in (None, env):
-        raise HTTPException(status_code=422, detail="override environment mismatch")
-    payload = dict(payload)
-    payload.setdefault("environment", env)
-    payload.setdefault("schemaVersion", "gateos.menu-overrides.v1")
-    payload.setdefault("baseRevision", shipped.get("revision", 1))
-    try:
-        schema = json.loads(_overrides_schema_path().read_text(encoding="utf-8"))
-        jsonschema.validate(payload, schema)
-    except FileNotFoundError:
-        raise HTTPException(status_code=500, detail="overrides schema not installed")
-    except jsonschema.ValidationError as exc:
-        raise HTTPException(status_code=422, detail=f"invalid overrides: {exc.message}")
+    payload = _validated_overrides_payload(env, shipped, payload)
 
     target = _overrides_file_for(shipped)
     if target is None:

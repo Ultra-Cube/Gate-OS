@@ -35,7 +35,8 @@ def test_menu_environments_lists_all_seven(client):
     assert resp.status_code == 200
     body = resp.json()
     assert sorted(body["environments"]) == sorted(ENV_IDS)
-    assert body["active"] in ENV_IDS + [""]
+    # `active` is None on hosts with no state file/env hint (e.g. dev machines).
+    assert body["active"] is None or body["active"] in ENV_IDS
 
 
 # -- /menu/{env} ---------------------------------------------------------------
@@ -68,9 +69,11 @@ def test_menu_document_is_valid_json_structure(client):
         resp = client.get(f"/menu/{env}")
         assert resp.status_code == 200, env
         doc = resp.json()
-        assert doc["items"], f"{env} menu has no items"
-        for item in doc["items"]:
-            assert "id" in item and "labelKey" in item
+        # v1.1 menus carry tile groups; every tile needs an id and a label.
+        tiles = [t for g in doc.get("groups", []) for t in g.get("tiles", [])]
+        assert tiles, f"{env} menu has no tiles"
+        for tile in tiles:
+            assert "id" in tile and "label" in tile
 
 
 # -- /menu/{env}/enter-state ---------------------------------------------------
@@ -174,3 +177,50 @@ def test_put_overrides_rejects_env_mismatch(client, tmp_path, monkeypatch):
 
 def test_put_overrides_unknown_env_404(client):
     assert client.put("/menu/nope/overrides", json={}).status_code == 404
+
+
+# -- GET /menu/{env}/overrides + POST .../preview -------------------------------
+
+
+def test_get_overrides_empty_when_none_stored(client, tmp_path, monkeypatch):
+    monkeypatch.setenv("GATEOS_USER_HOME", str(tmp_path))
+    resp = client.get("/menu/everyday/overrides")
+    assert resp.status_code == 200
+    assert resp.json() == {}
+
+
+def test_preview_overrides_merges_without_writing(client, tmp_path, monkeypatch):
+    monkeypatch.setenv("GATEOS_USER_HOME", str(tmp_path))
+    patch = {
+        "environment": "everyday",
+        "groups": {"pinned": {"hidden": ["nonexistent-tile-for-test"]}},
+    }
+    resp = client.post("/menu/everyday/overrides/preview", json=patch)
+    assert resp.status_code == 200
+    doc = resp.json()
+    assert doc["environment"] == "everyday"
+    assert doc.get("_overridesApplied") is True
+    # Preview must not persist anything.
+    overlay = tmp_path / ".local/share/gateos/menu/everyday.user.json"
+    assert not overlay.exists()
+    assert client.get("/menu/everyday/overrides").json() == {}
+
+
+def test_preview_overrides_validates_schema(client):
+    resp = client.post(
+        "/menu/everyday/overrides/preview",
+        json={"environment": "everyday", "bogusField": 1},
+    )
+    assert resp.status_code == 422
+
+
+def test_preview_overrides_env_mismatch_422(client):
+    resp = client.post(
+        "/menu/everyday/overrides/preview",
+        json={"environment": "gaming"},
+    )
+    assert resp.status_code == 422
+
+
+def test_preview_overrides_unknown_env_404(client):
+    assert client.post("/menu/nope/overrides/preview", json={}).status_code == 404
