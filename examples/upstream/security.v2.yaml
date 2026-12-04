@@ -1,0 +1,117 @@
+# Security environment — manifest v2.0 (upstream-untouched model)
+# UNVERIFIED draft: upstream refs are placeholders pending the channel audit
+# (PROMPT-1 section 5.3). Not signed; lives outside examples/environments so
+# the signed-manifest test does not apply until the maintainer signs it.
+apiVersion: gateos.ultracube.v1alpha1
+kind: Environment
+schemaVersion: "2.0"
+metadata:
+  name: security
+  description: Security environment: analysis, audit and credential tools
+spec:
+  profile:
+    category: custom
+  menu:
+    ref: security/menu.json
+  containers:
+    - name: security-apps
+      image: ghcr.io/ultra-cube/security:latest   # UNVERIFIED placeholder image
+      resources:
+        cpu: "1"
+        memory: 1Gi
+  env:
+    - name: GATEOS_ENV
+      value: security
+  security:
+    isolationLevel: balanced
+  components:
+    - id: net-wireshark
+      upstream:
+        source: apt
+        ref: wireshark            # UNVERIFIED: channel audit pending (PROMPT-1 §5.3)
+        version_range: ">=24.04"   # UNVERIFIED
+      runMode: on-demand
+      integration:
+        surface: [desktop-file]
+        ours: []
+      backgroundPolicy:
+        inactive: stop
+      contractTests: ["tests/contracts/security_apps_smoke.py"]
+      license:
+        spdx: "UNVERIFIED"     # SPDX id to be pinned during the license audit
+        redistribution: user-downloaded
+    - id: re-cutter
+      upstream:
+        source: apt
+        ref: rizin-cutter            # UNVERIFIED: channel audit pending (PROMPT-1 §5.3)
+        version_range: ">=24.04"   # UNVERIFIED
+      runMode: on-demand
+      integration:
+        surface: [desktop-file]
+        ours: []
+      backgroundPolicy:
+        inactive: stop
+      contractTests: ["tests/contracts/security_apps_smoke.py"]
+      license:
+        spdx: "UNVERIFIED"     # SPDX id to be pinned during the license audit
+        redistribution: user-downloaded
+    - id: av-clamtk
+      upstream:
+        source: apt
+        ref: clamtk            # UNVERIFIED: channel audit pending (PROMPT-1 §5.3)
+        version_range: ">=24.04"   # UNVERIFIED
+      runMode: on-demand
+      integration:
+        surface: [desktop-file]
+        ours: []
+      backgroundPolicy:
+        inactive: stop
+      contractTests: ["tests/contracts/security_apps_smoke.py"]
+      license:
+        spdx: "UNVERIFIED"     # SPDX id to be pinned during the license audit
+        redistribution: user-downloaded
+    - id: web-burpsuite
+      upstream:
+        source: apt
+        ref: burpsuite            # UNVERIFIED: channel audit pending (PROMPT-1 §5.3)
+        version_range: ">=24.04"   # UNVERIFIED
+      runMode: on-demand
+      integration:
+        surface: [desktop-file]
+        ours: []
+      backgroundPolicy:
+        inactive: stop
+      contractTests: ["tests/contracts/security_apps_smoke.py"]
+      license:
+        spdx: "UNVERIFIED"     # SPDX id to be pinned during the license audit
+        redistribution: user-downloaded
+    - id: cred-keepassxc
+      upstream:
+        source: apt
+        ref: keepassxc            # UNVERIFIED: channel audit pending (PROMPT-1 §5.3)
+        version_range: ">=24.04"   # UNVERIFIED
+      runMode: on-demand
+      integration:
+        surface: [desktop-file]
+        ours: []
+      backgroundPolicy:
+        inactive: stop
+      contractTests: ["tests/contracts/security_apps_smoke.py"]
+      license:
+        spdx: "UNVERIFIED"     # SPDX id to be pinned during the license audit
+        redistribution: user-downloaded
+    - id: terminal-konsole
+      upstream:
+        source: apt
+        ref: konsole            # UNVERIFIED: channel audit pending (PROMPT-1 §5.3)
+        version_range: ">=24.04"   # UNVERIFIED
+      runMode: on-demand
+      integration:
+        surface: [desktop-file]
+        ours: []
+      backgroundPolicy:
+        inactive: stop
+      contractTests: ["tests/contracts/security_apps_smoke.py"]
+      license:
+        spdx: "UNVERIFIED"     # SPDX id to be pinned during the license audit
+        redistribution: user-downloaded

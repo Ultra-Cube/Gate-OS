@@ -1,0 +1,132 @@
+# Dev environment — manifest v2.0 (upstream-untouched model)
+# UNVERIFIED draft: upstream refs are placeholders pending the channel audit
+# (PROMPT-1 section 5.3). Not signed; lives outside examples/environments so
+# the signed-manifest test does not apply until the maintainer signs it.
+apiVersion: gateos.ultracube.v1alpha1
+kind: Environment
+schemaVersion: "2.0"
+metadata:
+  name: dev
+  description: Development environment: IDEs, terminals, containers and diff tools
+spec:
+  profile:
+    category: custom
+  menu:
+    ref: development/menu.json
+  containers:
+    - name: dev-apps
+      image: ghcr.io/ultra-cube/dev:latest   # UNVERIFIED placeholder image
+      resources:
+        cpu: "1"
+        memory: 1Gi
+  env:
+    - name: GATEOS_ENV
+      value: dev
+  security:
+    isolationLevel: balanced
+  components:
+    - id: ide-kate
+      upstream:
+        source: apt
+        ref: kate            # UNVERIFIED: channel audit pending (PROMPT-1 §5.3)
+        version_range: ">=24.04"   # UNVERIFIED
+      runMode: on-demand
+      integration:
+        surface: [desktop-file]
+        ours: []
+      backgroundPolicy:
+        inactive: stop
+      contractTests: ["tests/contracts/dev_apps_smoke.py"]
+      license:
+        spdx: "UNVERIFIED"     # SPDX id to be pinned during the license audit
+        redistribution: user-downloaded
+    - id: ide-kdevelop
+      upstream:
+        source: apt
+        ref: kdevelop            # UNVERIFIED: channel audit pending (PROMPT-1 §5.3)
+        version_range: ">=24.04"   # UNVERIFIED
+      runMode: on-demand
+      integration:
+        surface: [desktop-file]
+        ours: []
+      backgroundPolicy:
+        inactive: stop
+      contractTests: ["tests/contracts/dev_apps_smoke.py"]
+      license:
+        spdx: "UNVERIFIED"     # SPDX id to be pinned during the license audit
+        redistribution: user-downloaded
+    - id: ide-codium
+      upstream:
+        source: apt
+        ref: codium            # UNVERIFIED: channel audit pending (PROMPT-1 §5.3)
+        version_range: ">=24.04"   # UNVERIFIED
+      runMode: on-demand
+      integration:
+        surface: [desktop-file]
+        ours: []
+      backgroundPolicy:
+        inactive: stop
+      contractTests: ["tests/contracts/dev_apps_smoke.py"]
+      license:
+        spdx: "UNVERIFIED"     # SPDX id to be pinned during the license audit
+        redistribution: user-downloaded
+    - id: terminal-konsole
+      upstream:
+        source: apt
+        ref: konsole            # UNVERIFIED: channel audit pending (PROMPT-1 §5.3)
+        version_range: ">=24.04"   # UNVERIFIED
+      runMode: on-demand
+      integration:
+        surface: [desktop-file]
+        ours: []
+      backgroundPolicy:
+        inactive: stop
+      contractTests: ["tests/contracts/dev_apps_smoke.py"]
+      license:
+        spdx: "UNVERIFIED"     # SPDX id to be pinned during the license audit
+        redistribution: user-downloaded
+    - id: containers-podman-desktop
+      upstream:
+        source: apt
+        ref: podman-desktop            # UNVERIFIED: channel audit pending (PROMPT-1 §5.3)
+        version_range: ">=24.04"   # UNVERIFIED
+      runMode: on-demand
+      integration:
+        surface: [desktop-file]
+        ours: []
+      backgroundPolicy:
+        inactive: stop
+      contractTests: ["tests/contracts/dev_apps_smoke.py"]
+      license:
+        spdx: "UNVERIFIED"     # SPDX id to be pinned during the license audit
+        redistribution: user-downloaded
+    - id: vcs-git-cola
+      upstream:
+        source: apt
+        ref: git-cola            # UNVERIFIED: channel audit pending (PROMPT-1 §5.3)
+        version_range: ">=24.04"   # UNVERIFIED
+      runMode: on-demand
+      integration:
+        surface: [desktop-file]
+        ours: []
+      backgroundPolicy:
+        inactive: stop
+      contractTests: ["tests/contracts/dev_apps_smoke.py"]
+      license:
+        spdx: "UNVERIFIED"     # SPDX id to be pinned during the license audit
+        redistribution: user-downloaded
+    - id: diff-meld
+      upstream:
+        source: apt
+        ref: meld            # UNVERIFIED: channel audit pending (PROMPT-1 §5.3)
+        version_range: ">=24.04"   # UNVERIFIED
+      runMode: on-demand
+      integration:
+        surface: [desktop-file]
+        ours: []
+      backgroundPolicy:
+        inactive: stop
+      contractTests: ["tests/contracts/dev_apps_smoke.py"]
+      license:
+        spdx: "UNVERIFIED"     # SPDX id to be pinned during the license audit
+        redistribution: user-downloaded

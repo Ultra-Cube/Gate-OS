@@ -29,10 +29,10 @@ def test_v2_schema_file_exists_and_declares_2_0():
     assert "components" in schema["properties"]["spec"]["properties"]
 
 
-def test_v2_examples_exist_for_everyday_and_media():
+def test_v2_examples_exist_for_all_seven_environments():
     names = {p.name for p in UPSTREAM_EXAMPLES}
-    assert "everyday.v2.yaml" in names
-    assert "media.v2.yaml" in names
+    for env in ("everyday", "gaming", "dev", "design", "media", "security", "business"):
+        assert f"{env}.v2.yaml" in names, f"missing upstream draft for {env}"
 
 
 @pytest.mark.parametrize("path", UPSTREAM_EXAMPLES, ids=lambda p: p.name)
