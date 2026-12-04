@@ -24,6 +24,8 @@ Column {
     readonly property int gap: menuData && menuData.layout && menuData.layout.gapPx !== undefined ? menuData.layout.gapPx : 8
     readonly property string presentation: group && group.presentation ? group.presentation : "grid"
     readonly property var tiles: group && group.tiles ? group.tiles : []
+    // User overrides may collapse a group (menu model sets _collapsed).
+    readonly property bool collapsed: group && group._collapsed === true
 
     spacing: 8
 
@@ -38,7 +40,7 @@ Column {
     }
 
     Label {
-        visible: view.tiles.length === 0
+        visible: !view.collapsed && view.tiles.length === 0
         text: view.group.emptyState ? L10n.text(view.group.emptyState, view.localeName) : ""
         color: view.theme.onSurface
         opacity: 0.7
@@ -46,7 +48,7 @@ Column {
 
     Loader {
         width: view.width
-        visible: view.tiles.length > 0
+        visible: !view.collapsed && view.tiles.length > 0
         sourceComponent: view.presentation === "shelf" ? shelf : flow
     }
 

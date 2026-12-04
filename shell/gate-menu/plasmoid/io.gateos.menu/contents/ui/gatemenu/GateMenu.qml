@@ -199,19 +199,70 @@ Item {
 
     readonly property string trimmedQuery: searchQuery ? searchQuery.trim().toLowerCase() : ""
     readonly property bool searching: trimmedQuery !== ""
-    readonly property var searchResults: {
-        if (!searching || !current)
+    readonly property bool searchEverywhere: current && current.search &&
+        current.search.scopes && current.search.scopes.indexOf("everywhere") >= 0
+
+    function _envLabelFor(envMenu, envId) {
+        var entries = envMenu && envMenu.sidebar ? envMenu.sidebar.entries : []
+        for (var i = 0; i < entries.length; ++i)
+            if (entries[i].id === envId)
+                return tr(entries[i].label)
+        return envId
+    }
+
+    // When the query is non-empty and the menu allows "everywhere", make sure
+    // every environment's menu document is loaded so cross-env results exist.
+    function _ensureSearchScopeMenus() {
+        if (!searching || !searchEverywhere || !current)
+            return
+        var entries = current.sidebar && current.sidebar.entries ? current.sidebar.entries : []
+        for (var i = 0; i < entries.length; ++i)
+            store.load(entries[i].id)
+    }
+    onTrimmedQueryChanged: _ensureSearchScopeMenus()
+
+    // Results grouped per environment (browsed env first). Cross-env tiles are
+    // tagged _resultEnv so activation can route through the switch flow.
+    readonly property var searchGroups: {
+        if (!searching)
             return []
-        var tiles = _flattenTiles(current)
-        var out = []
-        for (var i = 0; i < tiles.length; ++i) {
-            var t = tiles[i]
-            // Live tiles match too; action tiles stay reachable via chrome.
-            if (t.kind === "app" || t.kind === "live" || t.kind === "folder")
-                if (_tileMatches(t, trimmedQuery))
-                    out.push(t)
+        var envIds = [browsedEnv]
+        if (searchEverywhere && current && current.sidebar && current.sidebar.entries) {
+            envIds = []
+            var entries = current.sidebar.entries
+            for (var i = 0; i < entries.length; ++i)
+                envIds.push(entries[i].id)
+            // Browsed env first for stable, expected ordering.
+            envIds = [browsedEnv].concat(envIds.filter(function (e) { return e !== browsedEnv }))
         }
-        return out
+        var groups = []
+        for (var e = 0; e < envIds.length; ++e) {
+            var envId = envIds[e]
+            var m = _filteredMenu(store.menus[envId] !== undefined ? store.menus[envId] : null)
+            if (!m)
+                continue
+            var matches = []
+            var tiles = _flattenTiles(m)
+            for (var i = 0; i < tiles.length; ++i) {
+                var t = tiles[i]
+                if ((t.kind === "app" || t.kind === "live" || t.kind === "folder") && _tileMatches(t, trimmedQuery))
+                    matches.push(Object.assign({}, t, {_resultEnv: envId}))
+            }
+            if (matches.length)
+                groups.push({
+                    id: "sr-" + envId,
+                    title: {key: "sr." + envId, en: _envLabelFor(m, envId), ar: _envLabelFor(m, envId)},
+                    presentation: "grid",
+                    tiles: matches
+                })
+        }
+        return groups
+    }
+    readonly property int searchResultCount: {
+        var n = 0
+        for (var i = 0; i < searchGroups.length; ++i)
+            n += searchGroups[i].tiles.length
+        return n
     }
 
     // Sidebar click. Browse only: no API call, no process, no unit.
@@ -294,7 +345,12 @@ Item {
 
     function activateTile(tile) {
         if (tile.kind === "app") {
-            if (tile.requiresEnvironment && browsedEnv !== activeEnv) {
+            // Cross-environment search result: the tile belongs to another
+            // env — confirm a switch that also launches the app.
+            if (tile._resultEnv && tile._resultEnv !== activeEnv) {
+                pending = {type: "switch", env: tile._resultEnv, launch: tile.desktopId}
+                phase = "confirming"
+            } else if (tile.requiresEnvironment && browsedEnv !== activeEnv) {
                 pending = {type: "switch", env: browsedEnv, launch: tile.desktopId}
                 phase = "confirming"
             } else {
@@ -660,24 +716,26 @@ Item {
                         spacing: 8
 
                         Label {
-                            visible: menu.searchResults.length === 0
+                            visible: menu.searchResultCount === 0
                             text: menu.chrome("searchEmpty")
                             color: menu.theme.onSurface
                             opacity: 0.6
                         }
 
-                        GroupView {
-                            width: searchColumn.width
-                            visible: menu.searchResults.length > 0
-                            hideTitle: true
-                            group: ({"id": "search", "presentation": "grid", "tiles": menu.searchResults})
-                            menuData: menu.current
-                            theme: menu.theme
-                            localeName: menu.localeName
-                            iconBase: menu.iconBase
-                            providerRuntime: providerRuntime
-                            rtl: menu.rtl
-                            onTileActivated: function (tile) { menu.activateTile(tile) }
+                        Repeater {
+                            model: menu.searchGroups
+                            GroupView {
+                                required property var modelData
+                                width: searchColumn.width
+                                group: modelData
+                                menuData: menu.current
+                                theme: menu.theme
+                                localeName: menu.localeName
+                                iconBase: menu.iconBase
+                                providerRuntime: providerRuntime
+                                rtl: menu.rtl
+                                onTileActivated: function (tile) { menu.activateTile(tile) }
+                            }
                         }
                     }
                 }
