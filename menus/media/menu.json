@@ -425,6 +425,50 @@
       "status": "placeholder",
       "enabled": false,
       "privacyClass": "personal"
+    },
+    {
+      "id": "kodi-bridge",
+      "title": {
+        "key": "prov.kodi-bridge",
+        "en": "Media center",
+        "ar": "مركز الوسائط"
+      },
+      "status": "placeholder",
+      "enabled": false,
+      "privacyClass": "public"
+    },
+    {
+      "id": "media-server",
+      "title": {
+        "key": "prov.media-server",
+        "en": "Media server",
+        "ar": "خادم الوسائط"
+      },
+      "status": "placeholder",
+      "enabled": false,
+      "privacyClass": "personal",
+      "permissions": [
+        "network"
+      ],
+      "refresh": {
+        "interval_s": 60,
+        "on_focus": true
+      }
+    },
+    {
+      "id": "media-indexer",
+      "title": {
+        "key": "prov.media-indexer",
+        "en": "Library index",
+        "ar": "فهرس المكتبة"
+      },
+      "status": "placeholder",
+      "enabled": false,
+      "privacyClass": "public",
+      "refresh": {
+        "interval_s": 300,
+        "on_focus": true
+      }
     }
   ],
   "header": {
@@ -477,5 +521,287 @@
     "vlc",
     "elisa"
   ],
-  "userOverrides": "~/.local/share/gateos/menu/media.user.json"
+  "userOverrides": "~/.local/share/gateos/menu/media.user.json",
+  "sections": [
+    {
+      "id": "hero",
+      "type": "hero",
+      "title": {
+        "key": "sec.hero",
+        "en": "Open Media Center",
+        "ar": "فتح مركز الوسائط"
+      },
+      "items": [
+        {
+          "id": "mc-enter",
+          "kind": "action",
+          "label": {
+            "key": "item.mc-enter",
+            "en": "Open Media Center",
+            "ar": "فتح مركز الوسائط"
+          },
+          "action": "open:mediacenter"
+        }
+      ]
+    },
+    {
+      "id": "continue",
+      "type": "posterRow",
+      "title": {
+        "key": "sec.continue",
+        "en": "Continue watching",
+        "ar": "متابعة المشاهدة"
+      },
+      "provider": "kodi-bridge",
+      "items": [
+        {
+          "id": "mw-1",
+          "kind": "media",
+          "label": {
+            "key": "item.mw-1",
+            "en": "Continue",
+            "ar": "متابعة"
+          }
+        },
+        {
+          "id": "mw-2",
+          "kind": "media",
+          "label": {
+            "key": "item.mw-2",
+            "en": "Continue",
+            "ar": "متابعة"
+          }
+        },
+        {
+          "id": "mw-3",
+          "kind": "media",
+          "label": {
+            "key": "item.mw-3",
+            "en": "Continue",
+            "ar": "متابعة"
+          }
+        },
+        {
+          "id": "mw-4",
+          "kind": "media",
+          "label": {
+            "key": "item.mw-4",
+            "en": "Continue",
+            "ar": "متابعة"
+          }
+        }
+      ]
+    },
+    {
+      "id": "recent",
+      "type": "posterRow",
+      "title": {
+        "key": "sec.recent",
+        "en": "Recently added",
+        "ar": "أُضيف مؤخراً"
+      },
+      "provider": "media-indexer",
+      "items": [
+        {
+          "id": "mr-1",
+          "kind": "media",
+          "label": {
+            "key": "item.mr-1",
+            "en": "New",
+            "ar": "جديد"
+          }
+        },
+        {
+          "id": "mr-2",
+          "kind": "media",
+          "label": {
+            "key": "item.mr-2",
+            "en": "New",
+            "ar": "جديد"
+          }
+        },
+        {
+          "id": "mr-3",
+          "kind": "media",
+          "label": {
+            "key": "item.mr-3",
+            "en": "New",
+            "ar": "جديد"
+          }
+        },
+        {
+          "id": "mr-4",
+          "kind": "media",
+          "label": {
+            "key": "item.mr-4",
+            "en": "New",
+            "ar": "جديد"
+          }
+        }
+      ]
+    },
+    {
+      "id": "music",
+      "type": "posterRow",
+      "title": {
+        "key": "sec.music",
+        "en": "Music",
+        "ar": "الموسيقى"
+      },
+      "provider": "media-server",
+      "items": [
+        {
+          "id": "mu-1",
+          "kind": "media",
+          "label": {
+            "key": "item.mu-1",
+            "en": "Album",
+            "ar": "ألبوم"
+          }
+        },
+        {
+          "id": "mu-2",
+          "kind": "media",
+          "label": {
+            "key": "item.mu-2",
+            "en": "Album",
+            "ar": "ألبوم"
+          }
+        },
+        {
+          "id": "mu-3",
+          "kind": "media",
+          "label": {
+            "key": "item.mu-3",
+            "en": "Album",
+            "ar": "ألبوم"
+          }
+        }
+      ]
+    },
+    {
+      "id": "sources",
+      "type": "tileGroup",
+      "title": {
+        "key": "sec.sources",
+        "en": "Sources",
+        "ar": "المصادر"
+      },
+      "items": [
+        {
+          "id": "src-center",
+          "kind": "action",
+          "label": {
+            "key": "item.src-center",
+            "en": "Media Center",
+            "ar": "مركز الوسائط"
+          },
+          "action": "open:mediacenter"
+        },
+        {
+          "id": "src-server",
+          "kind": "action",
+          "label": {
+            "key": "item.src-server",
+            "en": "Media server",
+            "ar": "خادم الوسائط"
+          },
+          "action": "open:mediaserver"
+        },
+        {
+          "id": "src-player",
+          "kind": "action",
+          "label": {
+            "key": "item.src-player",
+            "en": "Player",
+            "ar": "مشغّل"
+          },
+          "action": "open:player"
+        },
+        {
+          "id": "src-recorder",
+          "kind": "action",
+          "label": {
+            "key": "item.src-recorder",
+            "en": "Recorder/Streamer",
+            "ar": "مسجّل/بث"
+          },
+          "action": "open:recorder"
+        },
+        {
+          "id": "src-video",
+          "kind": "action",
+          "label": {
+            "key": "item.src-video",
+            "en": "Video editor",
+            "ar": "مونتاج فيديو"
+          },
+          "action": "open:videoeditor"
+        },
+        {
+          "id": "src-audio",
+          "kind": "action",
+          "label": {
+            "key": "item.src-audio",
+            "en": "Audio editor",
+            "ar": "مونتاج صوت"
+          },
+          "action": "open:audioeditor"
+        }
+      ]
+    }
+  ],
+  "controlStrip": [
+    {
+      "id": "audio-out",
+      "type": "menuButton",
+      "label": {
+        "key": "ctl.audio-out",
+        "en": "Audio out",
+        "ar": "مخرج الصوت"
+      },
+      "action": "audio.output"
+    },
+    {
+      "id": "volume",
+      "type": "slider",
+      "label": {
+        "key": "ctl.volume",
+        "en": "Volume",
+        "ar": "مستوى الصوت"
+      },
+      "action": "media.volume.set"
+    },
+    {
+      "id": "hdr",
+      "type": "toggle",
+      "label": {
+        "key": "ctl.hdr",
+        "en": "HDR/Passthrough",
+        "ar": "HDR/التمرير المباشر"
+      },
+      "action": "display.hdr.toggle"
+    },
+    {
+      "id": "refresh",
+      "type": "button",
+      "label": {
+        "key": "ctl.refresh",
+        "en": "Library refresh",
+        "ar": "تحديث المكتبة"
+      },
+      "action": "library.refresh",
+      "requires": "kodi-bridge"
+    },
+    {
+      "id": "sleep-timer",
+      "type": "menuButton",
+      "label": {
+        "key": "ctl.sleep-timer",
+        "en": "Sleep timer",
+        "ar": "مؤقت النوم"
+      },
+      "action": "media.sleeptimer"
+    }
+  ]
 }

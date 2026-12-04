@@ -485,6 +485,78 @@
       "status": "placeholder",
       "enabled": false,
       "privacyClass": "public"
+    },
+    {
+      "id": "time-local",
+      "title": {
+        "key": "prov.time-local",
+        "en": "Clock & date",
+        "ar": "الوقت والتاريخ"
+      },
+      "status": "placeholder",
+      "enabled": false,
+      "privacyClass": "public",
+      "refresh": {
+        "interval_s": 60,
+        "on_focus": true
+      }
+    },
+    {
+      "id": "media-mpris",
+      "title": {
+        "key": "prov.media-mpris",
+        "en": "Media player",
+        "ar": "مشغّل الوسائط"
+      },
+      "status": "placeholder",
+      "enabled": false,
+      "privacyClass": "personal",
+      "refresh": {
+        "interval_s": 5,
+        "on_focus": true
+      }
+    },
+    {
+      "id": "tasks-local",
+      "title": {
+        "key": "prov.tasks-local",
+        "en": "Tasks",
+        "ar": "المهام"
+      },
+      "status": "placeholder",
+      "enabled": false,
+      "privacyClass": "personal",
+      "offlineFallback": "empty"
+    },
+    {
+      "id": "weather-default",
+      "title": {
+        "key": "prov.weather-default",
+        "en": "Weather",
+        "ar": "الطقس"
+      },
+      "status": "placeholder",
+      "enabled": false,
+      "privacyClass": "personal",
+      "permissions": [
+        "network"
+      ],
+      "refresh": {
+        "interval_s": 1800,
+        "on_focus": true
+      },
+      "offlineFallback": "placeholder"
+    },
+    {
+      "id": "android-session",
+      "title": {
+        "key": "prov.android-session",
+        "en": "Android container",
+        "ar": "حاوية أندرويد"
+      },
+      "status": "placeholder",
+      "enabled": false,
+      "privacyClass": "public"
     }
   ],
   "header": {
@@ -539,5 +611,362 @@
     "mail",
     "documents"
   ],
-  "userOverrides": "~/.local/share/gateos/menu/everyday.user.json"
+  "userOverrides": "~/.local/share/gateos/menu/everyday.user.json",
+  "sections": [
+    {
+      "id": "today",
+      "type": "widgetRow",
+      "title": {
+        "key": "sec.today",
+        "en": "Today",
+        "ar": "اليوم"
+      },
+      "provider": "time-local",
+      "items": [
+        {
+          "id": "w-clock",
+          "kind": "widget",
+          "label": {
+            "key": "item.w-clock",
+            "en": "Clock",
+            "ar": "الساعة"
+          }
+        },
+        {
+          "id": "w-media",
+          "kind": "widget",
+          "label": {
+            "key": "item.w-media",
+            "en": "Media",
+            "ar": "الوسائط"
+          }
+        },
+        {
+          "id": "w-tasks",
+          "kind": "widget",
+          "label": {
+            "key": "item.w-tasks",
+            "en": "Tasks",
+            "ar": "المهام"
+          }
+        },
+        {
+          "id": "w-calendar",
+          "kind": "widget",
+          "label": {
+            "key": "item.w-calendar",
+            "en": "Calendar",
+            "ar": "التقويم"
+          }
+        },
+        {
+          "id": "w-weather",
+          "kind": "widget",
+          "label": {
+            "key": "item.w-weather",
+            "en": "Weather",
+            "ar": "الطقس"
+          }
+        }
+      ]
+    },
+    {
+      "id": "social",
+      "type": "appGrid",
+      "title": {
+        "key": "sec.social",
+        "en": "Social",
+        "ar": "التواصل"
+      },
+      "items": [
+        {
+          "id": "msg-messenger",
+          "kind": "app",
+          "label": {
+            "key": "item.msg-messenger",
+            "en": "Messenger",
+            "ar": "المراسلة"
+          },
+          "action": "open:messenger"
+        },
+        {
+          "id": "msg-social",
+          "kind": "app",
+          "label": {
+            "key": "item.msg-social",
+            "en": "Social",
+            "ar": "التواصل الاجتماعي"
+          },
+          "action": "open:social"
+        },
+        {
+          "id": "msg-calls",
+          "kind": "app",
+          "label": {
+            "key": "item.msg-calls",
+            "en": "Video calls",
+            "ar": "مكالمات فيديو"
+          },
+          "action": "open:calls"
+        }
+      ]
+    },
+    {
+      "id": "work",
+      "type": "appGrid",
+      "title": {
+        "key": "sec.work",
+        "en": "Work",
+        "ar": "العمل"
+      },
+      "items": [
+        {
+          "id": "wrk-browser",
+          "kind": "app",
+          "label": {
+            "key": "item.wrk-browser",
+            "en": "Browser",
+            "ar": "المتصفح"
+          },
+          "desktopId": "org.kde.falkon.desktop"
+        },
+        {
+          "id": "wrk-office",
+          "kind": "app",
+          "label": {
+            "key": "item.wrk-office",
+            "en": "Office",
+            "ar": "مكتب"
+          },
+          "action": "open:office"
+        },
+        {
+          "id": "wrk-mail",
+          "kind": "app",
+          "label": {
+            "key": "item.wrk-mail",
+            "en": "Mail",
+            "ar": "البريد"
+          },
+          "action": "open:mail"
+        },
+        {
+          "id": "wrk-notes",
+          "kind": "app",
+          "label": {
+            "key": "item.wrk-notes",
+            "en": "Notes",
+            "ar": "الملاحظات"
+          },
+          "action": "open:notes"
+        },
+        {
+          "id": "wrk-calendar",
+          "kind": "app",
+          "label": {
+            "key": "item.wrk-calendar",
+            "en": "Calendar",
+            "ar": "التقويم"
+          },
+          "action": "open:calendar"
+        }
+      ]
+    },
+    {
+      "id": "android",
+      "type": "appGrid",
+      "title": {
+        "key": "sec.android",
+        "en": "Android apps",
+        "ar": "تطبيقات أندرويد"
+      },
+      "provider": "android-session",
+      "items": [
+        {
+          "id": "and-launcher",
+          "kind": "app",
+          "label": {
+            "key": "item.and-launcher",
+            "en": "Android apps",
+            "ar": "تطبيقات أندرويد"
+          },
+          "action": "open:android"
+        },
+        {
+          "id": "and-whatsapp",
+          "kind": "app",
+          "label": {
+            "key": "item.and-whatsapp",
+            "en": "WhatsApp",
+            "ar": "واتساب"
+          },
+          "action": "open:android:whatsapp",
+          "sub": {
+            "key": "s.and-whatsapp",
+            "en": "via Android container",
+            "ar": "عبر حاوية أندرويد"
+          }
+        },
+        {
+          "id": "and-telegram",
+          "kind": "app",
+          "label": {
+            "key": "item.and-telegram",
+            "en": "Telegram",
+            "ar": "تيليغرام"
+          },
+          "action": "open:android:telegram",
+          "sub": {
+            "key": "s.and-telegram",
+            "en": "via Android container",
+            "ar": "عبر حاوية أندرويد"
+          }
+        }
+      ]
+    },
+    {
+      "id": "common",
+      "type": "appGrid",
+      "title": {
+        "key": "sec.common",
+        "en": "Common tools",
+        "ar": "أدوات شائعة"
+      },
+      "items": [
+        {
+          "id": "tool-files",
+          "kind": "app",
+          "label": {
+            "key": "item.tool-files",
+            "en": "Files",
+            "ar": "الملفات"
+          },
+          "action": "open:files"
+        },
+        {
+          "id": "tool-notes",
+          "kind": "app",
+          "label": {
+            "key": "item.tool-notes",
+            "en": "Notes",
+            "ar": "الملاحظات"
+          },
+          "action": "open:notes"
+        },
+        {
+          "id": "tool-passwords",
+          "kind": "app",
+          "label": {
+            "key": "item.tool-passwords",
+            "en": "Passwords",
+            "ar": "كلمات المرور"
+          },
+          "action": "open:passwords"
+        },
+        {
+          "id": "tool-screenshot",
+          "kind": "app",
+          "label": {
+            "key": "item.tool-screenshot",
+            "en": "Screenshot",
+            "ar": "لقطة شاشة"
+          },
+          "action": "open:screenshot"
+        },
+        {
+          "id": "tool-translate",
+          "kind": "app",
+          "label": {
+            "key": "item.tool-translate",
+            "en": "Translate",
+            "ar": "الترجمة"
+          },
+          "action": "open:translate"
+        },
+        {
+          "id": "tool-more",
+          "kind": "app",
+          "label": {
+            "key": "item.tool-more",
+            "en": "More…",
+            "ar": "المزيد…"
+          },
+          "action": "open:more"
+        }
+      ]
+    }
+  ],
+  "controlStrip": [
+    {
+      "id": "wifi",
+      "type": "toggle",
+      "label": {
+        "key": "ctl.wifi",
+        "en": "Wi-Fi",
+        "ar": "واي فاي"
+      },
+      "action": "net.wifi.toggle"
+    },
+    {
+      "id": "bluetooth",
+      "type": "toggle",
+      "label": {
+        "key": "ctl.bluetooth",
+        "en": "Bluetooth",
+        "ar": "بلوتوث"
+      },
+      "action": "net.bluetooth.toggle"
+    },
+    {
+      "id": "volume",
+      "type": "slider",
+      "label": {
+        "key": "ctl.volume",
+        "en": "Volume",
+        "ar": "مستوى الصوت"
+      },
+      "action": "media.volume.set"
+    },
+    {
+      "id": "brightness",
+      "type": "slider",
+      "label": {
+        "key": "ctl.brightness",
+        "en": "Brightness",
+        "ar": "السطوع"
+      },
+      "action": "display.brightness.set"
+    },
+    {
+      "id": "dnd",
+      "type": "toggle",
+      "label": {
+        "key": "ctl.dnd",
+        "en": "Do not disturb",
+        "ar": "عدم الإزعاج"
+      },
+      "action": "notify.dnd.toggle"
+    },
+    {
+      "id": "nightlight",
+      "type": "toggle",
+      "label": {
+        "key": "ctl.nightlight",
+        "en": "Night light",
+        "ar": "الإضاءة الليلية"
+      },
+      "action": "display.nightlight.toggle"
+    },
+    {
+      "id": "android-status",
+      "type": "menuButton",
+      "label": {
+        "key": "ctl.android-status",
+        "en": "Android",
+        "ar": "أندرويد"
+      },
+      "action": "android.status",
+      "requires": "android-session"
+    }
+  ]
 }

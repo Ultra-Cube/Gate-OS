@@ -477,6 +477,96 @@
       "status": "placeholder",
       "enabled": false,
       "privacyClass": "personal"
+    },
+    {
+      "id": "business-today",
+      "title": {
+        "key": "prov.business-today",
+        "en": "Today feed",
+        "ar": "موجز اليوم"
+      },
+      "status": "placeholder",
+      "enabled": false,
+      "privacyClass": "personal",
+      "permissions": [
+        "network"
+      ],
+      "refresh": {
+        "interval_s": 300,
+        "on_focus": true
+      }
+    },
+    {
+      "id": "business-directory",
+      "title": {
+        "key": "prov.business-directory",
+        "en": "People directory",
+        "ar": "دليل الأشخاص"
+      },
+      "status": "placeholder",
+      "enabled": false,
+      "privacyClass": "personal",
+      "permissions": [
+        "network"
+      ],
+      "refresh": {
+        "interval_s": 600,
+        "on_focus": true
+      }
+    },
+    {
+      "id": "business-pipeline",
+      "title": {
+        "key": "prov.business-pipeline",
+        "en": "Sales pipeline",
+        "ar": "مسار المبيعات"
+      },
+      "status": "placeholder",
+      "enabled": false,
+      "privacyClass": "personal",
+      "permissions": [
+        "network"
+      ],
+      "refresh": {
+        "interval_s": 300,
+        "on_focus": true
+      }
+    },
+    {
+      "id": "business-services",
+      "title": {
+        "key": "prov.business-services",
+        "en": "Suite services",
+        "ar": "خدمات المجموعة"
+      },
+      "status": "placeholder",
+      "enabled": false,
+      "privacyClass": "personal",
+      "permissions": [
+        "network"
+      ],
+      "refresh": {
+        "interval_s": 30,
+        "on_focus": true
+      }
+    },
+    {
+      "id": "business-alerts",
+      "title": {
+        "key": "prov.business-alerts",
+        "en": "Alerts",
+        "ar": "التنبيهات"
+      },
+      "status": "placeholder",
+      "enabled": false,
+      "privacyClass": "personal",
+      "permissions": [
+        "network"
+      ],
+      "refresh": {
+        "interval_s": 60,
+        "on_focus": true
+      }
     }
   ],
   "header": {
@@ -529,5 +619,252 @@
     "calc",
     "mail"
   ],
-  "userOverrides": "~/.local/share/gateos/menu/business.user.json"
+  "userOverrides": "~/.local/share/gateos/menu/business.user.json",
+  "sections": [
+    {
+      "id": "kpis",
+      "type": "statStrip"
+    },
+    {
+      "id": "today",
+      "type": "widgetRow",
+      "title": {
+        "key": "sec.today",
+        "en": "Today",
+        "ar": "اليوم"
+      },
+      "provider": "business-today",
+      "items": [
+        {
+          "id": "td-meetings",
+          "kind": "widget",
+          "label": {
+            "key": "item.td-meetings",
+            "en": "Meetings",
+            "ar": "الاجتماعات"
+          }
+        },
+        {
+          "id": "td-inbox",
+          "kind": "widget",
+          "label": {
+            "key": "item.td-inbox",
+            "en": "Inbox",
+            "ar": "البريد الوارد"
+          }
+        },
+        {
+          "id": "td-tasks",
+          "kind": "widget",
+          "label": {
+            "key": "item.td-tasks",
+            "en": "Tasks",
+            "ar": "المهام"
+          }
+        }
+      ]
+    },
+    {
+      "id": "people",
+      "type": "posterRow",
+      "title": {
+        "key": "sec.people",
+        "en": "People",
+        "ar": "الأشخاص"
+      },
+      "provider": "business-directory",
+      "seeAll": {
+        "key": "sa.people",
+        "en": "See all",
+        "ar": "عرض الكل"
+      },
+      "items": [
+        {
+          "id": "pp-1",
+          "kind": "record",
+          "label": {
+            "key": "item.pp-1",
+            "en": "Person",
+            "ar": "شخص"
+          }
+        },
+        {
+          "id": "pp-2",
+          "kind": "record",
+          "label": {
+            "key": "item.pp-2",
+            "en": "Person",
+            "ar": "شخص"
+          }
+        },
+        {
+          "id": "pp-3",
+          "kind": "record",
+          "label": {
+            "key": "item.pp-3",
+            "en": "Person",
+            "ar": "شخص"
+          }
+        }
+      ]
+    },
+    {
+      "id": "sales",
+      "type": "posterRow",
+      "title": {
+        "key": "sec.sales",
+        "en": "Sales",
+        "ar": "المبيعات"
+      },
+      "provider": "business-pipeline",
+      "items": [
+        {
+          "id": "sl-1",
+          "kind": "record",
+          "label": {
+            "key": "item.sl-1",
+            "en": "Pipeline",
+            "ar": "المسار"
+          }
+        },
+        {
+          "id": "sl-2",
+          "kind": "record",
+          "label": {
+            "key": "item.sl-2",
+            "en": "Leads",
+            "ar": "العملاء المحتملون"
+          }
+        }
+      ]
+    },
+    {
+      "id": "alerts",
+      "type": "widgetRow",
+      "title": {
+        "key": "sec.alerts",
+        "en": "Alerts",
+        "ar": "التنبيهات"
+      },
+      "provider": "business-alerts",
+      "emptyState": {
+        "key": "e.alerts",
+        "en": "No alerts",
+        "ar": "لا تنبيهات"
+      },
+      "items": [
+        {
+          "id": "al-1",
+          "kind": "widget",
+          "label": {
+            "key": "item.al-1",
+            "en": "Alert",
+            "ar": "تنبيه"
+          }
+        },
+        {
+          "id": "al-2",
+          "kind": "widget",
+          "label": {
+            "key": "item.al-2",
+            "en": "Alert",
+            "ar": "تنبيه"
+          }
+        }
+      ]
+    },
+    {
+      "id": "services",
+      "type": "statStrip",
+      "title": {
+        "key": "sec.services",
+        "en": "Services",
+        "ar": "الخدمات"
+      },
+      "provider": "business-services",
+      "items": [
+        {
+          "id": "sv-suite",
+          "kind": "record",
+          "label": {
+            "key": "item.sv-suite",
+            "en": "Suite",
+            "ar": "المجموعة"
+          }
+        },
+        {
+          "id": "sv-video",
+          "kind": "record",
+          "label": {
+            "key": "item.sv-video",
+            "en": "Video meetings",
+            "ar": "اجتماعات فيديو"
+          }
+        },
+        {
+          "id": "sv-chat",
+          "kind": "record",
+          "label": {
+            "key": "item.sv-chat",
+            "en": "Team chat",
+            "ar": "دردشة الفريق"
+          }
+        },
+        {
+          "id": "sv-files",
+          "kind": "record",
+          "label": {
+            "key": "item.sv-files",
+            "en": "Files",
+            "ar": "الملفات"
+          }
+        }
+      ]
+    }
+  ],
+  "controlStrip": [
+    {
+      "id": "open-app",
+      "type": "button",
+      "label": {
+        "key": "ctl.open-app",
+        "en": "Open business app",
+        "ar": "فتح تطبيق الأعمال"
+      },
+      "action": "open:business-app"
+    },
+    {
+      "id": "sync",
+      "type": "button",
+      "label": {
+        "key": "ctl.sync",
+        "en": "Sync now",
+        "ar": "مزامنة الآن"
+      },
+      "action": "suite.sync",
+      "requires": "business-services"
+    },
+    {
+      "id": "backup",
+      "type": "button",
+      "label": {
+        "key": "ctl.backup",
+        "en": "Backup status",
+        "ar": "حالة النسخ الاحتياطي"
+      },
+      "action": "suite.backup",
+      "requires": "business-services"
+    },
+    {
+      "id": "users-online",
+      "type": "button",
+      "label": {
+        "key": "ctl.users-online",
+        "en": "Users online",
+        "ar": "المستخدمون المتصلون"
+      },
+      "action": "suite.users",
+      "requires": "business-services"
+    }
+  ]
 }
