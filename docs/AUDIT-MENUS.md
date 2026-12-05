@@ -50,9 +50,10 @@ boot of the current commit.
 - **Decision status:** ADR-0003 now records Plasma 5.27 / Qt 5.15 as the current integration target,
   keeps the DDE package set out of the image, and leaves Plasma 6 / DDE as future PoCs. The ADR
   remains Proposed pending its integration checkpoint.
-- **Observed alternative:** UbuntuDDE's Launchpad PPA lists Noble packages but explicitly calls them
-  unsupported and the PPA untrusted. Package availability alone is not evidence that DDE is a better
-  Gate-OS base or that its ISO path is supported.
+- **Observed alternative:** UbuntuDDE's Launchpad PPA lists Noble builds but explicitly calls them
+  unsupported and the PPA untrusted. No supported, signed Noble package source has been verified for
+  Gate-OS; source availability alone is not evidence that DDE's session or ISO path is supported. See
+  [the DDE integration gate](ui-ux/desktop-integration.md).
 - **Observed limitation of this session:** There is no local ISO or `qemu-system-x86_64`
   executable, so no additional real-system screenshot or boot claim can be made here. The
   existing QEMU screenshot script and CI job are the route to collect that evidence; the web

@@ -5,8 +5,8 @@ from gateos_manager.ui.dde_panel import DDE_AVAILABLE, DDEPanelPlugin
 from gateos_manager.ui.shell_adapter import CallbackShellAdapter, NullShellAdapter
 
 
-def test_dde_available_is_bool():
-    assert isinstance(DDE_AVAILABLE, bool)
+def test_dde_is_unavailable_without_a_verified_panel_binding():
+    assert DDE_AVAILABLE is False
 
 
 def test_plugin_instantiates_without_dde():
@@ -62,7 +62,6 @@ def test_plugin_set_environments_fires_adapter_callback():
     adapter = CallbackShellAdapter(
         on_switch_cb=lambda n, ok, d: None,
     )
-    original = adapter.on_env_list_changed
     adapter.on_env_list_changed = lambda envs: listed.append(list(envs))  # type: ignore
     plugin = DDEPanelPlugin(adapter=adapter)
     plugin.set_environments(["media", "dev"])

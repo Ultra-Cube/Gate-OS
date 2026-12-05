@@ -21,6 +21,7 @@ This register is a release gate, not a claim that every item is currently bundle
 | Podman/Docker | Container runtime | FOSS-optional | Podman preferred; Docker distribution and daemon terms require separate review. |
 | Ubuntu base packages | ISO base | FOSS-bundled subject to package licenses | Generate package-level SBOM and notices from the exact build. |
 | GTK4/Libadwaita/Qt/QML | Desktop UI options | FOSS-bundled/optional by selected shell | Record selected shell and package licenses in the image manifest. |
+| Deepin DDE UI upstream sources | Optional-session proof of concept only; no DDE components are bundled | Pending — no package source or revision approved | Upstream metadata lists GPL-3.0 (`dde-control-center`, `dde-launcher`), LGPL-3.0 (`dde-dock`), and GPL-3.0-or-later (`dde-kwin`). `dde-desktop` is archived and merged into `dde-file-manager`. Revisions, exact license texts, notices, package provenance, and redistribution terms remain unverified; see [desktop-integration.md](ui-ux/desktop-integration.md). |
 | AppArmor/systemd | OS security/runtime | FOSS-bundled | Ubuntu package provenance and version required. |
 | Waydroid/Android images | Everyday/Gaming | FOSS-optional | Image and GApps provenance must be reviewed; Google services are not bundled. |
 | Chromium/Code - OSS/LibreOffice/Kodi/Blender/Krita/GIMP | Environment tools | FOSS-bundled or optional per package | Verify each exact package and trademark/asset terms. |

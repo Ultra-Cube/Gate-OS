@@ -29,8 +29,10 @@ publishing the notes-only releases.
 Keep the Plasma plasmoid + Look-and-Feel path with the Plasma-free `gatemenu`
 QML module as the baseline. A standalone Qt6/QML layer-shell client reusing the
 same module remains the fallback (option A) pending the PoC comparison and the
-Plasma 5→6 decision (Deepin-provided DDE packages for Ubuntu are a documented
-alternative under evaluation — see `docs/AUDIT-SHELL.md` §4).
+Plasma 5→6 decision. DDE remains a separate, blocked optional-session study:
+the UbuntuDDE PPA is marked unsupported and untrusted, and no supported, signed
+Noble package source has been verified. See
+[`docs/ui-ux/desktop-integration.md`](../ui-ux/desktop-integration.md).
 
 ## D4 — desktop-session API credential for Gate Menu/Kodi bridge: **deferred** (open)
 

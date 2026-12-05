@@ -16,6 +16,7 @@ This index lists every file under `docs/` except this one. The published site us
 | [BUILDING.md](BUILDING.md) | Building the ISO with live-build from the `iso/` tree. | Current |
 | [ROADMAP.md](ROADMAP.md) | The plan of record for the programme. | Current |
 | [AUDIT.md](AUDIT.md) | The verified state of the repository, with security work and CI evidence. | Current |
+| [AUDIT-ATTRIBUTION.md](AUDIT-ATTRIBUTION.md) | Attribution footer, commit-hook, identity, and licensing audit with remaining gates. | Current |
 | [architecture/overview.md](architecture/overview.md) | How the manager, switch engine and ISO fit together. | Reference |
 | [contributing.md](contributing.md) | How to set up, test and submit changes. | Current |
 
@@ -91,7 +92,7 @@ This index lists every file under `docs/` except this one. The published site us
 | [design/tokens.json](design/tokens.json) | Source design tokens: colours, fonts and spacing. | Reference |
 | [ui-ux/branding.md](ui-ux/branding.md) | UI, UX and branding guidelines. | Reference |
 | [ui-ux/gate-menu.md](ui-ux/gate-menu.md) | Proposed Gate Menu component phases that the v2.0 plan lacked. | Planned |
-| [ui-ux/desktop-integration.md](ui-ux/desktop-integration.md) | Option of running on the Deepin Desktop Environment as an interim shell. | Planned |
+| [ui-ux/desktop-integration.md](ui-ux/desktop-integration.md) | DDE upstream, package-source, licensing, and disposable-session proof-of-concept gates; not an installation guide. | Blocked pending verified package source |
 
 ## Decisions
 
@@ -184,6 +185,8 @@ This index lists every file under `docs/` except this one. The published site us
 | [stakeholders/team.md](stakeholders/team.md) | Stakeholders and team. | Reference |
 | [contribution/governance.md](contribution/governance.md) | Contribution rules and project governance. | Reference |
 | [contributing.md](contributing.md) | How to set up, test and submit changes. | Current |
+| [attribution/README.md](attribution/README.md) | How maintainer commit attribution hooks and CI work. | Current |
+| [attribution/IDENTITIES.md](attribution/IDENTITIES.md) | Verified GitHub identity and credit records. | Current |
 
 ## Archive
 

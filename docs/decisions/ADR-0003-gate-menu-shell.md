@@ -28,12 +28,14 @@ shell.
 | A. Plasma plasmoid in QML | Compact/full representation is the popup model, KWin is already in the image | none beyond QML modules | coupled to the plasmoid API unless view logic is kept separate |
 | B. Standalone Qt6/QML app with layer-shell | Possible, but anchoring, focus and dismissal are hand-written | `layer-shell-qt`, an autostart unit | portable to other compositors |
 | C. GTK4 app with `gtk4-layer-shell` | Same hand-written work as B | `gtk4-layer-shell`, a second theming stack beside Breeze | portable, but duplicates toolkit plumbing |
-| D. UbuntuDDE desktop packages | A complete DDE session is available as packages for Ubuntu Noble | adds a second desktop/session stack and a third-party package source | package availability does not establish support or integration quality |
+| D. UbuntuDDE desktop packages | The UbuntuDDE PPA lists Noble builds but is marked unsupported and untrusted; no supported, signed Noble source has been verified | adds a second desktop/session stack and a third-party package source | package listings do not establish supported installation, startup, or Gate Menu integration |
 
 **DDE evidence:** the [UbuntuDDE Stable Release PPA on Launchpad](https://launchpad.net/~ubuntudde-dev/+archive/ubuntu/stable)
-describes its packages as unsupported and the PPA as untrusted; its package index lists Noble builds. This is
-the UbuntuDDE team's package source, not evidence that Deepin upstream supports Gate-OS or its ISO integration.
-The existing S10 shell study also favored Plasma's Look-and-Feel and plasmoid surfaces for Gate-OS's needs.
+describes its packages as unsupported and the PPA as untrusted; Noble builds there are not an approved Gate-OS
+package source. The upstream project and licensing review is recorded in
+[desktop-integration.md](../ui-ux/desktop-integration.md). Source availability does not prove a supported
+Ubuntu session or Gate Menu integration. The existing S10 shell study also favored Plasma's Look-and-Feel and
+plasmoid surfaces for Gate-OS's needs.
 
 ## Decision
 
@@ -53,9 +55,10 @@ The existing S10 shell study also favored Plasma's Look-and-Feel and plasmoid su
 5. **User changes are a sparse patch** (`schemas/menu-overrides.schema.json`). Deleting the patch restores the
    shipped menu. The bottom region cannot be patched.
 6. **Do not replace the current Plasma session with DDE in this phase.** The UbuntuDDE PPA's Noble package
-   availability is not enough evidence for a reliable, supported ISO integration. Keep the existing desktop
-   package set unchanged. Reconsider DDE only after a separate disposable-image PoC compares boot/session
-   reliability, Gate Menu integration, updates, licensing, and rollback against the current Plasma image.
+   listings are not evidence of a supported, signed package source. Keep the existing desktop package set
+   unchanged; `scripts/install-dde.sh` now fails closed without changing the host. Reconsider DDE only after
+   a separate disposable-image PoC verifies boot/session reliability, Gate Menu integration, updates, licensing,
+   and rollback against the current Plasma image.
 
 ## Browse versus switch
 
