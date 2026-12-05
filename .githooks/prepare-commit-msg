@@ -12,4 +12,5 @@ if [[ "${GATEOS_AI_USED:-}" == 1 ]]; then
     args+=(--ai-used)
 fi
 
-exec python3 "$repo_root/scripts/check_commit_attribution.py" "${args[@]}"
+exec "$repo_root/scripts/run-attribution-python.sh" \
+    "$repo_root/scripts/check_commit_attribution.py" "${args[@]}"

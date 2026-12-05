@@ -27,6 +27,7 @@ jobs:
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          PR_AUTHOR_LOGIN: ${{ github.event.pull_request.user.login }}
           EVENT_PATH: ${{ github.event_path }}
           RUNNER_TEMP: ${{ runner.temp }}
         run: |
@@ -44,5 +45,5 @@ jobs:
           python scripts/check_commit_attribution.py check-range \
             --base "$BASE_SHA" --head "$HEAD_SHA"
           python scripts/check_commit_attribution.py check-pr-description \
-            --body-file "$body_file"
+            --body-file "$body_file" --author-login "$PR_AUTHOR_LOGIN"
           python -m pytest -q tests/test_commit_attribution.py

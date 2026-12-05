@@ -7,11 +7,17 @@ account types are listed in [IDENTITIES.md](./IDENTITIES.md) and configured in
 
 ## Install for this repository
 
-Install the project's declared runtime dependencies, then run:
+Install the project's development dependencies, then run the installer from a
+Bash-compatible shell:
 
 ```bash
+uv sync --extra dev
 scripts/install-git-identity.sh
 ```
+
+The hooks use the project virtual environment when available, otherwise
+`python3` with PyYAML, then `uv` as a fallback. Set `GATEOS_PYTHON` to an
+explicit Python executable if the automatic selection is unsuitable.
 
 The installer sets this repository's `user.name`, `user.email`,
 `core.hooksPath`, and `commit.template`; it does not change global Git config,
@@ -35,7 +41,9 @@ hooks cannot change those identities.
 ## CI and legacy history
 
 The pull-request workflow validates maintainer-authored commits and the PR
-description used by squash merges. Enforcement starts after the
+description used by squash merges when the GitHub PR author matches the
+configured primary maintainer. Other contributors are not required to claim
+maintainer-specific credits. Enforcement starts after the
 `enforcement_base` commit in the configuration. Earlier published commits are
 not rewritten; doing so would change their SHAs and could invalidate tags,
 signatures, open PRs, and external references.

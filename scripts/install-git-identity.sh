@@ -7,6 +7,7 @@ repo_root="$(git rev-parse --show-toplevel 2>/dev/null)" || {
 }
 config="$repo_root/.github/commit-identities.yml"
 hooks_dir="$repo_root/.githooks"
+python_runner="$repo_root/scripts/run-attribution-python.sh"
 
 force=false
 while [[ $# -gt 0 ]]; do
@@ -25,12 +26,12 @@ done
     echo "attribution hooks are missing or not executable in $hooks_dir" >&2
     exit 2
 }
-python3 -c 'import yaml' >/dev/null 2>&1 || {
-    echo "PyYAML is required; install the declared Gate-OS runtime dependencies first" >&2
+[[ -x "$python_runner" ]] || {
+    echo "attribution Python runner is missing or not executable: $python_runner" >&2
     exit 2
 }
 
-identity="$(python3 - "$config" <<'PY'
+identity="$("$python_runner" - "$config" <<'PY'
 import sys
 import yaml
 
@@ -43,8 +44,7 @@ if not isinstance(name, str) or not name.strip():
     raise SystemExit('primary_author.name must be a non-empty string')
 if not isinstance(email, str) or '@' not in email:
     raise SystemExit('primary_author.email must be a valid email address')
-print(name)
-print(email)
+sys.stdout.buffer.write(f'{name}\n{email}\n'.encode())
 PY
 )"
 mapfile -t identity_values <<<"$identity"

@@ -7,5 +7,6 @@ if [[ $# -ne 1 ]]; then
 fi
 
 repo_root="$(git rev-parse --show-toplevel)"
-exec python3 "$repo_root/scripts/check_commit_attribution.py" \
+exec "$repo_root/scripts/run-attribution-python.sh" \
+    "$repo_root/scripts/check_commit_attribution.py" \
     check-message --message-file "$1"

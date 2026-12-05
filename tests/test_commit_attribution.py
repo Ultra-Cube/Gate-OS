@@ -1,6 +1,9 @@
 from __future__ import annotations
 
+import os
+import shutil
 import subprocess
+import sys
 from pathlib import Path
 from typing import Any
 
@@ -124,6 +127,67 @@ def test_prepare_message_is_idempotent_for_primary_author(
     assert trailers.count(('Organization', 'Example Org <https://example.org>')) == 1
 
 
+@pytest.mark.skipif(
+    os.name == 'nt',
+    reason='POSIX hook integration runs in CI; Git Bash flows are verified manually on Windows.',
+)
+@pytest.mark.parametrize(
+    ('flow', 'hook_args'),
+    [
+        ('editor', ()),
+        ('commit-m', ('message',)),
+        ('commit-F', ('message',)),
+        ('merge', ('merge',)),
+        ('squash', ('squash',)),
+        ('amend', ('commit', 'a' * 40)),
+        ('rebase', ('commit', 'b' * 40)),
+        ('cherry-pick', ('commit', 'c' * 40)),
+    ],
+)
+def test_prepare_commit_hook_handles_git_message_sources(
+    tmp_path: Path,
+    flow: str,
+    hook_args: tuple[str, ...],
+) -> None:
+    bash = shutil.which('bash')
+    if not bash:
+        pytest.skip('Bash is required to exercise the Git hook wrapper.')
+
+    config = attribution.load_config()
+    message_path = tmp_path / f'{flow}.msg'
+    message_path.write_text(f'chore(test): verify {flow}\n', encoding='utf-8')
+    hook_dir = attribution.REPOSITORY_ROOT / '.githooks'
+    env = os.environ.copy()
+    env['GIT_AUTHOR_NAME'] = config['primary_author']['name']
+    env['GIT_AUTHOR_EMAIL'] = config['primary_author']['email']
+    env['GATEOS_PYTHON'] = sys.executable
+
+    for _ in range(2):
+        subprocess.run(
+            [bash, str(hook_dir / 'prepare-commit-msg'), str(message_path), *hook_args],
+            cwd=attribution.REPOSITORY_ROOT,
+            check=True,
+            capture_output=True,
+            text=True,
+            timeout=10,
+            env=env,
+        )
+
+    subprocess.run(
+        [bash, str(hook_dir / 'commit-msg'), str(message_path)],
+        cwd=attribution.REPOSITORY_ROOT,
+        check=True,
+        capture_output=True,
+        text=True,
+        timeout=10,
+        env=env,
+    )
+    message = message_path.read_text(encoding='utf-8')
+    assert attribution._parse_trailers(message) == attribution._trailer_values(
+        config, include_ai=True
+    )
+
+
 def test_prepare_message_leaves_non_primary_author_untouched(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -166,11 +230,34 @@ def test_check_pr_description_requires_attribution(
     body_path.write_text('Adds a feature.\n', encoding='utf-8')
     monkeypatch.setattr(attribution, 'CONFIG_PATH', config_path)
 
-    errors = attribution.check_pr_description(body_path)
+    errors = attribution.check_pr_description(body_path, author_login=PRIMARY['login'])
 
     assert any(error.startswith('Missing required trailer:') for error in errors)
     body_path.write_text(_valid_message(), encoding='utf-8')
-    assert attribution.check_pr_description(body_path) == []
+    assert attribution.check_pr_description(body_path, author_login=PRIMARY['login']) == []
+
+
+def test_check_pr_description_skips_non_primary_authors(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    config_path = tmp_path / 'commit-identities.yml'
+    _write_config(config_path, _config())
+    body_path = tmp_path / 'pull-request.md'
+    body_path.write_text('Adds a feature.\n', encoding='utf-8')
+    monkeypatch.setattr(attribution, 'CONFIG_PATH', config_path)
+
+    assert attribution.check_pr_description(body_path, author_login='external-contributor') == []
+
+
+def test_check_pr_description_rejects_empty_author_login(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    config_path = tmp_path / 'commit-identities.yml'
+    _write_config(config_path, _config())
+    body_path = tmp_path / 'pull-request.md'
+    body_path.write_text('Adds a feature.\n', encoding='utf-8')
+    monkeypatch.setattr(attribution, 'CONFIG_PATH', config_path)
+
+    with pytest.raises(attribution.AttributionError, match='author login must not be empty'):
+        attribution.check_pr_description(body_path, author_login=' ')
 
 
 def test_check_range_checks_primary_authored_commits_after_baseline(

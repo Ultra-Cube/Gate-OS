@@ -324,9 +324,14 @@ def check_range(base: str, head: str) -> list[str]:
     return errors
 
 
-def check_pr_description(body_path: Path) -> list[str]:
-    """Require attribution in a PR body, allowing optional AI attribution by policy."""
+def check_pr_description(body_path: Path, *, author_login: str) -> list[str]:
+    """Validate a maintainer-authored PR body used for squash commits."""
     config = load_config()
+    if not author_login.strip():
+        raise AttributionError('The pull request author login must not be empty.')
+    if author_login.strip().casefold() != config['primary_author']['login'].strip().casefold():
+        return []
+
     message = body_path.read_text(encoding='utf-8')
     if config['ai_coauthor'] == 'always':
         return validate_message(message, config, include_ai=True)
@@ -363,6 +368,11 @@ def build_parser() -> argparse.ArgumentParser:
         help='validate attribution trailers in a pull request body',
     )
     _message_argument(pr, '--body-file', 'pull request body file')
+    pr.add_argument(
+        '--author-login',
+        required=True,
+        help='GitHub login that opened the pull request',
+    )
     return parser
 
 
@@ -378,7 +388,7 @@ def main(argv: list[str] | None = None) -> int:
         elif args.command == 'check-range':
             errors = check_range(args.base, args.head)
         else:
-            errors = check_pr_description(Path(args.body_file))
+            errors = check_pr_description(Path(args.body_file), author_login=args.author_login)
         if errors:
             for error in errors:
                 print(error, file=sys.stderr)
