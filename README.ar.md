@@ -39,7 +39,7 @@ Gate-OS مشروع مبكر وإصداراته الحالية تجريبية ل�
 
 ---
 
-أنشأه [فاضل (@Fadhel-SH)](https://github.com/Fadhel-SH) · من تطوير
+أنشأه [فاضل (@Fadhel-SH)](https://github.com/Fadhel-SH) · من تطوير شركة
 [Ultra Cube Tech (@ucubetech)](https://github.com/ucubetech) · بمشاركة
 [فريق Ultra Zone (@Ultra-Zone)](https://github.com/Ultra-Zone) ووكيل
 [UltraCube-AI](https://github.com/UltraCube-AI)

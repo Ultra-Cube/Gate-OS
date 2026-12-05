@@ -13,14 +13,6 @@
 
 </div>
 
-<div align="center">
-
-Created by [Fadhel (@Fadhel-SH)](https://github.com/Fadhel-SH) · Built by [Ultra Cube Tech (@ucubetech)](https://github.com/ucubetech) · Developed with the [Ultra Zone team (@Ultra-Zone)](https://github.com/Ultra-Zone) and the [UltraCube-AI agent (@UltraCube-AI)](https://github.com/UltraCube-AI)
-
-[Organization: Ultra-Cube](https://github.com/orgs/Ultra-Cube) · [Team: ultra-zone](https://github.com/orgs/Ultra-Cube/teams/ultra-zone) · [Official site: gate-os.ucubetech.com](https://gate-os.ucubetech.com/)
-
-</div>
-
 ---
 
 ## Download
@@ -900,3 +892,11 @@ Copyright (c) 2025-2026 Ultra Cube Tech.
 ---
 
 **Gate-OS is built by Ultra Cube and belongs to the Ultra Zone community.** Ultra Cube is the company behind Ultra Zone, a developer-focused community dedicated to open-source innovation, collaboration, and building impactful software projects. All Ultra Zone releases are open source and freely available for developers to explore, use, modify, and contribute to. Our mission is to empower developers, encourage knowledge sharing, and create an environment where innovative ideas can grow into meaningful projects that benefit the global developer community. Through this initiative, Ultra Cube aims to bring developers together to build large-scale, useful, and sustainable open-source solutions that push the boundaries of technology and make a lasting impact. **Build together. Innovate freely. Open source for everyone.** Ultra Zone: <https://ultra-zone.ucubetech.com/> · Ultra Cube team: <https://github.com/orgs/Ultra-Cube/teams/ultra-zone>
+
+<div align="center">
+
+Created by [Fadhel (@Fadhel-SH)](https://github.com/Fadhel-SH) · Built by [Ultra Cube Tech (@ucubetech)](https://github.com/ucubetech) · Developed with the [Ultra Zone team (@Ultra-Zone)](https://github.com/Ultra-Zone) and the [UltraCube-AI agent (@UltraCube-AI)](https://github.com/UltraCube-AI)
+
+[Organization: Ultra-Cube](https://github.com/orgs/Ultra-Cube) · [Team: ultra-zone](https://github.com/orgs/Ultra-Cube/teams/ultra-zone) · [Official site: gate-os.ucubetech.com](https://gate-os.ucubetech.com/)
+
+</div>
