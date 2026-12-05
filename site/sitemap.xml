@@ -1,183 +1,443 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
     <url>
-         <loc>https://ultra-cube.github.io/Gate-OS/</loc>
-         <lastmod>2026-03-06</lastmod>
+         <loc>https://gate-os.ucubetech.com/</loc>
+         <lastmod>2026-12-05</lastmod>
     </url>
     <url>
-         <loc>https://ultra-cube.github.io/Gate-OS/changelog/</loc>
-         <lastmod>2026-03-06</lastmod>
+         <loc>https://gate-os.ucubetech.com/AUDIT-ATTRIBUTION/</loc>
+         <lastmod>2026-12-05</lastmod>
     </url>
     <url>
-         <loc>https://ultra-cube.github.io/Gate-OS/contributing/</loc>
-         <lastmod>2026-03-06</lastmod>
+         <loc>https://gate-os.ucubetech.com/AUDIT-MENUS/</loc>
+         <lastmod>2026-12-05</lastmod>
     </url>
     <url>
-         <loc>https://ultra-cube.github.io/Gate-OS/release-checklist/</loc>
-         <lastmod>2026-03-06</lastmod>
+         <loc>https://gate-os.ucubetech.com/AUDIT-SHELL/</loc>
+         <lastmod>2026-12-05</lastmod>
     </url>
     <url>
-         <loc>https://ultra-cube.github.io/Gate-OS/api/control-api/</loc>
-         <lastmod>2026-03-06</lastmod>
+         <loc>https://gate-os.ucubetech.com/AUDIT/</loc>
+         <lastmod>2026-12-05</lastmod>
     </url>
     <url>
-         <loc>https://ultra-cube.github.io/Gate-OS/architecture/environments/</loc>
-         <lastmod>2026-03-06</lastmod>
+         <loc>https://gate-os.ucubetech.com/BUILDING/</loc>
+         <lastmod>2026-12-05</lastmod>
     </url>
     <url>
-         <loc>https://ultra-cube.github.io/Gate-OS/architecture/overview/</loc>
-         <lastmod>2026-03-06</lastmod>
+         <loc>https://gate-os.ucubetech.com/GATE-MENU-EVIDENCE/</loc>
+         <lastmod>2026-12-05</lastmod>
     </url>
     <url>
-         <loc>https://ultra-cube.github.io/Gate-OS/architecture/supply-chain/</loc>
-         <lastmod>2026-03-06</lastmod>
+         <loc>https://gate-os.ucubetech.com/INSTALL-TEST/</loc>
+         <lastmod>2026-12-05</lastmod>
     </url>
     <url>
-         <loc>https://ultra-cube.github.io/Gate-OS/architecture/switch-engine/</loc>
-         <lastmod>2026-03-06</lastmod>
+         <loc>https://gate-os.ucubetech.com/INSTALL/</loc>
+         <lastmod>2026-12-05</lastmod>
     </url>
     <url>
-         <loc>https://ultra-cube.github.io/Gate-OS/business/market-analysis/</loc>
-         <lastmod>2026-03-06</lastmod>
+         <loc>https://gate-os.ucubetech.com/LICENSES-AND-THIRD-PARTY/</loc>
+         <lastmod>2026-12-05</lastmod>
     </url>
     <url>
-         <loc>https://ultra-cube.github.io/Gate-OS/business/vision-mission/</loc>
-         <lastmod>2026-03-06</lastmod>
+         <loc>https://gate-os.ucubetech.com/LICENSES-ICONS/</loc>
+         <lastmod>2026-12-05</lastmod>
     </url>
     <url>
-         <loc>https://ultra-cube.github.io/Gate-OS/contribution/governance/</loc>
-         <lastmod>2026-03-06</lastmod>
+         <loc>https://gate-os.ucubetech.com/ROADMAP/</loc>
+         <lastmod>2026-12-05</lastmod>
     </url>
     <url>
-         <loc>https://ultra-cube.github.io/Gate-OS/diagrams/</loc>
-         <lastmod>2026-03-06</lastmod>
+         <loc>https://gate-os.ucubetech.com/contributing/</loc>
+         <lastmod>2026-12-05</lastmod>
     </url>
     <url>
-         <loc>https://ultra-cube.github.io/Gate-OS/diagrams/api-flow/</loc>
-         <lastmod>2026-03-06</lastmod>
+         <loc>https://gate-os.ucubetech.com/release-checklist/</loc>
+         <lastmod>2026-12-05</lastmod>
     </url>
     <url>
-         <loc>https://ultra-cube.github.io/Gate-OS/diagrams/env-switch-sequence/</loc>
-         <lastmod>2026-03-06</lastmod>
+         <loc>https://gate-os.ucubetech.com/releases/</loc>
+         <lastmod>2026-12-05</lastmod>
     </url>
     <url>
-         <loc>https://ultra-cube.github.io/Gate-OS/diagrams/module-boundaries/</loc>
-         <lastmod>2026-03-06</lastmod>
+         <loc>https://gate-os.ucubetech.com/releasing/</loc>
+         <lastmod>2026-12-05</lastmod>
     </url>
     <url>
-         <loc>https://ultra-cube.github.io/Gate-OS/diagrams/system-architecture/</loc>
-         <lastmod>2026-03-06</lastmod>
+         <loc>https://gate-os.ucubetech.com/ai-native/SPEC/</loc>
+         <lastmod>2026-12-05</lastmod>
     </url>
     <url>
-         <loc>https://ultra-cube.github.io/Gate-OS/environments/manifest-authoring/</loc>
-         <lastmod>2026-03-06</lastmod>
+         <loc>https://gate-os.ucubetech.com/ai-workspace/</loc>
+         <lastmod>2026-12-05</lastmod>
     </url>
     <url>
-         <loc>https://ultra-cube.github.io/Gate-OS/environments/security/</loc>
-         <lastmod>2026-03-06</lastmod>
+         <loc>https://gate-os.ucubetech.com/ai-workspace/CHECKPOINT-A/</loc>
+         <lastmod>2026-12-05</lastmod>
     </url>
     <url>
-         <loc>https://ultra-cube.github.io/Gate-OS/extensions/plugin-development/</loc>
-         <lastmod>2026-03-06</lastmod>
+         <loc>https://gate-os.ucubetech.com/ai-workspace/PROTOCOL/</loc>
+         <lastmod>2026-12-05</lastmod>
     </url>
     <url>
-         <loc>https://ultra-cube.github.io/Gate-OS/getting-started/configuration/</loc>
-         <lastmod>2026-03-06</lastmod>
+         <loc>https://gate-os.ucubetech.com/ai-workspace/RE-BUNDLE/</loc>
+         <lastmod>2026-12-05</lastmod>
     </url>
     <url>
-         <loc>https://ultra-cube.github.io/Gate-OS/getting-started/quickstart/</loc>
-         <lastmod>2026-03-06</lastmod>
+         <loc>https://gate-os.ucubetech.com/ai-workspace/mcp/</loc>
+         <lastmod>2026-12-05</lastmod>
     </url>
     <url>
-         <loc>https://ultra-cube.github.io/Gate-OS/installation/guide/</loc>
-         <lastmod>2026-03-06</lastmod>
+         <loc>https://gate-os.ucubetech.com/api/control-api/</loc>
+         <lastmod>2026-12-05</lastmod>
     </url>
     <url>
-         <loc>https://ultra-cube.github.io/Gate-OS/legal/licensing/</loc>
-         <lastmod>2026-03-06</lastmod>
+         <loc>https://gate-os.ucubetech.com/architecture/ENV-SLICES/</loc>
+         <lastmod>2026-12-05</lastmod>
     </url>
     <url>
-         <loc>https://ultra-cube.github.io/Gate-OS/mobile/companion-api/</loc>
-         <lastmod>2026-03-06</lastmod>
+         <loc>https://gate-os.ucubetech.com/architecture/INTEGRATION/</loc>
+         <lastmod>2026-12-05</lastmod>
     </url>
     <url>
-         <loc>https://ultra-cube.github.io/Gate-OS/observability/metrics/</loc>
-         <lastmod>2026-03-06</lastmod>
+         <loc>https://gate-os.ucubetech.com/architecture/UPSTREAM-UPDATES/</loc>
+         <lastmod>2026-12-05</lastmod>
     </url>
     <url>
-         <loc>https://ultra-cube.github.io/Gate-OS/observability/otlp/</loc>
-         <lastmod>2026-03-06</lastmod>
+         <loc>https://gate-os.ucubetech.com/architecture/UPSTREAM/</loc>
+         <lastmod>2026-12-05</lastmod>
     </url>
     <url>
-         <loc>https://ultra-cube.github.io/Gate-OS/operations/sbom-vulnerability/</loc>
-         <lastmod>2026-03-06</lastmod>
+         <loc>https://gate-os.ucubetech.com/architecture/environments/</loc>
+         <lastmod>2026-12-05</lastmod>
     </url>
     <url>
-         <loc>https://ultra-cube.github.io/Gate-OS/ota/how-it-works/</loc>
-         <lastmod>2026-03-06</lastmod>
+         <loc>https://gate-os.ucubetech.com/architecture/overview/</loc>
+         <lastmod>2026-12-05</lastmod>
     </url>
     <url>
-         <loc>https://ultra-cube.github.io/Gate-OS/ota/schedule-apply/</loc>
-         <lastmod>2026-03-06</lastmod>
+         <loc>https://gate-os.ucubetech.com/architecture/supply-chain/</loc>
+         <lastmod>2026-12-05</lastmod>
     </url>
     <url>
-         <loc>https://ultra-cube.github.io/Gate-OS/plan/project-plan/</loc>
-         <lastmod>2026-03-06</lastmod>
+         <loc>https://gate-os.ucubetech.com/architecture/switch-engine/</loc>
+         <lastmod>2026-12-05</lastmod>
     </url>
     <url>
-         <loc>https://ultra-cube.github.io/Gate-OS/plan/requirements/</loc>
-         <lastmod>2026-03-06</lastmod>
+         <loc>https://gate-os.ucubetech.com/attribution/</loc>
+         <lastmod>2026-12-05</lastmod>
     </url>
     <url>
-         <loc>https://ultra-cube.github.io/Gate-OS/plugins/plugin-guide/</loc>
-         <lastmod>2026-03-06</lastmod>
+         <loc>https://gate-os.ucubetech.com/attribution/IDENTITIES/</loc>
+         <lastmod>2026-12-05</lastmod>
     </url>
     <url>
-         <loc>https://ultra-cube.github.io/Gate-OS/product/features/</loc>
-         <lastmod>2026-03-06</lastmod>
+         <loc>https://gate-os.ucubetech.com/business/market-analysis/</loc>
+         <lastmod>2026-12-05</lastmod>
     </url>
     <url>
-         <loc>https://ultra-cube.github.io/Gate-OS/release/release-checklist/</loc>
-         <lastmod>2026-03-06</lastmod>
+         <loc>https://gate-os.ucubetech.com/business/vision-mission/</loc>
+         <lastmod>2026-12-05</lastmod>
     </url>
     <url>
-         <loc>https://ultra-cube.github.io/Gate-OS/release/v1.0.0-beta/</loc>
-         <lastmod>2026-03-06</lastmod>
+         <loc>https://gate-os.ucubetech.com/checkpoints/CHECKPOINT-0/</loc>
+         <lastmod>2026-12-05</lastmod>
     </url>
     <url>
-         <loc>https://ultra-cube.github.io/Gate-OS/roadmap/milestones/</loc>
-         <lastmod>2026-03-06</lastmod>
+         <loc>https://gate-os.ucubetech.com/checkpoints/CHECKPOINT-1/</loc>
+         <lastmod>2026-12-05</lastmod>
     </url>
     <url>
-         <loc>https://ultra-cube.github.io/Gate-OS/security/apparmor/</loc>
-         <lastmod>2026-03-06</lastmod>
+         <loc>https://gate-os.ucubetech.com/checkpoints/CHECKPOINT-2/</loc>
+         <lastmod>2026-12-05</lastmod>
     </url>
     <url>
-         <loc>https://ultra-cube.github.io/Gate-OS/security/capability-policy/</loc>
-         <lastmod>2026-03-06</lastmod>
+         <loc>https://gate-os.ucubetech.com/checkpoints/CHECKPOINT-3/</loc>
+         <lastmod>2026-12-05</lastmod>
     </url>
     <url>
-         <loc>https://ultra-cube.github.io/Gate-OS/security/overview/</loc>
-         <lastmod>2026-03-06</lastmod>
+         <loc>https://gate-os.ucubetech.com/checkpoints/CHECKPOINT-4/</loc>
+         <lastmod>2026-12-05</lastmod>
     </url>
     <url>
-         <loc>https://ultra-cube.github.io/Gate-OS/security/signing/</loc>
-         <lastmod>2026-03-06</lastmod>
+         <loc>https://gate-os.ucubetech.com/checkpoints/CHECKPOINT-5/</loc>
+         <lastmod>2026-12-05</lastmod>
     </url>
     <url>
-         <loc>https://ultra-cube.github.io/Gate-OS/security/threat-model/</loc>
-         <lastmod>2026-03-06</lastmod>
+         <loc>https://gate-os.ucubetech.com/checkpoints/CHECKPOINT-6/</loc>
+         <lastmod>2026-12-05</lastmod>
     </url>
     <url>
-         <loc>https://ultra-cube.github.io/Gate-OS/stakeholders/team/</loc>
-         <lastmod>2026-03-06</lastmod>
+         <loc>https://gate-os.ucubetech.com/checkpoints/CHECKPOINT-A0/</loc>
+         <lastmod>2026-12-05</lastmod>
     </url>
     <url>
-         <loc>https://ultra-cube.github.io/Gate-OS/ui-ux/branding/</loc>
-         <lastmod>2026-03-06</lastmod>
+         <loc>https://gate-os.ucubetech.com/checkpoints/CHECKPOINT-I1/</loc>
+         <lastmod>2026-12-05</lastmod>
     </url>
     <url>
-         <loc>https://ultra-cube.github.io/Gate-OS/ui-ux/desktop-integration/</loc>
-         <lastmod>2026-03-06</lastmod>
+         <loc>https://gate-os.ucubetech.com/checkpoints/CHECKPOINT-I3/</loc>
+         <lastmod>2026-12-05</lastmod>
+    </url>
+    <url>
+         <loc>https://gate-os.ucubetech.com/checkpoints/CHECKPOINT-PR19-CONTINUATION/</loc>
+         <lastmod>2026-12-05</lastmod>
+    </url>
+    <url>
+         <loc>https://gate-os.ucubetech.com/checkpoints/LOG/</loc>
+         <lastmod>2026-12-05</lastmod>
+    </url>
+    <url>
+         <loc>https://gate-os.ucubetech.com/contribution/governance/</loc>
+         <lastmod>2026-12-05</lastmod>
+    </url>
+    <url>
+         <loc>https://gate-os.ucubetech.com/decisions/ADR-0001-ubuntu-wayland-installer/</loc>
+         <lastmod>2026-12-05</lastmod>
+    </url>
+    <url>
+         <loc>https://gate-os.ucubetech.com/decisions/ADR-0002-i0-base-stack/</loc>
+         <lastmod>2026-12-05</lastmod>
+    </url>
+    <url>
+         <loc>https://gate-os.ucubetech.com/decisions/ADR-0003-gate-menu-shell/</loc>
+         <lastmod>2026-12-05</lastmod>
+    </url>
+    <url>
+         <loc>https://gate-os.ucubetech.com/diagrams/</loc>
+         <lastmod>2026-12-05</lastmod>
+    </url>
+    <url>
+         <loc>https://gate-os.ucubetech.com/diagrams/api-flow/</loc>
+         <lastmod>2026-12-05</lastmod>
+    </url>
+    <url>
+         <loc>https://gate-os.ucubetech.com/diagrams/env-switch-sequence/</loc>
+         <lastmod>2026-12-05</lastmod>
+    </url>
+    <url>
+         <loc>https://gate-os.ucubetech.com/diagrams/module-boundaries/</loc>
+         <lastmod>2026-12-05</lastmod>
+    </url>
+    <url>
+         <loc>https://gate-os.ucubetech.com/diagrams/system-architecture/</loc>
+         <lastmod>2026-12-05</lastmod>
+    </url>
+    <url>
+         <loc>https://gate-os.ucubetech.com/environments/manifest-authoring/</loc>
+         <lastmod>2026-12-05</lastmod>
+    </url>
+    <url>
+         <loc>https://gate-os.ucubetech.com/environments/security/</loc>
+         <lastmod>2026-12-05</lastmod>
+    </url>
+    <url>
+         <loc>https://gate-os.ucubetech.com/extensions/plugin-development/</loc>
+         <lastmod>2026-12-05</lastmod>
+    </url>
+    <url>
+         <loc>https://gate-os.ucubetech.com/getting-started/configuration/</loc>
+         <lastmod>2026-12-05</lastmod>
+    </url>
+    <url>
+         <loc>https://gate-os.ucubetech.com/getting-started/quickstart/</loc>
+         <lastmod>2026-12-05</lastmod>
+    </url>
+    <url>
+         <loc>https://gate-os.ucubetech.com/i18n/ARABIC-GLOSSARY/</loc>
+         <lastmod>2026-12-05</lastmod>
+    </url>
+    <url>
+         <loc>https://gate-os.ucubetech.com/installation/guide/</loc>
+         <lastmod>2026-12-05</lastmod>
+    </url>
+    <url>
+         <loc>https://gate-os.ucubetech.com/legal/licensing/</loc>
+         <lastmod>2026-12-05</lastmod>
+    </url>
+    <url>
+         <loc>https://gate-os.ucubetech.com/mobile/companion-api/</loc>
+         <lastmod>2026-12-05</lastmod>
+    </url>
+    <url>
+         <loc>https://gate-os.ucubetech.com/observability/metrics/</loc>
+         <lastmod>2026-12-05</lastmod>
+    </url>
+    <url>
+         <loc>https://gate-os.ucubetech.com/observability/otlp/</loc>
+         <lastmod>2026-12-05</lastmod>
+    </url>
+    <url>
+         <loc>https://gate-os.ucubetech.com/operations/sbom-vulnerability/</loc>
+         <lastmod>2026-12-05</lastmod>
+    </url>
+    <url>
+         <loc>https://gate-os.ucubetech.com/ota/how-it-works/</loc>
+         <lastmod>2026-12-05</lastmod>
+    </url>
+    <url>
+         <loc>https://gate-os.ucubetech.com/ota/schedule-apply/</loc>
+         <lastmod>2026-12-05</lastmod>
+    </url>
+    <url>
+         <loc>https://gate-os.ucubetech.com/plan/requirements/</loc>
+         <lastmod>2026-12-05</lastmod>
+    </url>
+    <url>
+         <loc>https://gate-os.ucubetech.com/plugins/plugin-guide/</loc>
+         <lastmod>2026-12-05</lastmod>
+    </url>
+    <url>
+         <loc>https://gate-os.ucubetech.com/product/features/</loc>
+         <lastmod>2026-12-05</lastmod>
+    </url>
+    <url>
+         <loc>https://gate-os.ucubetech.com/qa/menu-verification/</loc>
+         <lastmod>2026-12-05</lastmod>
+    </url>
+    <url>
+         <loc>https://gate-os.ucubetech.com/re/TARGET-REGISTER/</loc>
+         <lastmod>2026-12-05</lastmod>
+    </url>
+    <url>
+         <loc>https://gate-os.ucubetech.com/re/TOOLCHAIN/</loc>
+         <lastmod>2026-12-05</lastmod>
+    </url>
+    <url>
+         <loc>https://gate-os.ucubetech.com/re/tool-inventory/</loc>
+         <lastmod>2026-12-05</lastmod>
+    </url>
+    <url>
+         <loc>https://gate-os.ucubetech.com/re/tool-verification/</loc>
+         <lastmod>2026-12-05</lastmod>
+    </url>
+    <url>
+         <loc>https://gate-os.ucubetech.com/re/decisions/0001-builder-backend/</loc>
+         <lastmod>2026-12-05</lastmod>
+    </url>
+    <url>
+         <loc>https://gate-os.ucubetech.com/re/findings/s1-web-os-simulators/</loc>
+         <lastmod>2026-12-05</lastmod>
+    </url>
+    <url>
+         <loc>https://gate-os.ucubetech.com/re/findings/s10-shell-customization/</loc>
+         <lastmod>2026-12-05</lastmod>
+    </url>
+    <url>
+         <loc>https://gate-os.ucubetech.com/re/findings/s2-closed-web-os-sims/</loc>
+         <lastmod>2026-12-05</lastmod>
+    </url>
+    <url>
+         <loc>https://gate-os.ucubetech.com/re/findings/s3-mint-22-cinnamon-iso/</loc>
+         <lastmod>2026-12-05</lastmod>
+    </url>
+    <url>
+         <loc>https://gate-os.ucubetech.com/re/findings/s4-calamares-branding/</loc>
+         <lastmod>2026-12-05</lastmod>
+    </url>
+    <url>
+         <loc>https://gate-os.ucubetech.com/re/findings/s5-kodi-shell/</loc>
+         <lastmod>2026-12-05</lastmod>
+    </url>
+    <url>
+         <loc>https://gate-os.ucubetech.com/re/findings/s6-edex-ui-fork/</loc>
+         <lastmod>2026-12-05</lastmod>
+    </url>
+    <url>
+         <loc>https://gate-os.ucubetech.com/re/findings/s7-waydroid/</loc>
+         <lastmod>2026-12-05</lastmod>
+    </url>
+    <url>
+         <loc>https://gate-os.ucubetech.com/re/findings/s8-odoo-business/</loc>
+         <lastmod>2026-12-05</lastmod>
+    </url>
+    <url>
+         <loc>https://gate-os.ucubetech.com/re/findings/s9-gateos-v1-builder/</loc>
+         <lastmod>2026-12-05</lastmod>
+    </url>
+    <url>
+         <loc>https://gate-os.ucubetech.com/release/DECISIONS/</loc>
+         <lastmod>2026-12-05</lastmod>
+    </url>
+    <url>
+         <loc>https://gate-os.ucubetech.com/release/release-checklist/</loc>
+         <lastmod>2026-12-05</lastmod>
+    </url>
+    <url>
+         <loc>https://gate-os.ucubetech.com/release/v1.0.0-beta/</loc>
+         <lastmod>2026-12-05</lastmod>
+    </url>
+    <url>
+         <loc>https://gate-os.ucubetech.com/review/BRANCH-CLEANUP/</loc>
+         <lastmod>2026-12-05</lastmod>
+    </url>
+    <url>
+         <loc>https://gate-os.ucubetech.com/review/BRANCH-REVIEW/</loc>
+         <lastmod>2026-12-05</lastmod>
+    </url>
+    <url>
+         <loc>https://gate-os.ucubetech.com/review/CODE-REVIEW/</loc>
+         <lastmod>2026-12-05</lastmod>
+    </url>
+    <url>
+         <loc>https://gate-os.ucubetech.com/review/DOCS-REVIEW/</loc>
+         <lastmod>2026-12-05</lastmod>
+    </url>
+    <url>
+         <loc>https://gate-os.ucubetech.com/review/EXECUTION-PLAN/</loc>
+         <lastmod>2026-12-05</lastmod>
+    </url>
+    <url>
+         <loc>https://gate-os.ucubetech.com/review/GATE-MENU-PLAN/</loc>
+         <lastmod>2026-12-05</lastmod>
+    </url>
+    <url>
+         <loc>https://gate-os.ucubetech.com/review/ISO-READINESS/</loc>
+         <lastmod>2026-12-05</lastmod>
+    </url>
+    <url>
+         <loc>https://gate-os.ucubetech.com/roadmap/0.0.5-plan/</loc>
+         <lastmod>2026-12-05</lastmod>
+    </url>
+    <url>
+         <loc>https://gate-os.ucubetech.com/security/apparmor/</loc>
+         <lastmod>2026-12-05</lastmod>
+    </url>
+    <url>
+         <loc>https://gate-os.ucubetech.com/security/capability-policy/</loc>
+         <lastmod>2026-12-05</lastmod>
+    </url>
+    <url>
+         <loc>https://gate-os.ucubetech.com/security/overview/</loc>
+         <lastmod>2026-12-05</lastmod>
+    </url>
+    <url>
+         <loc>https://gate-os.ucubetech.com/security/signing/</loc>
+         <lastmod>2026-12-05</lastmod>
+    </url>
+    <url>
+         <loc>https://gate-os.ucubetech.com/security/threat-model/</loc>
+         <lastmod>2026-12-05</lastmod>
+    </url>
+    <url>
+         <loc>https://gate-os.ucubetech.com/stakeholders/team/</loc>
+         <lastmod>2026-12-05</lastmod>
+    </url>
+    <url>
+         <loc>https://gate-os.ucubetech.com/ui/MENUS/</loc>
+         <lastmod>2026-12-05</lastmod>
+    </url>
+    <url>
+         <loc>https://gate-os.ucubetech.com/ui-ux/branding/</loc>
+         <lastmod>2026-12-05</lastmod>
+    </url>
+    <url>
+         <loc>https://gate-os.ucubetech.com/ui-ux/desktop-integration/</loc>
+         <lastmod>2026-12-05</lastmod>
+    </url>
+    <url>
+         <loc>https://gate-os.ucubetech.com/ui-ux/gate-menu/</loc>
+         <lastmod>2026-12-05</lastmod>
     </url>
 </urlset>

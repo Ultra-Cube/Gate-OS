@@ -1,0 +1,5293 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Gate-OS is an Ubuntu-based open-source Linux environment manager for one adaptable workstation.">
+      
+      
+        <meta name="author" content="Fadhel-SH">
+      
+      
+        <link rel="canonical" href="https://gate-os.ucubetech.com/review/BRANCH-REVIEW/">
+      
+      
+        <link rel="prev" href="../DOCS-REVIEW/">
+      
+      
+        <link rel="next" href="../GATE-MENU-PLAN/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/logo.svg">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+    
+    
+      
+        <title>Branch review - Gate-OS Documentation</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+  
+
+
+  
+  
+
+<script id="__analytics">function __md_analytics(){function e(){dataLayer.push(arguments)}window.dataLayer=window.dataLayer||[],e("js",new Date),e("config",""),document.addEventListener("DOMContentLoaded",(function(){document.forms.search&&document.forms.search.query.addEventListener("blur",(function(){this.value&&e("event","search",{search_term:this.value})}));document$.subscribe((function(){var t=document.forms.feedback;if(void 0!==t)for(var a of t.querySelectorAll("[type=submit]"))a.addEventListener("click",(function(a){a.preventDefault();var n=document.location.pathname,d=this.getAttribute("data-md-value");e("event","feedback",{page:n,data:d}),t.firstElementChild.disabled=!0;var r=t.querySelector(".md-feedback__note [data-md-value='"+d+"']");r&&(r.hidden=!1)})),t.hidden=!1})),location$.subscribe((function(t){e("config","",{page_path:t.pathname})}))}));var t=document.createElement("script");t.async=!0,t.src="https://www.googletagmanager.com/gtag/js?id=",document.getElementById("__analytics").insertAdjacentElement("afterEnd",t)}</script>
+  
+    <script>"undefined"!=typeof __md_analytics&&__md_analytics()</script>
+  
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="slate" data-md-color-primary="deep-orange" data-md-color-accent="orange">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#gate-os-branch-forensics-review" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+      <div data-md-color-scheme="default" data-md-component="outdated" hidden>
+        
+      </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="Gate-OS Documentation" class="md-header__button md-logo" aria-label="Gate-OS Documentation" data-md-component="logo">
+      
+  <img src="../../assets/logo.svg" alt="logo">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Gate-OS Documentation
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Branch review
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="deep-orange" data-md-color-accent="orange"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="deep-orange" data-md-color-accent="orange"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/Ultra-Cube/Gate-OS" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    Ultra-Cube/Gate-OS
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../.." class="md-tabs__link">
+        
+  
+  
+    
+  
+  Home
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../INSTALL/" class="md-tabs__link">
+          
+  
+  
+  Getting Started
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../architecture/overview/" class="md-tabs__link">
+          
+  
+  
+  Architecture
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../api/control-api/" class="md-tabs__link">
+          
+  
+  
+  API Reference
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../security/overview/" class="md-tabs__link">
+          
+  
+  
+  Security
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../ai-native/SPEC/" class="md-tabs__link">
+          
+  
+  
+  AI-native
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../observability/metrics/" class="md-tabs__link">
+          
+  
+  
+  Observability
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../ota/how-it-works/" class="md-tabs__link">
+          
+  
+  
+  OTA Updates
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../ROADMAP/" class="md-tabs__link">
+          
+  
+  
+  Planning
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../contributing/" class="md-tabs__link">
+          
+  
+  
+  Development
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../diagrams/system-architecture/" class="md-tabs__link">
+          
+  
+  
+  Diagrams
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../re/TARGET-REGISTER/" class="md-tabs__link">
+          
+  
+  
+  Reverse Engineering
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../EXECUTION-PLAN/" class="md-tabs__link">
+          
+  
+  
+  Reviews
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../environments/manifest-authoring/" class="md-tabs__link">
+          
+  
+  
+  Environments
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../product/features/" class="md-tabs__link">
+          
+  
+  
+  Product and Design
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../business/vision-mission/" class="md-tabs__link">
+          
+  
+  
+  Business and Legal
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../release/v1.0.0-beta/" class="md-tabs__link">
+          
+  
+  
+  Release Notes
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+  
+
+<nav class="md-nav md-nav--primary md-nav--lifted md-nav--integrated" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="Gate-OS Documentation" class="md-nav__button md-logo" aria-label="Gate-OS Documentation" data-md-component="logo">
+      
+  <img src="../../assets/logo.svg" alt="logo">
+
+    </a>
+    Gate-OS Documentation
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/Ultra-Cube/Gate-OS" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    Ultra-Cube/Gate-OS
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Getting Started
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Getting Started
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../INSTALL/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Install and try the ISO
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../installation/guide/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Installation (pointer)
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--Superseded"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../BUILDING/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Building the ISO
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../INSTALL-TEST/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Install test
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../GATE-MENU-EVIDENCE/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Gate Menu runtime evidence
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../operations/sbom-vulnerability/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SBOM and vulnerability process
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../getting-started/quickstart/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Quick Start
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../getting-started/configuration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Configuration
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Architecture
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Architecture
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../architecture/overview/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--Active"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../architecture/environments/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Environments
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../architecture/switch-engine/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Switch Engine
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../architecture/INTEGRATION/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Integration
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../architecture/UPSTREAM/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Upstream Matrix
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../architecture/supply-chain/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Supply chain
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    API Reference
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    API Reference
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/control-api/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Control API
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../mobile/companion-api/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    WebSocket API
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Security
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Security
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../security/overview/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../security/apparmor/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    AppArmor Profiles
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../security/signing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Manifest Signing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../AUDIT/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Audit
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../LICENSES-AND-THIRD-PARTY/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Third-party licenses
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../security/threat-model/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Threat model
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../security/capability-policy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Capability policy
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    AI-native
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    AI-native
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../ai-native/SPEC/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Contract specification
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../ai-workspace/PROTOCOL/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    AI workspace protocol
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../ai-workspace/mcp/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    MCP configuration
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../ai-workspace/RE-BUNDLE/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    RE bundle
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7" >
+        
+          
+          <label class="md-nav__link" for="__nav_7" id="__nav_7_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Observability
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Observability
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../observability/metrics/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Prometheus Metrics
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../observability/otlp/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    OpenTelemetry
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8" >
+        
+          
+          <label class="md-nav__link" for="__nav_8" id="__nav_8_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    OTA Updates
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_8">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    OTA Updates
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../ota/how-it-works/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    How It Works
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../ota/schedule-apply/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Schedule Apply
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_9" >
+        
+          
+          <label class="md-nav__link" for="__nav_9" id="__nav_9_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Planning
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_9_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_9">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Planning
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../ROADMAP/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Roadmap
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../checkpoints/LOG/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Checkpoint log
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../checkpoints/CHECKPOINT-A0/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Checkpoint A0
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../AUDIT-ATTRIBUTION/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Attribution audit
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../attribution/IDENTITIES/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Verified identities
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../attribution/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Commit attribution guide
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../decisions/ADR-0001-ubuntu-wayland-installer/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ADR-0001 Ubuntu, Wayland, installer
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../decisions/ADR-0002-i0-base-stack/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ADR-0002 Base stack
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../decisions/ADR-0003-gate-menu-shell/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ADR-0003 Gate Menu shell
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../checkpoints/CHECKPOINT-I1/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Checkpoint I1
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../checkpoints/CHECKPOINT-I3/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Checkpoint I3
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../checkpoints/CHECKPOINT-PR19-CONTINUATION/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    PR 19 continuation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="https://github.com/Ultra-Cube/Gate-OS/blob/main/CHANGELOG.md" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Changelog
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_10" >
+        
+          
+          <label class="md-nav__link" for="__nav_10" id="__nav_10_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Development
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_10_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_10">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Development
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../contributing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Contributing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../plugins/plugin-guide/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Plugin Guide
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../release-checklist/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Release Checklist
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../contribution/governance/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Governance
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--Draft"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_11" >
+        
+          
+          <label class="md-nav__link" for="__nav_11" id="__nav_11_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Diagrams
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_11_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_11">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Diagrams
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../diagrams/system-architecture/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    System Architecture
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../diagrams/env-switch-sequence/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Env Switch Sequence
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../diagrams/module-boundaries/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Module Boundaries
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../diagrams/api-flow/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    API Flow
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_12" >
+        
+          
+          <label class="md-nav__link" for="__nav_12" id="__nav_12_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reverse Engineering
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_12_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_12">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Reverse Engineering
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../re/TARGET-REGISTER/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Target register
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../re/TOOLCHAIN/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Toolchain
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../re/tool-inventory/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tool inventory
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../re/tool-verification/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tool verification
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../re/findings/s1-web-os-simulators/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    S1 Web OS simulators
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../re/findings/s2-closed-web-os-sims/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    S2 Closed web OS simulators
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../re/findings/s3-mint-22-cinnamon-iso/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    S3 Mint 22 ISO
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../re/findings/s4-calamares-branding/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    S4 Calamares branding
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../re/findings/s5-kodi-shell/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    S5 Kodi shell
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../re/findings/s6-edex-ui-fork/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    S6 eDEX-UI fork
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../re/findings/s7-waydroid/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    S7 Waydroid
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../re/findings/s8-odoo-business/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    S8 Odoo business
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../re/findings/s9-gateos-v1-builder/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    S9 v1 builder audit
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../re/findings/s10-shell-customization/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    S10 Shell customization
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../re/decisions/0001-builder-backend/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Builder backend decision
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_13" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_13" id="__nav_13_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reviews
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_13_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_13">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Reviews
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../EXECUTION-PLAN/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Execution plan
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ISO-READINESS/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ISO readiness
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../CODE-REVIEW/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Code and security review
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../DOCS-REVIEW/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Documentation review
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Branch review
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Branch review
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1-headline-result" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. Headline result
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-per-branch-table" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. Per-branch table
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="2. Per-branch table">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#21-containment-evidence" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.1 Containment evidence
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#22-conflict-analysis" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.2 Conflict analysis
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-unmerged-work-gh-pages-in-detail" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. Unmerged work: gh-pages in detail
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-what-each-branch-contributed-historical-windows" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. What each branch contributed (historical windows)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="4. What each branch contributed (historical windows)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#41-file-lists-per-window" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.1 File lists per window
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-dependabot" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. Dependabot
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6-chronology-25-most-recent-commits-on-originmain" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. Chronology: 25 most recent commits on origin/main
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#7-iso-relevant-commits-iso-live-build-qemu-calamares-plasma-menujson" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7. ISO-relevant commits (ISO / live-build / QEMU / Calamares / Plasma / menu.json)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#8-divergence-risk" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8. Divergence risk
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#9-integration-order-prioritized" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9. Integration order (prioritized)
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../GATE-MENU-PLAN/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Gate Menu plan
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_14" >
+        
+          
+          <label class="md-nav__link" for="__nav_14" id="__nav_14_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Environments
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_14_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_14">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Environments
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../environments/manifest-authoring/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Manifest authoring
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../environments/security/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Security environment
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_15" >
+        
+          
+          <label class="md-nav__link" for="__nav_15" id="__nav_15_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Product and Design
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_15_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_15">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Product and Design
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../product/features/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Features
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--Active"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../plan/requirements/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Requirements
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../ui-ux/branding/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Branding
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--Draft"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../ui-ux/gate-menu/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Gate Menu spec
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../ui-ux/desktop-integration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Desktop integration
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../i18n/ARABIC-GLOSSARY/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Arabic glossary
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_16" >
+        
+          
+          <label class="md-nav__link" for="__nav_16" id="__nav_16_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Business and Legal
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_16_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_16">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Business and Legal
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../business/vision-mission/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Vision and mission
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--Active"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../business/market-analysis/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Market analysis
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--Active"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../legal/licensing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Licensing
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--Draft"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../stakeholders/team/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Team
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--Draft"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_17" >
+        
+          
+          <label class="md-nav__link" for="__nav_17" id="__nav_17_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Release Notes
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_17_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_17">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Release Notes
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../release/v1.0.0-beta/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    v1.0.0-beta (historical)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="gate-os-branch-forensics-review">Gate-OS — Branch Forensics Review<a class="headerlink" href="#gate-os-branch-forensics-review" title="Permanent link">&para;</a></h1>
+<p><strong>Repository:</strong> <code>c:\Users\PC\Desktop\GateOS\Gate-OS-1</code>
+<strong>Remote:</strong> <code>https://github.com/Ultra-Cube/Gate-OS.git</code>
+<strong>Default branch:</strong> <code>main</code>
+<strong><code>origin/main</code> tip at review time:</strong> <code>18275e102bb113d1c3d705f37bddb412e260ddf9</code> (<code>18275e1</code>) — <em>feat(iso): I1 live-build tree — Plasma live ISO with gateos-manager</em>, 2026-11-28
+<strong>Total commits on <code>origin/main</code>:</strong> 112
+<strong>Git version used:</strong> 2.53.0.windows.1
+<strong>Mode:</strong> read-only (<code>fetch</code>, <code>log</code>, <code>diff</code>, <code>merge-base</code>, <code>merge-tree</code>, <code>branch --contains</code>, <code>cherry</code>, <code>ls-tree</code>, <code>rev-list</code>). No commit, merge, rebase, checkout, reset, clean or stash was executed. Working tree stayed on <code>main</code> and clean.</p>
+<blockquote>
+<p><strong>Date anomaly (flagged once):</strong> author and committer dates in this repository are set in the future. <code>origin/main</code> carries dates up to <strong>2026-11-28</strong>, and the <code>gh-pages</code> deploy is dated <strong>2026-03-06</strong>, while the Dependabot commits carry realistic 2025 dates. All dates below are reported exactly as git stores them; the chronological <em>order</em> is internally consistent, only the absolute year is wrong.</p>
+</blockquote>
+<hr />
+<h2 id="1-headline-result">1. Headline result<a class="headerlink" href="#1-headline-result" title="Permanent link">&para;</a></h2>
+<p><strong>Every feature, docs and chore branch on the remote is already fully contained in <code>origin/main</code>.</strong> Each of the ten work branches has <strong>0 commits</strong> that <code>main</code> does not have, and <code>git merge-base --is-ancestor origin/&lt;branch&gt; origin/main</code> returns success (exit 0) for all of them. The only branch that diverges is <code>gh-pages</code>, which is an unrelated orphan history (a published MkDocs site), not integration material.</p>
+<table>
+<thead>
+<tr>
+<th>Metric</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Remote branches (excl. <code>HEAD</code> alias)</td>
+<td>12</td>
+</tr>
+<tr>
+<td>Branches fully merged into <code>main</code></td>
+<td>11 (incl. <code>main</code> itself)</td>
+</tr>
+<tr>
+<td>Branches with unique, unmerged commits</td>
+<td>1 (<code>gh-pages</code>, orphan)</td>
+</tr>
+<tr>
+<td>Branches that would conflict on merge</td>
+<td>0 (<code>gh-pages</code> cannot merge at all: unrelated histories)</td>
+</tr>
+<tr>
+<td>Open Dependabot branches</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Tags present</td>
+<td><code>v0.0.3</code>, <code>v0.0.4</code>, <code>v1.0.0-beta</code>, <code>v1.1.0</code>, <code>v1.2.0</code>, <code>v1.3.0</code></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="2-per-branch-table">2. Per-branch table<a class="headerlink" href="#2-per-branch-table" title="Permanent link">&para;</a></h2>
+<p>Counts from <code>git rev-list --left-right --count origin/main...origin/&lt;branch&gt;</code>. "Main-only" = commits in <code>main</code> not in the branch (branch is behind by this much). "Branch-only" = unique commits the branch still holds.</p>
+<table>
+<thead>
+<tr>
+<th>Branch</th>
+<th>Tip SHA</th>
+<th>Tip subject</th>
+<th>Author</th>
+<th>Author date</th>
+<th>Main-only</th>
+<th>Branch-only</th>
+<th>Tip in <code>main</code>?</th>
+<th>Merge-tree result</th>
+<th>Recommendation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>chore/ai-workspace</code></td>
+<td><code>cbbda35e3b1474bf4c732454ab6ce185dab252b2</code></td>
+<td>docs(ai): record Checkpoint A evidence</td>
+<td>Fadhel-SH</td>
+<td>2026-11-01T18:59:49+03:00</td>
+<td>36</td>
+<td><strong>0</strong></td>
+<td>YES (ancestor)</td>
+<td>clean, tree <code>99d58d7</code> = <code>main</code>'s tree</td>
+<td><strong>CLOSE-AS-SUPERSEDED</strong></td>
+</tr>
+<tr>
+<td><code>docs/phase2-project-identity</code></td>
+<td><code>358892563ebc619b6596a5734d8cf73577a8abcf</code></td>
+<td>docs(identity): publish truthful Steel Gate project baseline</td>
+<td>Fadhel-SH</td>
+<td>2026-11-01T19:17:59+03:00</td>
+<td>33</td>
+<td><strong>0</strong></td>
+<td>YES (ancestor)</td>
+<td>clean, tree <code>99d58d7</code></td>
+<td><strong>CLOSE-AS-SUPERSEDED</strong></td>
+</tr>
+<tr>
+<td><code>docs/phase3-integration-spec</code></td>
+<td><code>225d4b63c0a72b6b7448ee95d7e13eae4f34117a</code></td>
+<td>docs(architecture): define Steel Gate integration contract</td>
+<td>Fadhel-SH</td>
+<td>2026-11-01T19:18:51+03:00</td>
+<td>32</td>
+<td><strong>0</strong></td>
+<td>YES (ancestor)</td>
+<td>clean, tree <code>99d58d7</code></td>
+<td><strong>CLOSE-AS-SUPERSEDED</strong></td>
+</tr>
+<tr>
+<td><code>docs/phase4-concept-ui</code></td>
+<td><code>7d06a15ea9c86141fe037e896bf18d63fd019dcc</code></td>
+<td>docs(ui): add Gate-OS concept shell and design tokens</td>
+<td>Fadhel-SH</td>
+<td>2026-11-01T19:19:47+03:00</td>
+<td>31</td>
+<td><strong>0</strong></td>
+<td>YES (ancestor)</td>
+<td>clean, tree <code>99d58d7</code></td>
+<td><strong>CLOSE-AS-SUPERSEDED</strong></td>
+</tr>
+<tr>
+<td><code>feat/phase0-audit</code></td>
+<td><code>3334d9a9e47ddfcee23b0a2d440d7e33239a432d</code></td>
+<td>docs(audit): establish Steel Gate Phase 0 ground truth</td>
+<td>Fadhel-SH</td>
+<td>2026-11-01T19:04:58+03:00</td>
+<td>35</td>
+<td><strong>0</strong></td>
+<td>YES (ancestor)</td>
+<td>clean, tree <code>99d58d7</code></td>
+<td><strong>CLOSE-AS-SUPERSEDED</strong></td>
+</tr>
+<tr>
+<td><code>feat/phase1-installable-iso</code></td>
+<td><code>007a503b34610f5a769e48e4b47d829581597983</code></td>
+<td>feat(iso): harden Ubuntu build path and add QEMU smoke tests</td>
+<td>Fadhel-SH</td>
+<td>2026-11-01T19:09:09+03:00</td>
+<td>34</td>
+<td><strong>0</strong></td>
+<td>YES (ancestor)</td>
+<td>clean, tree <code>99d58d7</code></td>
+<td><strong>CLOSE-AS-SUPERSEDED</strong></td>
+</tr>
+<tr>
+<td><code>feat/phase5-ultra-ai-prototype</code></td>
+<td><code>8e729843ce85d65e72d0df5a55bbfd3beb6e7778</code></td>
+<td>feat(ai): add offline native UI policy prototype</td>
+<td>Fadhel-SH</td>
+<td>2026-11-01T19:21:17+03:00</td>
+<td>30</td>
+<td><strong>0</strong></td>
+<td>YES (ancestor)</td>
+<td>clean, tree <code>99d58d7</code></td>
+<td><strong>CLOSE-AS-SUPERSEDED</strong></td>
+</tr>
+<tr>
+<td><code>feat/phase6-security-hardening</code></td>
+<td><code>48563410cc6dcb2e01b118ac11062b2cd504f32b</code></td>
+<td>ci(iso): run build and QEMU evidence on hardening branch</td>
+<td>Fadhel-SH</td>
+<td>2026-11-01T23:55:22+03:00</td>
+<td>21</td>
+<td><strong>0</strong></td>
+<td>YES (ancestor)</td>
+<td>clean, tree <code>99d58d7</code></td>
+<td><strong>CLOSE-AS-SUPERSEDED</strong></td>
+</tr>
+<tr>
+<td><code>feature/0.0.5-roadmap</code></td>
+<td><code>7e46ed071cd84f0154d9bb78e1d4a474b961f2e8</code></td>
+<td>docs(roadmap): add 0.0.5 release plan placeholder</td>
+<td>Fadhel-SH</td>
+<td>2025-08-24T14:05:04+03:00</td>
+<td>60</td>
+<td><strong>0</strong></td>
+<td>YES (ancestor)</td>
+<td>clean, tree <code>99d58d7</code></td>
+<td><strong>CLOSE-AS-SUPERSEDED</strong></td>
+</tr>
+<tr>
+<td><code>feature/api-shutdown-endpoint</code></td>
+<td><code>2a7cbf5f9ab51beea8287e99404bedda8c213199</code></td>
+<td>feat(api): add /shutdown endpoint with telemetry flush</td>
+<td>Fadhel-SH</td>
+<td>2025-08-24T14:10:15+03:00</td>
+<td>58</td>
+<td><strong>0</strong></td>
+<td>YES (ancestor)</td>
+<td>clean, tree <code>99d58d7</code></td>
+<td><strong>CLOSE-AS-SUPERSEDED</strong></td>
+</tr>
+<tr>
+<td><code>gh-pages</code></td>
+<td><code>6eec19dfca1b0a849ba4faef36c488401f6eeec8</code></td>
+<td>Deployed 6b00470 with MkDocs version: 1.6.1</td>
+<td>Fadhel-SH</td>
+<td>2026-03-06T04:58:57+03:00</td>
+<td>112</td>
+<td><strong>1</strong></td>
+<td><strong>NO</strong> (no merge base)</td>
+<td><code>fatal: refusing to merge unrelated histories</code></td>
+<td><strong>KEEP-OPEN</strong> (deploy artifact, never merge)</td>
+</tr>
+<tr>
+<td><code>main</code></td>
+<td><code>18275e102bb113d1c3d705f37bddb412e260ddf9</code></td>
+<td>feat(iso): I1 live-build tree — Plasma live ISO with gateos-manager</td>
+<td>Ultra-Core Team</td>
+<td>2026-11-28T20:56:52+03:00</td>
+<td>0</td>
+<td>0</td>
+<td>— (is <code>main</code>)</td>
+<td>—</td>
+<td><strong>—</strong></td>
+</tr>
+</tbody>
+</table>
+<h3 id="21-containment-evidence">2.1 Containment evidence<a class="headerlink" href="#21-containment-evidence" title="Permanent link">&para;</a></h3>
+<p><code>git merge-base --is-ancestor origin/&lt;branch&gt; origin/main</code> exit codes:</p>
+<table>
+<thead>
+<tr>
+<th>Branch</th>
+<th>Exit code</th>
+<th>Interpretation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>chore/ai-workspace</code></td>
+<td>0</td>
+<td>ancestor of <code>main</code></td>
+</tr>
+<tr>
+<td><code>docs/phase2-project-identity</code></td>
+<td>0</td>
+<td>ancestor of <code>main</code></td>
+</tr>
+<tr>
+<td><code>docs/phase3-integration-spec</code></td>
+<td>0</td>
+<td>ancestor of <code>main</code></td>
+</tr>
+<tr>
+<td><code>docs/phase4-concept-ui</code></td>
+<td>0</td>
+<td>ancestor of <code>main</code></td>
+</tr>
+<tr>
+<td><code>feat/phase0-audit</code></td>
+<td>0</td>
+<td>ancestor of <code>main</code></td>
+</tr>
+<tr>
+<td><code>feat/phase1-installable-iso</code></td>
+<td>0</td>
+<td>ancestor of <code>main</code></td>
+</tr>
+<tr>
+<td><code>feat/phase5-ultra-ai-prototype</code></td>
+<td>0</td>
+<td>ancestor of <code>main</code></td>
+</tr>
+<tr>
+<td><code>feat/phase6-security-hardening</code></td>
+<td>0</td>
+<td>ancestor of <code>main</code></td>
+</tr>
+<tr>
+<td><code>feature/0.0.5-roadmap</code></td>
+<td>0</td>
+<td>ancestor of <code>main</code></td>
+</tr>
+<tr>
+<td><code>feature/api-shutdown-endpoint</code></td>
+<td>0</td>
+<td>ancestor of <code>main</code></td>
+</tr>
+<tr>
+<td><code>gh-pages</code></td>
+<td>1</td>
+<td><strong>not</strong> an ancestor; <code>git merge-base origin/main origin/gh-pages</code> exits 1 with no output (no common ancestor)</td>
+</tr>
+</tbody>
+</table>
+<p><code>git branch -r --contains origin/&lt;branch&gt;</code> always lists <code>origin/main</code> for the ten work branches; for <code>gh-pages</code> it lists only <code>origin/gh-pages</code>.</p>
+<p><code>git rev-list --count origin/main..origin/&lt;branch&gt;</code> = <strong>0</strong> for all ten work branches, <strong>1</strong> for <code>gh-pages</code>.</p>
+<h3 id="22-conflict-analysis">2.2 Conflict analysis<a class="headerlink" href="#22-conflict-analysis" title="Permanent link">&para;</a></h3>
+<p><code>git merge-tree --write-tree --name-only origin/main origin/&lt;branch&gt;</code> returned <strong>exit 0 with a single line of output</strong> for all ten work branches, and that line is <code>99d58d7eeca33f64b611ec4d86750fb80053aafc</code>, which is exactly <code>git rev-parse origin/main^{tree}</code>. A merge would therefore be a no-op ("already up to date") with <strong>zero conflicting paths</strong>.</p>
+<p>For <code>gh-pages</code>, <code>merge-tree</code> exits 128 with <code>fatal: refusing to merge unrelated histories</code>. It is an orphan root commit (no parents, <code>git log -1 --format=%p origin/gh-pages</code> is empty), 1 commit total, 94 top-level entries, containing a built MkDocs site (<code>.nojekyll</code>, <code>404.html</code>, <code>index.html</code>, <code>assets/</code>, and per-section HTML directories).</p>
+<hr />
+<h2 id="3-unmerged-work-gh-pages-in-detail">3. Unmerged work: <code>gh-pages</code> in detail<a class="headerlink" href="#3-unmerged-work-gh-pages-in-detail" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Unique commits (<code>git log --oneline origin/main..origin/gh-pages</code>)</td>
+<td><code>6eec19d</code> — <em>Deployed 6b00470 with MkDocs version: 1.6.1</em> (2026-03-06T04:58:57+03:00)</td>
+</tr>
+<tr>
+<td>Parents</td>
+<td>none (orphan root)</td>
+</tr>
+<tr>
+<td>Total commits on branch</td>
+<td>1</td>
+</tr>
+<tr>
+<td>Files</td>
+<td>94 top-level entries, rendered HTML only</td>
+</tr>
+<tr>
+<td>Source commit it was built from</td>
+<td><code>6b00470</code> — <em>feat(v1.2.0): coverage sprint 87pct to 95pct, 228 to 308 tests, OTel span decorator</em> (2026-03-06T00:29:33+03:00)</td>
+</tr>
+<tr>
+<td>Is that source commit in <code>main</code>?</td>
+<td>Yes, <code>git merge-base --is-ancestor 6b00470 origin/main</code> = exit 0</td>
+</tr>
+<tr>
+<td>Staleness</td>
+<td><code>git rev-list --count 6b00470..origin/main</code> = <strong>42</strong> commits behind current <code>main</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Unique value it still holds:</strong> none as source code. It is the GitHub Pages publication of the docs as of <code>6b00470</code>. Its only actionable signal is that <strong>the published site is 42 commits stale</strong> — it predates the whole Phase 0–6 documentation set, the S1–S10 study findings (<code>41a2a55</code>) and the I1 live-build tree (<code>18275e1</code>).</p>
+<p><strong>Recommendation:</strong> KEEP-OPEN, never merge. Regenerate it by re-running the MkDocs deploy workflow from current <code>main</code>.</p>
+<hr />
+<h2 id="4-what-each-branch-contributed-historical-windows">4. What each branch contributed (historical windows)<a class="headerlink" href="#4-what-each-branch-contributed-historical-windows" title="Permanent link">&para;</a></h2>
+<p>Because no branch holds unique commits, "unique value" can only be reported retrospectively. The ten work branches form a <strong>strictly linear chain</strong> — verified with <code>git merge-base --is-ancestor</code> between each consecutive pair (all exit 0). Each branch's own contribution window is therefore <code>previous-chain-member..branch-tip</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Order</th>
+<th>Branch</th>
+<th>Window</th>
+<th>Own commits</th>
+<th>Files changed</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><code>feature/0.0.5-roadmap</code></td>
+<td><code>633730b..7e46ed0</code></td>
+<td>2</td>
+<td>1</td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>feature/api-shutdown-endpoint</code></td>
+<td><code>7d4f1b5..2a7cbf5</code></td>
+<td>2</td>
+<td>27</td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>chore/ai-workspace</code></td>
+<td><code>2a7cbf5..cbbda35</code></td>
+<td>26</td>
+<td>268</td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>feat/phase0-audit</code></td>
+<td><code>cbbda35..3334d9a</code></td>
+<td>1</td>
+<td>6</td>
+</tr>
+<tr>
+<td>5</td>
+<td><code>feat/phase1-installable-iso</code></td>
+<td><code>3334d9a..007a503</code></td>
+<td>1</td>
+<td>9</td>
+</tr>
+<tr>
+<td>6</td>
+<td><code>docs/phase2-project-identity</code></td>
+<td><code>007a503..3588925</code></td>
+<td>1</td>
+<td>5</td>
+</tr>
+<tr>
+<td>7</td>
+<td><code>docs/phase3-integration-spec</code></td>
+<td><code>3588925..225d4b6</code></td>
+<td>1</td>
+<td>5</td>
+</tr>
+<tr>
+<td>8</td>
+<td><code>docs/phase4-concept-ui</code></td>
+<td><code>225d4b6..7d06a15</code></td>
+<td>1</td>
+<td>8</td>
+</tr>
+<tr>
+<td>9</td>
+<td><code>feat/phase5-ultra-ai-prototype</code></td>
+<td><code>7d06a15..8e72984</code></td>
+<td>1</td>
+<td>11</td>
+</tr>
+<tr>
+<td>10</td>
+<td><code>feat/phase6-security-hardening</code></td>
+<td><code>8e72984..4856341</code></td>
+<td>9</td>
+<td>28</td>
+</tr>
+<tr>
+<td>—</td>
+<td><code>main</code> after phase 6</td>
+<td><code>4856341..origin/main</code></td>
+<td>21</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<h3 id="41-file-lists-per-window">4.1 File lists per window<a class="headerlink" href="#41-file-lists-per-window" title="Permanent link">&para;</a></h3>
+<p><strong><code>feature/0.0.5-roadmap</code></strong> (<code>7e46ed0</code>, <code>bbf10ec</code>) — <code>docs/roadmap/0.0.5-plan.md</code>. Merged into <code>main</code> by merge commit <code>7d4f1b5</code>.</p>
+<p><strong><code>feature/api-shutdown-endpoint</code></strong> (<code>2a7cbf5</code>, <code>365e379</code>) — merged by <code>497a133</code>. 27 files:
+<code>examples/plugins/packaged_example/src/gateos_plugin_example/hooks.py</code>, <code>examples/plugins/sample_plugin.py</code>, <code>gateos_manager/api/__init__.py</code>, <code>gateos_manager/api/auth.py</code>, <code>gateos_manager/api/rate_limit.py</code>, <code>gateos_manager/api/server.py</code>, <code>gateos_manager/cli.py</code>, <code>gateos_manager/containers/manager.py</code>, <code>gateos_manager/manifest/loader.py</code>, <code>gateos_manager/plugins/registry.py</code>, <code>gateos_manager/security/__init__.py</code>, <code>gateos_manager/security/policy.py</code>, <code>gateos_manager/watch/reloader.py</code>, plus 14 files under <code>tests/</code>.</p>
+<p><strong><code>chore/ai-workspace</code></strong> (26 commits, 268 files) — the bulk of the product history: switch orchestrator, GTK4 shell, the original Ubuntu 24.04 ISO builder (<code>899f1de</code>), AppArmor/seccomp, observability, mobile WebSocket, OTA stub, v1.1.0–v1.3.0 coverage work, the logo set, MkDocs docs, and finally the agent workspace (<code>b28457e</code>) and Checkpoint A evidence (<code>cbbda35</code>).</p>
+<p><strong><code>feat/phase0-audit</code></strong> — <code>docs/AUDIT.md</code>, <code>docs/LICENSES-AND-THIRD-PARTY.md</code>, <code>docs/ROADMAP.md</code>, <code>docs/ai-workspace/CHECKPOINT-A.md</code>, <code>docs/checkpoints/CHECKPOINT-0.md</code>, <code>tests/test_telemetry_batch.py</code>.</p>
+<p><strong><code>feat/phase1-installable-iso</code></strong> — <code>.github/skills/linux-iso-build/SKILL.md</code>, <code>.github/workflows/build-iso.yml</code>, <code>docs/BUILDING.md</code>, <code>docs/INSTALL.md</code>, <code>docs/ROADMAP.md</code>, <code>docs/checkpoints/CHECKPOINT-1.md</code>, <code>docs/decisions/ADR-0001-ubuntu-wayland-installer.md</code>, <code>scripts/build-iso.sh</code>, <code>scripts/qemu-boot-test.sh</code>.</p>
+<p><strong><code>docs/phase2-project-identity</code></strong> — <code>CHANGELOG.md</code>, <code>README.md</code>, <code>docs/ROADMAP.md</code>, <code>docs/checkpoints/CHECKPOINT-2.md</code>, <code>mkdocs.yml</code>.</p>
+<p><strong><code>docs/phase3-integration-spec</code></strong> — <code>docs/ROADMAP.md</code>, <code>docs/architecture/INTEGRATION.md</code>, <code>docs/architecture/UPSTREAM.md</code>, <code>docs/checkpoints/CHECKPOINT-3.md</code>, <code>mkdocs.yml</code>.</p>
+<p><strong><code>docs/phase4-concept-ui</code></strong> — <code>docs/ROADMAP.md</code>, <code>docs/checkpoints/CHECKPOINT-4.md</code>, <code>docs/design/README.md</code>, <code>docs/design/index.html</code>, <code>docs/design/mockup.css</code>, <code>docs/design/tokens.css</code>, <code>docs/design/tokens.json</code>, <code>mkdocs.yml</code>.</p>
+<p><strong><code>feat/phase5-ultra-ai-prototype</code></strong> — <code>README.md</code>, <code>docs/ROADMAP.md</code>, <code>docs/ai-native/SPEC.md</code>, <code>docs/checkpoints/CHECKPOINT-5.md</code>, <code>gateos_manager/ai_native/__init__.py</code>, <code>gateos_manager/ai_native/policy.py</code>, <code>mkdocs.yml</code>, <code>schemas/connector-manifest.schema.json</code>, <code>schemas/ui-spec.schema.json</code>, <code>scripts/demo-ai-native.py</code>, <code>tests/test_ai_native_policy.py</code>.</p>
+<p><strong><code>feat/phase6-security-hardening</code></strong> (9 commits <code>ad60d4d</code>…<code>4856341</code>, merged by <code>633730b</code>) — <code>.github/workflows/build-iso.yml</code>, <code>.github/workflows/ci.yml</code>, <code>.github/workflows/docs-and-design.yml</code>, <code>.github/workflows/publish.yml</code>, <code>CHANGELOG.md</code>, <code>Makefile</code>, <code>README.md</code>, <code>docs/LICENSES-AND-THIRD-PARTY.md</code>, <code>docs/ROADMAP.md</code>, <code>docs/checkpoints/CHECKPOINT-4.md</code>, <code>docs/checkpoints/CHECKPOINT-6.md</code>, <code>gateos_manager/api/auth.py</code>, <code>gateos_manager/api/server.py</code>, <code>gateos_manager/containers/manager.py</code>, <code>gateos_manager/manifest/loader.py</code>, <code>gateos_manager/plugins/registry.py</code>, <code>gateos_manager/security/isolation.py</code>, <code>gateos_manager/switch/orchestrator.py</code>, <code>gateos_manager/updater.py</code>, <code>pyproject.toml</code>, and 8 test files.</p>
+<hr />
+<h2 id="5-dependabot">5. Dependabot<a class="headerlink" href="#5-dependabot" title="Permanent link">&para;</a></h2>
+<p><strong>No open Dependabot branches exist on the remote.</strong> <code>git branch -r --list '*dependabot*'</code> returns nothing after <code>git fetch --all --prune</code>. All five bumps were merged into <code>main</code> on 2026-11-27 and the branches deleted upstream.</p>
+<table>
+<thead>
+<tr>
+<th>Bump commit</th>
+<th>Date</th>
+<th>Dependency</th>
+<th>Merge commit on <code>main</code></th>
+<th>Files touched</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>fdac0b2</code></td>
+<td>2025-12-22T14:23:45Z</td>
+<td><code>actions/cache</code> 4 → 5</td>
+<td><code>a83d649</code></td>
+<td><code>.github/workflows/ci.yml</code></td>
+</tr>
+<tr>
+<td><code>942490b</code></td>
+<td>2025-12-15T14:26:10Z</td>
+<td><code>actions/upload-artifact</code> 4 → 6</td>
+<td><code>8b8662a</code></td>
+<td><code>.github/workflows/ci.yml</code></td>
+</tr>
+<tr>
+<td><code>9ea0be6</code></td>
+<td>2025-11-24T15:20:42Z</td>
+<td><code>actions/checkout</code> 4 → 6</td>
+<td><code>a0ece00</code></td>
+<td><code>ci.yml</code>, <code>dev-check.yml</code>, <code>publish.yml</code>, <code>release-preflight.yml</code></td>
+</tr>
+<tr>
+<td><code>1854108</code></td>
+<td>2025-10-20T14:54:01Z</td>
+<td><code>actions/setup-node</code> 4 → 6</td>
+<td><code>3a99a00</code></td>
+<td><code>.github/workflows/ci.yml</code></td>
+</tr>
+<tr>
+<td><code>e79f199</code></td>
+<td>2025-09-15T15:52:13Z</td>
+<td><code>actions/setup-python</code> 5 → 6</td>
+<td><code>951965d</code></td>
+<td><code>ci.yml</code>, <code>dev-check.yml</code>, <code>publish.yml</code>, <code>release-preflight.yml</code></td>
+</tr>
+</tbody>
+</table>
+<p>Dependabot configuration lives in <code>.github/dependabot.yml</code>, added by <code>90f6925</code> (2025-08-24).</p>
+<hr />
+<h2 id="6-chronology-25-most-recent-commits-on-originmain">6. Chronology: 25 most recent commits on <code>origin/main</code><a class="headerlink" href="#6-chronology-25-most-recent-commits-on-originmain" title="Permanent link">&para;</a></h2>
+<p>Dates as stored in git (see the future-date anomaly flagged at the top).</p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>SHA</th>
+<th>Author date</th>
+<th>Author</th>
+<th>Subject</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><code>18275e1</code></td>
+<td>2026-11-28T20:56:52+03:00</td>
+<td>Ultra-Core Team</td>
+<td>feat(iso): I1 live-build tree — Plasma live ISO with gateos-manager</td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>41a2a55</code></td>
+<td>2026-11-27T09:53:41+03:00</td>
+<td>Ultra-Core Team</td>
+<td>docs(re): complete S1-S10 study findings, I0 base-stack ADR, clean-room evidence</td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>8b8662a</code></td>
+<td>2026-11-27T03:24:20+03:00</td>
+<td>Fadhel-SH</td>
+<td>Merge remote-tracking branch 'origin/dependabot/github_actions/actions/upload-artifact-6'</td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>951965d</code></td>
+<td>2026-11-27T03:23:59+03:00</td>
+<td>Fadhel-SH</td>
+<td>Merge remote-tracking branch 'origin/dependabot/github_actions/actions/setup-python-6'</td>
+</tr>
+<tr>
+<td>5</td>
+<td><code>3a99a00</code></td>
+<td>2026-11-27T03:23:46+03:00</td>
+<td>Fadhel-SH</td>
+<td>Merge remote-tracking branch 'origin/dependabot/github_actions/actions/setup-node-6'</td>
+</tr>
+<tr>
+<td>6</td>
+<td><code>a0ece00</code></td>
+<td>2026-11-27T03:23:46+03:00</td>
+<td>Fadhel-SH</td>
+<td>Merge remote-tracking branch 'origin/dependabot/github_actions/actions/checkout-6'</td>
+</tr>
+<tr>
+<td>7</td>
+<td><code>a83d649</code></td>
+<td>2026-11-27T03:23:45+03:00</td>
+<td>Fadhel-SH</td>
+<td>Merge remote-tracking branch 'origin/dependabot/github_actions/actions/cache-5'</td>
+</tr>
+<tr>
+<td>8</td>
+<td><code>497a133</code></td>
+<td>2026-11-27T03:22:44+03:00</td>
+<td>Fadhel-SH</td>
+<td>Merge remote-tracking branch 'origin/feature/api-shutdown-endpoint'</td>
+</tr>
+<tr>
+<td>9</td>
+<td><code>7d4f1b5</code></td>
+<td>2026-11-27T03:13:47+03:00</td>
+<td>Fadhel-SH</td>
+<td>Merge remote-tracking branch 'origin/feature/0.0.5-roadmap'</td>
+</tr>
+<tr>
+<td>10</td>
+<td><code>633730b</code></td>
+<td>2026-11-27T03:13:39+03:00</td>
+<td>Fadhel-SH</td>
+<td>Merge remote-tracking branch 'origin/feat/phase6-security-hardening'</td>
+</tr>
+<tr>
+<td>11</td>
+<td><code>5faa3c4</code></td>
+<td>2026-11-08T00:40:20+03:00</td>
+<td>Fadhel-SH</td>
+<td>docs: fix invalid mermaid diagram syntax</td>
+</tr>
+<tr>
+<td>12</td>
+<td><code>01249b8</code></td>
+<td>2026-11-03T07:58:53+03:00</td>
+<td>Fadhel-SH</td>
+<td>add About README.md</td>
+</tr>
+<tr>
+<td>13</td>
+<td><code>4856341</code></td>
+<td>2026-11-01T23:55:22+03:00</td>
+<td>Fadhel-SH</td>
+<td>ci(iso): run build and QEMU evidence on hardening branch</td>
+</tr>
+<tr>
+<td>14</td>
+<td><code>5db8445</code></td>
+<td>2026-11-01T23:53:32+03:00</td>
+<td>Fadhel-SH</td>
+<td>chore(dev): add docs ISO and QEMU make targets</td>
+</tr>
+<tr>
+<td>15</td>
+<td><code>5ae5e79</code></td>
+<td>2026-11-01T23:48:00+03:00</td>
+<td>Fadhel-SH</td>
+<td>ci(docs): add MkDocs and Playwright evidence workflows</td>
+</tr>
+<tr>
+<td>16</td>
+<td><code>35c72c2</code></td>
+<td>2026-11-01T23:47:15+03:00</td>
+<td>Fadhel-SH</td>
+<td>ci(security): close plugin isolation and release gates</td>
+</tr>
+<tr>
+<td>17</td>
+<td><code>1539cb0</code></td>
+<td>2026-11-01T19:36:34+03:00</td>
+<td>Fadhel-SH</td>
+<td>feat(security): enforce manifest, OTA, and plugin signatures</td>
+</tr>
+<tr>
+<td>18</td>
+<td><code>1e356c7</code></td>
+<td>2026-11-01T19:32:40+03:00</td>
+<td>Fadhel-SH</td>
+<td>docs(readme): preserve original content and add verified status</td>
+</tr>
+<tr>
+<td>19</td>
+<td><code>c2c9e90</code></td>
+<td>2026-11-01T19:28:33+03:00</td>
+<td>Fadhel-SH</td>
+<td>style(tests): normalize AI policy test formatting</td>
+</tr>
+<tr>
+<td>20</td>
+<td><code>0149400</code></td>
+<td>2026-11-01T19:28:16+03:00</td>
+<td>Fadhel-SH</td>
+<td>feat(security): attach isolation flags and verify OTA checksums</td>
+</tr>
+<tr>
+<td>21</td>
+<td><code>ad60d4d</code></td>
+<td>2026-11-01T19:25:08+03:00</td>
+<td>Fadhel-SH</td>
+<td>feat(security): fail closed for OIDC and secure manifest digests</td>
+</tr>
+<tr>
+<td>22</td>
+<td><code>8e72984</code></td>
+<td>2026-11-01T19:21:17+03:00</td>
+<td>Fadhel-SH</td>
+<td>feat(ai): add offline native UI policy prototype</td>
+</tr>
+<tr>
+<td>23</td>
+<td><code>7d06a15</code></td>
+<td>2026-11-01T19:19:47+03:00</td>
+<td>Fadhel-SH</td>
+<td>docs(ui): add Gate-OS concept shell and design tokens</td>
+</tr>
+<tr>
+<td>24</td>
+<td><code>225d4b6</code></td>
+<td>2026-11-01T19:18:51+03:00</td>
+<td>Fadhel-SH</td>
+<td>docs(architecture): define Steel Gate integration contract</td>
+</tr>
+<tr>
+<td>25</td>
+<td><code>3588925</code></td>
+<td>2026-11-01T19:17:59+03:00</td>
+<td>Fadhel-SH</td>
+<td>docs(identity): publish truthful Steel Gate project baseline</td>
+</tr>
+</tbody>
+</table>
+<p>Note the ordering quirk: commits 22–25 are the tips of the phase 5/4/3/2 branches, so the branch tips sit <em>inside</em> <code>main</code>'s linear history rather than on side lines. Only the three feature/dependabot-era merges (<code>633730b</code>, <code>7d4f1b5</code>, <code>497a133</code>) plus the five dependabot merges created merge commits; <code>git log --merges origin/main</code> returns exactly 8 merges.</p>
+<hr />
+<h2 id="7-iso-relevant-commits-iso-live-build-qemu-calamares-plasma-menujson">7. ISO-relevant commits (ISO / live-build / QEMU / Calamares / Plasma / menu.json)<a class="headerlink" href="#7-iso-relevant-commits-iso-live-build-qemu-calamares-plasma-menujson" title="Permanent link">&para;</a></h2>
+<p>Searched with <code>git log --all --regexp-ignore-case --grep=...</code>. All hits below are reachable from <code>origin/main</code>; none is exclusive to a side branch.</p>
+<table>
+<thead>
+<tr>
+<th>SHA</th>
+<th>Date</th>
+<th>Subject</th>
+<th>Keywords</th>
+<th>Reachable from</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>18275e1</code></td>
+<td>2026-11-28T20:56:52+03:00</td>
+<td>feat(iso): I1 live-build tree — Plasma live ISO with gateos-manager</td>
+<td>ISO, live-build, Plasma</td>
+<td><code>main</code> only (tip)</td>
+</tr>
+<tr>
+<td><code>41a2a55</code></td>
+<td>2026-11-27T09:53:41+03:00</td>
+<td>docs(re): complete S1-S10 study findings, I0 base-stack ADR, clean-room evidence</td>
+<td>ISO, live-build, Calamares, Plasma</td>
+<td><code>main</code> only</td>
+</tr>
+<tr>
+<td><code>4856341</code></td>
+<td>2026-11-01T23:55:22+03:00</td>
+<td>ci(iso): run build and QEMU evidence on hardening branch</td>
+<td>ISO, QEMU</td>
+<td><code>main</code>, <code>feat/phase6-security-hardening</code> (tip)</td>
+</tr>
+<tr>
+<td><code>5db8445</code></td>
+<td>2026-11-01T23:53:32+03:00</td>
+<td>chore(dev): add docs ISO and QEMU make targets</td>
+<td>ISO, QEMU</td>
+<td><code>main</code>, <code>feat/phase6-security-hardening</code></td>
+</tr>
+<tr>
+<td><code>1e356c7</code></td>
+<td>2026-11-01T19:32:40+03:00</td>
+<td>docs(readme): preserve original content and add verified status</td>
+<td>ISO</td>
+<td><code>main</code>, <code>feat/phase6-security-hardening</code></td>
+</tr>
+<tr>
+<td><code>007a503</code></td>
+<td>2026-11-01T19:09:09+03:00</td>
+<td>feat(iso): harden Ubuntu build path and add QEMU smoke tests</td>
+<td>ISO, QEMU</td>
+<td><code>main</code>, <code>feat/phase1-installable-iso</code> (tip) and all later phase branches</td>
+</tr>
+<tr>
+<td><code>6730c6e</code></td>
+<td>2026-03-05T22:32:21+03:00</td>
+<td>docs(readme): add full OS installation section (ISO/deb/overlay/dev)</td>
+<td>ISO</td>
+<td><code>main</code>, <code>chore/ai-workspace</code> and later</td>
+</tr>
+<tr>
+<td><code>a5b495f</code></td>
+<td>2026-03-05T22:32:21+03:00</td>
+<td>docs(readme): full update for v1.0.0-beta — all 8 phases reflected</td>
+<td>ISO</td>
+<td><code>main</code>, <code>chore/ai-workspace</code> and later</td>
+</tr>
+<tr>
+<td><code>899f1de</code></td>
+<td>2026-03-05T22:32:21+03:00</td>
+<td>feat(iso): Ubuntu 24.04 LTS ISO builder, systemd service, packaging utils; 114 tests</td>
+<td>ISO</td>
+<td><code>main</code>, <code>chore/ai-workspace</code> and later</td>
+</tr>
+<tr>
+<td><code>c406e95</code></td>
+<td>2026-03-05T22:32:21+03:00</td>
+<td>docs(plan): add Ubuntu 24.04 LTS ISO roadmap, installable OS phases, team adoption plan</td>
+<td>ISO, live-build</td>
+<td><code>main</code>, <code>chore/ai-workspace</code> and later</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Keyword notes:</strong></p>
+<ul>
+<li><strong>Calamares</strong> appears in exactly one commit message: <code>41a2a55</code>.</li>
+<li><strong>Plasma</strong> appears in two: <code>18275e1</code> and <code>41a2a55</code>.</li>
+<li><strong>menu.json</strong>: zero commit-message matches and zero file matches. <code>git log --all -- '*menu.json'</code> returns nothing, and <code>git ls-tree -r origin/main</code> contains no <code>menu.json</code>. The closest existing artefacts are <code>docs/ui-ux/gate-menu.md</code> and the isolinux files <code>iso/config/bootloaders/isolinux/menu.cfg</code> / <code>stdmenu.cfg</code> / <code>vesamenu.c32</code>. If the ISO goal depends on a <code>menu.json</code>, <strong>it does not exist anywhere in this repository yet</strong> — on any branch.</li>
+<li>A loose <code>ISO</code> substring search also matched <code>35c72c2</code>, <code>0149400</code>, <code>70e42ff</code>, <code>0b06539</code>; those are false positives on the word <em>isolation</em>, excluded above.</li>
+</ul>
+<p><strong>ISO assets currently present on <code>origin/main</code></strong> (<code>git ls-tree -r origin/main</code>):
+<code>.github/workflows/build-iso.yml</code>, <code>iso/.gitattributes</code>, <code>iso/auto/config</code>, <code>iso/build.sh</code>, <code>iso/config/bootloaders/isolinux/{isolinux.bin,isolinux.cfg,menu.cfg,splash.svg.in,stdmenu.cfg,vesamenu.c32}</code>, <code>iso/config/hooks/{0100-gateos-manager.chroot,0100-isolinux-finalize.binary,0101-syslinux-compat.chroot}</code>, <code>iso/config/includes.chroot/usr/share/gateos-units/{gate-os-manager.desktop,gateos-api.service}</code>, <code>iso/config/package-lists/{desktop.list.chroot,gateos.list.chroot}</code>, <code>scripts/build-iso.sh</code>, <code>scripts/qemu-boot-test.sh</code>.
+The newest ISO commit <code>18275e1</code> touched 17 files; the study/ADR commit <code>41a2a55</code> touched 31.</p>
+<hr />
+<h2 id="8-divergence-risk">8. Divergence risk<a class="headerlink" href="#8-divergence-risk" title="Permanent link">&para;</a></h2>
+<p><strong>Current integration risk is zero.</strong> Divergence risk is defined as the same file being edited on two or more <em>unmerged</em> branches. There is exactly one unmerged branch (<code>gh-pages</code>), and it shares no path with <code>main</code>'s tree because it contains only rendered HTML in an unrelated history. Therefore <strong>no file is contested between unmerged branches</strong>, and no merge can conflict.</p>
+<p>For completeness, the table below is <strong>retrospective</strong>: it shows which files were touched by the most branch contribution windows (section 4). These are the historical hot-spots and the files most likely to collide if any of these branches is ever reopened and re-worked. Ties ordered alphabetically.</p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>File</th>
+<th>Windows</th>
+<th>Branches</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><code>docs/ROADMAP.md</code></td>
+<td>7</td>
+<td>phase0-audit, phase1-installable-iso, phase2-project-identity, phase3-integration-spec, phase4-concept-ui, phase5-ultra-ai-prototype, phase6-security-hardening</td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>mkdocs.yml</code></td>
+<td>5</td>
+<td>ai-workspace, phase2-project-identity, phase3-integration-spec, phase4-concept-ui, phase5-ultra-ai-prototype</td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>README.md</code></td>
+<td>4</td>
+<td>ai-workspace, phase2-project-identity, phase5-ultra-ai-prototype, phase6-security-hardening</td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>.github/workflows/build-iso.yml</code></td>
+<td>3</td>
+<td>ai-workspace, phase1-installable-iso, phase6-security-hardening</td>
+</tr>
+<tr>
+<td>5</td>
+<td><code>CHANGELOG.md</code></td>
+<td>3</td>
+<td>ai-workspace, phase2-project-identity, phase6-security-hardening</td>
+</tr>
+<tr>
+<td>6</td>
+<td><code>gateos_manager/api/auth.py</code></td>
+<td>3</td>
+<td>api-shutdown-endpoint, ai-workspace, phase6-security-hardening</td>
+</tr>
+<tr>
+<td>7</td>
+<td><code>gateos_manager/api/server.py</code></td>
+<td>3</td>
+<td>api-shutdown-endpoint, ai-workspace, phase6-security-hardening</td>
+</tr>
+<tr>
+<td>8</td>
+<td><code>gateos_manager/containers/manager.py</code></td>
+<td>3</td>
+<td>api-shutdown-endpoint, ai-workspace, phase6-security-hardening</td>
+</tr>
+<tr>
+<td>9</td>
+<td><code>gateos_manager/manifest/loader.py</code></td>
+<td>3</td>
+<td>api-shutdown-endpoint, ai-workspace, phase6-security-hardening</td>
+</tr>
+<tr>
+<td>10</td>
+<td><code>gateos_manager/plugins/registry.py</code></td>
+<td>3</td>
+<td>api-shutdown-endpoint, ai-workspace, phase6-security-hardening</td>
+</tr>
+<tr>
+<td>11</td>
+<td><code>.github/skills/linux-iso-build/SKILL.md</code></td>
+<td>2</td>
+<td>ai-workspace, phase1-installable-iso</td>
+</tr>
+<tr>
+<td>12</td>
+<td><code>docs/ai-workspace/CHECKPOINT-A.md</code></td>
+<td>2</td>
+<td>ai-workspace, phase0-audit</td>
+</tr>
+<tr>
+<td>13</td>
+<td><code>docs/checkpoints/CHECKPOINT-4.md</code></td>
+<td>2</td>
+<td>phase4-concept-ui, phase6-security-hardening</td>
+</tr>
+<tr>
+<td>14</td>
+<td><code>docs/LICENSES-AND-THIRD-PARTY.md</code></td>
+<td>2</td>
+<td>phase0-audit, phase6-security-hardening</td>
+</tr>
+<tr>
+<td>15</td>
+<td><code>gateos_manager/cli.py</code></td>
+<td>2</td>
+<td>api-shutdown-endpoint, ai-workspace</td>
+</tr>
+</tbody>
+</table>
+<p>Also at 2 windows each (just outside the top 15): <code>gateos_manager/security/isolation.py</code>, <code>gateos_manager/switch/orchestrator.py</code>, <code>gateos_manager/updater.py</code> (all ai-workspace + phase6-security-hardening).</p>
+<p><strong>Interpretation for the orchestrator:</strong> <code>docs/ROADMAP.md</code>, <code>mkdocs.yml</code>, <code>README.md</code> and <code>CHANGELOG.md</code> are the shared coordination documents — any future parallel branch work will serialize on them. On the code side, the <code>gateos_manager/api/*</code> + <code>manifest/loader.py</code> + <code>plugins/registry.py</code> cluster is the recurring surface; <code>.github/workflows/build-iso.yml</code> is the recurring ISO-pipeline surface.</p>
+<hr />
+<h2 id="9-integration-order-prioritized">9. Integration order (prioritized)<a class="headerlink" href="#9-integration-order-prioritized" title="Permanent link">&para;</a></h2>
+<p>Nothing needs to be merged. The actions below are ranked by what actually unblocks the ISO goal.</p>
+<ol>
+<li><strong>Nothing to merge — confirm and stop looking for lost work.</strong> All ten work branches are ancestors of <code>origin/main</code> with 0 unique commits; <code>merge-tree</code> reproduces <code>main</code>'s own tree (<code>99d58d7</code>) for each. No cherry-pick is needed anywhere.</li>
+<li><strong>Delete the ten merged branches upstream</strong> (<code>chore/ai-workspace</code>, <code>docs/phase2-project-identity</code>, <code>docs/phase3-integration-spec</code>, <code>docs/phase4-concept-ui</code>, <code>feat/phase0-audit</code>, <code>feat/phase1-installable-iso</code>, <code>feat/phase5-ultra-ai-prototype</code>, <code>feat/phase6-security-hardening</code>, <code>feature/0.0.5-roadmap</code>, <code>feature/api-shutdown-endpoint</code>). They are pure noise; every tip is reachable from <code>main</code>. Requires a write action, out of scope for this review.</li>
+<li><strong>Keep <code>gh-pages</code> as-is and republish it.</strong> It is an orphan deploy branch built from <code>6b00470</code>, now 42 commits stale. Re-run the MkDocs deploy from current <code>main</code> instead of merging anything into it.</li>
+<li><strong>Continue ISO work directly on <code>main</code> from <code>18275e1</code>.</strong> <code>main</code> already carries the full <code>iso/</code> live-build tree, <code>scripts/build-iso.sh</code>, <code>scripts/qemu-boot-test.sh</code>, <code>.github/workflows/build-iso.yml</code>, and the I0 base-stack ADR from <code>41a2a55</code>. There is no side branch holding newer or alternative ISO material.</li>
+<li><strong>Close the two real ISO gaps found by this review:</strong> no <code>menu.json</code> exists anywhere in the repository (only <code>docs/ui-ux/gate-menu.md</code> and isolinux <code>*.cfg</code>), and Calamares is mentioned in exactly one commit message (<code>41a2a55</code>) with no installer configuration tree in <code>iso/</code>. If the ISO must be installable, both are new work on <code>main</code>, not integration work.</li>
+<li><strong>Watch the hot-spot files when parallelizing next.</strong> Branch any follow-up work so that <code>docs/ROADMAP.md</code>, <code>mkdocs.yml</code>, <code>README.md</code>, <code>CHANGELOG.md</code> and <code>.github/workflows/build-iso.yml</code> are edited by one branch at a time.</li>
+<li><strong>Decide what to do about the future-dated commits.</strong> <code>main</code>'s dates run to 2026-11-28 while Dependabot's are 2025. Rewriting them would require history rewriting; the pragmatic option is to document the anomaly and set correct dates from now on.</li>
+</ol>
+<hr />
+<p><em>Generated read-only. Every SHA, count and file list in this document comes from a git command executed against this clone after <code>git fetch --all --prune --tags</code>. No repository file other than this report was created or modified.</em></p>
+
+
+
+
+
+
+
+  
+    
+  
+  
+    
+  
+
+
+  <aside class="md-source-file">
+    
+      
+  <span class="md-source-file__fact">
+    <span class="md-icon" title="Last update">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
+    </span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 1, 2026 20:54:22 UTC">December 1, 2026</span>
+  </span>
+
+    
+    
+      
+  <span class="md-source-file__fact">
+    <span class="md-icon" title="Created">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M14.47 15.08 11 13V7h1.5v5.25l3.08 1.83c-.41.28-.79.62-1.11 1m-1.39 4.84c-.36.05-.71.08-1.08.08-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8c0 .37-.03.72-.08 1.08.69.1 1.33.32 1.92.64.1-.56.16-1.13.16-1.72 0-5.5-4.5-10-10-10S2 6.5 2 12s4.47 10 10 10c.59 0 1.16-.06 1.72-.16-.32-.59-.54-1.23-.64-1.92M18 15v3h-3v2h3v3h2v-3h3v-2h-3v-3z"/></svg>
+    </span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="November 28, 2026 20:15:29 UTC">November 28, 2026</span>
+  </span>
+
+    
+    
+    
+  </aside>
+
+
+  
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      Created by <a href="https://github.com/Fadhel-SH" target="_blank" rel="noopener noreferrer">Fadhel (@Fadhel-SH)</a> · Built by <a href="https://github.com/ucubetech" target="_blank" rel="noopener noreferrer">Ultra Cube Tech (@ucubetech)</a> · Developed with the <a href="https://github.com/Ultra-Zone" target="_blank" rel="noopener noreferrer">Ultra Zone team (@Ultra-Zone)</a> and the <a href="https://github.com/UltraCube-AI" target="_blank" rel="noopener noreferrer">UltraCube-AI agent (@UltraCube-AI)</a><br> <a href="https://github.com/orgs/Ultra-Cube" target="_blank" rel="noopener noreferrer">Organization: Ultra-Cube</a> · <a href="https://github.com/orgs/Ultra-Cube/teams/ultra-zone" target="_blank" rel="noopener noreferrer">Team: ultra-zone</a> · <a href="https://gate-os.ucubetech.com/" target="_blank" rel="noopener noreferrer">Official site: gate-os.ucubetech.com</a>
+    </div>
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+        
+<div class="md-social">
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://github.com/Ultra-Cube/Gate-OS" target="_blank" rel="noopener" title="github.com" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "navigation.sections", "navigation.top", "navigation.instant", "navigation.tracking", "toc.integrate", "search.suggest", "search.highlight", "content.code.copy", "content.code.annotate"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"provider": "mike"}}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>
