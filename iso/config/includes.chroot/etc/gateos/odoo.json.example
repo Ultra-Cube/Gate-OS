@@ -1,0 +1,6 @@
+{
+  "url": "http://odoo.local:8069",
+  "db": "gateos",
+  "login": "user@example.com",
+  "api_key": "<odoo-api-key>"
+}

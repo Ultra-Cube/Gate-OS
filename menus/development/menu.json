@@ -1,7 +1,7 @@
 {
-  "schemaVersion": "gateos.menu.v1",
+  "schemaVersion": "gateos.menu.v1.1",
   "environment": "dev",
-  "revision": 1,
+  "revision": 2,
   "meta": {
     "title": {
       "key": "env.dev.title",
@@ -429,8 +429,8 @@
         "en": "Container status",
         "ar": "حالة الحاويات"
       },
-      "status": "placeholder",
-      "enabled": false,
+      "status": "builtin",
+      "enabled": true,
       "privacyClass": "public"
     },
     {
@@ -440,9 +440,383 @@
         "en": "Repository status",
         "ar": "حالة المستودع"
       },
-      "status": "placeholder",
-      "enabled": false,
+      "status": "builtin",
+      "enabled": true,
       "privacyClass": "personal"
+    },
+    {
+      "id": "dev-recent",
+      "title": {
+        "key": "prov.dev-recent",
+        "en": "Recent projects",
+        "ar": "المشاريع الأخيرة"
+      },
+      "status": "builtin",
+      "enabled": true,
+      "privacyClass": "personal",
+      "offlineFallback": "cache"
+    },
+    {
+      "id": "sys-ports",
+      "title": {
+        "key": "prov.sys-ports",
+        "en": "Listening ports",
+        "ar": "المنافذ المفتوحة"
+      },
+      "status": "builtin",
+      "enabled": true,
+      "privacyClass": "public",
+      "refresh": {
+        "interval_s": 10,
+        "on_focus": true
+      }
+    }
+  ],
+  "header": {
+    "title": {
+      "key": "env.dev.title",
+      "en": "Development",
+      "ar": "التطوير"
+    },
+    "estimate": {
+      "ramGb": [
+        2,
+        6
+      ],
+      "gpu": "none"
+    },
+    "enter": {
+      "label": {
+        "key": "menu.dev.enter",
+        "en": "Enter Development",
+        "ar": "الدخول إلى التطوير"
+      },
+      "setupLabel": {
+        "key": "menu.dev.setup",
+        "en": "Set up Development",
+        "ar": "إعداد التطوير"
+      },
+      "confirm": {
+        "starts": [
+          "dev-session"
+        ],
+        "pauses": [],
+        "stops": []
+      }
+    }
+  },
+  "views": [
+    "pinned",
+    "all-apps"
+  ],
+  "search": {
+    "enabled": true,
+    "scopes": [
+      "environment",
+      "everywhere"
+    ],
+    "askUltraAI": false
+  },
+  "pinnedToTaskbar": [
+    "vscodium",
+    "terminal",
+    "podman-desktop"
+  ],
+  "userOverrides": "~/.local/share/gateos/menu/dev.user.json",
+  "sections": [
+    {
+      "id": "workspaces",
+      "type": "tileGroup",
+      "title": {
+        "key": "sec.workspaces",
+        "en": "Workspaces",
+        "ar": "مساحات العمل"
+      },
+      "provider": "dev-recent",
+      "items": [
+        {
+          "id": "ws-a",
+          "kind": "project",
+          "label": {
+            "key": "item.ws-a",
+            "en": "proj-a",
+            "ar": "مشروع أ"
+          },
+          "sub": {
+            "key": "s.ws-a",
+            "en": "main · 3 changes",
+            "ar": "main · 3 تغييرات"
+          }
+        },
+        {
+          "id": "ws-b",
+          "kind": "project",
+          "label": {
+            "key": "item.ws-b",
+            "en": "proj-b",
+            "ar": "مشروع ب"
+          },
+          "sub": {
+            "key": "s.ws-b",
+            "en": "feature/x · clean",
+            "ar": "feature/x · نظيف"
+          }
+        },
+        {
+          "id": "ws-open",
+          "kind": "action",
+          "label": {
+            "key": "item.ws-open",
+            "en": "Open folder",
+            "ar": "فتح مجلد"
+          },
+          "action": "open:folder"
+        },
+        {
+          "id": "ws-clone",
+          "kind": "action",
+          "label": {
+            "key": "item.ws-clone",
+            "en": "Clone repo",
+            "ar": "استنساخ مستودع"
+          },
+          "action": "open:clone"
+        },
+        {
+          "id": "ws-template",
+          "kind": "action",
+          "label": {
+            "key": "item.ws-template",
+            "en": "New from template",
+            "ar": "جديد من قالب"
+          },
+          "action": "open:template"
+        }
+      ]
+    },
+    {
+      "id": "editors",
+      "type": "appGrid",
+      "title": {
+        "key": "sec.editors",
+        "en": "Editors",
+        "ar": "المحررات"
+      },
+      "items": [
+        {
+          "id": "ed-code",
+          "kind": "app",
+          "label": {
+            "key": "item.ed-code",
+            "en": "Code editor",
+            "ar": "محرر الشيفرة"
+          },
+          "action": "open:editor"
+        },
+        {
+          "id": "ed-terminal",
+          "kind": "app",
+          "label": {
+            "key": "item.ed-terminal",
+            "en": "Terminal editor",
+            "ar": "محرر طرفية"
+          },
+          "action": "open:terminal-editor"
+        },
+        {
+          "id": "ed-dashboard",
+          "kind": "app",
+          "label": {
+            "key": "item.ed-dashboard",
+            "en": "Terminal dashboard",
+            "ar": "لوحة الطرفية"
+          },
+          "action": "open:terminal-dashboard"
+        }
+      ]
+    },
+    {
+      "id": "containers",
+      "type": "tileGroup",
+      "title": {
+        "key": "sec.containers",
+        "en": "Containers",
+        "ar": "الحاويات"
+      },
+      "provider": "container-status",
+      "items": [
+        {
+          "id": "ct-status",
+          "kind": "widget",
+          "label": {
+            "key": "item.ct-status",
+            "en": "Container status",
+            "ar": "حالة الحاويات"
+          }
+        },
+        {
+          "id": "ct-open",
+          "kind": "action",
+          "label": {
+            "key": "item.ct-open",
+            "en": "Open runtime",
+            "ar": "فتح بيئة التشغيل"
+          },
+          "action": "open:containers"
+        }
+      ]
+    },
+    {
+      "id": "databases",
+      "type": "appGrid",
+      "title": {
+        "key": "sec.databases",
+        "en": "Databases & APIs",
+        "ar": "قواعد البيانات وواجهات API"
+      },
+      "items": [
+        {
+          "id": "db-client",
+          "kind": "app",
+          "label": {
+            "key": "item.db-client",
+            "en": "DB client",
+            "ar": "عميل قواعد البيانات"
+          },
+          "action": "open:dbclient"
+        },
+        {
+          "id": "db-api",
+          "kind": "app",
+          "label": {
+            "key": "item.db-api",
+            "en": "API client",
+            "ar": "عميل API"
+          },
+          "action": "open:apiclient"
+        },
+        {
+          "id": "db-git",
+          "kind": "app",
+          "label": {
+            "key": "item.db-git",
+            "en": "Local Git server",
+            "ar": "خادم Git محلي"
+          },
+          "action": "open:gitserver"
+        }
+      ]
+    },
+    {
+      "id": "monitor",
+      "type": "statStrip",
+      "title": {
+        "key": "sec.monitor",
+        "en": "Monitor",
+        "ar": "المراقبة"
+      },
+      "provider": "sys-stats",
+      "items": [
+        {
+          "id": "mon-cpu",
+          "kind": "record",
+          "label": {
+            "key": "item.mon-cpu",
+            "en": "CPU",
+            "ar": "المعالج"
+          }
+        },
+        {
+          "id": "mon-ram",
+          "kind": "record",
+          "label": {
+            "key": "item.mon-ram",
+            "en": "RAM",
+            "ar": "الذاكرة"
+          }
+        },
+        {
+          "id": "mon-disk",
+          "kind": "record",
+          "label": {
+            "key": "item.mon-disk",
+            "en": "Disk",
+            "ar": "القرص"
+          }
+        },
+        {
+          "id": "mon-ports",
+          "kind": "record",
+          "label": {
+            "key": "item.mon-ports",
+            "en": "Ports",
+            "ar": "المنافذ"
+          }
+        }
+      ]
+    }
+  ],
+  "controlStrip": [
+    {
+      "id": "runtime",
+      "type": "segmented",
+      "label": {
+        "key": "ctl.runtime",
+        "en": "Container runtime",
+        "ar": "بيئة تشغيل الحاويات"
+      },
+      "options": [
+        "podman",
+        "docker",
+        "none"
+      ],
+      "action": "runtime.select"
+    },
+    {
+      "id": "resource-limit",
+      "type": "segmented",
+      "label": {
+        "key": "ctl.resource-limit",
+        "en": "Resource limit",
+        "ar": "حد الموارد"
+      },
+      "options": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "action": "resources.limit"
+    },
+    {
+      "id": "dev-proxy",
+      "type": "toggle",
+      "label": {
+        "key": "ctl.dev-proxy",
+        "en": "Dev proxy",
+        "ar": "وكيل التطوير"
+      },
+      "action": "devproxy.toggle"
+    },
+    {
+      "id": "ssh-agent",
+      "type": "toggle",
+      "label": {
+        "key": "ctl.ssh-agent",
+        "en": "SSH agent",
+        "ar": "وكيل SSH"
+      },
+      "action": "ssh.agent.toggle"
+    },
+    {
+      "id": "ports",
+      "type": "button",
+      "label": {
+        "key": "ctl.ports",
+        "en": "Open ports",
+        "ar": "المنافذ المفتوحة"
+      },
+      "action": "open:ports",
+      "requires": "sys-ports"
     }
   ]
 }

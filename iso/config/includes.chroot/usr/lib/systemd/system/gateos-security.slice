@@ -1,0 +1,14 @@
+# Gate-OS security environment slice.
+#
+# Per PROMPT-2 §7/S-slices: every environment gets its own cgroup slice so the
+# switch orchestrator can apply keep|freeze|stop policies per component and
+# so an inactive environment cannot starve the active one of CPU/memory.
+# Resource caps are starting points sized for a 8-16 GiB tablet/laptop;
+# tighten after ISO measurements (docs/qa/menu-verification.md).
+[Unit]
+Description=Gate-OS security environment
+Before=slices.target
+
+[Slice]
+CPUWeight=300
+MemoryMax=2G

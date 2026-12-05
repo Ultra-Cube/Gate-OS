@@ -55,3 +55,5 @@ gateos_manager.egg-info/
 # env/ above targets Python virtualenvs; Plasma's session env directory in the
 # image tree is real content (it was silently missing from CI builds).
 !iso/config/includes.chroot/etc/skel/.config/plasma-workspace/env/
+!iso/config/includes.chroot/etc/xdg/plasma-workspace/env/
+.cortex/

@@ -6,3 +6,9 @@ BottomRegion 0.1 BottomRegion.qml
 GroupView 0.1 GroupView.qml
 MenuTile 0.1 MenuTile.qml
 ConfirmSheet 0.1 ConfirmSheet.qml
+EditSheet 0.1 EditSheet.qml
+EnterButton 0.1 EnterButton.qml
+SearchBar 0.1 SearchBar.qml
+ViewSwitch 0.1 ViewSwitch.qml
+SectionsView 0.1 SectionsView.qml
+ProviderRuntime 0.1 ProviderRuntime.qml

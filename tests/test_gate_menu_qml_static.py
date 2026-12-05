@@ -44,6 +44,14 @@ def test_there_are_qml_files_to_check():
     assert QML_FILES, f'no QML under {QML_DIR}'
 
 
+def test_enter_button_does_not_assign_control_content_to_rectangle():
+    source = (QML_DIR / 'gatemenu' / 'EnterButton.qml').read_text(encoding='utf-8')
+    assert 'contentItem:' not in source
+    assert 'id: contentLayout' in source
+    assert 'anchors.fill: parent' in source
+    assert 'contentLayout.implicitWidth' in source
+
+
 @pytest.mark.parametrize('path', QML_FILES, ids=lambda p: p.name)
 def test_no_property_shadows_a_qt_quick_controls_property(path: Path):
     declared = DECL.findall(path.read_text(encoding='utf-8'))

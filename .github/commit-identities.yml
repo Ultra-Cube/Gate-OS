@@ -1,0 +1,30 @@
+primary_author:
+  login: Fadhel-SH
+  name: Fadhel-SH
+  email: 172836087+Fadhel-SH@users.noreply.github.com
+
+co_authors:
+  - login: UltraCube-AI
+    name: Ultra AI
+    email: 364963749+UltraCube-AI@users.noreply.github.com
+    role: ai-agent
+  - login: Ultra-Zone
+    name: Ultra-Zone
+    email: 231636225+Ultra-Zone@users.noreply.github.com
+    role: dev-team
+  - login: ucubetech
+    name: Ultra Cube Tech
+    email: 212409486+ucubetech@users.noreply.github.com
+    role: company
+
+credits:
+  - key: Organization
+    name: Ultra Cube
+    url: https://github.com/orgs/Ultra-Cube
+  - key: Team
+    name: Ultra Zone
+    url: https://github.com/orgs/Ultra-Cube/teams/ultra-zone
+
+apply_when_author_email_matches_primary: true
+ai_coauthor: always
+enforcement_base: b9d6063b7a8f8f934e35b40535dfa3233ddfa82c

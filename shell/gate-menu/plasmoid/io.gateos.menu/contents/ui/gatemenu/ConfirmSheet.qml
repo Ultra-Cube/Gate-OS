@@ -74,11 +74,13 @@ Item {
                 Item { Layout.fillWidth: true }
                 Button {
                     text: sheet.cancelText
+                    Accessible.name: sheet.cancelText
                     onClicked: sheet.rejected()
                 }
                 Button {
                     id: ok
                     text: sheet.confirmText
+                    Accessible.name: sheet.confirmText
                     onClicked: sheet.accepted()
                     palette.buttonText: sheet.theme.onAccent
                     contentItem: IconLabel {

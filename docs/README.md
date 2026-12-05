@@ -36,6 +36,7 @@ This index lists every file under `docs/` except this one. The published site us
 | [BUILDING.md](BUILDING.md) | Building the ISO with live-build from the `iso/` tree. | Current |
 | [INSTALL-TEST.md](INSTALL-TEST.md) | The QEMU script that installs the ISO to a blank disk and boots that disk alone. | Current |
 | [GATE-MENU-EVIDENCE.md](GATE-MENU-EVIDENCE.md) | The serial diagnostic that shows whether the Gate Menu plasmoid is installed and loaded. | Current |
+| [AUDIT-MENUS.md](AUDIT-MENUS.md) | Current menu implementation, ISO evidence, and remaining verification gaps. | Current |
 | [release-checklist.md](release-checklist.md) | The checklist to complete for every release, including signing, SBOM and installation checks. | Current |
 | [release/release-checklist.md](release/release-checklist.md) | The older pre-tag checklist to run before `scripts/release.sh`. | Historical |
 | [release/v1.0.0-beta.md](release/v1.0.0-beta.md) | Release notes for v1.0.0-beta dated 2026-03-05. | Historical |
@@ -98,7 +99,7 @@ This index lists every file under `docs/` except this one. The published site us
 | --- | --- | --- |
 | [decisions/ADR-0001-ubuntu-wayland-installer.md](decisions/ADR-0001-ubuntu-wayland-installer.md) | Chooses Ubuntu LTS, a Wayland session and the installer boundary for the Phase 1 alpha. | Reference |
 | [decisions/ADR-0002-i0-base-stack.md](decisions/ADR-0002-i0-base-stack.md) | Chooses live-build, the KDE Plasma shell and Calamares as the base stack. | Reference |
-| [decisions/ADR-0003-gate-menu-shell.md](decisions/ADR-0003-gate-menu-shell.md) | Builds the Gate Menu as a Plasma plasmoid on a Plasma-free QML module. | Reference |
+| [decisions/ADR-0003-gate-menu-shell.md](decisions/ADR-0003-gate-menu-shell.md) | Records the deployed Plasma/QML host, inert menu data, and browse-versus-switch contract. | Reference |
 | [re/decisions/0001-builder-backend.md](re/decisions/0001-builder-backend.md) | Provisional decision on the Craft Anything builder backend for the research programme. | Reference |
 
 ## Environments

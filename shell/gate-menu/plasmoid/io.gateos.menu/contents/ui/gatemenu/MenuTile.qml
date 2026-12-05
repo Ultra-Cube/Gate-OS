@@ -21,6 +21,16 @@ Button {
     property var theme
     property string localeName: "en_US"
     property url iconBase
+    // Optional ProviderRuntime; live tiles resolve tile.binding against the
+    // last fetch result and fall back to their placeholder.
+    property var providerRuntime: null
+    // EditMode: tiles become edit targets — accent border + pencil badge,
+    // activation is routed to the edit sheet by the host instead of launching.
+    property bool editMode: false
+    // Optional per-environment squircle plate (assets/icons/squircle/<env>.svg,
+    // staged to /usr/share/gateos/icons/squircle/). Rendered behind the icon;
+    // a missing file simply shows no plate.
+    property url squircleSource: ""
 
     signal activated(var tile)
 
@@ -33,15 +43,27 @@ Button {
     readonly property bool isFolder: tile.kind === "folder"
     readonly property bool proprietary: tile.kind === "app" && tile.provenance === "proprietary"
     readonly property string label: L10n.text(tile.label, localeName)
+    readonly property var liveResult: isLive && providerRuntime ? providerRuntime.resultFor(tile.providerId) : null
+    readonly property bool liveOk: liveResult !== null &&
+        (liveResult.state === "ok" || liveResult.state === "stale")
+    readonly property string liveValue: liveOk ? providerRuntime.resolve(tile.providerId, tile.binding) : ""
+    // Consent-gated provider: the only interactive live state — tapping it
+    // grants opt-in, then the provider fetches normally.
+    readonly property bool liveNeedsConsent: isLive && providerRuntime !== null &&
+        providerRuntime.needsConsent(tile.providerId)
 
     width: rowMode ? maxWidth : Math.min(maxWidth, span[0] * unit + (span[0] - 1) * gap)
     height: rowMode ? 48 : span[1] * unit + (span[1] - 1) * gap
     flat: true
     hoverEnabled: true
 
-    // Live tiles show their placeholder and are not interactive until a provider runtime exists.
-    enabled: !isLive
-    text: isLive ? label + "\n" + L10n.text(tile.placeholder, localeName)
+    // Live tiles render provider data when available, else their placeholder.
+    // They stay non-interactive except while consent is missing: that state
+    // is the one activation a provider is allowed to have.
+    enabled: !isLive || liveNeedsConsent
+    text: isLive ? label + "\n" + (liveNeedsConsent
+                 ? L10n.chromeText("providerConsent", localeName)
+                 : (liveValue !== "" ? liveValue : L10n.text(tile.placeholder, localeName)))
                  : (isFolder ? label + " (" + tile.children.length + ")" : label)
     display: rowMode ? AbstractButton.TextBesideIcon : AbstractButton.TextUnderIcon
     icon.source: Icons.source(tile.icon, iconBase)
@@ -54,7 +76,12 @@ Button {
     ToolTip.visible: hovered && proprietary
     ToolTip.text: L10n.chromeText("proprietary", localeName)
 
-    onClicked: activated(tile)
+    onClicked: {
+        if (liveNeedsConsent)
+            providerRuntime.grantConsent(tile.providerId)
+        else
+            activated(tile)
+    }
 
     // The default content item draws icon + text and reads these palette roles.
     palette.buttonText: theme.onSurface
@@ -73,10 +100,45 @@ Button {
         color: root.theme.onSurface
         opacity: root.enabled ? 1.0 : 0.6
     }
-    background: Rectangle {
-        radius: 8
-        color: root.hovered ? Qt.rgba(0, 0, 0, 0.06) : "transparent"
-        border.width: root.visualFocus ? 2 : 1
-        border.color: root.visualFocus ? root.theme.accentStrong : root.theme.line
+    background: Item {
+        Rectangle {
+            anchors.fill: parent
+            radius: 8
+            color: root.hovered ? Qt.rgba(0, 0, 0, 0.06) : "transparent"
+            border.width: root.visualFocus || root.editMode ? 2 : 1
+            border.color: root.editMode ? root.theme.accentStrong
+                                        : (root.visualFocus ? root.theme.accentStrong : root.theme.line)
+        }
+        // Squircle icon plate, centered on the icon area (grid mode only).
+        Image {
+            visible: !root.rowMode && root.squircleSource !== "" && status === Image.Ready
+            source: root.squircleSource
+            width: Math.min(56, root.unit * 0.7)
+            height: width
+            anchors.centerIn: parent
+            // IconLabel stacks icon-over-label, so the glyph sits above the
+            // tile's vertical center; nudge the plate up to meet it.
+            anchors.verticalCenterOffset: -parent.height * 0.16
+            fillMode: Image.PreserveAspectFit
+            asynchronous: true
+        }
+    }
+
+    // EditMode badge (top-right corner in LTR; LayoutMirroring flips it).
+    Rectangle {
+        visible: root.editMode
+        width: 20
+        height: 20
+        radius: 10
+        anchors.top: parent.top
+        anchors.right: parent.right
+        anchors.margins: 4
+        color: root.theme.accentStrong
+        Text {
+            anchors.centerIn: parent
+            text: "✎"
+            color: root.theme.onAccent
+            font.pixelSize: 11
+        }
     }
 }

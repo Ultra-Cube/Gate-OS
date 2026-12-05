@@ -1,0 +1,132 @@
+# Design environment — manifest v2.0 (upstream-untouched model)
+# UNVERIFIED draft: upstream refs are placeholders pending the channel audit
+# (PROMPT-1 section 5.3). Not signed; lives outside examples/environments so
+# the signed-manifest test does not apply until the maintainer signs it.
+apiVersion: gateos.ultracube.v1alpha1
+kind: Environment
+schemaVersion: "2.0"
+metadata:
+  name: design
+  description: "Design environment: raster, vector, photo, 3D and publishing tools"
+spec:
+  profile:
+    category: custom
+  menu:
+    ref: design/menu.json
+  containers:
+    - name: design-apps
+      image: ghcr.io/ultra-cube/design:latest   # UNVERIFIED placeholder image
+      resources:
+        cpu: "1"
+        memory: 1Gi
+  env:
+    - name: GATEOS_ENV
+      value: design
+  security:
+    isolationLevel: balanced
+  components:
+    - id: raster-gimp
+      upstream:
+        source: apt
+        ref: gimp            # UNVERIFIED: channel audit pending (PROMPT-1 §5.3)
+        version_range: ">=24.04"   # UNVERIFIED
+      runMode: on-demand
+      integration:
+        surface: [desktop-file]
+        ours: []
+      backgroundPolicy:
+        inactive: stop
+      contractTests: ["tests/contracts/design_apps_smoke.py"]
+      license:
+        spdx: "UNVERIFIED"     # SPDX id to be pinned during the license audit
+        redistribution: user-downloaded
+    - id: vector-krita
+      upstream:
+        source: apt
+        ref: krita            # UNVERIFIED: channel audit pending (PROMPT-1 §5.3)
+        version_range: ">=24.04"   # UNVERIFIED
+      runMode: on-demand
+      integration:
+        surface: [desktop-file]
+        ours: []
+      backgroundPolicy:
+        inactive: stop
+      contractTests: ["tests/contracts/design_apps_smoke.py"]
+      license:
+        spdx: "UNVERIFIED"     # SPDX id to be pinned during the license audit
+        redistribution: user-downloaded
+    - id: vector-inkscape
+      upstream:
+        source: apt
+        ref: inkscape            # UNVERIFIED: channel audit pending (PROMPT-1 §5.3)
+        version_range: ">=24.04"   # UNVERIFIED
+      runMode: on-demand
+      integration:
+        surface: [desktop-file]
+        ours: []
+      backgroundPolicy:
+        inactive: stop
+      contractTests: ["tests/contracts/design_apps_smoke.py"]
+      license:
+        spdx: "UNVERIFIED"     # SPDX id to be pinned during the license audit
+        redistribution: user-downloaded
+    - id: photo-darktable
+      upstream:
+        source: apt
+        ref: darktable            # UNVERIFIED: channel audit pending (PROMPT-1 §5.3)
+        version_range: ">=24.04"   # UNVERIFIED
+      runMode: on-demand
+      integration:
+        surface: [desktop-file]
+        ours: []
+      backgroundPolicy:
+        inactive: stop
+      contractTests: ["tests/contracts/design_apps_smoke.py"]
+      license:
+        spdx: "UNVERIFIED"     # SPDX id to be pinned during the license audit
+        redistribution: user-downloaded
+    - id: 3d-blender
+      upstream:
+        source: apt
+        ref: blender            # UNVERIFIED: channel audit pending (PROMPT-1 §5.3)
+        version_range: ">=24.04"   # UNVERIFIED
+      runMode: on-demand
+      integration:
+        surface: [desktop-file]
+        ours: []
+      backgroundPolicy:
+        inactive: stop
+      contractTests: ["tests/contracts/design_apps_smoke.py"]
+      license:
+        spdx: "UNVERIFIED"     # SPDX id to be pinned during the license audit
+        redistribution: user-downloaded
+    - id: video-kdenlive
+      upstream:
+        source: apt
+        ref: kdenlive            # UNVERIFIED: channel audit pending (PROMPT-1 §5.3)
+        version_range: ">=24.04"   # UNVERIFIED
+      runMode: on-demand
+      integration:
+        surface: [desktop-file]
+        ours: []
+      backgroundPolicy:
+        inactive: stop
+      contractTests: ["tests/contracts/design_apps_smoke.py"]
+      license:
+        spdx: "UNVERIFIED"     # SPDX id to be pinned during the license audit
+        redistribution: user-downloaded
+    - id: publish-scribus
+      upstream:
+        source: apt
+        ref: scribus            # UNVERIFIED: channel audit pending (PROMPT-1 §5.3)
+        version_range: ">=24.04"   # UNVERIFIED
+      runMode: on-demand
+      integration:
+        surface: [desktop-file]
+        ours: []
+      backgroundPolicy:
+        inactive: stop
+      contractTests: ["tests/contracts/design_apps_smoke.py"]
+      license:
+        spdx: "UNVERIFIED"     # SPDX id to be pinned during the license audit
+        redistribution: user-downloaded

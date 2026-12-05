@@ -34,6 +34,9 @@ dev = [
   "uvicorn>=0.30.0,<1",
   "pydantic>=2.7.0,<3",
   "watchdog>=4.0.0,<8",
+  # opentelemetry-api 1.46 changed get_logger() to keyword-only args, which
+  # breaks fastapi 0.165.x telemetry (_logs.get_logger call signature).
+  "opentelemetry-api>=1.40,<1.46",
   # Consumed by .github/workflows/{ci,dev-check}.yml to render coverage.svg
   "coverage-badge>=1.1.0,<2"
 ]
@@ -45,7 +48,9 @@ api = [
   "fastapi>=0.111.0,<1",
   "starlette>=0.37,<2",
   "uvicorn>=0.30.0,<1",
-  "pydantic>=2.7.0,<3"
+  "pydantic>=2.7.0,<3",
+  # See dev extra: fastapi 0.165.x telemetry is incompatible with otel-api 1.46+.
+  "opentelemetry-api>=1.40,<1.46"
 ]
 watch = [
   "watchdog>=4.0.0,<8"

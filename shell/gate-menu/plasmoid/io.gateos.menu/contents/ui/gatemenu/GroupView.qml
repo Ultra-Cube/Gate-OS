@@ -14,27 +14,63 @@ Column {
     property var theme
     property string localeName: "en_US"
     property url iconBase
+    property var providerRuntime: null
+    property bool rtl: false
+    property bool hideTitle: false
+    // EditMode: tiles show edit badges and taps route to the edit sheet; the
+    // group title gains a small edit button for group-level actions.
+    property bool editMode: false
+    // Per-environment squircle plate forwarded to each MenuTile.
+    property url squircleSource: ""
 
     signal tileActivated(var tile)
+    signal groupEditRequested(var group)
 
     readonly property int unit: menuData && menuData.layout && menuData.layout.gridUnitPx ? menuData.layout.gridUnitPx : 88
     readonly property int gap: menuData && menuData.layout && menuData.layout.gapPx !== undefined ? menuData.layout.gapPx : 8
     readonly property string presentation: group && group.presentation ? group.presentation : "grid"
     readonly property var tiles: group && group.tiles ? group.tiles : []
+    // User overrides may collapse a group (menu model sets _collapsed).
+    readonly property bool collapsed: group && group._collapsed === true
 
     spacing: 8
 
-    Label {
-        text: L10n.text(view.group.title, view.localeName)
-        color: view.theme.onSurface
-        font.bold: true
-        font.pixelSize: 16
-        // Heading level for screen readers.
-        Accessible.role: Accessible.Heading
+    Row {
+        visible: !view.hideTitle
+        spacing: 6
+
+        Label {
+            text: L10n.text(view.group.title, view.localeName)
+            color: view.theme.onSurface
+            font.bold: true
+            font.pixelSize: 16
+            // Heading level for screen readers.
+            Accessible.role: Accessible.Heading
+        }
+
+        // Group-level edit affordance (collapse/reorder) — EditMode only.
+        Rectangle {
+            visible: view.editMode
+            width: 20
+            height: 20
+            radius: 10
+            color: view.theme.line
+            Text {
+                anchors.centerIn: parent
+                text: "✎"
+                color: view.theme.onSurface
+                font.pixelSize: 10
+            }
+            MouseArea {
+                anchors.fill: parent
+                cursorShape: Qt.PointingHandCursor
+                onClicked: view.groupEditRequested(view.group)
+            }
+        }
     }
 
     Label {
-        visible: view.tiles.length === 0
+        visible: !view.collapsed && view.tiles.length === 0
         text: view.group.emptyState ? L10n.text(view.group.emptyState, view.localeName) : ""
         color: view.theme.onSurface
         opacity: 0.7
@@ -42,19 +78,29 @@ Column {
 
     Loader {
         width: view.width
-        visible: view.tiles.length > 0
+        visible: !view.collapsed && view.tiles.length > 0
         sourceComponent: view.presentation === "shelf" ? shelf : flow
     }
 
     Component {
         id: flow
         Flow {
+            id: flowBox
             width: view.width
             spacing: view.gap
+            // Spatial keyboard navigation. The Flow is row-major; `cols`
+            // approximates the visual column count from tile width. In RTL the
+            // visual left/right targets swap because Flow mirrors placement.
+            readonly property int cols: view.presentation === "list"
+                ? 1
+                : Math.max(1, Math.floor(width / (view.unit * 2 + view.gap)))
             Repeater {
                 model: view.tiles
                 MenuTile {
                     required property var modelData
+                    // `index` is injected by the Repeater (Qt5 context property,
+                    // Qt6 attached model data) — do not redeclare it.
+                    readonly property int cols: flowBox.cols
                     tile: modelData
                     unit: view.unit
                     gap: view.gap
@@ -63,6 +109,27 @@ Column {
                     theme: view.theme
                     localeName: view.localeName
                     iconBase: view.iconBase
+                    providerRuntime: view.providerRuntime
+                    editMode: view.editMode
+                    squircleSource: view.squircleSource
+                    // Left/right move within the row (wrapping to the adjacent
+                    // row's edge); up/down jump a whole row. Visual order is
+                    // mirrored under RTL.
+                    KeyNavigation.left: {
+                        var leftIdx = index % cols === 0 ? index + cols - 1 : index - 1
+                        var rightIdx = index % cols === cols - 1 ? index - cols + 1 : index + 1
+                        var target = view.rtl ? rightIdx : leftIdx
+                        return target >= 0 && target < view.tiles.length ? flowBox.children[target] : null
+                    }
+                    KeyNavigation.right: {
+                        var leftIdx = index % cols === 0 ? index + cols - 1 : index - 1
+                        var rightIdx = index % cols === cols - 1 ? index - cols + 1 : index + 1
+                        var target = view.rtl ? leftIdx : rightIdx
+                        return target >= 0 && target < view.tiles.length ? flowBox.children[target] : null
+                    }
+                    KeyNavigation.up: index - cols >= 0 ? flowBox.children[index - cols] : null
+                    KeyNavigation.down: index + cols < view.tiles.length ? flowBox.children[index + cols] : null
+                    KeyNavigation.tab: index + 1 < view.tiles.length ? flowBox.children[index + 1] : null
                     onActivated: function (t) { view.tileActivated(t) }
                 }
             }
@@ -92,6 +159,19 @@ Column {
                         theme: view.theme
                         localeName: view.localeName
                         iconBase: view.iconBase
+                        providerRuntime: view.providerRuntime
+                        editMode: view.editMode
+                        squircleSource: view.squircleSource
+                        // Horizontal shelf: arrows walk the row; RTL mirrors.
+                        KeyNavigation.left: {
+                            var t = view.rtl ? index + 1 : index - 1
+                            return t >= 0 && t < view.tiles.length ? shelfRow.children[t] : null
+                        }
+                        KeyNavigation.right: {
+                            var t = view.rtl ? index - 1 : index + 1
+                            return t >= 0 && t < view.tiles.length ? shelfRow.children[t] : null
+                        }
+                        KeyNavigation.tab: index + 1 < view.tiles.length ? shelfRow.children[index + 1] : null
                         onActivated: function (t) { view.tileActivated(t) }
                     }
                 }

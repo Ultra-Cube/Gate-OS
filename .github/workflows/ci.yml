@@ -43,6 +43,11 @@ jobs:
       - name: Lint YAML
         run: yamllint .
 
+      # Host-agnostic Gate Menu checks: QML module hygiene, qmldir coverage,
+      # a11y names, inert menu data, provider status/enabled pairs.
+      - name: Gate Menu static checks
+        run: node scripts/qa/menu-static-checks.mjs
+
       - name: Run tests with coverage
         # Gate measured at 92% on 2026-11-30 (624 tests, all three packages);
         # 90 leaves room for Linux-only vs Windows-only branches.

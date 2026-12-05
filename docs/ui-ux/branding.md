@@ -18,7 +18,8 @@ last-updated: 2025-08-23
 
 ## Branding
 
-- Logo, color palette, typography
+- Logo: `assets/logo.svg`, based on the maintainer-supplied `favicon.svg` mark
+- Mark color: turquoise (`#00d4cc`); color palette and typography remain unchanged
 - Tone & voice guidelines (concise, empowering)
 
 ## UI Mockups
@@ -44,7 +45,7 @@ last-updated: 2025-08-23
 
 ## Notes
 
-Brand assets to be added.
+The supplied mark is also used by the Calamares installer. Its source is maintainer-provided; license terms are not independently verified and remain pending in the third-party register.
 
 ---
 **Date:** July 2025 | **By:** Fadhel.SH  

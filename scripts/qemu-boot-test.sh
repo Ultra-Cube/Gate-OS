@@ -285,16 +285,15 @@ qmp_send() {
 
 screendump() {
     [[ "$QMP_PORT" != "0" ]] || return 1
-    # QEMU >= 7.1 writes PNG when asked; older builds only write PPM.
-    qmp_send "{\"execute\":\"screendump\",\"arguments\":{\"filename\":\"${SCREEN_PNG}\",\"format\":\"png\"}}" || true
-    if [[ -s "$SCREEN_PNG" ]]; then
-        log "screendump: $SCREEN_PNG"
-        return 0
-    fi
+    rm -f "$SCREEN_PNG" "$SCREEN_PPM"
     qmp_send "{\"execute\":\"screendump\",\"arguments\":{\"filename\":\"${SCREEN_PPM}\"}}" || true
     if [[ -s "$SCREEN_PPM" ]]; then
-        log "screendump (ppm, QEMU too old for png): $SCREEN_PPM"
-        return 0
+        if python3 "$(dirname "$0")/ci/screen_stats.py" --write-png \
+            "$SCREEN_PPM" "$SCREEN_PNG"; then
+            rm -f "$SCREEN_PPM"
+            log "screendump converted from PPM: $SCREEN_PNG"
+            return 0
+        fi
     fi
     warn "screendump failed; see $QMP_LOG"
     return 1
@@ -328,10 +327,12 @@ capture_menu() {
     local png="${BASE}.menu.png" ppm="${BASE}.menu.ppm"
     qmp_send '{"execute":"send-key","arguments":{"keys":[{"type":"qcode","data":"meta_l"},{"type":"qcode","data":"alt"},{"type":"qcode","data":"g"}],"hold-time":200}}' || true
     sleep "${QEMU_BOOT_MENU_SETTLE:-15}"
-    qmp_send "{\"execute\":\"screendump\",\"arguments\":{\"filename\":\"${png}\",\"format\":\"png\"}}" || true
     qmp_send "{\"execute\":\"screendump\",\"arguments\":{\"filename\":\"${ppm}\"}}" || true
     if [[ -s "$ppm" ]] && command -v python3 >/dev/null 2>&1; then
         MENU_STATS="$(python3 "$(dirname "$0")/ci/screen_stats.py" "$ppm" 2>&1 || true)"
+        if ! python3 "$(dirname "$0")/ci/screen_stats.py" --write-png "$ppm" "$png"; then
+            warn "could not encode menu PPM screendump as PNG"
+        fi
     fi
     rm -f "$ppm"
     log "menu screenshot: $png ($MENU_STATS)"

@@ -29,6 +29,7 @@ This register is a release gate, not a claim that every item is currently bundle
 | DaVinci Resolve/Spotify/Widevine/GApps | Optional integrations | Proprietary-user-downloaded | Never redistributed; document only lawful official installation paths. |
 | Burp Suite Pro and similar commercial tools | Security environment | Proprietary-user-downloaded | No redistribution and no piracy guidance. |
 | Fonts/icons/wallpapers | Branding/UI | Pending per asset | Record SPDX/source and attribution before bundling. |
+| Gate-OS mark (`favicon.svg`) | Documentation and Calamares installer branding | Pending per asset | Maintainer-supplied SVG; source license and redistribution terms have not been independently verified. |
 | OCI images | Environment runtimes | Pending per digest | Require immutable digest, SBOM, source, and license metadata. |
 
 ## Release checklist

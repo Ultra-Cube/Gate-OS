@@ -16,6 +16,7 @@ repository; for organization‑wide processes see other project docs.
 - [Branching & Naming Conventions](#branching--naming-conventions)  
 - [Submitting a Pull Request](#submitting-a-pull-request)  
 - [Coding Standards](#coding-standards)  
+- [Commit Attribution](#commit-attribution)
 - [Testing](#testing)  
 - [Documentation](#documentation)  
 - [Community & Communication](#community--communication)  
@@ -170,6 +171,18 @@ We follow a simple, descriptive branch naming scheme:
 - **JavaScript/TypeScript**: Follow ESLint and Prettier configurations provided in the repo.  
 - **Python**: Adhere to PEP8 conventions; use `flake8` and `black`.  
 - **APIs**: Maintain consistent naming, error handling, and OpenAPI schema compliance where applicable.  
+
+---
+
+## Commit Attribution
+
+Maintainer-authored commits use the verified identity and trailers configured
+in [`.github/commit-identities.yml`](.github/commit-identities.yml). Install
+the repository-local hooks with `scripts/install-git-identity.sh`; they add
+attribution idempotently and validate commit messages without changing commits
+from other authors. Do not rewrite published history or use another account's
+credentials or signing key. See [the attribution guide](docs/attribution/README.md)
+for the policy, CI behavior, and legitimate bypass procedure.
 
 ---
 
