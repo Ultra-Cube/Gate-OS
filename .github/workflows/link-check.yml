@@ -1,0 +1,89 @@
+name: Link Check
+
+# Verifies every URL in releases-manifest.json (GitHub + mirrors) and opens
+# an issue when a download link or mirror breaks. Runs daily and on demand.
+
+on:
+  schedule:
+    - cron: "41 5 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Check manifest URLs
+        id: check
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -uo pipefail
+          git fetch origin release-manifest --depth 1 || true
+          if ! git show origin/release-manifest:releases-manifest.json > /tmp/manifest.json 2>/dev/null; then
+            echo "no manifest on release-manifest branch yet; nothing to check"
+            exit 0
+          fi
+          python3 - <<'PY'
+          import json, sys, urllib.request, urllib.error
+          m = json.load(open('/tmp/manifest.json'))
+          bad = []
+          total = 0
+          for ch, info in m.get('channels', {}).items():
+              if not info:
+                  continue
+              for asset in info.get('assets', []):
+                  for u in asset.get('urls', []):
+                      total += 1
+                      req = urllib.request.Request(u['url'], method='HEAD',
+                          headers={'User-Agent': 'gateos-link-check'})
+                      try:
+                          with urllib.request.urlopen(req, timeout=20) as r:
+                              if r.status >= 400:
+                                  bad.append(f"{u['provider']} {u['url']} -> HTTP {r.status}")
+                      except urllib.error.HTTPError as e:
+                          # Some CDNs reject HEAD; retry with GET range.
+                          if e.code in (403, 405, 501):
+                              req = urllib.request.Request(u['url'],
+                                  headers={'User-Agent': 'gateos-link-check',
+                                           'Range': 'bytes=0-0'})
+                              try:
+                                  with urllib.request.urlopen(req, timeout=20) as r:
+                                      pass
+                                  continue
+                              except Exception as e2:
+                                  bad.append(f"{u['provider']} {u['url']} -> {e2}")
+                          else:
+                              bad.append(f"{u['provider']} {u['url']} -> HTTP {e.code}")
+                      except Exception as e:
+                          bad.append(f"{u['provider']} {u['url']} -> {e}")
+          print(f"checked {total} urls, {len(bad)} broken")
+          for b in bad:
+              print("BROKEN:", b)
+          with open('/tmp/bad.txt', 'w') as f:
+              f.write('\n'.join(bad))
+          sys.exit(1 if bad else 0)
+          PY
+        continue-on-error: true
+
+      - name: Open an issue on breakage
+        if: failure()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          if [ -s /tmp/bad.txt ]; then
+            body="$(printf 'These manifest URLs failed the daily link check:\n\n```\n'; cat /tmp/bad.txt; printf '```\n\nSee docs/releasing.md#monitors-mirrors.')"
+            gh issue create --repo "${{ github.repository }}" \
+              --title "Release link check failed ($(date -u +%F))" \
+              --body "$body" || true
+          fi

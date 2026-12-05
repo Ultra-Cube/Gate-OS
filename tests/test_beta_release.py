@@ -231,7 +231,7 @@ def test_schedule_apply_raises_update_error_when_no_staged_package():
 def test_cli_check_update_up_to_date(capsys, monkeypatch):
     from gateos_manager import updater as _upd
     from gateos_manager.cli import main
-    monkeypatch.setattr(_upd, "check_for_update", lambda feed=None, timeout=5: None)
+    monkeypatch.setattr(_upd, "check_for_update", lambda feed=None, channel=None, timeout=5: None)
     rc = main(["check-update"])
     assert rc == 0
     assert "up to date" in capsys.readouterr().out
@@ -242,7 +242,7 @@ def test_cli_check_update_available(capsys, monkeypatch):
     from gateos_manager.cli import main
     from gateos_manager.updater import ReleaseInfo
     fake = ReleaseInfo("99.0.0", "v99.0.0", "https://ex.com/pkg.deb", "", "", False, "Big update")
-    monkeypatch.setattr(_upd, "check_for_update", lambda feed=None, timeout=5: fake)
+    monkeypatch.setattr(_upd, "check_for_update", lambda feed=None, channel=None, timeout=5: fake)
     rc = main(["check-update"])
     assert rc == 0
     out = capsys.readouterr().out
@@ -253,7 +253,7 @@ def test_cli_check_update_network_error(capsys, monkeypatch):
     from gateos_manager import updater as _upd
     from gateos_manager.cli import main
     from gateos_manager.updater import UpdateError
-    monkeypatch.setattr(_upd, "check_for_update", lambda feed=None, timeout=5: (_ for _ in ()).throw(UpdateError("timeout")))
+    monkeypatch.setattr(_upd, "check_for_update", lambda feed=None, channel=None, timeout=5: (_ for _ in ()).throw(UpdateError("timeout")))
     rc = main(["check-update"])
     assert rc == 1
     assert "failed" in capsys.readouterr().err
@@ -264,7 +264,7 @@ def test_cli_apply_update_dry_run(capsys, monkeypatch):
     from gateos_manager.cli import main
     from gateos_manager.updater import ReleaseInfo
     fake = ReleaseInfo("99.0.0", "v99.0.0", "https://ex.com/pkg.deb", "", "", False, "")
-    monkeypatch.setattr(_upd, "check_for_update", lambda: fake)
+    monkeypatch.setattr(_upd, "check_for_update", lambda feed=None, channel=None: fake)
     monkeypatch.setattr(_upd, "apply_update", lambda r, dry_run=True: None)
     rc = main(["apply-update"])
     assert rc == 0

@@ -18,6 +18,9 @@ on:
       - feat/iso-first-boot
     tags:
       - "v*.*.*"
+  # Nightly rolling build -> `nightly-YYYYMMDD` prerelease (channel: nightly).
+  schedule:
+    - cron: "0 2 * * *"
   pull_request:
     paths:
       - "iso/**"
@@ -601,23 +604,48 @@ jobs:
           if-no-files-found: warn
 
   # ───────────────────────────────────────────────────────────────────────────
-  # Publishes a GitHub pre-release for a v* tag, but only after the image
-  # has proven it boots and installs on BIOS and UEFI. The assets are the ISO,
-  # its checksums, the package manifest and the SPDX SBOM.
-  #
-  # Not GPG-signed: no release key exists yet. Integrity is SHA-256 only, and
-  # the release notes say so. The workflow's built-in GITHUB_TOKEN creates the
-  # release, so no extra secret is needed.
+  # Publishes a GitHub release for a v* tag (or the nightly rolling tag on
+  # schedule), but only after the image has proven it boots and installs on
+  # BIOS and UEFI. Assets: ISO, SHA256SUMS + detached Ed25519 signature,
+  # per-ISO sha256, SPDX SBOM and package list. SHA256SUMS is signed with
+  # the release key held in the protected `release` environment; the
+  # release-manifest workflow then rebuilds releases-manifest.json.
   release:
     name: Publish pre-release
     needs: [build, boot-test, install-test]
-    if: ${{ github.ref_type == 'tag' && startsWith(github.ref_name, 'v') }}
+    # Tag pushes publish a versioned release; the nightly schedule publishes
+    # a rolling `nightly-YYYYMMDD` prerelease. Both are gated on the proofs.
+    if: ${{ (github.ref_type == 'tag' && startsWith(github.ref_name, 'v')) || github.event_name == 'schedule' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 60
+    environment: release  # protected env: required reviewers, signing secrets
     permissions:
       contents: write
     steps:
       - uses: actions/checkout@v7
+
+      - name: Resolve release channel
+        id: channel
+        run: |
+          set -euo pipefail
+          if [ "${{ github.event_name }}" = "schedule" ]; then
+            echo "tag=nightly-$(date -u +%Y%m%d)" >> "$GITHUB_OUTPUT"
+            echo "channel=nightly" >> "$GITHUB_OUTPUT"
+            echo "prerelease=true" >> "$GITHUB_OUTPUT"
+            echo "latest=false" >> "$GITHUB_OUTPUT"
+          else
+            tag="${{ github.ref_name }}"
+            case "$tag" in
+              *-alpha.*|*-beta.*|*-rc.*)
+                pre=true; latest=false; channel=beta ;;
+              *)
+                pre=false; latest=true; channel=stable ;;
+            esac
+            echo "tag=$tag" >> "$GITHUB_OUTPUT"
+            echo "channel=$channel" >> "$GITHUB_OUTPUT"
+            echo "prerelease=$pre" >> "$GITHUB_OUTPUT"
+            echo "latest=$latest" >> "$GITHUB_OUTPUT"
+          fi
 
       - name: Download the proven ISO
         uses: actions/download-artifact@v8
@@ -639,6 +667,31 @@ jobs:
             exit 1
           fi
 
+      # Detached Ed25519 signature over SHA256SUMS. The private key lives only
+      # in the protected `release` environment; it is never written to disk
+      # or logged. The updater verifies payload -> SHA256SUMS -> signature.
+      - name: Sign SHA256SUMS
+        env:
+          RELEASE_SIGNING_KEY: ${{ secrets.RELEASE_SIGNING_KEY }}
+        run: |
+          set -euo pipefail
+          python3 -m pip install --quiet --break-system-packages cryptography
+          python3 - <<'PY'
+          import base64, os
+          from pathlib import Path
+          from cryptography.hazmat.primitives import serialization
+          pem = os.environ['RELEASE_SIGNING_KEY']
+          data = Path(pem).read_bytes() if Path(pem).exists() else pem.encode()
+          priv = serialization.load_pem_private_key(data, password=None)
+          sig = priv.sign(Path('dist/iso/SHA256SUMS').read_bytes())
+          Path('dist/iso/SHA256SUMS.sig').write_text(base64.b64encode(sig).decode() + '\n')
+          PY
+
+      - name: Attest ISO provenance
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: dist/iso/*.iso
+
       - name: Write release notes
         run: |
           set -euo pipefail
@@ -646,7 +699,7 @@ jobs:
           SHA="$(cut -d' ' -f1 dist/iso/SHA256SUMS)"
           RUN_URL="${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
           cat > release-notes.md <<EOF
-          > **Pre-release for developers.** Gate-OS ${GITHUB_REF_NAME} is an installable image for trying out and developing Gate-OS, not for daily use. What changed: [CHANGELOG.md](${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/blob/${GITHUB_REF_NAME}/CHANGELOG.md).
+          > **Pre-release for developers.** Gate-OS ${{ steps.channel.outputs.tag }} is an installable image for trying out and developing Gate-OS, not for daily use. What changed: [CHANGELOG.md](${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/blob/${GITHUB_REF_NAME}/CHANGELOG.md).
 
           **Gate-OS is built by Ultra Cube and belongs to the Ultra Zone community.**
 
@@ -670,7 +723,7 @@ jobs:
           \`\`\`
           SHA-256 of \`${ISO}\`: \`${SHA}\`
 
-          This release is **not GPG-signed**. A release key does not exist yet, so SHA-256 is the only integrity check.
+          Integrity: \`SHA256SUMS\` is detached-signed with the Gate-OS release Ed25519 key ([public key](https://github.com/${GITHUB_REPOSITORY}/blob/${GITHUB_REF_NAME}/docs/security/release-key.pub); fingerprint is in \`releases-manifest.json\`). Verify with \`minisign -V -P <pubkey> -m SHA256SUMS\` or the Ed25519 tooling of your choice.
 
           Install guide: [docs/INSTALL.md](${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/blob/${GITHUB_REF_NAME}/docs/INSTALL.md). The SBOM is \`${ISO}.spdx.json\` (SPDX 2.3; licences not yet asserted).
           EOF
@@ -679,17 +732,19 @@ jobs:
       - name: Publish
         uses: softprops/action-gh-release@v3
         with:
-          name: Gate-OS ${{ github.ref_name }} (pre-release)
+          tag_name: ${{ steps.channel.outputs.tag }}
+          name: Gate-OS ${{ steps.channel.outputs.tag }} (${{ steps.channel.outputs.channel }})
           body_path: release-notes.md
-          prerelease: true
-          make_latest: false
+          prerelease: ${{ steps.channel.outputs.prerelease }}
+          make_latest: ${{ steps.channel.outputs.latest }}
           fail_on_unmatched_files: true
           files: |
             dist/iso/*.iso
             dist/iso/SHA256SUMS
+            dist/iso/SHA256SUMS.sig
             dist/iso/*.iso.sha256
             dist/iso/*.spdx.json
             dist/iso/*.packages
 
       - name: Confirm
-        run: printf '::notice title=release::published %s as a pre-release\n' "${GITHUB_REF_NAME}"
+        run: printf '::notice title=release::published %s on channel %s\n' "${{ steps.channel.outputs.tag }}" "${{ steps.channel.outputs.channel }}"

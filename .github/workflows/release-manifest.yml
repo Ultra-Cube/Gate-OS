@@ -1,0 +1,128 @@
+name: Release Manifest
+
+# Rebuilds releases-manifest.json — the single contract consumed by the
+# website, /api/releases.json and `gateos check-update` — from GitHub
+# Releases, signs it with the release Ed25519 key, publishes it:
+#   1. as an asset on the triggering release (when run from one),
+#   2. on the `release-manifest` orphan branch (canonical, stable URL),
+#   3. to the website revalidation webhook (SITE_REVALIDATE_URL secret).
+#
+# Triggers: a published GitHub release, a nightly repair pass, or manual
+# dispatch. Idempotent: re-running produces the same channel selection and
+# simply overwrites the branch contents.
+
+on:
+  release:
+    types: [published]
+  schedule:
+    - cron: "17 4 * * *"  # nightly repair pass, after the ISO nightly build
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  MANIFEST_BRANCH: release-manifest
+
+jobs:
+  manifest:
+    name: Build, sign and publish releases-manifest.json
+    runs-on: ubuntu-24.04
+    environment: release  # protected env: required reviewers + secrets
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: pip install cryptography
+
+      - name: Build and sign the manifest
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RELEASE_SIGNING_KEY: ${{ secrets.RELEASE_SIGNING_KEY }}
+          MIRROR_URLS_JSON: ${{ vars.MIRROR_URLS_JSON }}
+        run: |
+          set -euo pipefail
+          python3 scripts/ci/build-manifest-from-releases.py \
+            --public-key docs/security/release-key.pub \
+            --out releases-manifest.json
+
+      - name: Validate against the schema
+        run: |
+          pip install jsonschema
+          python3 - <<'PY'
+          import json, jsonschema
+          schema = json.load(open('schemas/releases-manifest.schema.json'))
+          data = json.load(open('releases-manifest.json'))
+          jsonschema.validate(data, schema)
+          print('manifest valid:', {k: (v or {}).get('tag') if v else None
+                                   for k, v in data['channels'].items()})
+          PY
+
+      - name: Attest manifest provenance
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: releases-manifest.json
+
+      - name: Publish to the release-manifest branch
+        run: |
+          set -euo pipefail
+          git config user.name "gateos-release-bot"
+          git config user.email "release-bot@users.noreply.github.com"
+          git checkout --orphan "$MANIFEST_BRANCH" 2>/dev/null || git checkout "$MANIFEST_BRANCH"
+          git rm -rf . >/dev/null 2>&1 || true
+          cp releases-manifest.json releases-manifest.json.sig /tmp/
+          git clean -fdx >/dev/null 2>&1 || true
+          cp /tmp/releases-manifest.json /tmp/releases-manifest.json.sig .
+          git add releases-manifest.json releases-manifest.json.sig
+          if git diff --cached --quiet; then
+            echo "manifest unchanged; nothing to commit"
+          else
+            git commit -m "chore: rebuild releases-manifest.json"
+            git push origin "$MANIFEST_BRANCH"
+          fi
+
+      - name: Attach manifest to the triggering release
+        if: github.event_name == 'release'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          gh release upload "${{ github.event.release.tag_name }}" \
+            releases-manifest.json releases-manifest.json.sig \
+            --clobber
+
+      - name: Ping the website revalidation webhook
+        if: vars.SITE_REVALIDATE_URL != ''
+        env:
+          WEBHOOK_URL: ${{ vars.SITE_REVALIDATE_URL }}
+          WEBHOOK_SECRET: ${{ secrets.SITE_REVALIDATE_SECRET }}
+        run: |
+          set -euo pipefail
+          payload='{"ref":"refs/heads/release-manifest"}'
+          sig="sha256=$(printf '%s' "$payload" | openssl dgst -sha256 -hmac "$WEBHOOK_SECRET" | cut -d' ' -f2)"
+          curl -fsS -X POST "$WEBHOOK_URL" \
+            -H "Content-Type: application/json" \
+            -H "X-Hub-Signature-256: $sig" \
+            -d "$payload"
+
+      - name: Announce on GitHub Discussions
+        if: vars.DISCUSSION_CATEGORY_ID != '' && github.event_name == 'release'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          CATEGORY: ${{ vars.DISCUSSION_CATEGORY_ID }}
+        run: |
+          set -euo pipefail
+          gh api graphql -f query='
+            mutation($repo:ID!,$cat:ID!,$title:String!,$body:String!) {
+              createDiscussion(input:{repositoryId:$repo,categoryId:$cat,title:$title,body:$body}) {
+                discussion { url }
+              }
+            }' \
+            -F repo="$(gh api repos/${{ github.repository }} --jq .node_id)" \
+            -F cat="$CATEGORY" \
+            -f title="Gate-OS ${{ github.event.release.tag_name }} released" \
+            -f body="Download and verify: ${{ github.event.release.html_url }} — manifest: https://raw.githubusercontent.com/${{ github.repository }}/release-manifest/releases-manifest.json"
