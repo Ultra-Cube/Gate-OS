@@ -16,9 +16,12 @@
 # RTL, theme, viewport, and interaction-state matrix captures are not automated
 # yet; see docs/qa/menu-verification.md.
 #
-# Usage:  scripts/qemu-menu-shots.sh <iso> [--out dir] [--timeout seconds]
-# Exit:   0 all shots captured, 2 usage/prereq, 3 QEMU failed to start,
-#         20 boot markers never completed (same meaning as qemu-boot-test).
+# Usage:  scripts/qemu-menu-shots.sh <iso> [--firmware bios|uefi] [--out dir]
+#         [--timeout seconds]
+# Exit:   0 all required shots captured and passed basic image checks,
+#         2 usage/prereq, 3 QEMU failed to start,
+#         20 boot markers never completed (same meaning as qemu-boot-test),
+#         21 required screenshot validation failed.
 #
 set -euo pipefail
 
@@ -33,16 +36,33 @@ ISO_PATH="${1:-}"
 [[ -n "$ISO_PATH" && -f "$ISO_PATH" ]] || { echo "usage: $SCRIPT_NAME <iso> [--out dir]" >&2; exit 2; }
 shift || true
 OUT_DIR="dist/qemu-menu-shots"
-TIMEOUT_SECONDS=420
+TIMEOUT_SECONDS=""
+FIRMWARE="uefi"
 while [[ $# -gt 0 ]]; do
     case "$1" in
-        --out) OUT_DIR="$2"; shift 2 ;;
-        --timeout) TIMEOUT_SECONDS="$2"; shift 2 ;;
+        --firmware)
+            [[ $# -ge 2 ]] || usage
+            FIRMWARE="$2"
+            shift 2
+            ;;
+        --out)
+            [[ $# -ge 2 ]] || usage
+            OUT_DIR="$2"
+            shift 2
+            ;;
+        --timeout)
+            [[ $# -ge 2 ]] || usage
+            TIMEOUT_SECONDS="$2"
+            shift 2
+            ;;
         *) usage ;;
     esac
 done
 
-for tool in qemu-system-x86_64 timeout; do
+[[ "$FIRMWARE" == bios || "$FIRMWARE" == uefi ]] || usage
+[[ -z "$TIMEOUT_SECONDS" || "$TIMEOUT_SECONDS" =~ ^[0-9]+$ ]] || usage
+
+for tool in qemu-system-x86_64 timeout python3; do
     command -v "$tool" >/dev/null 2>&1 || { echo "missing prerequisite: $tool" >&2; exit 2; }
 done
 
@@ -53,28 +73,42 @@ SERIAL_LOG="${OUT_DIR}/serial.log"
 QEMU_LOG="${OUT_DIR}/qemu.log"
 QMP_LOG="${OUT_DIR}/qmp.log"
 : >"$SERIAL_LOG"; : >"$QEMU_LOG"; : >"$QMP_LOG"
+VALIDATION_DIR="${OUT_DIR}/.screen-validation"
+mkdir -p "$VALIDATION_DIR"
+
+REQUIRED_SHOTS=(
+    01-desktop 02-menu-everyday
+    env-01 env-02 env-03 env-04 env-05 env-06 env-07
+    03-menu-search 04-menu-esc
+)
+for name in "${REQUIRED_SHOTS[@]}"; do
+    rm -f "${OUT_DIR}/${name}.png" "${VALIDATION_DIR}/${name}.ppm"
+done
 
 # --- firmware (same split-OVMF rule as qemu-boot-test.sh) --------------------
 FIRMWARE_ARGS=()
-OVMF_CODE=""; OVMF_VARS=""
-for pair in \
-    "/usr/share/OVMF/OVMF_CODE_4M.fd:/usr/share/OVMF/OVMF_VARS_4M.fd" \
-    "/usr/share/OVMF/OVMF_CODE.fd:/usr/share/OVMF/OVMF_VARS.fd" \
-    "/usr/share/edk2/x64/OVMF_CODE.4m.fd:/usr/share/edk2/x64/OVMF_VARS.4m.fd" \
-    "/usr/share/edk2/ovmf/OVMF_CODE.fd:/usr/share/edk2/ovmf/OVMF_VARS.fd"
-do
-    code="${pair%%:*}"; vars="${pair##*:}"
-    if [[ -f "$code" && -f "$vars" ]]; then OVMF_CODE="$code"; OVMF_VARS="$vars"; break; fi
-done
-if [[ -n "$OVMF_CODE" ]]; then
-    VARS_COPY="${OUT_DIR}/OVMF_VARS.fd"
-    cp -f "$OVMF_VARS" "$VARS_COPY"; chmod u+w "$VARS_COPY"
-    FIRMWARE_ARGS=(
-        -drive "if=pflash,format=raw,unit=0,readonly=on,file=${OVMF_CODE}"
-        -drive "if=pflash,format=raw,unit=1,file=${VARS_COPY}"
-    )
-else
-    echo "no split OVMF firmware found; install the 'ovmf' package" >&2; exit 2
+if [[ "$FIRMWARE" == uefi ]]; then
+    OVMF_CODE=""; OVMF_VARS=""
+    for pair in \
+        "/usr/share/OVMF/OVMF_CODE_4M.fd:/usr/share/OVMF/OVMF_VARS_4M.fd" \
+        "/usr/share/OVMF/OVMF_CODE.fd:/usr/share/OVMF/OVMF_VARS.fd" \
+        "/usr/share/edk2/x64/OVMF_CODE.4m.fd:/usr/share/edk2/x64/OVMF_VARS.4m.fd" \
+        "/usr/share/edk2/ovmf/OVMF_CODE.fd:/usr/share/edk2/ovmf/OVMF_VARS.fd"
+    do
+        code="${pair%%:*}"; vars="${pair##*:}"
+        if [[ -f "$code" && -f "$vars" ]]; then OVMF_CODE="$code"; OVMF_VARS="$vars"; break; fi
+    done
+    if [[ -n "$OVMF_CODE" ]]; then
+        VARS_COPY="${OUT_DIR}/OVMF_VARS.fd"
+        cp -f "$OVMF_VARS" "$VARS_COPY"; chmod u+w "$VARS_COPY"
+        FIRMWARE_ARGS=(
+            -drive "if=pflash,format=raw,unit=0,readonly=on,file=${OVMF_CODE}"
+            -drive "if=pflash,format=raw,unit=1,file=${VARS_COPY}"
+        )
+    else
+        echo "no split OVMF firmware found; install the 'ovmf' package" >&2
+        exit 2
+    fi
 fi
 
 # --- QMP on loopback ----------------------------------------------------------
@@ -89,16 +123,56 @@ for _ in $(seq 1 40); do
 done
 [[ "$QMP_PORT" != "0" ]] || { echo "no free QMP port" >&2; exit 2; }
 
-qmp() {
-    ( exec 3<>"/dev/tcp/127.0.0.1/${QMP_PORT}" || exit 1
-      printf '{"execute":"qmp_capabilities"}\n' >&3
-      for cmd in "$@"; do printf '%s\n' "$cmd" >&3; done
-      timeout 10 cat <&3 || true
-    ) >>"$QMP_LOG" 2>&1
-}
+qmp() (
+    local command="$1" response
+    exec 3<>"/dev/tcp/127.0.0.1/${QMP_PORT}" || {
+        echo "cannot connect to QMP on port ${QMP_PORT}" >&2
+        return 1
+    }
+    if ! IFS= read -r -t 5 -u 3 response; then
+        exec 3<&-
+        echo "timed out waiting for QMP greeting" >&2
+        return 1
+    fi
+    printf '<< %s\n' "$response" >>"$QMP_LOG"
+    printf '>> {"execute":"qmp_capabilities"}\n' >>"$QMP_LOG"
+    printf '{"execute":"qmp_capabilities"}\r\n' >&3
+    while IFS= read -r -t 5 -u 3 response; do
+        printf '<< %s\n' "$response" >>"$QMP_LOG"
+        if [[ "$response" == *'"error"'* ]]; then
+            exec 3<&-
+            echo "QMP capability negotiation failed: $response" >&2
+            return 1
+        fi
+        [[ "$response" == *'"return"'* ]] && break
+    done
+    if [[ "$response" != *'"return"'* ]]; then
+        exec 3<&-
+        echo "timed out negotiating QMP capabilities" >&2
+        return 1
+    fi
+    printf '>> %s\n' "$command" >>"$QMP_LOG"
+    printf '%s\r\n' "$command" >&3
+    while IFS= read -r -t 5 -u 3 response; do
+        printf '<< %s\n' "$response" >>"$QMP_LOG"
+        if [[ "$response" == *'"error"'* ]]; then
+            exec 3<&-
+            echo "QMP command failed: $response" >&2
+            return 1
+        fi
+        if [[ "$response" == *'"return"'* ]]; then
+            exec 3<&-
+            return 0
+        fi
+    done
+    exec 3<&-
+    echo "timed out waiting for QMP command response" >&2
+    return 1
+)
 shot() {  # shot <name>
     qmp "{\"execute\":\"screendump\",\"arguments\":{\"filename\":\"${OUT_DIR}/$1.png\",\"format\":\"png\"}}"
-    [[ -s "${OUT_DIR}/$1.png" ]] && echo "captured $1.png" || echo "WARN: $1.png empty/missing"
+    qmp "{\"execute\":\"screendump\",\"arguments\":{\"filename\":\"${VALIDATION_DIR}/$1.ppm\"}}"
+    echo "requested $1.png and screen measurement"
 }
 key() {  # key <qcode> [hold-ms]
     local hold="${2:-150}"
@@ -132,11 +206,17 @@ cleanup() {
 trap cleanup EXIT INT TERM
 
 ACCEL="tcg"
-ACCEL_ARGS=(-accel tcg)
-if [[ -w /dev/kvm ]]; then ACCEL="kvm"; ACCEL_ARGS=(-accel kvm); fi
+ACCEL_ARGS=(-accel tcg -cpu max)
+if [[ -r /dev/kvm && -w /dev/kvm ]]; then
+    ACCEL="kvm"
+    ACCEL_ARGS=(-accel kvm -cpu host)
+fi
+if [[ -z "$TIMEOUT_SECONDS" ]]; then
+    if [[ "$ACCEL" == kvm ]]; then TIMEOUT_SECONDS=600; else TIMEOUT_SECONDS=1800; fi
+fi
 
 timeout -k 10 "$(( TIMEOUT_SECONDS + 120 ))" qemu-system-x86_64 \
-    -machine q35 "${ACCEL_ARGS[@]}" -m 2048 -smp 2 \
+    -machine q35 "${ACCEL_ARGS[@]}" -m 4096 -smp 4 \
     -drive "file=${ISO_PATH},media=cdrom,if=none,id=gateos-iso" \
     -device ide-cd,drive=gateos-iso,bootindex=0 \
     -vga std -display none -monitor none \
@@ -194,5 +274,11 @@ shot 03-menu-search
 key esc 120
 sleep 2
 shot 04-menu-esc
+
+echo "validating required screenshot files and screen content"
+if ! python3 "$(dirname "$0")/ci/validate_menu_screenshots.py" "$OUT_DIR" "$VALIDATION_DIR"; then
+    echo "required menu screenshot validation failed; see $QMP_LOG and $OUT_DIR" >&2
+    exit 21
+fi
 
 echo "done — shots in $OUT_DIR"

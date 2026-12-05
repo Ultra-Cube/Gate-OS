@@ -23,6 +23,10 @@ on:
       - "iso/**"
       - "scripts/qemu-boot-test.sh"
       - "scripts/qemu-menu-shots.sh"
+      - "scripts/ci/screen_stats.py"
+      - "scripts/ci/validate_menu_screenshots.py"
+      - "tests/test_menu_screenshot_validation.py"
+      - "docs/qa/menu-verification.md"
       - ".github/workflows/build-iso.yml"
   workflow_dispatch:
     inputs:
@@ -494,17 +498,22 @@ jobs:
             printf '```\n'
           } >> "$GITHUB_STEP_SUMMARY"
 
-      # E8 evidence: drive the live session through the menu input script and
-      # capture the screenshot set under dist/qemu-menu-shots/. Non-gating on
-      # first runs — a missing shot must not mask a green boot; promote to
-      # gating once the matrix is stable (docs/qa/menu-verification.md).
+      # E8 evidence: require every requested frame to exist, be a valid PNG,
+      # match its PPM measurement, and have at least 1% lit pixels. This is a
+      # capture/content gate, not proof that Gate Menu or a particular state
+      # rendered; retain human/runtime verification (docs/qa/menu-verification.md).
       - name: Capture the menu screenshot set
         if: always() && steps.boot.outcome == 'success'
-        continue-on-error: true
         shell: bash
         run: |
+          set -euo pipefail
           ISO="$(find dist/iso -name '*.iso' -print -quit)"
-          bash scripts/qemu-menu-shots.sh "$ISO" --out dist/qemu-menu-shots --timeout 420
+          if [[ -z "$ISO" ]]; then
+            echo "::error::No ISO found for required menu screenshot capture"
+            exit 2
+          fi
+          bash scripts/qemu-menu-shots.sh "$ISO" --firmware "${{ matrix.firmware }}" \
+            --out dist/qemu-menu-shots
 
       - name: Upload menu screenshots
         if: always()
@@ -643,7 +652,7 @@ jobs:
           - Boots unattended under QEMU on **BIOS and UEFI**: kernel, live filesystem, systemd, a Plasma Wayland session, and the Gate-OS control API.
           - **Installs to disk** on BIOS and UEFI with the scripted installer. The installed disk then boots on its own with \`gateos-api\` running.
           - The **desktop is drawn**: CI measures the screen and fails below 20% lit, so a black screen cannot ship.
-          - The **Gate Menu** opens with Meta+Alt+G and shows the seven environment icons and the tile groups, with no QML errors. A screenshot is in the boot evidence and in the README.
+          - QEMU captures a complete, structurally valid, non-black screenshot set on BIOS and UEFI. This capture check does **not** identify Gate Menu or prove that a particular menu state rendered; inspect the uploaded screenshots before making UI claims.
           - The seven environment manifests are **signed**, and the image enforces their signatures.
 
           ## Not verified yet
@@ -651,7 +660,7 @@ jobs:
           - Real hardware. Only QEMU/OVMF has been tested.
           - **Secure Boot is not supported**: the GRUB binary is unsigned. Disable Secure Boot to boot this image.
           - The environment container images are placeholders. Switching starts the profile and services, but no real workload yet.
-          - Gate Menu tile actions (launching apps, the switch confirmation) and the Arabic right-to-left layout have not been checked visually.
+          - Gate Menu rendering, tile actions (launching apps, the switch confirmation), and the Arabic right-to-left layout have not been verified visually in the captured screenshots.
 
           ## Download and verify
           \`\`\`
