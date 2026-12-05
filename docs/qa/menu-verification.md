@@ -89,6 +89,18 @@ focused static regression coverage was added. This fix still needs a new
 real-ISO run. See
 [the workflow run](https://github.com/Ultra-Cube/Gate-OS/actions/runs/47533586060).
 
+**Observed (CI run 93):** the ISO built and the installed artifact check passed,
+but BIOS and UEFI boot probes reported
+`GateMenu.qml:1140:33: Cannot assign to non-existent property "query"`.
+Both screenshot jobs then rejected effectively black frames; they do not prove
+that the Gate Menu rendered. The current source binds `menu.searchQuery` to
+`SearchBar.searchText`, now an alias of the input text, and adds a static
+binding regression test. This fix still needs a fresh real-ISO run. The
+`docs/releasing.md` code fence and cross-repository reference were corrected
+after merging the latest `main`; the strict documentation build
+(`uv run --frozen --extra docs mkdocs build --strict`) now passes. See
+[the workflow run](https://github.com/Ultra-Cube/Gate-OS/actions/runs/47574560041).
+
 The script does **not** yet cover the full matrix below; in particular it does
 not switch theme, locale, viewport, or EnterButton state.
 7 environments × {dark, light} × {LTR, RTL} × {1024×600, 800×1280, 1920×1080}

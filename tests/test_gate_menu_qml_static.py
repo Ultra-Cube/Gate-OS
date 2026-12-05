@@ -53,6 +53,15 @@ def test_enter_button_does_not_assign_control_content_to_rectangle():
     assert 'contentLayout.implicitWidth' in source
 
 
+def test_search_bar_host_binding_uses_its_exposed_text_property():
+    search_bar = (QML_DIR / 'gatemenu' / 'SearchBar.qml').read_text(encoding='utf-8')
+    gate_menu = (QML_DIR / 'gatemenu' / 'GateMenu.qml').read_text(encoding='utf-8')
+
+    assert 'property alias searchText: input.text' in search_bar
+    assert 'searchText: menu.searchQuery' in gate_menu
+    assert 'query: menu.searchQuery' not in gate_menu
+
+
 @pytest.mark.parametrize('path', QML_FILES, ids=lambda p: p.name)
 def test_no_property_shadows_a_qt_quick_controls_property(path: Path):
     declared = DECL.findall(path.read_text(encoding='utf-8'))

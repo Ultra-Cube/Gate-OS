@@ -8,7 +8,7 @@ Rectangle {
     id: bar
 
     property string placeholder: ""
-    property string searchText: ""
+    property alias searchText: input.text
     property string searchScope: "environment"   // environment | everywhere
     property var theme
     property bool askUltraAI: false
@@ -44,7 +44,6 @@ Rectangle {
             verticalAlignment: TextInput.AlignVCenter
             selectByMouse: true
             onTextChanged: {
-                bar.searchText = text
                 bar.queryChanged(text)
             }
             onAccepted: bar.activated()

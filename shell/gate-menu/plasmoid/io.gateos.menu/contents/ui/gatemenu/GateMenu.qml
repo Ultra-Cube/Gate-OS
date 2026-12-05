@@ -1137,7 +1137,7 @@ Item {
                                 Layout.fillWidth: true
                                 enabled: !menu.editMode
                                 placeholder: menu.chrome("searchPlaceholder")
-                                query: menu.searchQuery
+                                searchText: menu.searchQuery
                                 theme: menu.theme
                                 askUltraAI: menu.current && menu.current.search ? menu.current.search.askUltraAI === true : false
                                 onQueryChanged: function (q) { menu.searchQuery = q }
