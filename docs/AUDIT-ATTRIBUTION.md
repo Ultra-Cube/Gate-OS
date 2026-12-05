@@ -7,7 +7,7 @@
 ## Verified
 
 - The English and Arabic READMEs contain the requested attribution footer at the bottom, after the existing mission copy. `AUTHORS.md` records the credited accounts.
-- `mkdocs.yml` supplies a shared footer to rendered documentation. `uv run --frozen --extra docs mkdocs build --strict` passed, and a scan confirmed the required footer markers on all 111 generated HTML pages.
+- `mkdocs.yml` supplies a shared English footer to the rendered documentation. `uv run --frozen --extra docs mkdocs build --strict` passed, and a scan confirmed the required footer links and safe external-link attributes on all 112 generated HTML pages.
 - The standalone design concept includes an accessible bilingual footer with RTL Arabic and safe external-link attributes.
 - All seven public profile, organization/team, and official-site links in the footers returned HTTP 200 during link verification.
 - GitHub API records for `Fadhel-SH`, `ucubetech`, `Ultra-Zone`, and `UltraCube-AI` are in [attribution/IDENTITIES.md](attribution/IDENTITIES.md). `Ultra-Cube` is an Organization; the `ultra-zone` team endpoint did not verify team membership or an ID, so both are credit links, not co-authors.

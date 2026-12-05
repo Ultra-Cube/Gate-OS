@@ -61,6 +61,7 @@ This index lists every file under `docs/` except this one. The published site us
 | [checkpoints/CHECKPOINT-6.md](checkpoints/CHECKPOINT-6.md) | Phase 6 report: security hardening baseline. | Historical |
 | [checkpoints/CHECKPOINT-I1.md](checkpoints/CHECKPOINT-I1.md) | I1 report: live ISO boots and security defaults enforce, install proof pending. | Historical |
 | [checkpoints/CHECKPOINT-I3.md](checkpoints/CHECKPOINT-I3.md) | I3 report: scripted install proof passes and the Gate Menu is packaged. | Historical |
+| [checkpoints/CHECKPOINT-PR19-CONTINUATION.md](checkpoints/CHECKPOINT-PR19-CONTINUATION.md) | PR #19 continuation: attribution, QML fix, DDE gate, footers, and remaining evidence. | Historical |
 | [review/EXECUTION-PLAN.md](review/EXECUTION-PLAN.md) | Multi-agent work division for an ISO that boots unattended in CI and installs with Calamares. | Reference |
 | [review/ISO-READINESS.md](review/ISO-READINESS.md) | Static review of ISO pipeline readiness at the I1 commit. | Historical |
 | [review/CODE-REVIEW.md](review/CODE-REVIEW.md) | Code and security review of the repository. | Historical |

@@ -131,6 +131,7 @@ nav:
     - ADR-0003 Gate Menu shell: decisions/ADR-0003-gate-menu-shell.md
     - Checkpoint I1: checkpoints/CHECKPOINT-I1.md
     - Checkpoint I3: checkpoints/CHECKPOINT-I3.md
+    - PR 19 continuation: checkpoints/CHECKPOINT-PR19-CONTINUATION.md
     - Changelog: https://github.com/Ultra-Cube/Gate-OS/blob/main/CHANGELOG.md
   - Development:
     - Contributing: contributing.md
