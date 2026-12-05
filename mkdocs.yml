@@ -115,6 +115,9 @@ nav:
   - Planning:
     - Roadmap: ROADMAP.md
     - Checkpoint log: checkpoints/LOG.md
+    - Checkpoint A0: checkpoints/CHECKPOINT-A0.md
+    - Attribution audit: AUDIT-ATTRIBUTION.md
+    - Verified identities: attribution/IDENTITIES.md
     - ADR-0001 Ubuntu, Wayland, installer: decisions/ADR-0001-ubuntu-wayland-installer.md
     - ADR-0002 Base stack: decisions/ADR-0002-i0-base-stack.md
     - ADR-0003 Gate Menu shell: decisions/ADR-0003-gate-menu-shell.md
