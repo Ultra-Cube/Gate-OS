@@ -50,7 +50,8 @@ from the real ISO in QEMU (`docs/qa/screens/`). Anything not yet run is marked
 seven environment shortcuts, a best-effort search state, and the closed-menu
 frame from the ISO under both BIOS and UEFI. Its CI step now fails if a required
 PNG/PPM capture is missing, empty, malformed, dimensionally inconsistent, or
-(less than 1% lit pixels according to `scripts/ci/screen_stats.py`). It checks
+effectively black (less than 1% lit pixels according to
+`scripts/ci/screen_stats.py`). It checks
 PNG integrity and PPM screen statistics without adding dependencies. This
 workflow change remains **UNVERIFIED** until a run completes the capture step.
 
@@ -66,6 +67,17 @@ gate alone must not be reported as proof that Gate Menu rendered.
 with 0.00% lit pixels at the `screen_stats.py` threshold. It is not a menu
 screenshot or evidence that the desktop rendered. See
 [the workflow run](https://github.com/Ultra-Cube/Gate-OS/actions/runs/47478563389).
+
+**Observed (CI run 89):** the new BIOS and UEFI screenshot jobs reached the
+capture step but failed when QEMU 8 rejected the nonstandard `ctrl_l` QMP
+keycode. The BIOS boot probe also recorded a Qt 5 runtime error in
+`EnterButton.qml` (`Rectangle` has no `contentItem` property). Separately, the
+boot probe's PPM stats reported 100% lit while its PNG artifacts measured
+0.02% (desktop) and 0.00% (menu); the direct QMP PNG output was black. The
+current worktree uses QEMU PPM captures, converts those pixels to PNG, rejects
+trailing PPM data, and fixes the QMP keycode and QML property error. All fixes
+still need a new real-ISO run. See
+[the workflow run](https://github.com/Ultra-Cube/Gate-OS/actions/runs/47481200762).
 
 The script does **not** yet cover the full matrix below; in particular it does
 not switch theme, locale, viewport, or EnterButton state.

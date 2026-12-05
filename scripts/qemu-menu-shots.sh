@@ -170,9 +170,11 @@ qmp() (
     return 1
 )
 shot() {  # shot <name>
-    qmp "{\"execute\":\"screendump\",\"arguments\":{\"filename\":\"${OUT_DIR}/$1.png\",\"format\":\"png\"}}"
-    qmp "{\"execute\":\"screendump\",\"arguments\":{\"filename\":\"${VALIDATION_DIR}/$1.ppm\"}}"
-    echo "requested $1.png and screen measurement"
+    local ppm="${VALIDATION_DIR}/$1.ppm"
+    qmp "{\"execute\":\"screendump\",\"arguments\":{\"filename\":\"${ppm}\"}}"
+    python3 "$(dirname "$0")/ci/screen_stats.py" --write-png \
+        "$ppm" "${OUT_DIR}/$1.png"
+    echo "captured $1.png from QEMU PPM screendump"
 }
 key() {  # key <qcode> [hold-ms]
     local hold="${2:-150}"
@@ -253,12 +255,12 @@ shot 02-menu-everyday
 # Browse each sidebar environment via Ctrl+Alt+<digit> (GateMenu.qml
 # Keys.onPressed). Order = sidebar.entries order in menu.json.
 for n in 1 2 3 4 5 6 7; do
-    chord ctrl_l alt "$n"
+    chord ctrl alt "$n"
     sleep "${ENV_SETTLE:-6}"
     shot "env-0${n}"
 done
 # Return to the default environment for the remaining shots.
-chord ctrl_l alt 1
+chord ctrl alt 1
 sleep "${ENV_SETTLE:-6}"
 
 # Type a query into the (autofocused?) search field is NOT guaranteed — the

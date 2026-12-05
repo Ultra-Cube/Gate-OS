@@ -22,10 +22,12 @@ on:
     paths:
       - "iso/**"
       - "scripts/qemu-boot-test.sh"
+      - "scripts/qemu-install-test.sh"
       - "scripts/qemu-menu-shots.sh"
       - "scripts/ci/screen_stats.py"
       - "scripts/ci/validate_menu_screenshots.py"
       - "tests/test_menu_screenshot_validation.py"
+      - "tests/test_screen_stats.py"
       - "docs/qa/menu-verification.md"
       - ".github/workflows/build-iso.yml"
   workflow_dispatch:

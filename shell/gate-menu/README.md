@@ -60,6 +60,13 @@ Plasma APIs; only `main.qml` is the Plasma-specific host shim.
 - The QEMU screenshot script captures the live desktop, each environment menu, a best-effort
   search attempt, and the closed menu. It does not yet generate the required theme, locale,
   viewport, or interaction-state matrix.
+- CI run 89 caught two concrete runtime issues: QEMU 8 does not accept `ctrl_l` as a QMP
+  keycode, and Qt 5 reports `contentItem` as an invalid property on the `EnterButton` rectangle.
+  The QEMU-reported PPM stats also disagreed with the direct PNG artifacts, which were black.
+  The input now uses QEMU's `ctrl` keycode, the button content is a child `RowLayout`, and PNGs
+  are encoded from the PPM framebuffer data. These fixes still need a new real-ISO run; this
+  README does not claim that menu rendering is verified by screenshot brightness or successful
+  boot markers alone.
 
 For reproducible build and boot commands, see [Building Gate-OS](../../docs/BUILDING.md).
 Screenshots must come from the real ISO in QEMU; the website simulator is not evidence that the

@@ -17,10 +17,13 @@ Exit codes: 0 ok, 2 usage, 3 not a P6 PPM.
 """
 from __future__ import annotations
 
+import struct
 import sys
+import zlib
 from pathlib import Path
 
 THRESHOLD = 24  # a channel value above this counts as lit
+PNG_SIGNATURE = b'\x89PNG\r\n\x1a\n'
 
 
 def _tokens(data: bytes):
@@ -44,18 +47,27 @@ def parse_ppm(data: bytes) -> tuple[int, int, bytes]:
     tokens = _tokens(data)
     header = []
     end = 0
-    for token, end in tokens:
+    for token, token_end in tokens:
+        end = token_end
         header.append(token)
         if len(header) == 4:
             break
     if len(header) != 4 or header[0] != b'P6':
         raise ValueError('not a binary P6 PPM')
-    width, height, maxval = int(header[1]), int(header[2]), int(header[3])
+    try:
+        width, height, maxval = int(header[1]), int(header[2]), int(header[3])
+    except ValueError as exc:
+        raise ValueError('invalid PPM dimensions or maxval') from exc
+    if width < 1 or height < 1:
+        raise ValueError('PPM dimensions must be positive')
     if maxval != 255:
         raise ValueError(f'unsupported maxval {maxval}')
-    pixels = data[end + 1:end + 1 + width * height * 3]
-    if len(pixels) < width * height * 3:
+    expected_size = width * height * 3
+    pixels = data[end + 1:end + 1 + expected_size]
+    if len(pixels) < expected_size:
         raise ValueError('truncated pixel data')
+    if len(pixels) != expected_size or end + 1 + expected_size != len(data):
+        raise ValueError('trailing pixel data')
     return width, height, pixels
 
 
@@ -72,9 +84,53 @@ def stats(width: int, height: int, pixels: bytes) -> tuple[float, int]:
     return 100.0 * lit / total, len(colours)
 
 
+def ppm_to_png(data: bytes) -> bytes:
+    """Encode an 8-bit RGB P6 screendump as a standards-compliant PNG."""
+    width, height, pixels = parse_ppm(data)
+    if width < 1 or height < 1:
+        raise ValueError('PPM dimensions must be positive')
+    expected_size = width * height * 3
+    if len(pixels) != expected_size:
+        raise ValueError('PPM pixel data has trailing or missing bytes')
+
+    def chunk(kind: bytes, payload: bytes) -> bytes:
+        checksum = zlib.crc32(kind + payload) & 0xFFFFFFFF
+        return struct.pack('>I', len(payload)) + kind + payload + struct.pack('>I', checksum)
+
+    row_size = width * 3
+    raw_rows = b''.join(
+        b'\x00' + pixels[offset:offset + row_size]
+        for offset in range(0, expected_size, row_size)
+    )
+    header = struct.pack('>IIBBBBB', width, height, 8, 2, 0, 0, 0)
+    return (
+        PNG_SIGNATURE
+        + chunk(b'IHDR', header)
+        + chunk(b'IDAT', zlib.compress(raw_rows))
+        + chunk(b'IEND', b'')
+    )
+
+
+def write_png_from_ppm(ppm_path: Path, png_path: Path) -> None:
+    """Convert QEMU's reliable PPM screendump to a portable PNG artifact."""
+    png_path.write_bytes(ppm_to_png(ppm_path.read_bytes()))
+
+
 def main(argv: list[str]) -> int:
+    if len(argv) == 4 and argv[1] == '--write-png':
+        try:
+            write_png_from_ppm(Path(argv[2]), Path(argv[3]))
+        except (OSError, ValueError) as exc:
+            print(f'screen_stats: cannot convert PPM to PNG: {exc}', file=sys.stderr)
+            return 3
+        print(f'PNG written: {argv[3]}')
+        return 0
     if len(argv) != 2:
-        print('usage: screen_stats.py <file.ppm>', file=sys.stderr)
+        print(
+            'usage: screen_stats.py <file.ppm> | '
+            'screen_stats.py --write-png <file.ppm> <output.png>',
+            file=sys.stderr,
+        )
         return 2
     try:
         width, height, pixels = parse_ppm(Path(argv[1]).read_bytes())

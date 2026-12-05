@@ -23,8 +23,8 @@ Rectangle {
     signal details()
 
     readonly property bool enabled_: buttonState === "idle" || buttonState === "not_installed" || buttonState === "failed"
-    implicitWidth: Math.max(implicitContentWidth + 24, 140)
-    implicitHeight: 44   // >= 48dp touch target scaled by density
+    implicitWidth: Math.max(contentLayout.implicitWidth + 24, 140)
+    implicitHeight: 48
     radius: 8
     color: {
         if (buttonState === "active") return Qt.darker(theme.accent, 1.2)
@@ -35,7 +35,11 @@ Rectangle {
     border.width: buttonState === "unavailable" ? 1 : 0
     border.color: theme.line
 
-    contentItem: RowLayout {
+    RowLayout {
+        id: contentLayout
+        anchors.fill: parent
+        anchors.leftMargin: 12
+        anchors.rightMargin: 12
         spacing: 8
         BusyIndicator {
             visible: btn.busy || btn.buttonState === "switching" || btn.buttonState === "confirming"
