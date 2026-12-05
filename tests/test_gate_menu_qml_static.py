@@ -38,6 +38,7 @@ RESERVED = {
 }
 
 DECL = re.compile(r'^\s*(?:readonly\s+|required\s+|default\s+)*property\s+\S+\s+(\w+)', re.M)
+SIGNAL_DECL = re.compile(r'^\s*signal\s+(\w+)\s*\(', re.M)
 
 
 def test_there_are_qml_files_to_check():
@@ -57,6 +58,16 @@ def test_no_property_shadows_a_qt_quick_controls_property(path: Path):
     declared = DECL.findall(path.read_text(encoding='utf-8'))
     clashes = sorted(set(declared) & RESERVED)
     assert not clashes, f'{path.name} redeclares reserved properties: {clashes}'
+
+
+@pytest.mark.parametrize('path', QML_FILES, ids=lambda p: p.name)
+def test_no_signal_redeclares_a_property_change_signal(path: Path):
+    source = path.read_text(encoding='utf-8')
+    property_change_signals = {f'{name}Changed' for name in DECL.findall(source)}
+    duplicate_signals = sorted(set(SIGNAL_DECL.findall(source)) & property_change_signals)
+    assert not duplicate_signals, (
+        f'{path.name} redeclares generated property change signals: {duplicate_signals}'
+    )
 
 
 @pytest.mark.parametrize('path', QML_FILES, ids=lambda p: p.name)

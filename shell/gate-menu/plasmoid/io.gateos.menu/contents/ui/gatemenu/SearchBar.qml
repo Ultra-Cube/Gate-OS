@@ -2,14 +2,14 @@ import QtQuick 2.15
 import QtQuick.Controls 2.15
 import QtQuick.Layouts 1.15
 
-// Scoped search bar: searches this environment or everywhere. Emits queryChanged
-// and scopeChanged; the host performs the actual lookup (apps/files/settings).
+// Scoped search bar: searches this environment or everywhere. The host performs
+// the actual lookup (apps/files/settings).
 Rectangle {
     id: bar
 
     property string placeholder: ""
-    property string query: ""
-    property string scope: "environment"   // environment | everywhere
+    property string searchText: ""
+    property string searchScope: "environment"   // environment | everywhere
     property var theme
     property bool askUltraAI: false
 
@@ -44,7 +44,7 @@ Rectangle {
             verticalAlignment: TextInput.AlignVCenter
             selectByMouse: true
             onTextChanged: {
-                bar.query = text
+                bar.searchText = text
                 bar.queryChanged(text)
             }
             onAccepted: bar.activated()
@@ -66,7 +66,7 @@ Rectangle {
             color: scopeToggleMa.containsMouse ? Qt.rgba(0,0,0,0.08) : "transparent"
             Text {
                 anchors.centerIn: parent
-                text: bar.scope === "environment" ? "⌂" : "◍"
+                text: bar.searchScope === "environment" ? "⌂" : "◍"
                 color: bar.theme.accentStrong
                 font.pixelSize: 14
             }
@@ -75,12 +75,12 @@ Rectangle {
                 anchors.fill: parent
                 hoverEnabled: true
                 onClicked: {
-                    bar.scope = bar.scope === "environment" ? "everywhere" : "environment"
-                    bar.scopeChanged(bar.scope)
+                    bar.searchScope = bar.searchScope === "environment" ? "everywhere" : "environment"
+                    bar.scopeChanged(bar.searchScope)
                 }
             }
             ToolTip.visible: scopeToggleMa.containsMouse
-            ToolTip.text: bar.scope === "environment" ? "Search: this environment" : "Search: everywhere"
+            ToolTip.text: bar.searchScope === "environment" ? "Search: this environment" : "Search: everywhere"
         }
     }
 }

@@ -79,6 +79,16 @@ trailing PPM data, and fixes the QMP keycode and QML property error. All fixes
 still need a new real-ISO run. See
 [the workflow run](https://github.com/Ultra-Cube/Gate-OS/actions/runs/47481200762).
 
+**Observed (CI run 91):** ISO build, BIOS/UEFI boot proofs, and BIOS/UEFI
+install proofs completed, but both menu screenshot jobs failed their black-frame
+gate. The live-session probe reported `SearchBar.qml:16:12: Duplicate signal
+name`, caused by explicitly declaring `queryChanged` and `scopeChanged` for
+properties that already generate those change signals. The source now uses
+`searchText` and `searchScope` while preserving the explicit signals' payloads;
+focused static regression coverage was added. This fix still needs a new
+real-ISO run. See
+[the workflow run](https://github.com/Ultra-Cube/Gate-OS/actions/runs/47533586060).
+
 The script does **not** yet cover the full matrix below; in particular it does
 not switch theme, locale, viewport, or EnterButton state.
 7 environments × {dark, light} × {LTR, RTL} × {1024×600, 800×1280, 1920×1080}
