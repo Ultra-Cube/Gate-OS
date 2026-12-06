@@ -122,6 +122,17 @@ Runtime inspection also found optional QML values and provider/icon binding
 warnings; their local fixes have static regressions. This updated capture
 awaits a new ISO run.
 
+**ISO run 100 (commit `6dc91a8`):** build, BIOS/UEFI boot markers, and both
+scripted disk installs passed. The screenshot jobs failed on both firmware
+paths: the desktop rendered, but Meta+Alt+G did not open Gate Menu after 36
+probes. The UEFI baseline artifact shows only the default Kickoff launcher;
+the seeded Gate Menu widget is not visibly rendered. Thus, widget presence in
+Plasma's panel API and zero QML errors do not prove a usable launcher. The
+plasmoid now declares its global shortcut through `Plasmoid.globalShortcut`
+in QML at load time; run 101 must verify that the shortcut opens the actual
+fullscreen menu on BIOS and UEFI before this gate can pass. See [run
+100](https://github.com/Ultra-Cube/Gate-OS/actions/runs/47615362407).
+
 Tile long-press enters EditMode and suppresses its paired click. A 48 dp
 launcher button also opens the menu on an upward swipe that begins on the
 button; this is not yet a system-wide bottom-edge gesture. Static regression

@@ -1,9 +1,9 @@
 # PR #19 re-verification checkpoint
 
 **Date:** 2026-12-06
-**Branch:** `feat/gate-shell-v2-menus` at remote `3d2d15c`; local follow-up capture fix awaits verification
+**Branch:** `feat/gate-shell-v2-menus`; run 100 verified boot/install but failed to open Gate Menu
 **Local main:** synchronized to `origin/main` at `a7e2d1b`
-**History:** no commits rewritten. Attribution, documentation, and initial DDE adapter seam changes are pushed. Five shell/DDE commits and the first QEMU/QML screenshot fix are pushed; a keyboard-trigger follow-up is local. No unrelated workspace changes are included.
+**History:** no commits rewritten. Attribution, documentation, and initial DDE adapter seam changes are pushed. Run 100 proved BIOS/UEFI boot and scripted installs, but the Meta+Alt+G screenshot gate failed on both firmware paths. A QML-declared shortcut follow-up is local. No unrelated workspace changes are included.
 
 ## Phase S0 — actual desktop and build state
 
@@ -13,21 +13,23 @@ because a supported, signed Ubuntu 24.04 package source and session integration
 have not been proven. The current shell stack and gaps are recorded in
 [`AUDIT-SHELL.md`](../AUDIT-SHELL.md).
 
-ISO workflow run 99 built and checksummed the ISO, passed the squashfs budget,
+ISO workflow run 100 built and checksummed the ISO, passed the squashfs budget,
 SBOM, ownership scan, BIOS/UEFI boot, and BIOS/UEFI install proofs. The live
-probe reported `qml-errors 0` before menu interaction. Both screenshot jobs
-failed after the desktop rendered. Artifact inspection showed only the default
-Kickoff launcher; the panel click moved the cursor but did not open Gate Menu
-(0.27% pixel change). This run does not prove menu rendering. See [ISO run
-99](https://github.com/Ultra-Cube/Gate-OS/actions/runs/47612812475).
+probe reported `qml-errors 0`, seven menu documents, and an applet in-panel.
+Both screenshot jobs nevertheless failed: after the desktop rendered, the
+seeded Meta+Alt+G shortcut did not visibly open Gate Menu after 36 probes.
+Artifact inspection of the UEFI desktop shows only the default Kickoff
+launcher. The probe confirms applet registration, not usability. See [ISO run
+100](https://github.com/Ultra-Cube/Gate-OS/actions/runs/47615362407).
 
-The prior local harness used an assumed panel coordinate. It now waits for a
-rendered desktop and sends the seeded Meta+Alt+G shortcut, then requires the
-frame to be visible and differ from the desktop baseline. Runtime log
-inspection also found optional QML values assigned to bool/string properties
-and a self-shadowed `providerRuntime` id; those bindings and a tile icon size
-binding were corrected with static regressions. This updated capture trigger
-needs another ISO run; menu rendering remains **UNVERIFIED**.
+The screenshot harness waits for a rendered desktop and requires an opened
+frame to differ from the baseline. Runtime log inspection also found optional
+QML values assigned to bool/string properties and a self-shadowed
+`providerRuntime` id; those bindings and a tile icon size binding were
+corrected with static regressions. To address the failed shortcut,
+`main.qml` now declares `Plasmoid.globalShortcut: "Meta+Alt+G"` when the
+applet loads, in addition to the panel seed assignment. Run 101 must prove the
+visible overlay on both firmware paths; menu rendering remains **UNVERIFIED**.
 
 ## Commit attribution and reusable commit skill
 

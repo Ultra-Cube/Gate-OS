@@ -1,6 +1,6 @@
 # Gate Shell v2 — Phase S0 Audit (what the ISO actually runs)
 
-**Updated:** 2026-12-06 · **Branch:** `feat/gate-shell-v2-menus` · **Status:** stack audit complete; ISO run 99 boot/install pass, but the panel click did not open Gate Menu
+**Updated:** 2026-12-06 · **Branch:** `feat/gate-shell-v2-menus` · **Status:** stack audit complete; ISO run 100 boot/install pass, but Gate Menu did not open from its shortcut
 
 ## 1. The real shell stack (verified from repo, not assumptions)
 
@@ -18,31 +18,32 @@
 
 ## 2. Verified vs unverified (claims vs reality)
 
-- **Verified in CI (run 99):** ISO build/checksum, squashfs budget, SBOM, ownership scan, BIOS+UEFI unattended boot markers, and scripted install to virtual disk on both firmware paths. The early boot probe reported zero QML errors before menu interaction.
-- **Partially verified in CI:** the Gate Menu probe found the plasmoid installed and in-panel, with seven menus available. The separate screenshot job showed the wallpaper and panel, but no Gate Menu icon; clicking the assumed location moved only the cursor. Menu rendering, tile actions, RTL, environment-switch confirmation, and rollback therefore remain unverified on the ISO.
+- **Verified in CI (run 100):** ISO build/checksum, squashfs budget, SBOM, ownership scan, BIOS+UEFI unattended boot markers, and scripted install to virtual disk on both firmware paths. The boot probe reported zero QML errors before menu interaction.
+- **Partially verified in CI:** the Gate Menu probe found the plasmoid installed and in-panel, with seven menus available. The screenshot jobs show the wallpaper and panel, but Meta+Alt+G did not open the menu; the inspected UEFI desktop contains only the default Kickoff icon. Menu rendering, tile actions, RTL, environment-switch confirmation, and rollback remain unverified on the ISO.
 - **Placeholder / safety posture:** environment container images are still placeholders or mutable tags (11 image references, no digests in the seven manifests). Signature enforcement and digest enforcement are relaxed in the live image; signed manifest files in the repository do not change that runtime limitation.
 - **Missing vs spec §2:** source code now supports tile long-press edit and an upward swipe on the 48 dp launcher button; these touch paths have not been exercised on the ISO/device, and the system-wide bottom-edge gesture is not implemented. Tablet-mode detection, auto-rotation, on-screen keyboard, gamepad navigation, and the complete accessibility matrix remain open. The provider runtime, Kodi skin/bridge, and upstream adapters now exist in code, but live external-service behavior and end-to-end ISO validation remain open. ISO size remains above the ≤1.5 GiB target.
 
-### Latest completed real-ISO evidence (CI run 99, commit `3d2d15c`)
+### Latest completed real-ISO evidence (CI run 100, commit `6dc91a8`)
 
 - ISO build, checksum, squashfs budget, SBOM, ownership scan, BIOS/UEFI boot,
   and BIOS/UEFI scripted disk-install proofs all passed. The Gate Menu probe
   reported the applet installed, `plasmashell` running, the applet in-panel,
   seven menus, and `qml-errors 0` before opening the menu.
-- Both screenshot jobs failed their evidence gate (exit 21). Their desktop
-  screenshots showed the wallpaper and panel, but no visible Gate Menu button.
-  The hard-coded click changed only 0.27% of pixels (cursor movement) and did
-  not open the overlay. The menu screenshot artifact was inspected directly;
-  this run does **not** prove menu rendering or environment browsing.
+- Both screenshot jobs failed their evidence gate (exit 21). The UEFI desktop
+  artifact shows the wallpaper and panel, but only the default Kickoff icon.
+  Meta+Alt+G did not open the overlay through 36 probes (0.22% pixel change
+  from cursor movement). This run does **not** prove menu rendering or
+  environment browsing.
 - Serial logs from the menu-loading point exposed optional values assigned to
   QML bool/string properties and binding-loop warnings. The local QML bindings
-  and self-shadowed provider-runtime ID have fixes. The capture now waits for
-  the desktop and uses the seeded Meta+Alt+G shortcut after session readiness;
-  that trigger awaits a new ISO run. Gate Menu rendering remains unverified.
+  and self-shadowed provider-runtime ID have fixes. The QML applet now declares
+  `Plasmoid.globalShortcut: "Meta+Alt+G"` at load time as well as receiving
+  the panel-seed assignment. Run 101 must verify that it opens the overlay;
+  Gate Menu rendering remains unverified.
 - Passing scripted install proofs do not verify the graphical Calamares path
   or real hardware.
 
-Evidence: [ISO run 99](https://github.com/Ultra-Cube/Gate-OS/actions/runs/47612812475).
+Evidence: [ISO run 100](https://github.com/Ultra-Cube/Gate-OS/actions/runs/47615362407).
 
 ## 3. Gap list vs PROMPT-2 spec (E0–E8)
 

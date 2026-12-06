@@ -115,6 +115,7 @@ def test_compact_launcher_opens_menu_on_upward_swipe_and_keeps_tap_toggle():
     host = (QML_DIR / 'main.qml').read_text(encoding='utf-8')
 
     assert 'implicitWidth: 48' in host
+    assert 'Plasmoid.globalShortcut: "Meta+Alt+G"' in host
     assert 'gestureStartY - mouse.y >= 24' in host
     assert 'root.menuOpen = true' in host
     assert 'onCanceled: gestureOpened = false' in host
