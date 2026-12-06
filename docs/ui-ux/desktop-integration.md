@@ -2,9 +2,10 @@
 
 **Status:** blocked pending a supported, signed Ubuntu 24.04 package source and a real-session proof of concept.
 
-Gate-OS currently ships Plasma as its desktop. DDE remains an optional research direction; the project does not
-currently install, ship, or claim support for a DDE session. The existing installer script deliberately refuses to
-change the host until package provenance and session integration can be verified.
+Gate-OS currently ships Plasma as its desktop. The maintainer requests that DDE remain an active integration
+target, so development can proceed on the adapter contract and disposable-image investigation. Gate-OS does not
+currently install, ship, or claim support for a DDE session. The installer script deliberately refuses to change
+the host until package provenance and session integration can be verified.
 
 ## Upstream project review
 
@@ -16,34 +17,48 @@ reviewed before any component is bundled.
 |---|---|---|---|
 | [dde-desktop](https://github.com/linuxdeepin/dde-desktop) | Redirects to an archived repository; upstream says the code was merged into [dde-file-manager](https://github.com/linuxdeepin/dde-file-manager). | No current component release selected. | Do not treat as a current standalone project. |
 | [dde-control-center](https://github.com/linuxdeepin/dde-control-center) | Public upstream source. | GPL-3.0 | Not bundled; no version or supported Ubuntu package source selected. |
-| [dde-launcher](https://github.com/linuxdeepin/dde-launcher) | Public upstream source. | GPL-3.0 | Not bundled; no version or supported Ubuntu package source selected. |
+| [dde-launcher](https://github.com/linuxdeepin/dde-launcher) | Legacy launcher; upstream now describes [dde-launchpad](https://github.com/linuxdeepin/dde-launchpad) as its replacement. | GPL-3.0 | Neither project is bundled; no version or supported Ubuntu package source selected. |
 | [dde-dock](https://github.com/linuxdeepin/dde-dock) | Public upstream source. | LGPL-3.0 | Not bundled; no version or supported Ubuntu package source selected. |
 | [dde-kwin](https://github.com/linuxdeepin/dde-kwin) | Public upstream KWin integration source. | GPL-3.0-or-later | Not bundled; no version or supported Ubuntu package source selected. |
+| [dde](https://github.com/linuxdeepin/dde) | Upstream aggregate project lists a broad session dependency set, including `dde-desktop`, `dde-session-ui`, `startdde`, dock, launcher, control center, and `dde-kwin`. | Aggregate metadata is not a substitute for each package's license. | Useful for dependency discovery only; it does not establish Noble binary availability or a supported Ubuntu session. |
 
-These source repositories do not establish that a complete DDE session is available from a supported Ubuntu Noble
-archive. The [UbuntuDDE Stable PPA](https://launchpad.net/~ubuntudde-dev/+archive/ubuntu/stable) lists Noble
-builds, but Launchpad labels the PPA unsupported and untrusted. Gate-OS must not enable it as an installer shortcut.
-No other supported, signed Noble package source has been verified for this work.
+Ubuntu Noble's package index includes some Deepin applications/integration libraries, but this does not establish a
+complete DDE session: the upstream aggregate project lists many more required components. The
+[UbuntuDDE Stable PPA](https://launchpad.net/~ubuntudde-dev/+archive/ubuntu/stable) is a third-party PPA and is
+not an approved Gate-OS package source. Gate-OS must not enable it as an installer shortcut. No supported, signed
+Noble source for a complete DDE session has been verified for this work.
 
 ## Current implementation boundary
 
 - [ADR-0002](../decisions/ADR-0002-i0-base-stack.md) keeps Plasma as the current default desktop.
-- `gateos_manager/ui/shell_adapter.py` provides generic callbacks for environment-list and switch events. It does
-  not launch a DDE panel plugin.
-- `DDEPanelPlugin` is a compatibility placeholder that forwards callbacks only. It intentionally does not import
-  the unverified `dde_plugin_manager` module or claim that a DDE panel is available.
+- `gateos_manager/ui/shell_adapter.py` provides shared event contracts plus callback-only `PlasmaShellAdapter`
+  and `DDEShellAdapter` binding points. These do not import shell-private APIs or launch applications.
+- `DDEPanelPlugin` injects the DDE adapter contract but does not register with DDE: `DDE_AVAILABLE` remains false
+  until a documented, versioned host integration and actual session are verified.
 - `scripts/install-dde.sh` exits without running package or repository commands; `tests/test_dde_installer.py`
   verifies that it refuses the unverified source.
 - The default ISO package list is unchanged; no DDE packages or session files are bundled.
 
+## Next implementation work
+
+1. Keep the Plasma adapter as the production path and expose the session choice through a small adapter registry;
+   do not make the manager import toolkit- or shell-private modules.
+2. Build a disposable Ubuntu Noble image outside the Gate-OS ISO and query the UbuntuDDE PPA metadata for a
+   complete, dependency-resolvable package set. Record fingerprints, `InRelease` verification, package versions,
+   dependencies, and image size. A valid apt signature proves archive integrity, not Canonical support.
+3. If the isolated image resolves cleanly, add a separate optional DDE image build and verify SDDM session startup,
+   rollback to Plasma, Gate Menu entry, accessibility/input, and updates before proposing any ISO changes.
+
 ## Requirements before a disposable DDE proof of concept
 
-1. Select an official or otherwise supported Noble package source. Record its signing key fingerprint, repository
-   metadata, pinned package versions, update policy, and source licenses.
+1. Select a source suitable for the experiment. Record its signing key fingerprint, verified repository metadata,
+   pinned package versions, update policy, and source licenses. Keep third-party PPA packages out of production ISO
+   until explicitly reviewed and approved.
 2. Verify package names, session files, dependencies, and startup behavior on a disposable Ubuntu 24.04 image.
    Do not infer a working session from source-repository availability.
 3. Implement a Gate-OS binding only against a documented, versioned DDE API or supported desktop integration
-   surface. Do not guess plugin module names or silently ignore registration failures.
+   surface. The current callback contract is a placeholder seam, not a working panel plugin. Do not guess plugin
+   module names or silently ignore registration failures.
 4. Keep Plasma available and the default. Demonstrate that failed DDE startup returns to Plasma without removing
    packages or modifying user data.
 5. Run BIOS and UEFI QEMU tests for session startup, Gate Menu access, switching feedback, rollback, and screenshots.

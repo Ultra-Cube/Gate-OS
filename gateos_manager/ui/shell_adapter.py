@@ -1,8 +1,8 @@
 """Shell adapter interface for desktop environment integration.
 
-Provides an abstract callback protocol so different desktop shells
-(GTK4/Adwaita, DDE panel, headless) can react to Gate-OS environment
-switch events without coupling to a specific toolkit.
+Provides a callback protocol so different desktop sessions (Plasma, DDE,
+GTK4/Adwaita, headless) can react to Gate-OS environment switch events
+without coupling the manager to a specific toolkit.
 
 Usage::
 
@@ -24,7 +24,11 @@ from collections.abc import Callable
 
 
 class ShellAdapter(ABC):
-    """Abstract base for desktop-shell environment-switch callbacks."""
+    """Abstract event surface shared by desktop-session adapters.
+
+    Adapters are deliberately limited to notifying their host shell. They do
+    not execute menu commands, manage sessions, or declare a shell available.
+    """
 
     @abstractmethod
     def on_switch(
@@ -77,3 +81,20 @@ class CallbackShellAdapter(ShellAdapter):
     def on_switch_start(self, env_name: str) -> None:  # noqa: B027 - optional hook
         if self._on_start_cb is not None:
             self._on_start_cb(env_name)
+
+
+class PlasmaShellAdapter(CallbackShellAdapter):
+    """Callback binding point for the currently shipped Plasma session.
+
+    The actual Gate Menu is a Plasma plasmoid. This adapter intentionally
+    accepts host callbacks rather than importing Plasma APIs into the manager.
+    """
+
+
+class DDEShellAdapter(CallbackShellAdapter):
+    """Future DDE binding point, not a claim of a working DDE plugin.
+
+    DDE does not expose a verified Gate-OS extension API on the target image.
+    Until that contract and session are proven, callers must inject callbacks
+    supplied by an external integration and must not assume DDE is installed.
+    """

@@ -1,9 +1,9 @@
 # PR #19 re-verification checkpoint
 
 **Date:** 2026-12-06
-**Branch:** `feat/gate-shell-v2-menus` with local follow-up commits on top of `5a6b52f`
+**Branch:** `feat/gate-shell-v2-menus` at `bfd7ff201c932f8f77be9a4545c4f0305d34512c` (latest pushed head)
 **Local main:** synchronized to `origin/main` at `a7e2d1b`
-**History:** no commits rewritten; nothing pushed.
+**History:** no commits rewritten. Attribution, documentation, and CI dependency fixes are pushed to the feature branch; tablet long-press work is local only.
 
 ## Phase S0 — actual desktop and build state
 
@@ -17,10 +17,12 @@ CI run 94 built the ISO successfully. BIOS and UEFI boot probes passed and
 reported a lit desktop; both scripted install proofs passed. The Gate Menu
 probe saw the applet installed and in-panel with seven menus, but the menu
 screenshot jobs failed because `GateMenu.qml` dereferenced a null `header`.
-The local worktree now guards the optional header and estimate. A fresh ISO
-build and QEMU screenshots are still required before claiming the fix works on
-the real shell. See [CI run 94](https://github.com/Ultra-Cube/Gate-OS/actions/runs/47580237510)
-and [`menu-verification.md`](../qa/menu-verification.md).
+The optional header and estimate are guarded in the pushed feature branch.
+The current ISO workflow (run 96) has passed preflight and is still building;
+checksum, size, artifact, and post-build probes have not completed. A fresh
+QEMU screenshot result is not available yet, so the real-shell fix remains
+unverified. See [CI run 94](https://github.com/Ultra-Cube/Gate-OS/actions/runs/47580237510)
+and [current ISO run 96](https://github.com/Ultra-Cube/Gate-OS/actions/runs/47589647595).
 
 ## Commit attribution and reusable commit skill
 
@@ -65,13 +67,13 @@ unapproved and untouched.
 
 ```text
 uv run --frozen --extra dev pytest -q
-902 passed, 9 skipped, 1 warning
+903 passed, 9 skipped, 1 warning
 
 uv run --frozen --extra dev pytest tests/test_commit_attribution.py -q
 10 passed, 8 skipped
 
 uv run --frozen --extra dev pytest tests/test_gate_menu_qml_static.py -q
-49 passed
+50 passed
 
 uv run --frozen --extra dev ruff check scripts/check_commit_attribution.py tests/test_commit_attribution.py tests/test_gate_menu_qml_static.py
 All checks passed!
@@ -86,6 +88,17 @@ uv run --frozen --extra docs mkdocs build --strict --site-dir <temporary-directo
 Documentation built successfully; 112 HTML pages; missing footers: 0
 ```
 
-The remote checks above are from commit `5a6b52f`, before the local fixes.
-They must not be reported as green for the new local commits until the branch
-is pushed and CI completes.
+Remote checks for `bfd7ff2`:
+
+```text
+Gate-OS CI: success
+Commit attribution: success
+Docs and design evidence: success
+ISO preflight: success
+ISO build: in progress; no artifact or QEMU conclusions yet
+```
+
+The live worktree adds long-press-to-edit interaction and suppresses the click
+paired with a hold. Static checks, the full test suite, and Ruff pass locally.
+Touch-device behavior remains unverified pending ISO/QEMU or real-device input
+evidence.

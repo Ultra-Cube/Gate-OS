@@ -31,8 +31,10 @@ Button {
     // staged to /usr/share/gateos/icons/squircle/). Rendered behind the icon;
     // a missing file simply shows no plate.
     property url squircleSource: ""
+    property bool holdHandled: false
 
     signal activated(var tile)
+    signal longPressed(var tile)
 
     // Grid units per size name (schemas/menu.schema.json tileSize).
     readonly property var units: ({
@@ -77,10 +79,20 @@ Button {
     ToolTip.text: L10n.chromeText("proprietary", localeName)
 
     onClicked: {
+        if (holdHandled) {
+            holdHandled = false
+            return
+        }
         if (liveNeedsConsent)
             providerRuntime.grantConsent(tile.providerId)
         else
             activated(tile)
+    }
+    onPressed: holdHandled = false
+    onCanceled: holdHandled = false
+    onPressAndHold: {
+        holdHandled = true
+        longPressed(tile)
     }
 
     // The default content item draws icon + text and reads these palette roles.

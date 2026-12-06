@@ -71,6 +71,25 @@ def test_optional_menu_header_estimate_is_safe_before_menu_loads():
     assert 'if (!e) return ""' in gate_menu
 
 
+def test_tile_long_press_enters_edit_mode_without_activating_the_tile():
+    tile = (QML_DIR / 'gatemenu' / 'MenuTile.qml').read_text(encoding='utf-8')
+    group = (QML_DIR / 'gatemenu' / 'GroupView.qml').read_text(encoding='utf-8')
+    gate_menu = (QML_DIR / 'gatemenu' / 'GateMenu.qml').read_text(encoding='utf-8')
+
+    assert 'onPressAndHold:' in tile
+    assert 'if (holdHandled)' in tile
+    assert 'signal tileLongPressed(var tile)' in group
+    assert 'menu.startEdit()' in gate_menu
+
+
+def test_repeater_keyboard_navigation_binds_delegate_indices_explicitly():
+    group = (QML_DIR / 'gatemenu' / 'GroupView.qml').read_text(encoding='utf-8')
+
+    assert group.count('required property int index') == 2
+    assert 'KeyNavigation.up: index - cols' in group
+    assert 'KeyNavigation.left: {' in group
+
+
 @pytest.mark.parametrize('path', QML_FILES, ids=lambda p: p.name)
 def test_no_property_shadows_a_qt_quick_controls_property(path: Path):
     declared = DECL.findall(path.read_text(encoding='utf-8'))

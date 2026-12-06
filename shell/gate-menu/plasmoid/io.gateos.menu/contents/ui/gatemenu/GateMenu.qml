@@ -1270,6 +1270,10 @@ Item {
                                 editMode: menu.editMode
                                 squircleSource: menu.squircleUrlFor(menu.browsedEnv)
                                 onTileActivated: function (tile) { menu.activateTile(tile) }
+                                onTileLongPressed: function (tile) {
+                                    if (!menu.searching)
+                                        menu.startEdit()
+                                }
                                 onGroupEditRequested: function (group) { menu._openGroupEdit(group) }
                             }
                         }

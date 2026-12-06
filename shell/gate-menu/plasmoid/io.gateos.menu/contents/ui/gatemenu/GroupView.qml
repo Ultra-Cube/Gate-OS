@@ -24,6 +24,7 @@ Column {
     property url squircleSource: ""
 
     signal tileActivated(var tile)
+    signal tileLongPressed(var tile)
     signal groupEditRequested(var group)
 
     readonly property int unit: menuData && menuData.layout && menuData.layout.gridUnitPx ? menuData.layout.gridUnitPx : 88
@@ -98,8 +99,9 @@ Column {
                 model: view.tiles
                 MenuTile {
                     required property var modelData
-                    // `index` is injected by the Repeater (Qt5 context property,
-                    // Qt6 attached model data) — do not redeclare it.
+                    // Bind Repeater context explicitly; implicit `index` is
+                    // not visible in every nested Qt 5.15 delegate expression.
+                    required property int index
                     readonly property int cols: flowBox.cols
                     tile: modelData
                     unit: view.unit
@@ -131,6 +133,7 @@ Column {
                     KeyNavigation.down: index + cols < view.tiles.length ? flowBox.children[index + cols] : null
                     KeyNavigation.tab: index + 1 < view.tiles.length ? flowBox.children[index + 1] : null
                     onActivated: function (t) { view.tileActivated(t) }
+                    onLongPressed: function (t) { view.tileLongPressed(t) }
                 }
             }
         }
@@ -152,6 +155,7 @@ Column {
                     model: view.tiles
                     MenuTile {
                         required property var modelData
+                        required property int index
                         tile: modelData
                         unit: view.unit
                         gap: view.gap
@@ -173,6 +177,7 @@ Column {
                         }
                         KeyNavigation.tab: index + 1 < view.tiles.length ? shelfRow.children[index + 1] : null
                         onActivated: function (t) { view.tileActivated(t) }
+                        onLongPressed: function (t) { view.tileLongPressed(t) }
                     }
                 }
             }

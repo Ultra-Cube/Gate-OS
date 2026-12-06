@@ -111,6 +111,12 @@ non-gating probe is evidence of applet placement and menu data only, not proof
 of a clean render or successful interaction. See
 [the workflow run](https://github.com/Ultra-Cube/Gate-OS/actions/runs/47580237510).
 
+**Current worktree update:** the QML guard for that null-header failure is now
+committed on the feature branch. Tile long-press now requests EditMode and
+suppresses the corresponding click activation. Static regression checks cover
+both paths. Touch behavior is still **UNVERIFIED** until a real ISO run or
+device input test exercises it.
+
 The script does **not** yet cover the full matrix below; in particular it does
 not switch theme, locale, viewport, or EnterButton state.
 7 environments × {dark, light} × {LTR, RTL} × {1024×600, 800×1280, 1920×1080}

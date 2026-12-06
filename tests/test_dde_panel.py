@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 from gateos_manager.ui.dde_panel import DDE_AVAILABLE, DDEPanelPlugin
-from gateos_manager.ui.shell_adapter import CallbackShellAdapter, NullShellAdapter
+from gateos_manager.ui.shell_adapter import CallbackShellAdapter, DDEShellAdapter
 
 
 def test_dde_is_unavailable_without_a_verified_panel_binding():
@@ -15,9 +15,9 @@ def test_plugin_instantiates_without_dde():
     assert plugin is not None
 
 
-def test_plugin_uses_null_adapter_by_default():
+def test_plugin_uses_unbound_dde_adapter_by_default():
     plugin = DDEPanelPlugin()
-    assert isinstance(plugin._adapter, NullShellAdapter)
+    assert isinstance(plugin._adapter, DDEShellAdapter)
 
 
 def test_plugin_accepts_custom_adapter():
@@ -69,5 +69,18 @@ def test_plugin_set_environments_fires_adapter_callback():
 
 
 def test_plugin_constants():
-    assert DDEPanelPlugin.PLUGIN_ID == "io.gateos.DDEPanel"
-    assert DDEPanelPlugin.PLUGIN_VERSION == "1.0"
+    assert DDEPanelPlugin.PLUGIN_ID == "io.gateos.DDEPanelAdapter"
+    assert DDEPanelPlugin.PLUGIN_VERSION == "0.2"
+
+
+def test_dde_adapter_is_callback_only_and_never_claims_availability():
+    events: list[tuple] = []
+    adapter = DDEShellAdapter(
+        on_switch_cb=lambda name, ok, detail: events.append((name, ok, detail)),
+    )
+    plugin = DDEPanelPlugin(adapter=adapter)
+
+    plugin.notify_switch("media", True, "ready")
+
+    assert events == [("media", True, "ready")]
+    assert DDE_AVAILABLE is False

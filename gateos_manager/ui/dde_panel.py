@@ -1,11 +1,11 @@
-"""Experimental callback bridge for a future DDE panel integration.
+"""Callback binding point for a possible DDE panel integration.
 
 No supported DDE plugin API or Ubuntu package source has been verified, so
 this module deliberately does not import or register with DDE components.
 """
 from __future__ import annotations
 
-from gateos_manager.ui.shell_adapter import NullShellAdapter, ShellAdapter
+from gateos_manager.ui.shell_adapter import DDEShellAdapter, ShellAdapter
 
 # A callback bridge is not a DDE panel plugin. Keep this explicit until a
 # supported DDE integration API has been implemented and verified.
@@ -13,18 +13,20 @@ DDE_AVAILABLE = False
 
 
 class DDEPanelPlugin:
-    """Compatibility placeholder that forwards events to a shell adapter.
+    """Future DDE panel binding that only forwards injected host callbacks.
 
     Args:
         adapter: :class:`~gateos_manager.ui.shell_adapter.ShellAdapter` that
             receives switch events. Defaults to :class:`NullShellAdapter`.
     """
 
-    PLUGIN_ID = "io.gateos.DDEPanel"
-    PLUGIN_VERSION = "1.0"
+    PLUGIN_ID = "io.gateos.DDEPanelAdapter"
+    PLUGIN_VERSION = "0.2"
 
     def __init__(self, adapter: ShellAdapter | None = None) -> None:
-        self._adapter = adapter or NullShellAdapter()
+        self._adapter = adapter or DDEShellAdapter(
+            on_switch_cb=lambda _name, _success, _detail: None,
+        )
         self._envs: list[str] = []
 
     def set_environments(self, env_names: list[str]) -> None:
