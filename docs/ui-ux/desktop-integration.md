@@ -17,13 +17,14 @@ reviewed before any component is bundled.
 |---|---|---|---|
 | [dde-desktop](https://github.com/linuxdeepin/dde-desktop) | Redirects to an archived repository; upstream says the code was merged into [dde-file-manager](https://github.com/linuxdeepin/dde-file-manager). | No current component release selected. | Do not treat as a current standalone project. |
 | [dde-control-center](https://github.com/linuxdeepin/dde-control-center) | Public upstream source. | GPL-3.0 | Not bundled; no version or supported Ubuntu package source selected. |
-| [dde-launcher](https://github.com/linuxdeepin/dde-launcher) | Legacy launcher; upstream now describes [dde-launchpad](https://github.com/linuxdeepin/dde-launchpad) as its replacement. | GPL-3.0 | Neither project is bundled; no version or supported Ubuntu package source selected. |
+| [dde-launcher](https://github.com/linuxdeepin/dde-launcher) | Legacy launcher; upstream's [dde-launchpad](https://github.com/linuxdeepin/dde-launchpad) now replaces it. | GPL-3.0-or-later for dde-launchpad | Neither project is bundled; no Noble package version or session binding selected. |
 | [dde-dock](https://github.com/linuxdeepin/dde-dock) | Public upstream source. | LGPL-3.0 | Not bundled; no version or supported Ubuntu package source selected. |
-| [dde-kwin](https://github.com/linuxdeepin/dde-kwin) | Public upstream KWin integration source. | GPL-3.0-or-later | Not bundled; no version or supported Ubuntu package source selected. |
+| [dde-kwm](https://github.com/linuxdeepin/dde-kwm) / [dde-kwin](https://github.com/linuxdeepin/dde-kwin) | DDE names the KWin integration in its desktop repo; the current window-manager project is [deepin-kwin](https://github.com/linuxdeepin/deepin-kwin). | GPL-2.0-or-later per current deepin-kwin README | Requires Qt 6.7+ and KDE Frameworks 6; the current Gate-OS ISO has Qt 5.15 / Plasma 5.27. Not bundled or ABI-compatible without a separate session proof. |
 | [dde](https://github.com/linuxdeepin/dde) | Upstream aggregate project lists a broad session dependency set, including `dde-desktop`, `dde-session-ui`, `startdde`, dock, launcher, control center, and `dde-kwin`. | Aggregate metadata is not a substitute for each package's license. | Useful for dependency discovery only; it does not establish Noble binary availability or a supported Ubuntu session. |
 
 Ubuntu Noble's package index includes some Deepin applications/integration libraries, but this does not establish a
-complete DDE session: the upstream aggregate project lists many more required components. The
+complete DDE session: the upstream aggregate project lists many more required components and still names legacy
+`dde-launcher`/`dde-kwin` pieces while current upstream projects have replacements. The
 [UbuntuDDE Stable PPA](https://launchpad.net/~ubuntudde-dev/+archive/ubuntu/stable) is a third-party PPA and is
 not an approved Gate-OS package source. Gate-OS must not enable it as an installer shortcut. No supported, signed
 Noble source for a complete DDE session has been verified for this work.

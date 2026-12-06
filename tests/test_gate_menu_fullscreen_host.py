@@ -13,7 +13,10 @@ def test_panel_button_opens_plasma_full_screen_dialog() -> None:
     source = MAIN_QML.read_text(encoding="utf-8")
 
     assert "import org.kde.plasma.core 2.0 as PlasmaCore" in source
-    assert "onClicked: root.menuOpen = !root.menuOpen" in source
+    assert "onClicked: {" in source
+    assert "if (!gestureOpened)" in source
+    assert "root.menuOpen = !root.menuOpen" in source
+    assert "gestureStartY - mouse.y >= 24" in source
     assert "Plasmoid.fullRepresentation: Component" in source
     assert "target: plasmoid" in source
     assert "onExpandedChanged:" in source
