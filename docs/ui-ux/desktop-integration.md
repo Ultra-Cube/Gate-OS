@@ -1,6 +1,6 @@
 # Optional DDE session integration
 
-**Status:** blocked pending a supported, signed Ubuntu 24.04 package source and a real-session proof of concept.
+**Status:** active integration research; production DDE session support remains unverified and is not shipped.
 
 Gate-OS currently ships Plasma as its desktop. The maintainer requests that DDE remain an active integration
 target, so development can proceed on the adapter contract and disposable-image investigation. Gate-OS does not
@@ -33,7 +33,8 @@ Noble source for a complete DDE session has been verified for this work.
 
 - [ADR-0002](../decisions/ADR-0002-i0-base-stack.md) keeps Plasma as the current default desktop.
 - `gateos_manager/ui/shell_adapter.py` provides shared event contracts plus callback-only `PlasmaShellAdapter`
-  and `DDEShellAdapter` binding points. These do not import shell-private APIs or launch applications.
+  and `DDEShellAdapter` binding points. `DEFAULT_SHELL_ADAPTERS` currently registers Plasma only. These do not
+  import shell-private APIs or launch applications.
 - `DDEPanelPlugin` injects the DDE adapter contract but does not register with DDE: `DDE_AVAILABLE` remains false
   until a documented, versioned host integration and actual session are verified.
 - `scripts/install-dde.sh` exits without running package or repository commands; `tests/test_dde_installer.py`
@@ -42,8 +43,8 @@ Noble source for a complete DDE session has been verified for this work.
 
 ## Next implementation work
 
-1. Keep the Plasma adapter as the production path and expose the session choice through a small adapter registry;
-   do not make the manager import toolkit- or shell-private modules.
+1. Keep Plasma as the production path and expose session choice to a user-visible selector only after an adapter
+   reports verified availability; do not import toolkit- or shell-private modules into the manager.
 2. Build a disposable Ubuntu Noble image outside the Gate-OS ISO and query the UbuntuDDE PPA metadata for a
    complete, dependency-resolvable package set. Record fingerprints, `InRelease` verification, package versions,
    dependencies, and image size. A valid apt signature proves archive integrity, not Canonical support.
