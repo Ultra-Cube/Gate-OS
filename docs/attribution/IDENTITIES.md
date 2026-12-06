@@ -1,7 +1,7 @@
 # Verified attribution identities
 
-**Checked:** 2026-12-05 (UTC)
-**Source:** GitHub REST API user lookups; the authenticated `get_me` result matched `Fadhel-SH`.
+**Checked:** 2026-12-06 (UTC)
+**Source:** Public GitHub REST API `GET /users/{login}` lookups. `gh` was not installed; no authenticated account or team-membership lookup was available in this environment.
 
 | Role | Login / entity | Numeric ID | Type | API display name | Commit email / credit |
 |---|---|---:|---|---|---|
@@ -12,6 +12,6 @@
 | Organization | `Ultra-Cube` | `212409675` | Organization | Ultra Cube | Credit trailer: <https://github.com/orgs/Ultra-Cube> |
 | Organization team | `Ultra-Cube/ultra-zone` | Not available | Team, not a user account | Not verified | Credit trailer: <https://github.com/orgs/Ultra-Cube/teams/ultra-zone> |
 
-The primary account's API `name` is null, so use its verified login as the Git author name; the prompt-specified “Fadhel” label may be used in page copy. The team lookup endpoint returned HTTP 401 during this check. Do not invent a team ID or use the organization/team as a `Co-authored-by` identity.
+The primary account's API `name` is null, so use its verified login as the Git author name; the prompt-specified “Fadhel” label may be used in page copy. Public user lookups on 2026-12-06 confirmed the five user and organization rows above. The team membership endpoint is not public user data and could not be verified here; do not invent a team ID or use the organization/team as a `Co-authored-by` identity.
 
 The noreply addresses above use GitHub's documented `<numeric-id>+<login>@users.noreply.github.com` format with IDs returned by the API. Recheck identities before changing this file or relying on account types in automation.
