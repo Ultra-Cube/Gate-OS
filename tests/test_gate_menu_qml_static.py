@@ -62,6 +62,15 @@ def test_search_bar_host_binding_uses_its_exposed_text_property():
     assert 'query: menu.searchQuery' not in gate_menu
 
 
+def test_optional_menu_header_estimate_is_safe_before_menu_loads():
+    gate_menu = (QML_DIR / 'gatemenu' / 'GateMenu.qml').read_text(encoding='utf-8')
+
+    assert 'var current = menu.current' in gate_menu
+    assert 'var header = current ? current.header : null' in gate_menu
+    assert 'var e = header ? header.estimate : null' in gate_menu
+    assert 'if (!e) return ""' in gate_menu
+
+
 @pytest.mark.parametrize('path', QML_FILES, ids=lambda p: p.name)
 def test_no_property_shadows_a_qt_quick_controls_property(path: Path):
     declared = DECL.findall(path.read_text(encoding='utf-8'))

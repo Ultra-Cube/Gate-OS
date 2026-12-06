@@ -1087,7 +1087,10 @@ Item {
                                     id: estText
                                     anchors.centerIn: parent
                                     text: {
-                                        var e = menu.current.header.estimate
+                                        var current = menu.current
+                                        var header = current ? current.header : null
+                                        var e = header ? header.estimate : null
+                                        if (!e) return ""
                                         var ram = e.ramGb ? e.ramGb[0] + "–" + e.ramGb[1] + " GB" : ""
                                         return ram + (e.gpu && e.gpu !== "none" ? " · GPU " + e.gpu : "")
                                     }

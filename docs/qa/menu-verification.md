@@ -101,6 +101,16 @@ after merging the latest `main`; the strict documentation build
 (`uv run --frozen --extra docs mkdocs build --strict`) now passes. See
 [the workflow run](https://github.com/Ultra-Cube/Gate-OS/actions/runs/47574560041).
 
+**Observed (CI run 94, commit `5a6b52f`):** BIOS and UEFI boot probes passed,
+and both reported the Gate Menu applet installed, in-panel, and exposing seven
+menus. The menu screenshot step failed on both firmware paths because QML read
+`menu.current.header.estimate` while `menu.current` was null. The current
+worktree guards the optional header/estimate and has a static regression test;
+the fix still requires a fresh ISO build and BIOS/UEFI screenshot run. The
+non-gating probe is evidence of applet placement and menu data only, not proof
+of a clean render or successful interaction. See
+[the workflow run](https://github.com/Ultra-Cube/Gate-OS/actions/runs/47580237510).
+
 The script does **not** yet cover the full matrix below; in particular it does
 not switch theme, locale, viewport, or EnterButton state.
 7 environments × {dark, light} × {LTR, RTL} × {1024×600, 800×1280, 1920×1080}
