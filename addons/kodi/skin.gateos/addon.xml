@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<addon id="skin.gateos" name="Gate-OS Skin" version="0.1.0" provider-name="Ultra Cube">
+  <requires>skin.core</requires>
+  <import addon="xbmc.gui"/>
+  <extension point="xbmc.gui.skin" fingerprint="2">skin.gateos</extension>
+  <extension point="xbmc.addon.metadata">
+    <summary lang="en">Gate-OS media environment skin: poster rows, accent theming, RTL-aware labels.</summary>
+    <summary lang="ar">سمة بيئة الوسائط في Gate-OS: صفوف ملصقات وألوان مميزة وملصقات تدعم RTL.</summary>
+    <description>Gate-OS-owned Kodi skin. Kodi core is untouched; this add-on only provides a skin.
+      Art comes from the user's own libraries at runtime — no bundled third-party artwork.</description>
+    <platform>all</platform>
+    <license>GPL-2.0-or-later</license>
+  </extension>
+</addon>

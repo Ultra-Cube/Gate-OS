@@ -2,7 +2,7 @@
 
 How a Gate-OS release gets from a tag to the website, the update feed and
 the in-OS updater — with no manual copying. The audit that motivated this
-pipeline is [docs/release-audit.md](../release-audit.md) in the website repo;
+pipeline is documented in the website repository's `docs/release-audit.md`;
 the contract is `schemas/releases-manifest.schema.json`.
 
 ## Channels
@@ -43,7 +43,7 @@ from current GitHub Releases and overwrites the branch contents.
 
 ## Verification chain
 
-```
+```text
 ISO  --sha256-->  SHA256SUMS  --Ed25519 sig-->  SHA256SUMS.sig
 manifest (releases-manifest.json) --Ed25519 sig--> releases-manifest.json.sig
 ```

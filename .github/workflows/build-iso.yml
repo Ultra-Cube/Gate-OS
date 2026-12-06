@@ -25,6 +25,13 @@ on:
     paths:
       - "iso/**"
       - "scripts/qemu-boot-test.sh"
+      - "scripts/qemu-install-test.sh"
+      - "scripts/qemu-menu-shots.sh"
+      - "scripts/ci/screen_stats.py"
+      - "scripts/ci/validate_menu_screenshots.py"
+      - "tests/test_menu_screenshot_validation.py"
+      - "tests/test_screen_stats.py"
+      - "docs/qa/menu-verification.md"
       - ".github/workflows/build-iso.yml"
   workflow_dispatch:
     inputs:
@@ -79,9 +86,10 @@ jobs:
           bash -n iso/preflight.sh
           bash -n iso/mkiso-hybrid.sh
           bash -n scripts/qemu-boot-test.sh
+          bash -n scripts/qemu-menu-shots.sh
           # Informational: the live-build hooks are POSIX sh and ShellCheck's
           # style advice there is not a merge gate yet.
-          shellcheck -S error iso/build.sh iso/preflight.sh iso/mkiso-hybrid.sh scripts/qemu-boot-test.sh
+          shellcheck -S error iso/build.sh iso/preflight.sh iso/mkiso-hybrid.sh scripts/qemu-boot-test.sh scripts/qemu-menu-shots.sh
 
       # Calamares reads YAML at install time, on a machine with no network and
       # a user watching a progress bar. A typo there is only discovered by
@@ -393,6 +401,20 @@ jobs:
           retention-days: 14
           if-no-files-found: error
 
+      # Gate-OS artifacts must never overwrite files owned by upstream
+      # packages. The scan needs the ISO's own dpkg database, so it runs
+      # inside the live-build chroot while it still exists.
+      - name: Upstream ownership scan
+        if: success() && github.event.inputs.dry_run != 'true' && github.event.inputs.check_only != 'true'
+        run: |
+          CHROOT=/mnt/gateos-lb-build/chroot
+          if [ ! -d "$CHROOT/usr" ]; then
+            printf '::warning::chroot absent after lb build; ownership scan skipped\n'
+            exit 0
+          fi
+          sudo cp scripts/check-upstream-ownership.sh "$CHROOT/tmp/check-upstream-ownership.sh"
+          sudo chroot "$CHROOT" bash /tmp/check-upstream-ownership.sh /
+
       - name: Upload build logs on failure
         if: failure()
         uses: actions/upload-artifact@v7
@@ -480,6 +502,31 @@ jobs:
             cat "$SUM"
             printf '```\n'
           } >> "$GITHUB_STEP_SUMMARY"
+
+      # E8 evidence: require every requested frame to exist, be a valid PNG,
+      # match its PPM measurement, and have at least 1% lit pixels. This is a
+      # capture/content gate, not proof that Gate Menu or a particular state
+      # rendered; retain human/runtime verification (docs/qa/menu-verification.md).
+      - name: Capture the menu screenshot set
+        if: always() && steps.boot.outcome == 'success'
+        shell: bash
+        run: |
+          set -euo pipefail
+          ISO="$(find dist/iso -name '*.iso' -print -quit)"
+          if [[ -z "$ISO" ]]; then
+            echo "::error::No ISO found for required menu screenshot capture"
+            exit 2
+          fi
+          bash scripts/qemu-menu-shots.sh "$ISO" --firmware "${{ matrix.firmware }}" \
+            --out dist/qemu-menu-shots
+
+      - name: Upload menu screenshots
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: gate-os-menu-shots-${{ matrix.firmware }}-${{ needs.build.outputs.version }}
+          path: dist/qemu-menu-shots/
+          if-no-files-found: warn
 
       - name: Upload boot evidence
         if: always()
@@ -660,7 +707,7 @@ jobs:
           - Boots unattended under QEMU on **BIOS and UEFI**: kernel, live filesystem, systemd, a Plasma Wayland session, and the Gate-OS control API.
           - **Installs to disk** on BIOS and UEFI with the scripted installer. The installed disk then boots on its own with \`gateos-api\` running.
           - The **desktop is drawn**: CI measures the screen and fails below 20% lit, so a black screen cannot ship.
-          - The **Gate Menu** opens with Meta+Alt+G and shows the seven environment icons and the tile groups, with no QML errors. A screenshot is in the boot evidence and in the README.
+          - QEMU captures a complete, structurally valid, non-black screenshot set on BIOS and UEFI. This capture check does **not** identify Gate Menu or prove that a particular menu state rendered; inspect the uploaded screenshots before making UI claims.
           - The seven environment manifests are **signed**, and the image enforces their signatures.
 
           ## Not verified yet
@@ -668,7 +715,7 @@ jobs:
           - Real hardware. Only QEMU/OVMF has been tested.
           - **Secure Boot is not supported**: the GRUB binary is unsigned. Disable Secure Boot to boot this image.
           - The environment container images are placeholders. Switching starts the profile and services, but no real workload yet.
-          - Gate Menu tile actions (launching apps, the switch confirmation) and the Arabic right-to-left layout have not been checked visually.
+          - Gate Menu rendering, tile actions (launching apps, the switch confirmation), and the Arabic right-to-left layout have not been verified visually in the captured screenshots.
 
           ## Download and verify
           \`\`\`

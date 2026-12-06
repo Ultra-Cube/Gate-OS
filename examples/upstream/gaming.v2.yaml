@@ -1,0 +1,147 @@
+# Gaming environment — manifest v2.0 (upstream-untouched model)
+# UNVERIFIED draft: upstream refs are placeholders pending the channel audit
+# (PROMPT-1 section 5.3). Not signed; lives outside examples/environments so
+# the signed-manifest test does not apply until the maintainer signs it.
+apiVersion: gateos.ultracube.v1alpha1
+kind: Environment
+schemaVersion: "2.0"
+metadata:
+  name: gaming
+  description: "Gaming environment: launchers, emulation and streaming tools"
+spec:
+  profile:
+    category: custom
+  menu:
+    ref: gaming/menu.json
+  containers:
+    - name: gaming-apps
+      image: ghcr.io/ultra-cube/gaming:latest   # UNVERIFIED placeholder image
+      resources:
+        cpu: "1"
+        memory: 1Gi
+  env:
+    - name: GATEOS_ENV
+      value: gaming
+  security:
+    isolationLevel: balanced
+  components:
+    - id: launcher-steam
+      upstream:
+        source: apt
+        ref: steam            # UNVERIFIED: channel audit pending (PROMPT-1 §5.3)
+        version_range: ">=24.04"   # UNVERIFIED
+      runMode: on-demand
+      integration:
+        surface: [desktop-file]
+        ours: []
+      backgroundPolicy:
+        inactive: stop
+      contractTests: ["tests/contracts/gaming_apps_smoke.py"]
+      license:
+        spdx: "UNVERIFIED"     # SPDX id to be pinned during the license audit
+        redistribution: user-downloaded
+    - id: launcher-lutris
+      upstream:
+        source: apt
+        ref: lutris            # UNVERIFIED: channel audit pending (PROMPT-1 §5.3)
+        version_range: ">=24.04"   # UNVERIFIED
+      runMode: on-demand
+      integration:
+        surface: [desktop-file]
+        ours: []
+      backgroundPolicy:
+        inactive: stop
+      contractTests: ["tests/contracts/gaming_apps_smoke.py"]
+      license:
+        spdx: "UNVERIFIED"     # SPDX id to be pinned during the license audit
+        redistribution: user-downloaded
+    - id: emu-retroarch
+      upstream:
+        source: apt
+        ref: retroarch            # UNVERIFIED: channel audit pending (PROMPT-1 §5.3)
+        version_range: ">=24.04"   # UNVERIFIED
+      runMode: on-demand
+      integration:
+        surface: [desktop-file]
+        ours: []
+      backgroundPolicy:
+        inactive: stop
+      contractTests: ["tests/contracts/gaming_apps_smoke.py"]
+      license:
+        spdx: "UNVERIFIED"     # SPDX id to be pinned during the license audit
+        redistribution: user-downloaded
+    - id: launcher-heroic
+      upstream:
+        source: apt
+        ref: heroic            # UNVERIFIED: channel audit pending (PROMPT-1 §5.3)
+        version_range: ">=24.04"   # UNVERIFIED
+      runMode: on-demand
+      integration:
+        surface: [desktop-file]
+        ours: []
+      backgroundPolicy:
+        inactive: stop
+      contractTests: ["tests/contracts/gaming_apps_smoke.py"]
+      license:
+        spdx: "UNVERIFIED"     # SPDX id to be pinned during the license audit
+        redistribution: user-downloaded
+    - id: launcher-prismlauncher
+      upstream:
+        source: apt
+        ref: prismlauncher            # UNVERIFIED: channel audit pending (PROMPT-1 §5.3)
+        version_range: ">=24.04"   # UNVERIFIED
+      runMode: on-demand
+      integration:
+        surface: [desktop-file]
+        ours: []
+      backgroundPolicy:
+        inactive: stop
+      contractTests: ["tests/contracts/gaming_apps_smoke.py"]
+      license:
+        spdx: "UNVERIFIED"     # SPDX id to be pinned during the license audit
+        redistribution: user-downloaded
+    - id: emu-bottles
+      upstream:
+        source: apt
+        ref: bottles            # UNVERIFIED: channel audit pending (PROMPT-1 §5.3)
+        version_range: ">=24.04"   # UNVERIFIED
+      runMode: on-demand
+      integration:
+        surface: [desktop-file]
+        ours: []
+      backgroundPolicy:
+        inactive: stop
+      contractTests: ["tests/contracts/gaming_apps_smoke.py"]
+      license:
+        spdx: "UNVERIFIED"     # SPDX id to be pinned during the license audit
+        redistribution: user-downloaded
+    - id: av-obs
+      upstream:
+        source: apt
+        ref: obs-studio            # UNVERIFIED: channel audit pending (PROMPT-1 §5.3)
+        version_range: ">=24.04"   # UNVERIFIED
+      runMode: on-demand
+      integration:
+        surface: [desktop-file]
+        ours: []
+      backgroundPolicy:
+        inactive: stop
+      contractTests: ["tests/contracts/gaming_apps_smoke.py"]
+      license:
+        spdx: "UNVERIFIED"     # SPDX id to be pinned during the license audit
+        redistribution: user-downloaded
+    - id: voice-mumble
+      upstream:
+        source: apt
+        ref: mumble            # UNVERIFIED: channel audit pending (PROMPT-1 §5.3)
+        version_range: ">=24.04"   # UNVERIFIED
+      runMode: on-demand
+      integration:
+        surface: [desktop-file]
+        ours: []
+      backgroundPolicy:
+        inactive: stop
+      contractTests: ["tests/contracts/gaming_apps_smoke.py"]
+      license:
+        spdx: "UNVERIFIED"     # SPDX id to be pinned during the license audit
+        redistribution: user-downloaded

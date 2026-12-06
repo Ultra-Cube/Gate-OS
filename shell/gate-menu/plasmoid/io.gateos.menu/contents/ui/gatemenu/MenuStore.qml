@@ -12,15 +12,63 @@ QtObject {
     property var dirFor: ({"dev": "development"})
     // Parsed menus by environment id. Reassigned (never mutated) so bindings update.
     property var menus: ({})
+    // Optional ControlApiClient. When its baseUrl is set the store prefers
+    // GET /menu/{env} (which applies user overrides server-side) and only
+    // falls back to file:// when the API is unconfigured or unreachable.
+    property var apiClient: null
 
     signal loaded(string envId)
     signal failed(string envId, string reason)
+
+    function _accept(envId, doc) {
+        if (!doc || (doc.schemaVersion !== "gateos.menu.v1" && doc.schemaVersion !== "gateos.menu.v1.1") || doc.environment !== envId) {
+            failed(envId, "unexpected menu document")
+            return
+        }
+        var next = {}
+        for (var k in menus)
+            next[k] = menus[k]
+        next[envId] = doc
+        menus = next
+        loaded(envId)
+    }
+
+    // Replace an already-loaded document with a server-merged preview (EditMode
+    // calls this after every draft mutation). Same validation as _accept.
+    function replace(envId, doc) {
+        _accept(envId, doc)
+    }
+
+    // Drop every cached document (e.g. when the control API session becomes
+    // available after file:// fallback loads) so menus refetch merged.
+    function clear() {
+        menus = ({})
+    }
+
+    // Drop a cached document so the next load() refetches it (edit cancel).
+    function invalidate(envId) {
+        if (menus[envId] === undefined)
+            return
+        var next = {}
+        for (var k in menus)
+            if (k !== envId)
+                next[k] = menus[k]
+        menus = next
+    }
 
     function load(envId) {
         if (menus[envId] !== undefined) {
             loaded(envId)
             return
         }
+        if (apiClient && apiClient.baseUrl !== "") {
+            apiClient.fetchMenu(envId)
+            return
+        }
+        _loadFromFile(envId)
+    }
+
+    function _loadFromFile(envId) {
         var dir = dirFor[envId] || envId
         var base = root.toString()
         if (base.charAt(base.length - 1) !== "/")
@@ -42,18 +90,30 @@ QtObject {
                 failed(envId, "invalid json")
                 return
             }
-            if (!doc || doc.schemaVersion !== "gateos.menu.v1" || doc.environment !== envId) {
-                failed(envId, "unexpected menu document")
-                return
-            }
-            var next = {}
-            for (var k in menus)
-                next[k] = menus[k]
-            next[envId] = doc
-            menus = next
-            loaded(envId)
+            _accept(envId, doc)
         }
         xhr.open("GET", base + dir + "/menu.json")
         xhr.send()
+    }
+
+    Component.onCompleted: {
+        if (apiClient) {
+            apiClient.menuReceived.connect(function (envId, doc) {
+                if (envId === "" || menus[envId] !== undefined)
+                    return
+                _accept(envId, doc)
+            })
+            apiClient.requestFailed.connect(function (path, reason) {
+                // API unreachable: retry once through the file:// fallback.
+                // Only bare /menu/{env} fetches fall back; enter-state and
+                // providers failures must not trigger a menu reload.
+                var parts = path.split("/")
+                if (parts.length === 3 && parts[1] === "menu") {
+                    var envId = decodeURIComponent(parts[2])
+                    if (menus[envId] === undefined)
+                        _loadFromFile(envId)
+                }
+            })
+        }
     }
 }

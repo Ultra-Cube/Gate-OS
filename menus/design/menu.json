@@ -1,7 +1,7 @@
 {
-  "schemaVersion": "gateos.menu.v1",
+  "schemaVersion": "gateos.menu.v1.1",
   "environment": "design",
-  "revision": 1,
+  "revision": 2,
   "meta": {
     "title": {
       "key": "env.design.title",
@@ -411,6 +411,349 @@
       "status": "placeholder",
       "enabled": false,
       "privacyClass": "public"
+    },
+    {
+      "id": "design-recents",
+      "title": {
+        "key": "prov.design-recents",
+        "en": "Recent projects",
+        "ar": "المشاريع الأخيرة"
+      },
+      "status": "builtin",
+      "enabled": true,
+      "privacyClass": "personal",
+      "offlineFallback": "cache"
+    },
+    {
+      "id": "design-render",
+      "title": {
+        "key": "prov.design-render",
+        "en": "Render queue",
+        "ar": "قائمة العرض"
+      },
+      "status": "placeholder",
+      "enabled": false,
+      "privacyClass": "public",
+      "refresh": {
+        "interval_s": 15,
+        "on_focus": true
+      }
+    }
+  ],
+  "header": {
+    "title": {
+      "key": "env.design.title",
+      "en": "Design",
+      "ar": "التصميم"
+    },
+    "estimate": {
+      "ramGb": [
+        4,
+        8
+      ],
+      "gpu": "recommended"
+    },
+    "enter": {
+      "label": {
+        "key": "menu.design.enter",
+        "en": "Enter Design",
+        "ar": "الدخول إلى التصميم"
+      },
+      "setupLabel": {
+        "key": "menu.design.setup",
+        "en": "Set up Design",
+        "ar": "إعداد التصميم"
+      },
+      "confirm": {
+        "starts": [
+          "design-session"
+        ],
+        "pauses": [],
+        "stops": []
+      }
+    }
+  },
+  "views": [
+    "pinned",
+    "all-apps"
+  ],
+  "search": {
+    "enabled": true,
+    "scopes": [
+      "environment",
+      "everywhere"
+    ],
+    "askUltraAI": false
+  },
+  "pinnedToTaskbar": [
+    "gimp",
+    "krita",
+    "blender"
+  ],
+  "userOverrides": "~/.local/share/gateos/menu/design.user.json",
+  "sections": [
+    {
+      "id": "shelf",
+      "type": "posterRow",
+      "title": {
+        "key": "sec.shelf",
+        "en": "Recent projects",
+        "ar": "المشاريع الأخيرة"
+      },
+      "provider": "design-recents",
+      "seeAll": {
+        "key": "sa.projects",
+        "en": "See all",
+        "ar": "عرض الكل"
+      },
+      "items": [
+        {
+          "id": "pr-1",
+          "kind": "project",
+          "label": {
+            "key": "item.pr-1",
+            "en": "Project",
+            "ar": "مشروع"
+          }
+        },
+        {
+          "id": "pr-2",
+          "kind": "project",
+          "label": {
+            "key": "item.pr-2",
+            "en": "Project",
+            "ar": "مشروع"
+          }
+        },
+        {
+          "id": "pr-3",
+          "kind": "project",
+          "label": {
+            "key": "item.pr-3",
+            "en": "Project",
+            "ar": "مشروع"
+          }
+        },
+        {
+          "id": "pr-4",
+          "kind": "project",
+          "label": {
+            "key": "item.pr-4",
+            "en": "Project",
+            "ar": "مشروع"
+          }
+        }
+      ]
+    },
+    {
+      "id": "create",
+      "type": "tileGroup",
+      "title": {
+        "key": "sec.create",
+        "en": "Create",
+        "ar": "إنشاء"
+      },
+      "items": [
+        {
+          "id": "cr-3d",
+          "kind": "action",
+          "label": {
+            "key": "item.cr-3d",
+            "en": "3D & animation",
+            "ar": "ثلاثي الأبعاد والحركة"
+          },
+          "action": "open:3d"
+        },
+        {
+          "id": "cr-paint",
+          "kind": "action",
+          "label": {
+            "key": "item.cr-paint",
+            "en": "Painting",
+            "ar": "الرسم"
+          },
+          "action": "open:painting"
+        },
+        {
+          "id": "cr-vector",
+          "kind": "action",
+          "label": {
+            "key": "item.cr-vector",
+            "en": "Vector",
+            "ar": "متجهات"
+          },
+          "action": "open:vector"
+        },
+        {
+          "id": "cr-photo",
+          "kind": "action",
+          "label": {
+            "key": "item.cr-photo",
+            "en": "Photo",
+            "ar": "تصوير"
+          },
+          "action": "open:photo"
+        },
+        {
+          "id": "cr-layout",
+          "kind": "action",
+          "label": {
+            "key": "item.cr-layout",
+            "en": "Page layout",
+            "ar": "تنسيق الصفحات"
+          },
+          "action": "open:layout"
+        },
+        {
+          "id": "cr-ui",
+          "kind": "action",
+          "label": {
+            "key": "item.cr-ui",
+            "en": "UI/UX design",
+            "ar": "تصميم واجهات"
+          },
+          "action": "open:uidesign"
+        },
+        {
+          "id": "cr-video",
+          "kind": "action",
+          "label": {
+            "key": "item.cr-video",
+            "en": "Video edit",
+            "ar": "مونتاج فيديو"
+          },
+          "action": "open:video"
+        }
+      ]
+    },
+    {
+      "id": "resources",
+      "type": "appGrid",
+      "title": {
+        "key": "sec.resources",
+        "en": "Resources",
+        "ar": "الموارد"
+      },
+      "items": [
+        {
+          "id": "res-brushes",
+          "kind": "app",
+          "label": {
+            "key": "item.res-brushes",
+            "en": "Brushes",
+            "ar": "فرش"
+          },
+          "action": "open:brushes"
+        },
+        {
+          "id": "res-fonts",
+          "kind": "app",
+          "label": {
+            "key": "item.res-fonts",
+            "en": "Fonts",
+            "ar": "خطوط"
+          },
+          "action": "open:fonts"
+        },
+        {
+          "id": "res-palettes",
+          "kind": "app",
+          "label": {
+            "key": "item.res-palettes",
+            "en": "Palettes",
+            "ar": "لوحات ألوان"
+          },
+          "action": "open:palettes"
+        },
+        {
+          "id": "res-textures",
+          "kind": "app",
+          "label": {
+            "key": "item.res-textures",
+            "en": "Textures",
+            "ar": "أنسجة"
+          },
+          "action": "open:textures"
+        },
+        {
+          "id": "res-exports",
+          "kind": "app",
+          "label": {
+            "key": "item.res-exports",
+            "en": "Exports folder",
+            "ar": "مجلد التصدير"
+          },
+          "action": "open:exports"
+        }
+      ]
+    }
+  ],
+  "controlStrip": [
+    {
+      "id": "pen",
+      "type": "button",
+      "label": {
+        "key": "ctl.pen",
+        "en": "Pen/tablet",
+        "ar": "القلم/الجهاز اللوحي"
+      },
+      "action": "input.pen.settings"
+    },
+    {
+      "id": "color-profile",
+      "type": "segmented",
+      "label": {
+        "key": "ctl.color-profile",
+        "en": "Color profile",
+        "ar": "ملف الألوان"
+      },
+      "options": [
+        "sRGB",
+        "Display P3",
+        "Adobe RGB"
+      ],
+      "action": "color.profile.set"
+    },
+    {
+      "id": "gpu-mode",
+      "type": "segmented",
+      "label": {
+        "key": "ctl.gpu-mode",
+        "en": "GPU mode",
+        "ar": "وضع المعالج الرسومي"
+      },
+      "options": [
+        "auto",
+        "integrated",
+        "discrete"
+      ],
+      "action": "gpu.mode.set"
+    },
+    {
+      "id": "render-queue",
+      "type": "button",
+      "label": {
+        "key": "ctl.render-queue",
+        "en": "Render queue",
+        "ar": "قائمة العرض"
+      },
+      "action": "open:renderqueue",
+      "requires": "design-render"
+    },
+    {
+      "id": "canvas-scale",
+      "type": "segmented",
+      "label": {
+        "key": "ctl.canvas-scale",
+        "en": "Canvas scale",
+        "ar": "مقياس اللوحة"
+      },
+      "options": [
+        "100%",
+        "125%",
+        "150%"
+      ],
+      "action": "canvas.scale.set"
     }
   ]
 }

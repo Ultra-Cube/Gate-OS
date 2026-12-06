@@ -203,7 +203,7 @@ Key dependencies:
 | NIC priority via tc/qdisc | 12 | ⏳ Planned |
 | Network namespace per container | 12 | ⏳ Planned |
 | Architecture diagram files in docs/diagrams/ | 11 | ⏳ Next sprint |
-| DDE shell adapter interface | 12 | ⏳ Planned |
+| Generic shell adapter callbacks | 12 | Implemented; DDE panel binding is blocked pending a supported package source and session proof |
 
 ---
 

@@ -21,6 +21,7 @@ This register is a release gate, not a claim that every item is currently bundle
 | Podman/Docker | Container runtime | FOSS-optional | Podman preferred; Docker distribution and daemon terms require separate review. |
 | Ubuntu base packages | ISO base | FOSS-bundled subject to package licenses | Generate package-level SBOM and notices from the exact build. |
 | GTK4/Libadwaita/Qt/QML | Desktop UI options | FOSS-bundled/optional by selected shell | Record selected shell and package licenses in the image manifest. |
+| Deepin DDE UI upstream sources | Optional-session proof of concept only; no DDE components are bundled | Pending — no package source or revision approved | Upstream metadata lists GPL-3.0 (`dde-control-center`, `dde-launcher`), LGPL-3.0 (`dde-dock`), and GPL-3.0-or-later (`dde-kwin`). `dde-desktop` is archived and merged into `dde-file-manager`. Revisions, exact license texts, notices, package provenance, and redistribution terms remain unverified; see [desktop-integration.md](ui-ux/desktop-integration.md). |
 | AppArmor/systemd | OS security/runtime | FOSS-bundled | Ubuntu package provenance and version required. |
 | Waydroid/Android images | Everyday/Gaming | FOSS-optional | Image and GApps provenance must be reviewed; Google services are not bundled. |
 | Chromium/Code - OSS/LibreOffice/Kodi/Blender/Krita/GIMP | Environment tools | FOSS-bundled or optional per package | Verify each exact package and trademark/asset terms. |
@@ -29,6 +30,7 @@ This register is a release gate, not a claim that every item is currently bundle
 | DaVinci Resolve/Spotify/Widevine/GApps | Optional integrations | Proprietary-user-downloaded | Never redistributed; document only lawful official installation paths. |
 | Burp Suite Pro and similar commercial tools | Security environment | Proprietary-user-downloaded | No redistribution and no piracy guidance. |
 | Fonts/icons/wallpapers | Branding/UI | Pending per asset | Record SPDX/source and attribution before bundling. |
+| Gate-OS mark (`favicon.svg`) | Documentation and Calamares installer branding | Pending per asset | Maintainer-supplied SVG; source license and redistribution terms have not been independently verified. |
 | OCI images | Environment runtimes | Pending per digest | Require immutable digest, SBOM, source, and license metadata. |
 
 ## Release checklist

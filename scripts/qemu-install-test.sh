@@ -304,15 +304,15 @@ qmp_send() {
 screendump() {
     [[ "$QMP_PORT" != "0" ]] || return 1
     kill -0 "$QEMU_PID" 2>/dev/null || return 1
-    qmp_send "{\"execute\":\"screendump\",\"arguments\":{\"filename\":\"${SCREEN_PNG}\",\"format\":\"png\"}}" || true
-    if [[ -s "$SCREEN_PNG" ]]; then
-        log "screendump: $SCREEN_PNG"
-        return 0
-    fi
+    rm -f "$SCREEN_PNG" "$SCREEN_PPM"
     qmp_send "{\"execute\":\"screendump\",\"arguments\":{\"filename\":\"${SCREEN_PPM}\"}}" || true
     if [[ -s "$SCREEN_PPM" ]]; then
-        log "screendump (ppm, QEMU too old for png): $SCREEN_PPM"
-        return 0
+        if python3 "$(dirname "$0")/ci/screen_stats.py" --write-png \
+            "$SCREEN_PPM" "$SCREEN_PNG"; then
+            rm -f "$SCREEN_PPM"
+            log "screendump converted from PPM: $SCREEN_PNG"
+            return 0
+        fi
     fi
     warn "screendump failed; see $QMP_LOG"
     return 1

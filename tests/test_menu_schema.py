@@ -97,7 +97,7 @@ def _contrast(a: str, b: str) -> float:
 def test_schemas_are_valid_draft_2020_12():
     Draft202012Validator.check_schema(MENU_SCHEMA)
     Draft202012Validator.check_schema(OVERRIDES_SCHEMA)
-    assert MENU_SCHEMA["$id"].endswith("/menu.v1.json")
+    assert MENU_SCHEMA["$id"].endswith("/menu.v1.1.json")
     assert OVERRIDES_SCHEMA["$id"].endswith("/menu-overrides.v1.json")
 
 
@@ -149,12 +149,26 @@ def test_menu_ids_are_unique_and_live_tiles_have_placeholder_providers(path):
     providers = {p["id"]: p for p in menu.get("providers", [])}
     assert len(providers) == len(menu.get("providers", []))
     for provider in providers.values():
-        assert provider["status"] == "placeholder" and provider["enabled"] is False
-    for tile in _tiles(menu):
-        if tile["kind"] == "live":
-            assert tile["providerId"] in providers, tile["id"]
+        # placeholder providers must stay disabled; builtin/external ones may
+        # be enabled once the runtime and contract tests exist.
+        assert provider["status"] in ("placeholder", "builtin", "external")
+        if provider["status"] == "placeholder":
+            assert provider["enabled"] is False
+        else:
+            assert provider["enabled"] is True
+    live_tiles = [t for t in _tiles(menu) if t["kind"] == "live"]
+    for tile in live_tiles:
+        assert tile["providerId"] in providers, tile["id"]
+    # Providers may also be referenced by v1.1 sections and control-strip controls.
+    section_refs = {s["provider"] for s in menu.get("sections", []) if s.get("provider")}
+    control_refs = set()
+    for ctrl in menu.get("controlStrip", []) or []:
+        for key in ("provider", "requires"):
+            if ctrl.get(key):
+                control_refs.add(ctrl[key])
+    used = {t["providerId"] for t in live_tiles} | section_refs | control_refs
     for provider_id in providers:
-        assert any(t.get("providerId") == provider_id for t in _tiles(menu)), f"unused provider {provider_id}"
+        assert provider_id in used, f"unused provider {provider_id}"
 
 
 @pytest.mark.parametrize("path", MENU_FILES, ids=lambda p: p.parent.name)
@@ -328,6 +342,8 @@ def _unknown_component(doc):
 
 
 def _enabled_provider(doc):
+    # A placeholder provider must never be enabled (schema if/then rule).
+    doc["providers"][0]["status"] = "placeholder"
     doc["providers"][0]["enabled"] = True
 
 
@@ -381,6 +397,29 @@ def test_extra_locale_is_optional_but_must_be_a_string(menu):
     assert _errors(MENU_VALIDATOR, menu) == []
     menu["meta"]["title"]["fr"] = 5
     assert _errors(MENU_VALIDATOR, menu)
+
+
+@pytest.mark.parametrize("path", MENU_FILES, ids=lambda p: p.parent.name)
+def test_v11_blocks_present(path):
+    """Gate Shell v2: every environment declares the common-frame blocks."""
+    menu = _load(path)
+    assert menu["schemaVersion"] == "gateos.menu.v1.1"
+    header = menu["header"]
+    assert header["enter"]["label"]["en"] and header["enter"]["label"]["ar"]
+    assert header["enter"]["confirm"]
+    assert menu["views"]
+    assert menu["search"]["enabled"] is True
+    assert menu["pinnedToTaskbar"]
+    assert menu["userOverrides"].startswith("~/")
+    # Sections and control strip are the per-environment templates (E1-E7).
+    assert menu.get("sections"), "no sections"
+    assert menu.get("controlStrip"), "no controlStrip"
+    for section in menu["sections"]:
+        assert section["type"] in {
+            "hero", "posterRow", "tileGroup", "widgetRow", "statStrip",
+            "appGrid", "searchBar", "mediaRow"}
+    for ctrl in menu["controlStrip"]:
+        assert ctrl["type"] in {"toggle", "segmented", "slider", "menuButton", "button"}
 
 
 # ---------------------------------------------------------------- overrides

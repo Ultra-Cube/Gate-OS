@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<addon id="service.gateos.bridge" name="Gate-OS Bridge" version="0.1.0" provider-name="Ultra Cube">
+  <requires>xbmc.python</requires>
+  <import addon="xbmc.python" version="3.0.0"/>
+  <extension point="xbmc.python.pluginsource" library="default.py">RunService</extension>
+  <extension point="xbmc.addon.metadata">
+    <summary lang="en">Bridge between Kodi (Media shell-host) and the Gate-OS control API.</summary>
+    <summary lang="ar">جسر بين Kodi وواجهة Gate-OS للتحكم.</summary>
+    <description>Lists/describes/switches environments and launches external apps through
+      Kodi's supported builtins and the Gate-OS control API. Read-only by default;
+      switch actions require the same confirmation the Gate Menu uses.</description>
+    <platform>all</platform>
+    <license>GPL-2.0-or-later</license>
+  </extension>
+</addon>

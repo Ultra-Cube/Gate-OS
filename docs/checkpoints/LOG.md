@@ -14,6 +14,8 @@ Append-only index of gate reviews. One row per checkpoint. The individual report
 | 6 | Phase 6, security hardening | [CHECKPOINT-6](CHECKPOINT-6.md) | 2026-11-01 | Pending maintainer approval; release gates remain open |
 | I1 | ISO live boot, enforcing security defaults, install proof pending | [CHECKPOINT-I1](CHECKPOINT-I1.md) | 2026-11-30 | Pending maintainer approval; decisions listed in the report |
 | I3 | Installable ISO: scripted install proof passes, Gate Menu packaged, isolation defaults | [CHECKPOINT-I3](CHECKPOINT-I3.md) | 2026-11-30 | Pending maintainer approval; decisions listed in the report |
+| A0 | Attribution audit and identity lookup | [CHECKPOINT-A0](CHECKPOINT-A0.md) | 2026-12-05 | Verified accounts recorded; license wording discrepancy remains unresolved |
+| PR19 | Attribution, Gate Menu regression, DDE safety gate, and footer continuation | [CHECKPOINT-PR19-CONTINUATION](CHECKPOINT-PR19-CONTINUATION.md) | 2026-12-06 | Local tests pass; remote CI, real-ISO evidence, license intent, and Phase H remain open |
 
 ## Evidence entries without a checkpoint report
 

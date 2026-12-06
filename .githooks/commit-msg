@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+if [[ $# -ne 1 ]]; then
+    echo "commit-msg hook requires exactly one message file" >&2
+    exit 2
+fi
+
+repo_root="$(git rev-parse --show-toplevel)"
+exec "$repo_root/scripts/run-attribution-python.sh" \
+    "$repo_root/scripts/check_commit_attribution.py" \
+    check-message --message-file "$1"

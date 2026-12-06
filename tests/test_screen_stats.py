@@ -2,11 +2,21 @@
 from __future__ import annotations
 
 import importlib.util
+import sys
 from pathlib import Path
 
+import pytest
+
+CI_DIR = Path('scripts/ci').resolve()
+sys.path.insert(0, str(CI_DIR))
 _SPEC = importlib.util.spec_from_file_location('screen_stats', Path('scripts/ci/screen_stats.py'))
 mod = importlib.util.module_from_spec(_SPEC)
 _SPEC.loader.exec_module(mod)
+_VALIDATOR_SPEC = importlib.util.spec_from_file_location(
+    'validate_menu_screenshots', CI_DIR / 'validate_menu_screenshots.py'
+)
+validator = importlib.util.module_from_spec(_VALIDATOR_SPEC)
+_VALIDATOR_SPEC.loader.exec_module(validator)
 
 
 def _ppm(width: int, height: int, pixel_at) -> bytes:
@@ -40,6 +50,19 @@ def test_desktop_like_screen_is_mostly_lit(tmp_path):
     assert colours > 5
 
 
+def test_difference_percent_ignores_cursor_sized_changes():
+    baseline = (100, 100, bytes((0, 0, 0)) * 10_000)
+    changed = bytearray(baseline[2])
+    changed[:3] = bytes((255, 255, 255))
+
+    assert mod.difference_percent(baseline, (100, 100, bytes(changed))) == 0.01
+
+
+def test_difference_percent_requires_matching_dimensions():
+    with pytest.raises(ValueError, match='dimensions differ'):
+        mod.difference_percent((1, 1, b'\x00\x00\x00'), (2, 1, b'\x00' * 6))
+
+
 def test_cli_reports_and_rejects_bad_input(tmp_path, capsys):
     good = tmp_path / 'g.ppm'
     good.write_bytes(_ppm(4, 4, lambda x, y: (200, 200, 200)))
@@ -49,3 +72,21 @@ def test_cli_reports_and_rejects_bad_input(tmp_path, capsys):
     bad.write_bytes(b'P3\n1 1\n255\n0 0 0\n')
     assert mod.main(['x', str(bad)]) == 3
     assert mod.main(['x']) == 2
+
+
+def test_ppm_to_png_preserves_framebuffer_pixels(tmp_path):
+    source = tmp_path / 'frame.ppm'
+    output = tmp_path / 'frame.png'
+    pixels = bytes((0, 30, 200, 255, 90, 20))
+    source.write_bytes(b'P6\n2 1\n255\n' + pixels)
+
+    mod.write_png_from_ppm(source, output)
+
+    width, height, decoded = validator.png_image(output.read_bytes())
+    assert (width, height) == (2, 1)
+    assert decoded == pixels
+
+
+def test_ppm_to_png_rejects_malformed_pixel_data():
+    with pytest.raises(ValueError, match='trailing pixel data'):
+        mod.ppm_to_png(b'P6\n1 1\n255\n\x00\x00\x00extra')

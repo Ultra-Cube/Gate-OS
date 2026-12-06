@@ -6,7 +6,14 @@ repo_name: Ultra-Cube/Gate-OS
 repo_url: https://github.com/Ultra-Cube/Gate-OS
 edit_uri: edit/main/docs/
 
-copyright: Copyright &copy; 2025-2026 Fadhel-SH / Ultra-Cube
+copyright: >-
+  Created by <a href="https://github.com/Fadhel-SH" target="_blank" rel="noopener noreferrer">Fadhel (@Fadhel-SH)</a>
+  · Built by <a href="https://github.com/ucubetech" target="_blank" rel="noopener noreferrer">Ultra Cube Tech (@ucubetech)</a>
+  · Developed with the <a href="https://github.com/Ultra-Zone" target="_blank" rel="noopener noreferrer">Ultra Zone team (@Ultra-Zone)</a>
+  and the <a href="https://github.com/UltraCube-AI" target="_blank" rel="noopener noreferrer">UltraCube-AI agent (@UltraCube-AI)</a><br>
+  <a href="https://github.com/orgs/Ultra-Cube" target="_blank" rel="noopener noreferrer">Organization: Ultra-Cube</a>
+  · <a href="https://github.com/orgs/Ultra-Cube/teams/ultra-zone" target="_blank" rel="noopener noreferrer">Team: ultra-zone</a>
+  · <a href="https://gate-os.ucubetech.com/" target="_blank" rel="noopener noreferrer">Official site: gate-os.ucubetech.com</a>
 
 theme:
   name: material
@@ -115,11 +122,16 @@ nav:
   - Planning:
     - Roadmap: ROADMAP.md
     - Checkpoint log: checkpoints/LOG.md
+    - Checkpoint A0: checkpoints/CHECKPOINT-A0.md
+    - Attribution audit: AUDIT-ATTRIBUTION.md
+    - Verified identities: attribution/IDENTITIES.md
+    - Commit attribution guide: attribution/README.md
     - ADR-0001 Ubuntu, Wayland, installer: decisions/ADR-0001-ubuntu-wayland-installer.md
     - ADR-0002 Base stack: decisions/ADR-0002-i0-base-stack.md
     - ADR-0003 Gate Menu shell: decisions/ADR-0003-gate-menu-shell.md
     - Checkpoint I1: checkpoints/CHECKPOINT-I1.md
     - Checkpoint I3: checkpoints/CHECKPOINT-I3.md
+    - PR 19 continuation: checkpoints/CHECKPOINT-PR19-CONTINUATION.md
     - Changelog: https://github.com/Ultra-Cube/Gate-OS/blob/main/CHANGELOG.md
   - Development:
     - Contributing: contributing.md
@@ -176,6 +188,6 @@ nav:
 # index.md, design/README.md with the design/index.html gallery, and archive/ is
 # frozen history whose relative links pointed at files that no longer exist.
 exclude_docs: |
-  README.md
-  design/README.md
+  /README.md
+  /design/README.md
   archive/

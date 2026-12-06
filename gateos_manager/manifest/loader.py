@@ -21,7 +21,7 @@ class ManifestValidationError(Exception):
         return self.message
 
 
-SUPPORTED_SCHEMA_VERSIONS = ["1.0", "0.2.0"]  # 0.2.0 adds allowlistRef + networkNamespace
+SUPPORTED_SCHEMA_VERSIONS = ["2.0", "1.0", "0.2.0"]  # 2.0 adds spec.components (upstream-untouched); 0.2.0 adds allowlistRef + networkNamespace
 
 # Regex matching a valid image digest pin: <name>@sha256:<hex64>
 _DIGEST_RE = re.compile(r".+@sha256:[a-fA-F0-9]{64}$")

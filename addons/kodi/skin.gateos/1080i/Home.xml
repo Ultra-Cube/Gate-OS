@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Gate-OS Media home: minimal 1080p frame. Poster rows, accent theming,
+     RTL pass and the environment router hookup are tracked in README.md —
+     this skeleton proves the skin installs and renders. -->
+<window>
+  <defaultcontrol>10010</defaultcontrol>
+  <controls>
+    <include content="GateBackground"/>
+
+    <control type="label">
+      <left>120</left>
+      <top>90</top>
+      <width>1400</width>
+      <height>80</height>
+      <font>font40</font>
+      <textcolor>FFE6EDF3</textcolor>
+      <label>Gate-OS Media</label>
+    </control>
+
+    <control type="label">
+      <left>120</left>
+      <top>190</top>
+      <width>1400</width>
+      <height>50</height>
+      <font>font16</font>
+      <textcolor>FF8B949E</textcolor>
+      <label>Continue watching, recently added, and your environments — one remote, zero clutter.</label>
+    </control>
+
+    <!-- Environment router: opens the bridge plugin's environment picker.
+         The bridge itself asks for confirmation before switching. -->
+    <control type="button" id="10010">
+      <left>120</left>
+      <top>300</top>
+      <width>360</width>
+      <height>72</height>
+      <font>font20</font>
+      <textcolor>FFE6EDF3</textcolor>
+      <label>Environments</label>
+      <onclick>RunPlugin(plugin://service.gateos.bridge/)</onclick>
+      <texturefocus border="8">media/bg.png</texturefocus>
+      <textureradiobuttonfocus border="8">media/bg.png</textureradiobuttonfocus>
+      <textureradiobuttonnofocus border="8">media/bg.png</textureradiobuttonnofocus>
+      <colordiffuse>FF1C2330</colordiffuse>
+    </control>
+
+    <control type="button" id="10011">
+      <left>120</left>
+      <top>392</top>
+      <width>360</width>
+      <height>72</height>
+      <font>font20</font>
+      <textcolor>FFE6EDF3</textcolor>
+      <label>Videos</label>
+      <onclick>ActivateWindow(videos)</onclick>
+      <texturefocus border="8">media/bg.png</texturefocus>
+      <colordiffuse>FF161B22</colordiffuse>
+    </control>
+
+    <control type="button" id="10012">
+      <left>120</left>
+      <top>484</top>
+      <width>360</width>
+      <height>72</height>
+      <font>font20</font>
+      <textcolor>FFE6EDF3</textcolor>
+      <label>Music</label>
+      <onclick>ActivateWindow(music)</onclick>
+      <texturefocus border="8">media/bg.png</texturefocus>
+      <colordiffuse>FF161B22</colordiffuse>
+    </control>
+
+    <control type="button" id="10013">
+      <left>120</left>
+      <top>576</top>
+      <width>360</width>
+      <height>72</height>
+      <font>font20</font>
+      <textcolor>FFE6EDF3</textcolor>
+      <label>Pictures</label>
+      <onclick>ActivateWindow(pictures)</onclick>
+      <texturefocus border="8">media/bg.png</texturefocus>
+      <colordiffuse>FF161B22</colordiffuse>
+    </control>
+  </controls>
+</window>

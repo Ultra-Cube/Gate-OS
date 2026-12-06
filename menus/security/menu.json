@@ -1,7 +1,7 @@
 {
-  "schemaVersion": "gateos.menu.v1",
+  "schemaVersion": "gateos.menu.v1.1",
   "environment": "security",
-  "revision": 1,
+  "revision": 2,
   "meta": {
     "title": {
       "key": "env.security.title",
@@ -383,9 +383,376 @@
         "en": "Local audit log",
         "ar": "سجل التدقيق المحلي"
       },
-      "status": "placeholder",
-      "enabled": false,
+      "status": "builtin",
+      "enabled": true,
       "privacyClass": "sensitive"
+    },
+    {
+      "id": "security-lab",
+      "title": {
+        "key": "prov.security-lab",
+        "en": "Lab status",
+        "ar": "حالة المختبر"
+      },
+      "status": "builtin",
+      "enabled": true,
+      "privacyClass": "sensitive"
+    },
+    {
+      "id": "security-net",
+      "title": {
+        "key": "prov.security-net",
+        "en": "Network interfaces",
+        "ar": "واجهات الشبكة"
+      },
+      "status": "builtin",
+      "enabled": true,
+      "privacyClass": "public",
+      "refresh": {
+        "interval_s": 30,
+        "on_focus": true
+      }
+    },
+    {
+      "id": "security-ports",
+      "title": {
+        "key": "prov.security-ports",
+        "en": "Listening ports",
+        "ar": "المنافذ المفتوحة"
+      },
+      "status": "builtin",
+      "enabled": true,
+      "privacyClass": "public",
+      "refresh": {
+        "interval_s": 30,
+        "on_focus": true
+      }
+    },
+    {
+      "id": "security-container",
+      "title": {
+        "key": "prov.security-container",
+        "en": "Tool container",
+        "ar": "حاوية الأدوات"
+      },
+      "status": "builtin",
+      "enabled": true,
+      "privacyClass": "sensitive"
+    }
+  ],
+  "header": {
+    "title": {
+      "key": "env.security.title",
+      "en": "Security",
+      "ar": "الأمان"
+    },
+    "estimate": {
+      "ramGb": [
+        2,
+        4
+      ],
+      "gpu": "none"
+    },
+    "enter": {
+      "label": {
+        "key": "menu.security.enter",
+        "en": "Enter Security",
+        "ar": "الدخول إلى الأمان"
+      },
+      "setupLabel": {
+        "key": "menu.security.setup",
+        "en": "Set up Security",
+        "ar": "إعداد الأمان"
+      },
+      "confirm": {
+        "starts": [
+          "security-lab"
+        ],
+        "pauses": [],
+        "stops": []
+      },
+      "unavailableReason": {
+        "key": "menu.security.unavail",
+        "en": "Requires the isolated security lab container",
+        "ar": "يتطلب حاوية مختبر الأمان المعزولة"
+      }
+    }
+  },
+  "views": [
+    "pinned",
+    "all-apps"
+  ],
+  "search": {
+    "enabled": true,
+    "scopes": [
+      "environment",
+      "everywhere"
+    ],
+    "askUltraAI": false
+  },
+  "pinnedToTaskbar": [
+    "terminal",
+    "wireshark"
+  ],
+  "userOverrides": "~/.local/share/gateos/menu/security.user.json",
+  "sections": [
+    {
+      "id": "hero",
+      "type": "hero",
+      "title": {
+        "key": "sec.hero",
+        "en": "Security terminal",
+        "ar": "طرفية الأمان"
+      },
+      "items": [
+        {
+          "id": "hero-term",
+          "kind": "action",
+          "label": {
+            "key": "item.hero-term",
+            "en": "Open Security Terminal",
+            "ar": "فتح طرفية الأمان"
+          },
+          "action": "open:security-terminal"
+        }
+      ]
+    },
+    {
+      "id": "lab",
+      "type": "widgetRow",
+      "title": {
+        "key": "sec.lab",
+        "en": "Lab status",
+        "ar": "حالة المختبر"
+      },
+      "provider": "security-lab",
+      "items": [
+        {
+          "id": "lb-isolation",
+          "kind": "widget",
+          "label": {
+            "key": "item.lb-isolation",
+            "en": "Isolation",
+            "ar": "العزل"
+          }
+        },
+        {
+          "id": "lb-network",
+          "kind": "widget",
+          "label": {
+            "key": "item.lb-network",
+            "en": "Network mode",
+            "ar": "وضع الشبكة"
+          }
+        },
+        {
+          "id": "lb-vpn",
+          "kind": "widget",
+          "label": {
+            "key": "item.lb-vpn",
+            "en": "VPN",
+            "ar": "VPN افتراضي"
+          }
+        },
+        {
+          "id": "lb-interfaces",
+          "kind": "widget",
+          "label": {
+            "key": "item.lb-interfaces",
+            "en": "Interfaces",
+            "ar": "الواجهات"
+          }
+        }
+      ]
+    },
+    {
+      "id": "tools",
+      "type": "tileGroup",
+      "title": {
+        "key": "sec.tools",
+        "en": "Tools",
+        "ar": "الأدوات"
+      },
+      "items": [
+        {
+          "id": "tl-recon",
+          "kind": "app",
+          "label": {
+            "key": "item.tl-recon",
+            "en": "Recon",
+            "ar": "الاستطلاع"
+          },
+          "action": "open:recon"
+        },
+        {
+          "id": "tl-web",
+          "kind": "app",
+          "label": {
+            "key": "item.tl-web",
+            "en": "Web",
+            "ar": "الويب"
+          },
+          "action": "open:web"
+        },
+        {
+          "id": "tl-network",
+          "kind": "app",
+          "label": {
+            "key": "item.tl-network",
+            "en": "Network analysis",
+            "ar": "تحليل الشبكة"
+          },
+          "action": "open:netanalysis"
+        },
+        {
+          "id": "tl-re",
+          "kind": "app",
+          "label": {
+            "key": "item.tl-re",
+            "en": "Reverse engineering",
+            "ar": "الهندسة العكسية"
+          },
+          "action": "open:reverse"
+        },
+        {
+          "id": "tl-forensics",
+          "kind": "app",
+          "label": {
+            "key": "item.tl-forensics",
+            "en": "Forensics",
+            "ar": "الأدلة الجنائية"
+          },
+          "action": "open:forensics"
+        }
+      ]
+    },
+    {
+      "id": "session",
+      "type": "tileGroup",
+      "title": {
+        "key": "sec.session",
+        "en": "Session",
+        "ar": "الجلسة"
+      },
+      "items": [
+        {
+          "id": "ss-log",
+          "kind": "action",
+          "label": {
+            "key": "item.ss-log",
+            "en": "Last session log",
+            "ar": "سجل الجلسة الأخيرة"
+          },
+          "action": "open:sessionlog"
+        },
+        {
+          "id": "ss-notes",
+          "kind": "action",
+          "label": {
+            "key": "item.ss-notes",
+            "en": "Notes",
+            "ar": "الملاحظات"
+          },
+          "action": "open:notes"
+        },
+        {
+          "id": "ss-export",
+          "kind": "action",
+          "label": {
+            "key": "item.ss-export",
+            "en": "Export report",
+            "ar": "تصدير التقرير"
+          },
+          "action": "open:exportreport"
+        }
+      ]
+    },
+    {
+      "id": "open-ports",
+      "type": "widgetRow",
+      "title": {
+        "key": "sec.openPorts",
+        "en": "Open ports",
+        "ar": "المنافذ المفتوحة"
+      },
+      "provider": "security-ports",
+      "items": [
+        {
+          "id": "sp-listeners",
+          "kind": "widget",
+          "label": {
+            "key": "item.sp-listeners",
+            "en": "Listeners",
+            "ar": "المستمعون"
+          }
+        },
+        {
+          "id": "sp-exposure",
+          "kind": "widget",
+          "label": {
+            "key": "item.sp-exposure",
+            "en": "Exposure",
+            "ar": "التعرّض"
+          }
+        }
+      ]
+    }
+  ],
+  "controlStrip": [
+    {
+      "id": "net-isolation",
+      "type": "toggle",
+      "label": {
+        "key": "ctl.net-isolation",
+        "en": "Network isolation",
+        "ar": "عزل الشبكة"
+      },
+      "action": "net.isolation.toggle",
+      "requires": "security-net"
+    },
+    {
+      "id": "vpn",
+      "type": "toggle",
+      "label": {
+        "key": "ctl.vpn",
+        "en": "VPN",
+        "ar": "VPN افتراضي"
+      },
+      "action": "vpn.toggle",
+      "requires": "security-net"
+    },
+    {
+      "id": "container",
+      "type": "menuButton",
+      "label": {
+        "key": "ctl.container",
+        "en": "Tool container",
+        "ar": "حاوية الأدوات"
+      },
+      "action": "container.control",
+      "requires": "security-container"
+    },
+    {
+      "id": "snapshot",
+      "type": "button",
+      "label": {
+        "key": "ctl.snapshot",
+        "en": "Snapshot",
+        "ar": "لقطة"
+      },
+      "action": "lab.snapshot",
+      "confirm": true
+    },
+    {
+      "id": "wipe",
+      "type": "button",
+      "label": {
+        "key": "ctl.wipe",
+        "en": "Wipe session data",
+        "ar": "مسح بيانات الجلسة"
+      },
+      "action": "lab.wipe",
+      "confirm": true
     }
   ]
 }

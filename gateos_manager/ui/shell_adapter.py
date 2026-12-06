@@ -1,8 +1,8 @@
 """Shell adapter interface for desktop environment integration.
 
-Provides an abstract callback protocol so different desktop shells
-(GTK4/Adwaita, DDE panel, headless) can react to Gate-OS environment
-switch events without coupling to a specific toolkit.
+Provides a callback protocol so different desktop sessions (Plasma, DDE,
+GTK4/Adwaita, headless) can react to Gate-OS environment switch events
+without coupling the manager to a specific toolkit.
 
 Usage::
 
@@ -24,7 +24,11 @@ from collections.abc import Callable
 
 
 class ShellAdapter(ABC):
-    """Abstract base for desktop-shell environment-switch callbacks."""
+    """Abstract event surface shared by desktop-session adapters.
+
+    Adapters are deliberately limited to notifying their host shell. They do
+    not execute menu commands, manage sessions, or declare a shell available.
+    """
 
     @abstractmethod
     def on_switch(
@@ -77,3 +81,68 @@ class CallbackShellAdapter(ShellAdapter):
     def on_switch_start(self, env_name: str) -> None:  # noqa: B027 - optional hook
         if self._on_start_cb is not None:
             self._on_start_cb(env_name)
+
+
+class PlasmaShellAdapter(CallbackShellAdapter):
+    """Callback binding point for the currently shipped Plasma session.
+
+    The actual Gate Menu is a Plasma plasmoid. This adapter intentionally
+    accepts host callbacks rather than importing Plasma APIs into the manager.
+    """
+
+
+class DDEShellAdapter(CallbackShellAdapter):
+    """Future DDE binding point, not a claim of a working DDE plugin.
+
+    DDE does not expose a verified Gate-OS extension API on the target image.
+    Until that contract and session are proven, callers must inject callbacks
+    supplied by an external integration and must not assume DDE is installed.
+    """
+
+
+class ShellAdapterRegistry:
+    """Resolve session adapter factories by stable shell id.
+
+    Only verified host integrations should be registered. In particular, the
+    DDE callback seam is deliberately absent from the production registry
+    until a supported DDE session and host binding have been demonstrated.
+    """
+
+    def __init__(self) -> None:
+        self._factories: dict[str, Callable[..., ShellAdapter]] = {}
+
+    @property
+    def shell_ids(self) -> tuple[str, ...]:
+        """Registered adapter ids, in registration order."""
+        return tuple(self._factories)
+
+    def register(self, shell_id: str, factory: Callable[..., ShellAdapter]) -> None:
+        """Register a verified factory; duplicate or malformed ids fail."""
+        valid_chars = "abcdefghijklmnopqrstuvwxyz0123456789-"
+        if (
+            not shell_id
+            or not shell_id[0].isalpha()
+            or not shell_id.isascii()
+            or shell_id[0] == "-"
+            or shell_id[-1] == "-"
+            or any(char not in valid_chars for char in shell_id)
+        ):
+            raise ValueError(f"invalid shell adapter id: {shell_id!r}")
+        if shell_id in self._factories:
+            raise ValueError(f"shell adapter already registered: {shell_id}")
+        self._factories[shell_id] = factory
+
+    def create(self, shell_id: str, *args: object, **kwargs: object) -> ShellAdapter:
+        """Instantiate a registered integration or reject it explicitly."""
+        try:
+            factory = self._factories[shell_id]
+        except KeyError as exc:
+            raise LookupError(f"shell adapter is not available: {shell_id}") from exc
+        adapter = factory(*args, **kwargs)
+        if not isinstance(adapter, ShellAdapter):
+            raise TypeError(f"shell adapter factory {shell_id} returned an invalid adapter")
+        return adapter
+
+
+DEFAULT_SHELL_ADAPTERS = ShellAdapterRegistry()
+DEFAULT_SHELL_ADAPTERS.register("plasma", PlasmaShellAdapter)

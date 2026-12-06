@@ -20,3 +20,7 @@ Thank you for your contribution! Please fill out the following checklist to help
 ## Related Issues
 
 <!-- List any related issues, e.g. Fixes #123 -->
+
+## Squash merge attribution (maintainer-authored PRs only)
+
+<!-- For PRs authored by the configured primary maintainer, append the required trailer block from [the attribution guide](../docs/attribution/README.md) at the very end. Other contributors should not claim maintainer-specific credits. -->

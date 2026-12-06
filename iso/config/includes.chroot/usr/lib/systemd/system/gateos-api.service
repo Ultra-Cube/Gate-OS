@@ -19,6 +19,15 @@ LogsDirectory=gateos
 ExecStartPre=/bin/sh -c 'test -s /var/lib/gateos/api.token || /opt/gateos-venv/bin/gateos gen-token --length 48 > /var/lib/gateos/api.token'
 ExecStart=/opt/gateos-venv/bin/gateos api --host 127.0.0.1 --port 8088
 
+# Share the token with the desktop session. The live/installed user `gateos`
+# belongs to group `gateos`; chgrp+0640 lets the Plasma env script copy it
+# into a per-user session file the QML menu and the Kodi bridge can read.
+# `+` runs this outside the unit's sandbox (the token path is read-only
+# under ProtectSystem=strict). rotate_token() truncates in place, so the
+# group/mode survive token rotation. The retry loop covers the window where
+# casper has not created the user yet on first boot.
+ExecStartPost=+/bin/sh -c 'i=0; while [ "$i" -lt 60 ]; do getent group gateos >/dev/null 2>&1 && break; i=$((i+1)); sleep 1; done; chgrp gateos /var/lib/gateos/api.token 2>/dev/null; chmod 0640 /var/lib/gateos/api.token 2>/dev/null; true'
+
 # Manifest signatures are ENFORCED: the shipped manifests are signed with the
 # key in /etc/gateos/keys/signing.pub (repository copy: keys/signing.pub).
 #
@@ -28,6 +37,9 @@ ExecStart=/opt/gateos-venv/bin/gateos api --host 127.0.0.1 --port 8088
 Environment=GATEOS_REQUIRE_DIGESTS=0
 Environment=GATEOS_API_TOKEN_FILE=/var/lib/gateos/api.token
 Environment=GATEOS_LOG_LEVEL=INFO
+# Menu user-overrides (~/.local/share/gateos/menu/*.user.json) belong to the
+# interactive live user, not the gateosd service account.
+Environment=GATEOS_USER_HOME=/home/gateos
 Environment=GATEOS_TELEMETRY_ENDPOINT=
 
 # Hardening. Verify with: systemd-analyze security gateos-api.service

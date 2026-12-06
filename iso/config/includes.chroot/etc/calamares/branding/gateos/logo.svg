@@ -1,27 +1,4 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<!--
-  Gate-OS mark. An open gate: two posts and a lintel, with the opening left
-  empty — one entrance, many places to go, which is the whole idea of the
-  distribution. Colours are ink, canvas and accent from docs/design/tokens.json.
-  Original work, no third-party marks.
--->
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256"
-     role="img" aria-label="Gate-OS">
-  <title>Gate-OS</title>
-  <rect width="256" height="256" rx="48" fill="#17202a"/>
-  <!-- lintel -->
-  <rect x="48" y="56" width="160" height="26" rx="8" fill="#f4f1ea"/>
-  <!-- posts -->
-  <rect x="48" y="82" width="26" height="118" rx="8" fill="#f4f1ea"/>
-  <rect x="182" y="82" width="26" height="118" rx="8" fill="#f4f1ea"/>
-  <!-- the opening: seven bars, one per work environment -->
-  <g fill="#d9583f">
-    <rect x="88" y="150" width="12" height="50" rx="4"/>
-    <rect x="107" y="136" width="12" height="64" rx="4"/>
-    <rect x="126" y="122" width="12" height="78" rx="4"/>
-    <rect x="145" y="136" width="12" height="64" rx="4"/>
-    <rect x="164" y="150" width="12" height="50" rx="4"/>
-  </g>
-  <!-- threshold -->
-  <rect x="40" y="200" width="176" height="14" rx="7" fill="#1261a0"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <rect x="8" y="8" width="16" height="16" fill="none" stroke="#00d4cc" stroke-width="2" transform="rotate(45 16 16)"/>
+  <rect x="14" y="14" width="4" height="4" fill="#00d4cc" rx="1"/>
 </svg>

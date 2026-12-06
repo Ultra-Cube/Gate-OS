@@ -1,0 +1,758 @@
+{
+ "url": "https://www.meqly.com/",
+ "captures": [
+  {
+   "width": 1440,
+   "screenshot": "/work/captures/meqly-1440.png",
+   "bg": "rgba(0, 0, 0, 0)",
+   "color": "rgb(0, 0, 0)",
+   "font": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", \"Noto Sans\", Arial, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\", \"Noto Color Emoji\"",
+   "fonts": [
+    "-apple-system",
+    "ui-serif",
+    "ui-monospace"
+   ],
+   "colors": [
+    "rgb(0, 0, 0)",
+    "oklch(0.967 0.001 286.375)",
+    "rgb(7, 7, 9)",
+    "rgb(99, 102, 241)",
+    "oklab(0.141 0.00136333 -0.00481054 / 0.95)",
+    "oklch(0.21 0.006 285.885)",
+    "oklch(0.673 0.182 276.935)",
+    "rgb(255, 255, 255)",
+    "oklab(0.585 0.0288678 -0.231205 / 0.1)",
+    "oklch(0.871 0.006 286.286)",
+    "oklab(0 0 0 / 0.6)",
+    "oklab(0.141 0.00136333 -0.00481054 / 0.6)",
+    "oklch(0.92 0.004 286.32)",
+    "oklch(0.274 0.006 286.033)",
+    "oklch(0.705 0.015 286.067)",
+    "oklch(0.141 0.005 285.823)",
+    "rgb(16, 185, 129)",
+    "rgb(244, 63, 94)",
+    "rgb(245, 158, 11)",
+    "rgb(139, 92, 246)",
+    "rgb(6, 182, 212)",
+    "oklab(0.999994 0.0000455678 0.0000200868 / 0.08)",
+    "oklab(0.141 0.00136333 -0.00481054 / 0.2)",
+    "oklab(0.637 0.214213 0.1014 / 0.8)",
+    "oklab(0.795 0.0126846 0.183562 / 0.8)",
+    "oklab(0.723 -0.18885 0.110891 / 0.8)",
+    "oklab(0.274 0.00165715 -0.00576662 / 0.8)",
+    "oklch(0.552 0.016 285.938)",
+    "oklch(0.765 0.177 163.223)",
+    "oklab(0.21 0.00164224 -0.00577088 / 0.7)"
+   ],
+   "sizes": [
+    "16px",
+    "20px",
+    "12px",
+    "14px",
+    "36px",
+    "10px",
+    "11px",
+    "9px",
+    "8px",
+    "96px"
+   ],
+   "radii": [
+    "0px",
+    "3.35544e+07px",
+    "12px",
+    "8px",
+    "4px",
+    "6px",
+    "16px"
+   ],
+   "heads": [
+    {
+     "t": "An Operating System, Built for the Browser.",
+     "size": "36px"
+    },
+    {
+     "t": "MEQLY OS",
+     "size": "96px"
+    },
+    {
+     "t": "Premier Application Suites",
+     "size": "36px"
+    },
+    {
+     "t": "POSIX Hypervisor Terminal",
+     "size": "18px"
+    },
+    {
+     "t": "Vantage3D Pro Torus Renderer",
+     "size": "18px"
+    },
+    {
+     "t": "Monaco Code IDE",
+     "size": "18px"
+    },
+    {
+     "t": "Markdown Notes Studio",
+     "size": "18px"
+    },
+    {
+     "t": "System Monitor Pro",
+     "size": "18px"
+    },
+    {
+     "t": "FinTrack Ledger",
+     "size": "18px"
+    },
+    {
+     "t": "CRM Pipeline Portal",
+     "size": "18px"
+    },
+    {
+     "t": "EBook & Doc Reader",
+     "size": "18px"
+    },
+    {
+     "t": "Zero-Trust Firewall",
+     "size": "18px"
+    },
+    {
+     "t": "Scientific Calculator",
+     "size": "18px"
+    },
+    {
+     "t": "VFS File Explorer",
+     "size": "18px"
+    },
+    {
+     "t": "System Customizer",
+     "size": "18px"
+    },
+    {
+     "t": "Comprehensive Built-in App Library",
+     "size": "30px"
+    },
+    {
+     "t": "Multi-Window Workspace & Tiling Engine",
+     "size": "48px"
+    },
+    {
+     "t": "8-Directional Resizing & Snapping",
+     "size": "18px"
+    },
+    {
+     "t": "Spotlight Command Palette (Ctrl+K)",
+     "size": "18px"
+    },
+    {
+     "t": "Action Center & Widget Drawers",
+     "size": "18px"
+    },
+    {
+     "t": "Interactive Virtual File System",
+     "size": "36px"
+    },
+    {
+     "t": "WebGPU Vantage 3D Graphics",
+     "size": "36px"
+    },
+    {
+     "t": "Extend the Browser Space",
+     "size": "36px"
+    },
+    {
+     "t": "AOT WebAssembly Compiler",
+     "size": "36px"
+    },
+    {
+     "t": "Zero-Trust Sandbox Guard",
+     "size": "36px"
+    },
+    {
+     "t": "Technical Specifications",
+     "size": "36px"
+    },
+    {
+     "t": "Comparative Architecture Analysis",
+     "size": "30px"
+    },
+    {
+     "t": "Operating System FAQ",
+     "size": "36px"
+    },
+    {
+     "t": "Meet the Developer",
+     "size": "48px"
+    },
+    {
+     "t": "Tariqul Islam",
+     "size": "24px"
+    }
+   ],
+   "navs": [
+    {
+     "cls": "fixed top-0 left-0 right-0 z-[1000] backdrop-blur-md bg-zinc-950/95 border-b border-white/[0.18] transition-all",
+     "txt": "Meqly WEB\nDemo Simulator\nApp Catalog\nSpecifications\nDeveloper\nLAUNCH LIVE OS"
+    },
+    {
+     "cls": "hidden md:flex items-center gap-8 text-xs font-bold uppercase tracking-widest text-zinc-300",
+     "txt": "Demo Simulator\nApp Catalog\nSpecifications\nDeveloper"
+    }
+   ],
+   "taskbarLike": [
+    {
+     "tag": "BUTTON",
+     "cls": "flex items-center gap-1.5 px-3 py-1.5 rounded-lg border font-mono text-xs cursor",
+     "txt": "Start"
+    },
+    {
+     "tag": "BUTTON",
+     "cls": "p-1.5 rounded-lg border transition-all cursor-pointer bg-zinc-900/60 border-whit",
+     "txt": ""
+    },
+    {
+     "tag": "BUTTON",
+     "cls": "hidden md:flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-zinc-900/60 bord",
+     "txt": "Search\nCtrl+K"
+    },
+    {
+     "tag": "BUTTON",
+     "cls": "flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-[11px] font-mono ",
+     "txt": "POSIX Hypervisor Terminal"
+    },
+    {
+     "tag": "BUTTON",
+     "cls": "flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-[11px] font-mono ",
+     "txt": "Vantage3D Pro Torus Renderer"
+    },
+    {
+     "tag": "BUTTON",
+     "cls": "p-1.5 rounded-lg border transition-all cursor-pointer bg-zinc-900/60 border-whit",
+     "txt": ""
+    },
+    {
+     "tag": "BUTTON",
+     "cls": "p-1.5 rounded-lg border transition-all cursor-pointer bg-zinc-900/60 border-whit",
+     "txt": ""
+    },
+    {
+     "tag": "BUTTON",
+     "cls": "flex items-center gap-2 px-2.5 py-1 rounded-lg border transition-all cursor-poin",
+     "txt": ""
+    },
+    {
+     "tag": "BUTTON",
+     "cls": "flex flex-col items-end px-2 py-0.5 rounded hover:bg-zinc-900 text-right cursor-",
+     "txt": "12:47:11 AM\nNov 27"
+    },
+    {
+     "tag": "SPAN",
+     "cls": "text-sm uppercase font-mono tracking-widest text-zinc-300 flex items-center just",
+     "txt": "CUSTOM ENGINEERING MASTERPIECES"
+    }
+   ],
+   "scrollW": 1440,
+   "scrollH": 13617
+  },
+  {
+   "width": 768,
+   "screenshot": "/work/captures/meqly-768.png",
+   "bg": "rgba(0, 0, 0, 0)",
+   "color": "rgb(0, 0, 0)",
+   "font": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", \"Noto Sans\", Arial, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\", \"Noto Color Emoji\"",
+   "fonts": [
+    "-apple-system",
+    "ui-serif",
+    "ui-monospace"
+   ],
+   "colors": [
+    "rgb(0, 0, 0)",
+    "oklch(0.967 0.001 286.375)",
+    "rgb(7, 7, 9)",
+    "rgb(99, 102, 241)",
+    "oklab(0.141 0.00136333 -0.00481054 / 0.95)",
+    "oklch(0.21 0.006 285.885)",
+    "oklch(0.673 0.182 276.935)",
+    "rgb(255, 255, 255)",
+    "oklab(0.585 0.0288678 -0.231205 / 0.1)",
+    "oklch(0.871 0.006 286.286)",
+    "oklab(0 0 0 / 0.6)",
+    "oklab(0.141 0.00136333 -0.00481054 / 0.6)",
+    "oklch(0.92 0.004 286.32)",
+    "oklch(0.274 0.006 286.033)",
+    "oklch(0.705 0.015 286.067)",
+    "oklch(0.141 0.005 285.823)",
+    "rgb(16, 185, 129)",
+    "rgb(244, 63, 94)",
+    "rgb(245, 158, 11)",
+    "rgb(139, 92, 246)",
+    "rgb(6, 182, 212)",
+    "oklab(0.999994 0.0000455678 0.0000200868 / 0.08)",
+    "oklab(0.141 0.00136333 -0.00481054 / 0.2)",
+    "oklab(0.637 0.214213 0.1014 / 0.8)",
+    "oklab(0.795 0.0126846 0.183562 / 0.8)",
+    "oklab(0.723 -0.18885 0.110891 / 0.8)",
+    "oklab(0.274 0.00165715 -0.00576662 / 0.8)",
+    "oklch(0.552 0.016 285.938)",
+    "oklch(0.765 0.177 163.223)",
+    "oklab(0.21 0.00164224 -0.00577088 / 0.7)"
+   ],
+   "sizes": [
+    "16px",
+    "20px",
+    "12px",
+    "14px",
+    "48px",
+    "10px",
+    "11px",
+    "9px",
+    "8px",
+    "96px"
+   ],
+   "radii": [
+    "0px",
+    "3.35544e+07px",
+    "12px",
+    "8px",
+    "4px",
+    "6px",
+    "16px"
+   ],
+   "heads": [
+    {
+     "t": "An Operating System, Built for the Browser.",
+     "size": "48px"
+    },
+    {
+     "t": "MEQLY OS",
+     "size": "96px"
+    },
+    {
+     "t": "Premier Application Suites",
+     "size": "36px"
+    },
+    {
+     "t": "POSIX Hypervisor Terminal",
+     "size": "18px"
+    },
+    {
+     "t": "Vantage3D Pro Torus Renderer",
+     "size": "18px"
+    },
+    {
+     "t": "Monaco Code IDE",
+     "size": "18px"
+    },
+    {
+     "t": "Markdown Notes Studio",
+     "size": "18px"
+    },
+    {
+     "t": "System Monitor Pro",
+     "size": "18px"
+    },
+    {
+     "t": "FinTrack Ledger",
+     "size": "18px"
+    },
+    {
+     "t": "CRM Pipeline Portal",
+     "size": "18px"
+    },
+    {
+     "t": "EBook & Doc Reader",
+     "size": "18px"
+    },
+    {
+     "t": "Zero-Trust Firewall",
+     "size": "18px"
+    },
+    {
+     "t": "Scientific Calculator",
+     "size": "18px"
+    },
+    {
+     "t": "VFS File Explorer",
+     "size": "18px"
+    },
+    {
+     "t": "System Customizer",
+     "size": "18px"
+    },
+    {
+     "t": "Comprehensive Built-in App Library",
+     "size": "30px"
+    },
+    {
+     "t": "Multi-Window Workspace & Tiling Engine",
+     "size": "48px"
+    },
+    {
+     "t": "8-Directional Resizing & Snapping",
+     "size": "18px"
+    },
+    {
+     "t": "Spotlight Command Palette (Ctrl+K)",
+     "size": "18px"
+    },
+    {
+     "t": "Action Center & Widget Drawers",
+     "size": "18px"
+    },
+    {
+     "t": "Interactive Virtual File System",
+     "size": "36px"
+    },
+    {
+     "t": "WebGPU Vantage 3D Graphics",
+     "size": "36px"
+    },
+    {
+     "t": "Extend the Browser Space",
+     "size": "36px"
+    },
+    {
+     "t": "AOT WebAssembly Compiler",
+     "size": "36px"
+    },
+    {
+     "t": "Zero-Trust Sandbox Guard",
+     "size": "36px"
+    },
+    {
+     "t": "Technical Specifications",
+     "size": "36px"
+    },
+    {
+     "t": "Comparative Architecture Analysis",
+     "size": "30px"
+    },
+    {
+     "t": "Operating System FAQ",
+     "size": "36px"
+    },
+    {
+     "t": "Meet the Developer",
+     "size": "48px"
+    },
+    {
+     "t": "Tariqul Islam",
+     "size": "24px"
+    }
+   ],
+   "navs": [
+    {
+     "cls": "fixed top-0 left-0 right-0 z-[1000] backdrop-blur-md bg-zinc-950/95 border-b border-white/[0.18] transition-all",
+     "txt": "Meqly WEB\nDemo Simulator\nApp Catalog\nSpecifications\nDeveloper\nLAUNCH LIVE OS"
+    },
+    {
+     "cls": "hidden md:flex items-center gap-8 text-xs font-bold uppercase tracking-widest text-zinc-300",
+     "txt": "Demo Simulator\nApp Catalog\nSpecifications\nDeveloper"
+    }
+   ],
+   "taskbarLike": [
+    {
+     "tag": "BUTTON",
+     "cls": "flex items-center gap-1.5 px-3 py-1.5 rounded-lg border font-mono text-xs cursor",
+     "txt": "Start"
+    },
+    {
+     "tag": "BUTTON",
+     "cls": "p-1.5 rounded-lg border transition-all cursor-pointer bg-zinc-900/60 border-whit",
+     "txt": ""
+    },
+    {
+     "tag": "BUTTON",
+     "cls": "hidden md:flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-zinc-900/60 bord",
+     "txt": "Search\nCtrl+K"
+    },
+    {
+     "tag": "BUTTON",
+     "cls": "flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-[11px] font-mono ",
+     "txt": "POSIX Hypervisor Terminal"
+    },
+    {
+     "tag": "BUTTON",
+     "cls": "flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-[11px] font-mono ",
+     "txt": "Vantage3D Pro Torus Renderer"
+    },
+    {
+     "tag": "BUTTON",
+     "cls": "p-1.5 rounded-lg border transition-all cursor-pointer bg-zinc-900/60 border-whit",
+     "txt": ""
+    },
+    {
+     "tag": "BUTTON",
+     "cls": "p-1.5 rounded-lg border transition-all cursor-pointer bg-zinc-900/60 border-whit",
+     "txt": ""
+    },
+    {
+     "tag": "BUTTON",
+     "cls": "flex items-center gap-2 px-2.5 py-1 rounded-lg border transition-all cursor-poin",
+     "txt": ""
+    },
+    {
+     "tag": "BUTTON",
+     "cls": "flex flex-col items-end px-2 py-0.5 rounded hover:bg-zinc-900 text-right cursor-",
+     "txt": "12:47:18 AM\nNov 27"
+    },
+    {
+     "tag": "SPAN",
+     "cls": "text-sm uppercase font-mono tracking-widest text-zinc-300 flex items-center just",
+     "txt": "CUSTOM ENGINEERING MASTERPIECES"
+    }
+   ],
+   "scrollW": 768,
+   "scrollH": 18273
+  },
+  {
+   "width": 390,
+   "screenshot": "/work/captures/meqly-390.png",
+   "bg": "rgba(0, 0, 0, 0)",
+   "color": "rgb(0, 0, 0)",
+   "font": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", \"Noto Sans\", Arial, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\", \"Noto Color Emoji\"",
+   "fonts": [
+    "-apple-system",
+    "ui-serif",
+    "ui-monospace"
+   ],
+   "colors": [
+    "rgb(0, 0, 0)",
+    "oklch(0.967 0.001 286.375)",
+    "rgb(7, 7, 9)",
+    "rgb(99, 102, 241)",
+    "oklab(0.141 0.00136333 -0.00481054 / 0.95)",
+    "oklch(0.21 0.006 285.885)",
+    "oklch(0.673 0.182 276.935)",
+    "rgb(255, 255, 255)",
+    "oklab(0.585 0.0288678 -0.231205 / 0.1)",
+    "oklch(0.871 0.006 286.286)",
+    "oklab(0 0 0 / 0.6)",
+    "oklab(0.141 0.00136333 -0.00481054 / 0.6)",
+    "oklch(0.92 0.004 286.32)",
+    "oklch(0.274 0.006 286.033)",
+    "oklch(0.705 0.015 286.067)",
+    "oklch(0.141 0.005 285.823)",
+    "rgb(16, 185, 129)",
+    "rgb(244, 63, 94)",
+    "rgb(245, 158, 11)",
+    "rgb(139, 92, 246)",
+    "rgb(6, 182, 212)",
+    "oklab(0.999994 0.0000455678 0.0000200868 / 0.08)",
+    "oklab(0.141 0.00136333 -0.00481054 / 0.2)",
+    "oklab(0.637 0.214213 0.1014 / 0.8)",
+    "oklab(0.795 0.0126846 0.183562 / 0.8)",
+    "oklab(0.723 -0.18885 0.110891 / 0.8)",
+    "oklab(0.274 0.00165715 -0.00576662 / 0.8)",
+    "oklch(0.552 0.016 285.938)",
+    "oklch(0.765 0.177 163.223)",
+    "oklab(0.21 0.00164224 -0.00577088 / 0.7)"
+   ],
+   "sizes": [
+    "16px",
+    "20px",
+    "12px",
+    "14px",
+    "36px",
+    "10px",
+    "11px",
+    "9px",
+    "8px",
+    "96px"
+   ],
+   "radii": [
+    "0px",
+    "3.35544e+07px",
+    "12px",
+    "8px",
+    "4px",
+    "6px",
+    "16px"
+   ],
+   "heads": [
+    {
+     "t": "An Operating System, Built for the Browser.",
+     "size": "36px"
+    },
+    {
+     "t": "MEQLY OS",
+     "size": "96px"
+    },
+    {
+     "t": "Premier Application Suites",
+     "size": "36px"
+    },
+    {
+     "t": "POSIX Hypervisor Terminal",
+     "size": "18px"
+    },
+    {
+     "t": "Vantage3D Pro Torus Renderer",
+     "size": "18px"
+    },
+    {
+     "t": "Monaco Code IDE",
+     "size": "18px"
+    },
+    {
+     "t": "Markdown Notes Studio",
+     "size": "18px"
+    },
+    {
+     "t": "System Monitor Pro",
+     "size": "18px"
+    },
+    {
+     "t": "FinTrack Ledger",
+     "size": "18px"
+    },
+    {
+     "t": "CRM Pipeline Portal",
+     "size": "18px"
+    },
+    {
+     "t": "EBook & Doc Reader",
+     "size": "18px"
+    },
+    {
+     "t": "Zero-Trust Firewall",
+     "size": "18px"
+    },
+    {
+     "t": "Scientific Calculator",
+     "size": "18px"
+    },
+    {
+     "t": "VFS File Explorer",
+     "size": "18px"
+    },
+    {
+     "t": "System Customizer",
+     "size": "18px"
+    },
+    {
+     "t": "Comprehensive Built-in App Library",
+     "size": "30px"
+    },
+    {
+     "t": "Multi-Window Workspace & Tiling Engine",
+     "size": "36px"
+    },
+    {
+     "t": "8-Directional Resizing & Snapping",
+     "size": "18px"
+    },
+    {
+     "t": "Spotlight Command Palette (Ctrl+K)",
+     "size": "18px"
+    },
+    {
+     "t": "Action Center & Widget Drawers",
+     "size": "18px"
+    },
+    {
+     "t": "Interactive Virtual File System",
+     "size": "36px"
+    },
+    {
+     "t": "WebGPU Vantage 3D Graphics",
+     "size": "36px"
+    },
+    {
+     "t": "Extend the Browser Space",
+     "size": "36px"
+    },
+    {
+     "t": "AOT WebAssembly Compiler",
+     "size": "36px"
+    },
+    {
+     "t": "Zero-Trust Sandbox Guard",
+     "size": "36px"
+    },
+    {
+     "t": "Technical Specifications",
+     "size": "36px"
+    },
+    {
+     "t": "Comparative Architecture Analysis",
+     "size": "30px"
+    },
+    {
+     "t": "Operating System FAQ",
+     "size": "36px"
+    },
+    {
+     "t": "Meet the Developer",
+     "size": "36px"
+    },
+    {
+     "t": "Tariqul Islam",
+     "size": "24px"
+    }
+   ],
+   "navs": [
+    {
+     "cls": "fixed top-0 left-0 right-0 z-[1000] backdrop-blur-md bg-zinc-950/95 border-b border-white/[0.18] transition-all",
+     "txt": "Meqly WEB\nLAUNCH LIVE OS"
+    },
+    {
+     "cls": "hidden md:flex items-center gap-8 text-xs font-bold uppercase tracking-widest text-zinc-300",
+     "txt": "Demo SimulatorApp CatalogSpecificationsDeveloper"
+    }
+   ],
+   "taskbarLike": [
+    {
+     "tag": "BUTTON",
+     "cls": "flex items-center gap-1.5 px-3 py-1.5 rounded-lg border font-mono text-xs cursor",
+     "txt": ""
+    },
+    {
+     "tag": "BUTTON",
+     "cls": "p-1.5 rounded-lg border transition-all cursor-pointer bg-zinc-900/60 border-whit",
+     "txt": ""
+    },
+    {
+     "tag": "BUTTON",
+     "cls": "hidden md:flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-zinc-900/60 bord",
+     "txt": "SearchCtrl+K"
+    },
+    {
+     "tag": "BUTTON",
+     "cls": "flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-[11px] font-mono ",
+     "txt": "POSIX Hypervisor Terminal"
+    },
+    {
+     "tag": "BUTTON",
+     "cls": "flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-[11px] font-mono ",
+     "txt": "Vantage3D Pro Torus Renderer"
+    },
+    {
+     "tag": "BUTTON",
+     "cls": "p-1.5 rounded-lg border transition-all cursor-pointer bg-zinc-900/60 border-whit",
+     "txt": ""
+    },
+    {
+     "tag": "BUTTON",
+     "cls": "p-1.5 rounded-lg border transition-all cursor-pointer bg-zinc-900/60 border-whit",
+     "txt": ""
+    },
+    {
+     "tag": "BUTTON",
+     "cls": "flex items-center gap-2 px-2.5 py-1 rounded-lg border transition-all cursor-poin",
+     "txt": ""
+    },
+    {
+     "tag": "BUTTON",
+     "cls": "flex flex-col items-end px-2 py-0.5 rounded hover:bg-zinc-900 text-right cursor-",
+     "txt": "12:47:25 AM\nNov 27"
+    },
+    {
+     "tag": "SPAN",
+     "cls": "text-sm uppercase font-mono tracking-widest text-zinc-300 flex items-center just",
+     "txt": "CUSTOM ENGINEERING MASTERPIECES"
+    }
+   ],
+   "scrollW": 390,
+   "scrollH": 28727
+  }
+ ]
+}

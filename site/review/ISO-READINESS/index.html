@@ -1,0 +1,5642 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Gate-OS is an Ubuntu-based open-source Linux environment manager for one adaptable workstation.">
+      
+      
+        <meta name="author" content="Fadhel-SH">
+      
+      
+        <link rel="canonical" href="https://gate-os.ucubetech.com/review/ISO-READINESS/">
+      
+      
+        <link rel="prev" href="../EXECUTION-PLAN/">
+      
+      
+        <link rel="next" href="../CODE-REVIEW/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/logo.svg">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+    
+    
+      
+        <title>ISO readiness - Gate-OS Documentation</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+  
+
+
+  
+  
+
+<script id="__analytics">function __md_analytics(){function e(){dataLayer.push(arguments)}window.dataLayer=window.dataLayer||[],e("js",new Date),e("config",""),document.addEventListener("DOMContentLoaded",(function(){document.forms.search&&document.forms.search.query.addEventListener("blur",(function(){this.value&&e("event","search",{search_term:this.value})}));document$.subscribe((function(){var t=document.forms.feedback;if(void 0!==t)for(var a of t.querySelectorAll("[type=submit]"))a.addEventListener("click",(function(a){a.preventDefault();var n=document.location.pathname,d=this.getAttribute("data-md-value");e("event","feedback",{page:n,data:d}),t.firstElementChild.disabled=!0;var r=t.querySelector(".md-feedback__note [data-md-value='"+d+"']");r&&(r.hidden=!1)})),t.hidden=!1})),location$.subscribe((function(t){e("config","",{page_path:t.pathname})}))}));var t=document.createElement("script");t.async=!0,t.src="https://www.googletagmanager.com/gtag/js?id=",document.getElementById("__analytics").insertAdjacentElement("afterEnd",t)}</script>
+  
+    <script>"undefined"!=typeof __md_analytics&&__md_analytics()</script>
+  
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="slate" data-md-color-primary="deep-orange" data-md-color-accent="orange">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#gate-os-iso-readiness-assessment-i1" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+      <div data-md-color-scheme="default" data-md-component="outdated" hidden>
+        
+      </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="Gate-OS Documentation" class="md-header__button md-logo" aria-label="Gate-OS Documentation" data-md-component="logo">
+      
+  <img src="../../assets/logo.svg" alt="logo">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Gate-OS Documentation
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              ISO readiness
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="deep-orange" data-md-color-accent="orange"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="deep-orange" data-md-color-accent="orange"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/Ultra-Cube/Gate-OS" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    Ultra-Cube/Gate-OS
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../.." class="md-tabs__link">
+        
+  
+  
+    
+  
+  Home
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../INSTALL/" class="md-tabs__link">
+          
+  
+  
+  Getting Started
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../architecture/overview/" class="md-tabs__link">
+          
+  
+  
+  Architecture
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../api/control-api/" class="md-tabs__link">
+          
+  
+  
+  API Reference
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../security/overview/" class="md-tabs__link">
+          
+  
+  
+  Security
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../ai-native/SPEC/" class="md-tabs__link">
+          
+  
+  
+  AI-native
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../observability/metrics/" class="md-tabs__link">
+          
+  
+  
+  Observability
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../ota/how-it-works/" class="md-tabs__link">
+          
+  
+  
+  OTA Updates
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../ROADMAP/" class="md-tabs__link">
+          
+  
+  
+  Planning
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../contributing/" class="md-tabs__link">
+          
+  
+  
+  Development
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../diagrams/system-architecture/" class="md-tabs__link">
+          
+  
+  
+  Diagrams
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../re/TARGET-REGISTER/" class="md-tabs__link">
+          
+  
+  
+  Reverse Engineering
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../EXECUTION-PLAN/" class="md-tabs__link">
+          
+  
+  
+  Reviews
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../environments/manifest-authoring/" class="md-tabs__link">
+          
+  
+  
+  Environments
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../product/features/" class="md-tabs__link">
+          
+  
+  
+  Product and Design
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../business/vision-mission/" class="md-tabs__link">
+          
+  
+  
+  Business and Legal
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../release/v1.0.0-beta/" class="md-tabs__link">
+          
+  
+  
+  Release Notes
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+  
+
+<nav class="md-nav md-nav--primary md-nav--lifted md-nav--integrated" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="Gate-OS Documentation" class="md-nav__button md-logo" aria-label="Gate-OS Documentation" data-md-component="logo">
+      
+  <img src="../../assets/logo.svg" alt="logo">
+
+    </a>
+    Gate-OS Documentation
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/Ultra-Cube/Gate-OS" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    Ultra-Cube/Gate-OS
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Getting Started
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Getting Started
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../INSTALL/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Install and try the ISO
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../installation/guide/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Installation (pointer)
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--Superseded"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../BUILDING/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Building the ISO
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../INSTALL-TEST/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Install test
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../GATE-MENU-EVIDENCE/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Gate Menu runtime evidence
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../operations/sbom-vulnerability/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SBOM and vulnerability process
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../getting-started/quickstart/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Quick Start
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../getting-started/configuration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Configuration
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Architecture
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Architecture
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../architecture/overview/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--Active"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../architecture/environments/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Environments
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../architecture/switch-engine/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Switch Engine
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../architecture/INTEGRATION/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Integration
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../architecture/UPSTREAM/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Upstream Matrix
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../architecture/supply-chain/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Supply chain
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    API Reference
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    API Reference
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/control-api/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Control API
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../mobile/companion-api/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    WebSocket API
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Security
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Security
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../security/overview/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../security/apparmor/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    AppArmor Profiles
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../security/signing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Manifest Signing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../AUDIT/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Audit
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../LICENSES-AND-THIRD-PARTY/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Third-party licenses
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../security/threat-model/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Threat model
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../security/capability-policy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Capability policy
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    AI-native
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    AI-native
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../ai-native/SPEC/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Contract specification
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../ai-workspace/PROTOCOL/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    AI workspace protocol
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../ai-workspace/mcp/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    MCP configuration
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../ai-workspace/RE-BUNDLE/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    RE bundle
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7" >
+        
+          
+          <label class="md-nav__link" for="__nav_7" id="__nav_7_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Observability
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Observability
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../observability/metrics/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Prometheus Metrics
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../observability/otlp/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    OpenTelemetry
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8" >
+        
+          
+          <label class="md-nav__link" for="__nav_8" id="__nav_8_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    OTA Updates
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_8">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    OTA Updates
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../ota/how-it-works/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    How It Works
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../ota/schedule-apply/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Schedule Apply
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_9" >
+        
+          
+          <label class="md-nav__link" for="__nav_9" id="__nav_9_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Planning
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_9_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_9">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Planning
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../ROADMAP/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Roadmap
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../checkpoints/LOG/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Checkpoint log
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../checkpoints/CHECKPOINT-A0/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Checkpoint A0
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../AUDIT-ATTRIBUTION/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Attribution audit
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../attribution/IDENTITIES/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Verified identities
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../attribution/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Commit attribution guide
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../decisions/ADR-0001-ubuntu-wayland-installer/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ADR-0001 Ubuntu, Wayland, installer
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../decisions/ADR-0002-i0-base-stack/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ADR-0002 Base stack
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../decisions/ADR-0003-gate-menu-shell/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ADR-0003 Gate Menu shell
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../checkpoints/CHECKPOINT-I1/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Checkpoint I1
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../checkpoints/CHECKPOINT-I3/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Checkpoint I3
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../checkpoints/CHECKPOINT-PR19-CONTINUATION/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    PR 19 continuation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="https://github.com/Ultra-Cube/Gate-OS/blob/main/CHANGELOG.md" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Changelog
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_10" >
+        
+          
+          <label class="md-nav__link" for="__nav_10" id="__nav_10_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Development
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_10_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_10">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Development
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../contributing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Contributing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../plugins/plugin-guide/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Plugin Guide
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../release-checklist/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Release Checklist
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../contribution/governance/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Governance
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--Draft"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_11" >
+        
+          
+          <label class="md-nav__link" for="__nav_11" id="__nav_11_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Diagrams
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_11_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_11">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Diagrams
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../diagrams/system-architecture/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    System Architecture
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../diagrams/env-switch-sequence/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Env Switch Sequence
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../diagrams/module-boundaries/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Module Boundaries
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../diagrams/api-flow/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    API Flow
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_12" >
+        
+          
+          <label class="md-nav__link" for="__nav_12" id="__nav_12_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reverse Engineering
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_12_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_12">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Reverse Engineering
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../re/TARGET-REGISTER/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Target register
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../re/TOOLCHAIN/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Toolchain
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../re/tool-inventory/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tool inventory
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../re/tool-verification/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tool verification
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../re/findings/s1-web-os-simulators/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    S1 Web OS simulators
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../re/findings/s2-closed-web-os-sims/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    S2 Closed web OS simulators
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../re/findings/s3-mint-22-cinnamon-iso/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    S3 Mint 22 ISO
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../re/findings/s4-calamares-branding/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    S4 Calamares branding
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../re/findings/s5-kodi-shell/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    S5 Kodi shell
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../re/findings/s6-edex-ui-fork/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    S6 eDEX-UI fork
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../re/findings/s7-waydroid/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    S7 Waydroid
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../re/findings/s8-odoo-business/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    S8 Odoo business
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../re/findings/s9-gateos-v1-builder/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    S9 v1 builder audit
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../re/findings/s10-shell-customization/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    S10 Shell customization
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../re/decisions/0001-builder-backend/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Builder backend decision
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_13" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_13" id="__nav_13_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reviews
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_13_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_13">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Reviews
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../EXECUTION-PLAN/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Execution plan
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ISO readiness
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ISO readiness
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1-verdict" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. Verdict
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-fact-base-which-live-build-is-actually-on-the-runner" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. Fact base: which live-build is actually on the runner
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-readiness-table" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. Readiness table
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-detailed-findings" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. Detailed findings
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="4. Detailed findings">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#41-isoautoconfig" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.1 iso/auto/config
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#42-isobuildsh" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.2 iso/build.sh
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#43-package-lists" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.3 Package lists
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#44-hooks" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.4 Hooks
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="4.4 Hooks">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#confighooks0100-gateos-managerchroot" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        config/hooks/0100-gateos-manager.chroot
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#confighooks0100-isolinux-finalizebinary" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        config/hooks/0100-isolinux-finalize.binary
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#confighooks0101-syslinux-compatchroot" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        config/hooks/0101-syslinux-compat.chroot
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#45-includeschroot-and-the-systemd-unit" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.5 includes.chroot and the systemd unit
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#46-the-isolinux-theme-and-the-pointer-file-trick" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.6 The isolinux theme and the pointer-file trick
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-missing-pieces-for-an-installable-not-just-live-iso" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. Missing pieces for an installable (not just live) ISO
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6-makefile-targets" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. Makefile targets
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#7-scriptsbuild-isosh-and-scriptsqemu-boot-testsh" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7. scripts/build-iso.sh and scripts/qemu-boot-test.sh
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="7. scripts/build-iso.sh and scripts/qemu-boot-test.sh">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#71-scriptsbuild-isosh-v1-repack" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7.1 scripts/build-iso.sh (v1 repack)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#72-scriptsqemu-boot-testsh-quality-assessment" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7.2 scripts/qemu-boot-test.sh — quality assessment
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#8-github-actions-review" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8. GitHub Actions review
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="8. GitHub Actions review">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#81-build-isoyml" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8.1 build-iso.yml
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#82-other-workflows" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8.2 Other workflows
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#9-determinism-and-supply-chain" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9. Determinism and supply chain
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#10-risk-register-the-ten-most-likely-first-ci-failures" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        10. Risk register: the ten most likely first-CI failures
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#11-ordered-task-list-to-first-booting-iso" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        11. Ordered task list to first booting ISO
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../CODE-REVIEW/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Code and security review
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../DOCS-REVIEW/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Documentation review
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../BRANCH-REVIEW/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Branch review
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../GATE-MENU-PLAN/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Gate Menu plan
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_14" >
+        
+          
+          <label class="md-nav__link" for="__nav_14" id="__nav_14_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Environments
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_14_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_14">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Environments
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../environments/manifest-authoring/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Manifest authoring
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../environments/security/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Security environment
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_15" >
+        
+          
+          <label class="md-nav__link" for="__nav_15" id="__nav_15_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Product and Design
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_15_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_15">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Product and Design
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../product/features/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Features
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--Active"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../plan/requirements/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Requirements
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../ui-ux/branding/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Branding
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--Draft"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../ui-ux/gate-menu/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Gate Menu spec
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../ui-ux/desktop-integration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Desktop integration
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../i18n/ARABIC-GLOSSARY/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Arabic glossary
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_16" >
+        
+          
+          <label class="md-nav__link" for="__nav_16" id="__nav_16_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Business and Legal
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_16_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_16">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Business and Legal
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../business/vision-mission/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Vision and mission
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--Active"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../business/market-analysis/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Market analysis
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--Active"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../legal/licensing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Licensing
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--Draft"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../stakeholders/team/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Team
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--Draft"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_17" >
+        
+          
+          <label class="md-nav__link" for="__nav_17" id="__nav_17_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Release Notes
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_17_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_17">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Release Notes
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../release/v1.0.0-beta/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    v1.0.0-beta (historical)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="gate-os-iso-readiness-assessment-i1">Gate-OS ISO Readiness Assessment (I1)<a class="headerlink" href="#gate-os-iso-readiness-assessment-i1" title="Permanent link">&para;</a></h1>
+<ul>
+<li><strong>Reviewer role:</strong> ISO-PIPELINE reviewer</li>
+<li><strong>Date of review:</strong> static review at commit <code>18275e1</code> (<code>feat(iso): I1 live-build tree</code>)</li>
+<li><strong>Scope:</strong> <code>iso/**</code>, <code>scripts/build-iso.sh</code>, <code>scripts/qemu-boot-test.sh</code>, <code>Makefile</code>, <code>.github/workflows/**</code></li>
+<li><strong>Method:</strong> static reading of the repository plus reading of the exact upstream <code>live-build</code> sources that
+  Ubuntu 24.04 ships. No build was executed: this machine has no working Linux builder (Docker Desktop
+  does not start, <code>wsl.exe</code> hangs), so every runtime claim below is derived from the upstream script text
+  and is marked as such.</li>
+<li><strong>Constraint honoured:</strong> no existing file was modified; this document is the only file created.</li>
+</ul>
+<h2 id="1-verdict">1. Verdict<a class="headerlink" href="#1-verdict" title="Permanent link">&para;</a></h2>
+<p><strong>The tree cannot build a Gate-OS ISO today, and <code>lb build</code> will not even use the committed
+configuration.</strong> <code>iso/auto/config</code> is committed with mode <code>100644</code>; both <code>lb_build</code> and <code>lb_chroot</code>
+gate the auto-config on <code>[ -x auto/config ]</code>, so the whole Gate-OS <code>lb config</code> call is skipped. On top
+of that, nothing in CI or in <code>make</code> ever calls <code>iso/build.sh</code>: <code>.github/workflows/build-iso.yml</code> still
+runs the v1 repack script <code>scripts/build-iso.sh</code>. The suspected gap is <strong>confirmed</strong>.</p>
+<p>The committed <code>iso/</code> tree is, however, a serious piece of work: the author clearly reverse-engineered
+Ubuntu's <code>live-build</code> fork and pre-emptively worked around three of its real defects (<code>rsvg</code> vs
+<code>rsvg-convert</code>, the <code>gfxboot-theme-ubuntu</code> extraction, the flat <code>/usr/lib/syslinux</code> paths). Most of the
+remaining blockers are small, surgical, and verifiable in CI.</p>
+<h2 id="2-fact-base-which-live-build-is-actually-on-the-runner">2. Fact base: which live-build is actually on the runner<a class="headerlink" href="#2-fact-base-which-live-build-is-actually-on-the-runner" title="Permanent link">&para;</a></h2>
+<p>Everything downstream depends on this, and it is not the Debian tool most guides describe.</p>
+<table>
+<thead>
+<tr>
+<th>Fact</th>
+<th>Value</th>
+<th>Evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Package version in noble</td>
+<td><code>live-build 3.0~a57-1ubuntu49</code></td>
+<td><code>packages.ubuntu.com/noble/live-build</code></td>
+</tr>
+<tr>
+<td>Hook location</td>
+<td><code>config/hooks/*.chroot</code>, <code>config/hooks/*.binary</code></td>
+<td><code>lb_chroot_hooks</code>, <code>lb_binary_hooks</code></td>
+</tr>
+<tr>
+<td>Auto-config gate</td>
+<td><code>[ -x auto/config ] &amp;&amp; [ ! -e .build/config ]</code></td>
+<td><code>lb_build</code>, <code>lb_chroot</code></td>
+</tr>
+<tr>
+<td>Binary hook cwd</td>
+<td>build root (no <code>cd binary</code>) for local hooks</td>
+<td><code>lb_binary_hooks</code></td>
+</tr>
+<tr>
+<td>ISO mastering tool</td>
+<td><code>genisoimage</code> + <code>isohybrid</code>, run <strong>inside the chroot</strong></td>
+<td><code>lb_binary_iso</code></td>
+</tr>
+<tr>
+<td>EFI support</td>
+<td>none; no <code>lb_binary_grub-efi</code> script exists</td>
+<td><code>scripts/build/</code> listing</td>
+</tr>
+<tr>
+<td>Kernel staging dir</td>
+<td><code>binary/casper/</code> when <code>LB_INITRAMFS=casper</code></td>
+<td><code>lb_binary_linux-image</code></td>
+</tr>
+<tr>
+<td><code>--mode ubuntu</code> default initramfs</td>
+<td><code>casper</code> (not <code>live-boot</code>)</td>
+<td><code>functions/defaults.sh</code></td>
+</tr>
+<tr>
+<td><code>--mode ubuntu</code> default flavour</td>
+<td><code>generic</code> → <code>linux-image-generic</code></td>
+<td><code>functions/defaults.sh</code></td>
+</tr>
+<tr>
+<td>squashfs compression</td>
+<td><code>-comp xz</code> is skipped for <code>ubuntu</code>/<code>kubuntu</code> mode</td>
+<td><code>lb_binary_rootfs</code></td>
+</tr>
+<tr>
+<td><code>filesystem.size</code></td>
+<td>written for ubuntu mode (casper needs it)</td>
+<td><code>lb_binary_rootfs</code></td>
+</tr>
+</tbody>
+</table>
+<p>Sources read (branch <code>applied/ubuntu/noble</code>):
+<a href="https://git.launchpad.net/ubuntu/+source/live-build/tree/scripts/build?h=applied/ubuntu/noble">https://git.launchpad.net/ubuntu/+source/live-build/tree/scripts/build?h=applied/ubuntu/noble</a></p>
+<p>Two consequences worth stating up front:</p>
+<ol>
+<li>The hook layout in <code>iso/config/hooks/</code> is <strong>correct</strong> for this live-build (Debian's modern
+   <code>config/hooks/normal/</code> layout would be wrong here). The comment in <code>iso/build.sh</code> that refers to
+   <code>config/hooks/normal/0100-gateos-manager.chroot</code> is stale and should be corrected to avoid a future
+   "fix" that breaks the build.</li>
+<li><code>--binary-images iso-hybrid</code> on this tool produces a <strong>BIOS-only</strong> ISO. The UEFI half of the ADR-0002
+   boot chain does not exist yet and cannot be obtained from a live-build option.</li>
+</ol>
+<h2 id="3-readiness-table">3. Readiness table<a class="headerlink" href="#3-readiness-table" title="Permanent link">&para;</a></h2>
+<p>States: <code>PRESENT-OK</code> (works as committed), <code>PRESENT-BROKEN</code> (exists, will not do its job),
+<code>MISSING</code> (not in the tree).</p>
+<table>
+<thead>
+<tr>
+<th>Component</th>
+<th>Path</th>
+<th>State</th>
+<th>One-line reason</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>live-build entry script</td>
+<td><code>iso/build.sh</code></td>
+<td>PRESENT-BROKEN</td>
+<td>never runs <code>lb config</code>; relies on a non-exec <code>auto/config</code></td>
+</tr>
+<tr>
+<td>live-build config</td>
+<td><code>iso/auto/config</code></td>
+<td>PRESENT-BROKEN</td>
+<td>mode <code>100644</code>, so live-build silently ignores it</td>
+</tr>
+<tr>
+<td>Distribution/mirror settings</td>
+<td><code>iso/auto/config</code></td>
+<td>PRESENT-OK</td>
+<td><code>--mode ubuntu --distribution noble</code> is right; mirrors unpinned</td>
+</tr>
+<tr>
+<td>Archive areas</td>
+<td><code>iso/auto/config</code></td>
+<td>PRESENT-OK</td>
+<td><code>main restricted universe multiverse</code></td>
+</tr>
+<tr>
+<td>Binary image type</td>
+<td><code>iso/auto/config</code></td>
+<td>PRESENT-OK</td>
+<td><code>iso-hybrid</code> is the correct choice for BIOS + isohybrid USB</td>
+</tr>
+<tr>
+<td>Installer switch (<code>--debian-installer false</code>)</td>
+<td><code>iso/auto/config</code></td>
+<td>PRESENT-OK</td>
+<td>correct for a Calamares plan</td>
+</tr>
+<tr>
+<td>BIOS bootloader</td>
+<td><code>iso/config/bootloaders/isolinux/</code></td>
+<td>PRESENT-BROKEN</td>
+<td><code>timeout 0</code> never auto-boots; <code>menu.cfg</code> has a stray <code>0x07</code> byte</td>
+</tr>
+<tr>
+<td>UEFI bootloader</td>
+<td>—</td>
+<td>MISSING</td>
+<td>no ESP tree, no <code>grub.cfg</code>, no <code>efi.img</code>, no xorriso mastering</td>
+</tr>
+<tr>
+<td>Kernel / initramfs</td>
+<td>implicit via live-build</td>
+<td>PRESENT-OK</td>
+<td><code>linux-image-generic</code> + <code>casper</code> are pulled automatically</td>
+</tr>
+<tr>
+<td>casper medium UUID</td>
+<td>—</td>
+<td>MISSING</td>
+<td>no <code>.disk/casper-uuid-*</code> and no <code>ignore_uuid</code> in the append line</td>
+</tr>
+<tr>
+<td>Live user / hostname</td>
+<td><code>iso/auto/config</code></td>
+<td>PRESENT-BROKEN</td>
+<td><code>username=</code>/<code>hostname=</code> are live-config syntax; casper reads <code>/etc/casper.conf</code></td>
+</tr>
+<tr>
+<td>Autologin</td>
+<td>—</td>
+<td>MISSING</td>
+<td>no <code>/etc/sddm.conf.d/*.conf</code></td>
+</tr>
+<tr>
+<td>Locale / keyboard</td>
+<td>—</td>
+<td>MISSING</td>
+<td>no <code>locales</code>, <code>language-pack-en</code>, <code>console-setup</code>, <code>keyboard-configuration</code></td>
+</tr>
+<tr>
+<td>Plasma package set</td>
+<td><code>config/package-lists/desktop.list.chroot</code></td>
+<td>PRESENT-BROKEN</td>
+<td>usable, but ships <code>live-boot</code> (clashes with casper), <code>ovmf</code>, no <code>xwayland</code>/<code>xserver-xorg</code></td>
+</tr>
+<tr>
+<td>Gate-OS runtime list</td>
+<td><code>config/package-lists/gateos.list.chroot</code></td>
+<td>PRESENT-OK</td>
+<td>sane; duplicated by the hook's own <code>apt-get install</code></td>
+</tr>
+<tr>
+<td>Manager install hook</td>
+<td><code>config/hooks/0100-gateos-manager.chroot</code></td>
+<td>PRESENT-BROKEN</td>
+<td>online <code>pip install</code> from PyPI; purges apt lists mid-build; <code>gateos</code> user never created</td>
+</tr>
+<tr>
+<td>systemd unit delivery</td>
+<td><code>includes.chroot/usr/share/gateos-units/</code></td>
+<td>PRESENT-BROKEN</td>
+<td>unit lands in a directory systemd never reads unless the hook runs</td>
+</tr>
+<tr>
+<td>isolinux finalize hook</td>
+<td><code>config/hooks/0100-isolinux-finalize.binary</code></td>
+<td>PRESENT-BROKEN</td>
+<td>assumes cwd is <code>binary/</code>; silently no-ops from the build root</td>
+</tr>
+<tr>
+<td>syslinux/rsvg compat hook</td>
+<td><code>config/hooks/0101-syslinux-compat.chroot</code></td>
+<td>PRESENT-OK</td>
+<td>correct and necessary; targets verified against noble packaging</td>
+</tr>
+<tr>
+<td>isolinux pointer files</td>
+<td><code>bootloaders/isolinux/{isolinux.bin,vesamenu.c32}</code></td>
+<td>PRESENT-OK</td>
+<td>targets resolve <strong>because</strong> hook 0101 creates the compat symlinks</td>
+</tr>
+<tr>
+<td>Calamares installer</td>
+<td>—</td>
+<td>MISSING</td>
+<td>no package, no <code>/etc/calamares/**</code>, no branding, no launcher, no post-install</td>
+</tr>
+<tr>
+<td>Environment registry seed</td>
+<td>—</td>
+<td>MISSING</td>
+<td>no <code>/var/lib/gateos/environments/</code> or manifest seeding in the image</td>
+</tr>
+<tr>
+<td>squashfs size control</td>
+<td>—</td>
+<td>MISSING</td>
+<td>ubuntu mode defaults to gzip; ADR-0002's 3.0 GiB budget is unguarded</td>
+</tr>
+<tr>
+<td>v1 repack builder</td>
+<td><code>scripts/build-iso.sh</code></td>
+<td>PRESENT-BROKEN</td>
+<td>contradicts ADR-0002; also has real bugs (see §7)</td>
+</tr>
+<tr>
+<td>QEMU boot test</td>
+<td><code>scripts/qemu-boot-test.sh</code></td>
+<td>PRESENT-BROKEN</td>
+<td>cannot observe a boot; <code>-nographic -serial stdio</code> is an invalid pair</td>
+</tr>
+<tr>
+<td>ISO workflow</td>
+<td><code>.github/workflows/build-iso.yml</code></td>
+<td>PRESENT-BROKEN</td>
+<td>builds the wrong artifact with the wrong dependencies</td>
+</tr>
+<tr>
+<td>Make targets</td>
+<td><code>Makefile</code> (<code>iso</code>, <code>qemu-boot</code>)</td>
+<td>PRESENT-BROKEN</td>
+<td><code>make iso</code> calls the retired v1 script</td>
+</tr>
+<tr>
+<td>Determinism / snapshots</td>
+<td>—</td>
+<td>MISSING</td>
+<td>no snapshot pin, no package manifest capture</td>
+</tr>
+<tr>
+<td>ISO SBOM</td>
+<td>—</td>
+<td>MISSING</td>
+<td><code>ci.yml</code> SBOM covers the Python repo, not the image</td>
+</tr>
+<tr>
+<td>SHA256SUMS + signature</td>
+<td>partial</td>
+<td>PRESENT-BROKEN</td>
+<td>per-file <code>.sha256</code> only; no aggregate <code>SHA256SUMS</code>, no GPG/cosign</td>
+</tr>
+</tbody>
+</table>
+<h2 id="4-detailed-findings">4. Detailed findings<a class="headerlink" href="#4-detailed-findings" title="Permanent link">&para;</a></h2>
+<p>Severity: <strong>S1</strong> blocks the build, <strong>S2</strong> build succeeds but the ISO does not boot or install,
+<strong>S3</strong> quality, size, determinism or maintenance.</p>
+<h3 id="41-isoautoconfig">4.1 <code>iso/auto/config</code><a class="headerlink" href="#41-isoautoconfig" title="Permanent link">&para;</a></h3>
+<p>What it does: a single <code>lb config noauto …</code> call that fixes mode, suite, architecture, archive areas,
+image type, ISO metadata, boot append strings, memtest, checksums and theme.</p>
+<ul>
+<li><strong>F-01 (S1) <code>auto/config</code> is not executable.</strong> <code>git ls-files -s iso</code> reports <code>100644</code> for
+  <code>iso/auto/config</code>. <code>lb_build</code> only populates the config tree when <code>[ -x auto/config ]</code>. With the bit
+  unset, <code>lb build</code> proceeds with <code>Read_conffiles config/all config/common …</code> against files that were
+  never generated, falls back to <code>Set_defaults</code> (Debian mode, Debian mirrors, <code>live-boot</code> initramfs) and
+  will fail in <code>lb bootstrap</code> or produce a non-Gate-OS image. <code>iso/build.sh</code> copies the tree with <code>cp -a</code>,
+  so the missing bit is preserved into the build dir. Fix: <code>git update-index --chmod=+x iso/auto/config</code>
+  <strong>and</strong> defensively <code>chmod +x "$BUILD_DIR/auto/config"</code> in <code>iso/build.sh</code>, <strong>and</strong> call <code>lb config</code>
+  explicitly before <code>lb build</code> so a silent skip can never recur.</li>
+<li><strong>F-02 (S3) <code>lb config noauto</code> drops <code>"${@}"</code>.</strong> The convention is <code>lb config noauto "${@}"</code>; without
+  it, any option passed to <code>lb config</code> from the wrapper is discarded.</li>
+<li><strong>F-03 (S2) the live append string is written in live-config dialect.</strong>
+  <code>--bootappend-live "boot=live components quiet splash username=gateos hostname=gate-os"</code> assumes
+  <code>live-boot</code>/<code>live-config</code>. In <code>--mode ubuntu</code> the initramfs is <strong>casper</strong>, which needs <code>boot=casper</code>
+  and takes the live account from <code>/etc/casper.conf</code> (<code>USERNAME</code>, <code>USERFULLNAME</code>, <code>HOST</code>), not from
+  <code>username=</code>/<code>hostname=</code> on the command line. The value is in practice dead config, because the custom
+  isolinux theme ships no <code>live.cfg.in</code>, so <code>lb_binary_syslinux</code> never substitutes
+  <code>@LB_BOOTAPPEND_LIVE@</code> anywhere; hook <code>0100-isolinux-finalize.binary</code> hardcodes its own append line
+  instead. Keep one source of truth: make the hook consume <code>LB_BOOTAPPEND_LIVE</code> from <code>config/binary</code>.</li>
+<li><strong>F-04 (S2) no <code>ignore_uuid</code> and no <code>.disk/casper-uuid-*</code>.</strong> casper matches <code>/conf/uuid.conf</code> from the
+  initrd against <code>/cdrom/.disk/casper-uuid-&lt;version&gt;</code>; live-build 3.0 does not create that file.
+  Expected failure: <code>(initramfs) Unable to find a medium containing a live file system</code>. Fix: add
+  <code>ignore_uuid</code> to the append line (cheapest) or copy the UUID out of the initrd into <code>binary/.disk/</code>.</li>
+<li><strong>F-05 (S3) <code>--memtest memtest86+</code> is viable but the menu has no memtest entry.</strong> Ubuntu's
+  <code>lb_binary_memtest</code> was patched for the 7.x layout (<code>[ -e chroot/boot/memtest86+x64.bin ]</code>), and noble
+  ships exactly that file, so the stage should pass and write <code>binary/casper/memtest</code>. Nothing in
+  <code>menu.cfg</code>/<code>gateos.cfg</code> ever offers it, so ADR-0002's "memory-test" third entry is not delivered. If
+  the file name ever changes, the stage dies on <code>cp "chroot/boot/.bin"</code>; <code>--memtest none</code> is the safe
+  option until the entry exists.</li>
+<li><strong>F-06 (S3) mirrors and suites are unpinned.</strong> No <code>--mirror-bootstrap</code>, <code>--mirror-chroot</code>,
+  <code>--mirror-chroot-security</code>, <code>--mirror-binary*</code>. Defaults resolve to <code>archive.ubuntu.com</code>, which is
+  correct but non-reproducible, and <code>--security true</code> adds a moving <code>noble-security</code> pocket. See §9.</li>
+<li><strong>F-07 (S3) missing options worth setting now:</strong> <code>--linux-flavours generic</code> (makes the ADR-0002 kernel
+  choice explicit instead of relying on a default), <code>--apt-indices false</code> (drops ~40-60 MB of apt lists
+  from the squashfs, and removes the need for the hook to delete them — see F-14),
+  <code>--bootappend-failsafe</code>, <code>--cache-packages false</code> (saves ~3-4 GiB of <code>.deb</code> cache on the runner).</li>
+</ul>
+<h3 id="42-isobuildsh">4.2 <code>iso/build.sh</code><a class="headerlink" href="#42-isobuildsh" title="Permanent link">&para;</a></h3>
+<p>What it does: refuses to run as non-root, stages <code>iso/{auto,config}</code> into <code>/tmp/gateos-lb-build</code>,
+injects <code>gateos_manager</code> + <code>pyproject.toml</code> + <code>README.md</code> into
+<code>config/includes.chroot/opt/gateos-src/</code>, materialises the two isolinux pointer files into real
+symlinks, installs <code>live-build</code> if absent, runs <code>lb build</code>, then moves the ISO to <code>dist/iso</code> with a
+<code>.sha256</code> beside it.</p>
+<ul>
+<li><strong>F-08 (S1) it never runs <code>lb config</code>.</strong> It relies entirely on the auto-config path broken by F-01.</li>
+<li><strong>F-09 (S3) it installs the wrong helper set.</strong> <code>apt-get install live-build live-config live-boot</code>
+  installs the two <em>target</em> packages on the <em>host</em> (useless there) and omits what the build actually
+  needs on the host: <code>debootstrap</code>, <code>genisoimage</code> or <code>xorriso</code>, <code>squashfs-tools</code>, <code>syslinux-utils</code>,
+  <code>isolinux</code>, <code>mtools</code>, <code>dosfstools</code>, <code>cpio</code>, <code>rsync</code>. Note that <code>lb_binary_iso</code> and <code>lb_binary_rootfs</code>
+  install <code>genisoimage</code>/<code>squashfs-tools</code> <em>inside the chroot</em>, so the host list matters less than the
+  chroot list — but <code>debootstrap</code> and <code>cpio</code> are host-side hard requirements.</li>
+<li><strong>F-10 (S3) the output name is <code>binary.hybrid.iso</code>.</strong> <code>ls -t "${BUILD_DIR}"/*.iso</code> picks up
+  live-build's generic name and the script moves it verbatim, so the artifact is not
+  <code>gate-os-&lt;version&gt;-amd64.iso</code> and carries no version. The <code>.sha256</code> is written with a full path, which
+  breaks <code>sha256sum -c</code> from another directory; use <code>(cd "$OUTPUT_DIR" &amp;&amp; sha256sum "$name" &gt; SHA256SUMS)</code>.</li>
+<li><strong>F-11 (S3) no size gate, no package manifest, no SBOM, no signature.</strong> live-build already writes
+  <code>chroot.packages.live</code> in the build dir — that file is the natural image manifest and should be copied
+  next to the ISO (see §9).</li>
+<li><strong>F-12 (S2) <code>MKSQUASHFS_OPTIONS</code> is never set.</strong> <code>lb_binary_rootfs</code> adds <code>-comp xz</code> only for non-ubuntu
+  modes, so this build will produce a <strong>gzip</strong> squashfs. For a Plasma + LibreOffice + Firefox +
+  Thunderbird + VLC chroot the delta between gzip and <code>xz -Xbcj x86</code> is roughly 0.5-0.9 GiB and is the
+  difference between meeting and missing the 3.0 GiB budget in ADR-0002. Fix:
+  <code>export MKSQUASHFS_OPTIONS="-comp xz -Xbcj x86 -b 1M -no-recovery"</code> before <code>lb build</code> (the variable is
+  read from the environment by <code>lb_binary_rootfs</code>).</li>
+</ul>
+<h3 id="43-package-lists">4.3 Package lists<a class="headerlink" href="#43-package-lists" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>F-13 (S2) <code>live-boot</code> must go.</strong> <code>config/package-lists/desktop.list.chroot</code> installs <code>live-boot</code>
+  while live-build installs <code>casper</code> (<code>lb_chroot_live-packages</code> + <code>LB_INITRAMFS=casper</code>). Two live-boot
+  implementations then register initramfs scripts in the same initrd; the boot path becomes
+  order-dependent and the image carries a second, unused boot framework.</li>
+<li><strong>F-14 (S1/S2) genuinely missing packages.</strong> With <code>--apt-recommends false</code> on a minimal debootstrap
+  base, nothing pulls these in:</li>
+<li>session: <code>xwayland</code>, <code>xserver-xorg</code>, <code>xserver-xorg-video-all</code>, <code>plasma-workspace-wayland</code> is present
+    but the X11 fallback promised by ADR-0002 needs the Xorg server itself;</li>
+<li>locale/keyboard: <code>locales</code>, <code>language-pack-en</code>, <code>console-setup</code>, <code>keyboard-configuration</code>, <code>tzdata</code>;</li>
+<li>installer prerequisites (needed inside the squashfs, not on the host): <code>calamares</code>,
+    <code>squashfs-tools</code>, <code>rsync</code>, <code>parted</code>, <code>gdisk</code>, <code>dosfstools</code>, <code>e2fsprogs</code>, <code>btrfs-progs</code>,
+    <code>exfatprogs</code>, <code>ntfs-3g</code>, <code>cryptsetup</code>, <code>lvm2</code>, <code>os-prober</code>;</li>
+<li>bootloader for the <em>installed</em> system: <code>grub-efi-amd64-signed</code>, <code>shim-signed</code>, <code>grub-pc</code>,
+    <code>grub2-common</code> (the list has only <code>grub-pc-bin</code> and <code>grub-efi-amd64-bin</code>, which are build-time
+    payload packages, not installable bootloaders);</li>
+<li>build-stage packages that would otherwise be apt-installed mid-build and could fail if the hook has
+    just purged the apt lists: <code>genisoimage</code>, <code>memtest86+</code>.</li>
+<li><strong>F-15 (S3) packages that should not be in a Plasma ISO.</strong> <code>ovmf</code> (host/QEMU firmware, pointless in the
+  image), <code>usb-creator-gtk</code> (pulls the GTK stack; <code>usb-creator-kde</code> exists), <code>pulseaudio</code> +
+  <code>pulseaudio-utils</code> (noble's Plasma stack is PipeWire: use <code>pipewire</code>, <code>pipewire-pulse</code>,
+  <code>wireplumber</code>), three overlapping media players (<code>vlc</code>, <code>haruna</code>, <code>elisa</code>), <code>libreoffice</code> as a
+  metapackage rather than the needed components. <code>syslinux</code>, <code>syslinux-common</code>, <code>syslinux-utils</code>,
+  <code>isolinux</code>, <code>librsvg2-bin</code> are deliberate and correct: pre-installing them stops live-build from
+  apt-installing and then purging them per stage. Document that intent in the list header.</li>
+<li><strong>F-16 (S3) <code>gateos.list.chroot</code> duplicates the hook's apt line.</strong> Nine of its packages are installed
+  again by <code>0100-gateos-manager.chroot</code>. Keep the declarative list; delete the <code>apt-get install</code> from
+  the hook.</li>
+</ul>
+<h3 id="44-hooks">4.4 Hooks<a class="headerlink" href="#44-hooks" title="Permanent link">&para;</a></h3>
+<h4 id="confighooks0100-gateos-managerchroot"><code>config/hooks/0100-gateos-manager.chroot</code><a class="headerlink" href="#confighooks0100-gateos-managerchroot" title="Permanent link">&para;</a></h4>
+<p>What it does: asserts <code>/opt/gateos-src/pyproject.toml</code> exists, <code>apt-get update</code> + installs the Python/GI
+stack, creates <code>/opt/gateos-venv</code>, <code>pip install "/opt/gateos-src[api]"</code>, installs
+<code>gateos-api.service</code> into <code>/etc/systemd/system/</code> and enables it, installs the <code>.desktop</code> file, sets
+<code>/etc/hostname</code>, then <code>apt-get clean</code> and <code>rm -rf /var/lib/apt/lists/*</code>.</p>
+<p>Ordering is correct: <code>lb_chroot</code> runs <code>lb chroot_includes</code> <strong>before</strong> <code>lb chroot_hooks</code>, so
+<code>/usr/share/gateos-units/*</code> and <code>/opt/gateos-src</code> really do exist when the hook runs. <code>systemctl enable</code>
+works offline in a chroot. The unit directory concern in the brief is therefore conditional: the hook
+<em>does</em> copy the unit to <code>/etc/systemd/system/gateos-api.service</code>, which systemd reads. The real problem
+is that if the hook is ever skipped or fails, the only copy left is
+<code>/usr/share/gateos-units/gateos-api.service</code>, a path systemd never scans.</p>
+<ul>
+<li><strong>F-17 (S2) the <code>gateos</code> user does not exist.</strong> The unit declares <code>User=gateos</code>/<code>Group=gateos</code>. On the
+  live medium casper creates the live account (name from <code>/etc/casper.conf</code>), and on an installed system
+  Calamares creates whatever the user typed. Nothing creates a system account named <code>gateos</code>. Expected
+  symptom: <code>gateos-api.service: Failed to determine user credentials: No such process</code> and
+  <code>Failed at step USER spawning …: No such process</code>. Fix: ship
+  <code>includes.chroot/usr/lib/sysusers.d/gateos.conf</code> with <code>u gateos - "Gate-OS service" /var/lib/gateos</code>,
+  or add <code>DynamicUser=yes</code> and drop <code>StateDirectory</code> ownership assumptions.</li>
+<li><strong>F-18 (S2/S3) the Python install path is online and unpinned.</strong> <code>pip install "/opt/gateos-src[api]"</code>
+  downloads <code>hatchling</code>, <code>fastapi</code>, <code>uvicorn</code>, <code>pydantic</code>, <code>PyYAML</code>, <code>jsonschema</code>,
+  <code>python-jose[cryptography]</code> and their transitive deps from PyPI <em>at image build time</em>, with no hashes
+  and no constraints file. It works in CI (the chroot has network through <code>lb_chroot_resolv</code>) but it is
+  the single largest determinism hole in the image and it will silently change the shipped API stack from
+  build to build. Fix: on the host, <code>pip download -r requirements.lock -d iso/vendor/wheelhouse</code> with
+  <code>--require-hashes</code>, stage it into <code>includes.chroot/opt/gateos-wheelhouse</code>, then
+  <code>pip install --no-index --find-links /opt/gateos-wheelhouse "/opt/gateos-src[api]"</code>. A <code>.deb</code> built by
+  <code>dh-python</code> is the cleaner long-term answer and removes the venv entirely.</li>
+<li><strong>F-19 (S3) <code>rm -rf /var/lib/apt/lists/*</code> mid-build is risky.</strong> After the chroot stage, the binary
+  stage still calls <code>Check_package</code>/<code>Install_package</code> inside the chroot for <code>squashfs-tools</code>,
+  <code>memtest86+</code> and <code>genisoimage</code>, and <code>Install_package</code> does <strong>not</strong> run <code>apt-get update</code>
+  (<code>functions/packages.sh</code>). Whether this breaks depends on whether <code>lb chroot_archives binary install</code>
+  refreshes the lists before <code>lb binary_rootfs</code> — verify on the first real run; the symptom would be
+  <code>E: Unable to locate package genisoimage</code> during the binary stage. Either way the cleanup is pointless,
+  because the binary stage re-populates the lists <em>before</em> mksquashfs runs, so they end up in the image
+  anyway. Use <code>--apt-indices false</code> and delete these two lines.</li>
+<li><strong>F-20 (S3) <code>printf 'gate-os\n' &gt; /etc/hostname</code> fights live-build.</strong> <code>lb_chroot_hostname</code> manages that
+  file and restores it in the deconfigure pass; set the hostname through <code>/etc/casper.conf</code> (<code>HOST=</code>)
+  instead.</li>
+<li><strong>F-21 (S3) <code>update-desktop-database</code> is called on a directory argument</strong> with errors suppressed; it is
+  harmless but masks a missing <code>desktop-file-utils</code>.</li>
+</ul>
+<h4 id="confighooks0100-isolinux-finalizebinary"><code>config/hooks/0100-isolinux-finalize.binary</code><a class="headerlink" href="#confighooks0100-isolinux-finalizebinary" title="Permanent link">&para;</a></h4>
+<p>What it does: copies <code>*.c32</code> modules out of the chroot into <code>isolinux/</code>, then writes <code>isolinux/gateos.cfg</code>
+with two labels (<code>live</code>, <code>live-failsafe</code>) pointing at the real <code>casper/vmlinuz-&lt;ver&gt;</code> and
+<code>casper/initrd.img-&lt;ver&gt;</code>.</p>
+<ul>
+<li><strong>F-22 (S1) the working directory is wrong.</strong> For <em>local</em> hooks, <code>lb_binary_hooks</code> executes
+  <code>./"${HOOK}"</code> from the <strong>build root</strong>; only live-build's own distribution hooks get <code>cd binary</code>. The
+  hook tests <code>[ -d "isolinux" ]</code>, <code>[ -d "casper" ]</code> and <code>../chroot/usr/lib/syslinux/modules/bios</code>, all of
+  which are false from the build root. Both <code>if</code> blocks are skipped, the hook exits 0, and no
+  <code>gateos.cfg</code> is ever written. Because <code>menu.cfg</code> does <code>include gateos.cfg</code>, the resulting boot menu has
+  <strong>zero entries</strong>: isolinux loads <code>vesamenu.c32</code>, shows an empty menu and, with <code>timeout 0</code>, waits
+  forever. Fix: prefix the paths (<code>binary/isolinux</code>, <code>binary/casper</code>, <code>chroot/usr/lib/syslinux/...</code>),
+  add <code>set -eu</code>, and make the hook <code>exit 1</code> when <code>binary/casper/vmlinuz-*</code> is absent so the failure is
+  loud instead of silent.</li>
+<li><strong>F-23 (S3) the <code>.c32</code> copy list is narrower than vesamenu needs.</strong> <code>vesamenu.c32</code> on syslinux 6.x
+  needs <code>ldlinux.c32</code>, <code>libcom32.c32</code>, <code>libutil.c32</code> and, for the background, <code>libpng.c32</code> plus
+  <code>vesa*.c32</code> helpers. The glob <code>lib*.c32 ldlinux.c32 menu.c32</code> plus the dereferenced <code>vesamenu.c32</code>
+  from the theme is probably sufficient, but the <code>|| true</code> at the end of the <code>cp</code> hides a shortfall; the
+  classic symptom is <code>Failed to load COM32 file vesamenu.c32</code> on a black screen.</li>
+<li><strong>F-24 (S2) the append line hardcodes <code>components</code> and omits <code>ignore_uuid</code>.</strong> <code>components</code> is a
+  live-config keyword that casper ignores; <code>ignore_uuid</code> (F-04) is the one that matters. Also add
+  <code>console=tty0 console=ttyS0,115200</code> on a dedicated <code>live-serial</code> label so CI can read kernel output.</li>
+</ul>
+<h4 id="confighooks0101-syslinux-compatchroot"><code>config/hooks/0101-syslinux-compat.chroot</code><a class="headerlink" href="#confighooks0101-syslinux-compatchroot" title="Permanent link">&para;</a></h4>
+<p>What it does: writes a <code>/usr/bin/rsvg</code> shim that forwards to <code>rsvg-convert</code>, creates
+<code>/usr/lib/syslinux/isolinux.bin -&gt; /usr/lib/ISOLINUX/isolinux.bin</code> and
+<code>/usr/lib/syslinux/vesamenu.c32 -&gt; modules/bios/vesamenu.c32</code>, and fabricates a minimal
+<code>/usr/share/gfxboot-theme-ubuntu/bootlogo.tar.gz</code>.</p>
+<p>This hook is <strong>correct and necessary</strong>, and it is the strongest file in the tree. Verified against the
+upstream script text:</p>
+<ul>
+<li><code>lb_binary_syslinux</code> does <code>Check_package chroot/usr/bin/rsvg librsvg2-bin</code> and later runs
+  <code>Chroot chroot "rsvg --format png …"</code>; noble's <code>librsvg2-bin</code> only ships <code>rsvg-convert</code>, so without the
+  shim the binary stage dies on <code>rsvg: not found</code>. The wrapper's argument reshuffling matches the call
+  signature used by live-build (<code>--format png --height H --width W IN OUT</code>).</li>
+<li>The theme is copied with <code>cp -a</code> into <code>chroot/root</code> and then dereferenced <strong>inside the chroot</strong> with
+  <code>cp -aL</code>, which is exactly why chroot-side compat symlinks are the right fix.</li>
+<li>For <code>LB_MODE=ubuntu</code>, <code>lb_binary_syslinux</code> unconditionally runs
+  <code>tar xfz /usr/share/gfxboot-theme-ubuntu/bootlogo.tar.gz</code> and, at the very end, unconditionally runs
+  <code>cpio -i &lt; ${_TARGET}/bootlogo</code>. <code>gfxboot-theme-ubuntu</code> is not in noble, so without the fake archive the
+  build fails twice. Supplying an archive whose single member is named <code>bootlogo</code> satisfies both.</li>
+<li><strong>F-25 (S3)</strong> the hook depends on <code>cpio</code> and <code>tar</code> being present in the chroot. <code>cpio</code> arrives via
+  <code>initramfs-tools</code>, which arrives via <code>casper</code> — a transitive dependency chain worth making explicit by
+  adding <code>cpio</code> to a package list.</li>
+</ul>
+<h3 id="45-includeschroot-and-the-systemd-unit">4.5 <code>includes.chroot</code> and the systemd unit<a class="headerlink" href="#45-includeschroot-and-the-systemd-unit" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>F-26 (S3) <code>/usr/share/gateos-units/</code> is a non-standard staging directory</strong> that ships in the final
+  image as dead weight, and it is the only copy of the unit if the hook ever fails (F-17 context). Prefer
+  <code>includes.chroot/lib/systemd/system/gateos-api.service</code> plus
+  <code>includes.chroot/etc/systemd/system/multi-user.target.wants/gateos-api.service</code> (a relative symlink),
+  which enables the service declaratively with no hook at all, and
+  <code>includes.chroot/usr/share/applications/gate-os-manager.desktop</code> for the launcher.</li>
+<li><strong>F-27 (S2) the unit's <code>ExecStartPre</code> writes into <code>/var/lib/gateos</code> under <code>ProtectSystem=strict</code>.</strong>
+  <code>StateDirectory=gateos</code> does create and make <code>/var/lib/gateos</code> writable, so the token generation can
+  work, but <code>ExecStartPre=/bin/bash -c 'test -f … || gateos gen-token … &gt; …'</code> runs as <code>User=gateos</code>,
+  needs <code>/bin/bash</code> (fine) and will also be blocked by <code>CapabilityBoundingSet=</code> only if it needed
+  privileges (it does not). The ordering risk is <code>RuntimeDirectory</code>/<code>StateDirectory</code> vs
+  <code>ProtectHome=read-only</code>: no finding beyond F-17, but this unit has never been exercised on a real
+  system, so treat the first boot as the test.</li>
+<li><strong>F-28 (S3) <code>Exec=/opt/gateos-venv/bin/gateos-ui</code> in the <code>.desktop</code> file hardcodes the venv.</strong> If F-18
+  moves to a <code>.deb</code>, both the unit and the desktop entry change path; keep the path in one place
+  (<code>/usr/bin/gateos-ui</code> via a packaging symlink).</li>
+<li><strong>F-29 (S3) duplicate sources of truth.</strong> <code>data/systemd/gateos-api.service</code> and
+  <code>data/gate-os-manager.desktop</code> already exist in the repo and are used by the v1 script, while
+  <code>iso/config/includes.chroot/usr/share/gateos-units/</code> holds a second copy. They will drift.</li>
+</ul>
+<h3 id="46-the-isolinux-theme-and-the-pointer-file-trick">4.6 The isolinux theme and the pointer-file trick<a class="headerlink" href="#46-the-isolinux-theme-and-the-pointer-file-trick" title="Permanent link">&para;</a></h3>
+<p><code>iso/build.sh</code> converts <code>isolinux.bin</code> and <code>vesamenu.c32</code> (each a one-line text file containing an
+absolute path) into real symlinks before <code>lb build</code>. Target verification against noble packaging:</p>
+<table>
+<thead>
+<tr>
+<th>Pointer file</th>
+<th>Content</th>
+<th>Resolves because</th>
+<th>Verdict</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>isolinux.bin</code></td>
+<td><code>/usr/lib/syslinux/isolinux.bin</code></td>
+<td>hook 0101 links it to <code>/usr/lib/ISOLINUX/isolinux.bin</code> (<code>isolinux</code> pkg)</td>
+<td>OK</td>
+</tr>
+<tr>
+<td><code>vesamenu.c32</code></td>
+<td><code>/usr/lib/syslinux/vesamenu.c32</code></td>
+<td>hook 0101 links it to <code>modules/bios/vesamenu.c32</code> (<code>syslinux-common</code>)</td>
+<td>OK</td>
+</tr>
+</tbody>
+</table>
+<p>So the paths are <strong>not wrong</strong>, but they are only valid <em>inside the chroot after hook 0101 has run</em>. Two
+cautions:</p>
+<ul>
+<li><strong>F-30 (S3) the trick only works through <code>iso/build.sh</code>.</strong> A bare <code>lb build</code> in <code>iso/</code> (the obvious
+  thing a developer or a naive CI step does) leaves them as 30-byte text files; <code>cp -aL</code> then copies the
+  text verbatim and isolinux fails with <code>Boot error</code> / <code>Invalid or corrupt kernel image</code>. Guard it: have
+  <code>auto/config</code> or a <code>000-preflight</code> check fail if the files are not symlinks.</li>
+<li><strong>F-31 (S3) <code>iso/.gitattributes</code> does not do what it says.</strong> It contains <code>iso/** text eol=lf</code> but lives
+  <em>inside</em> <code>iso/</code>, so the pattern is evaluated relative to that directory and matches only <code>iso/iso/**</code>.
+  <code>git ls-files --eol iso</code> confirms <code>attr/</code> is empty for every file. The blobs happen to be LF today
+  (<code>i/lf</code>), so Linux CI is safe for now, but a future Windows commit can introduce CRLF and produce
+  <code>/bin/sh^M: bad interpreter</code>. Fix: move the rule to a root <code>.gitattributes</code> as <code>iso/** text eol=lf</code>, or
+  change the in-directory file to <code>* text eol=lf</code>.</li>
+<li><strong>F-32 (S2) <code>isolinux.cfg</code> has <code>timeout 0</code>,</strong> which means "wait forever". Nothing auto-boots, so no
+  unattended QEMU test can ever observe a kernel. Use <code>timeout 50</code> (5 s) and <code>default live</code>.</li>
+<li><strong>F-33 (S3) <code>menu.cfg</code> contains a stray <code>0x07</code> (BEL) byte</strong> at the end of <code>menu title Boot menu</code>
+  (offset 50 of 99). That is also why git classifies the file as binary (<code>i/-text</code>). It should be
+  removed. The file also uses <code>menu end</code> without a <code>menu begin</code>, which upstream only does inside
+  submenu blocks — verify against vesamenu or drop the line.</li>
+<li><strong>F-34 (S2) no UEFI anything.</strong> There is no <code>config/includes.binary/EFI/</code>, no <code>grub.cfg</code>, no <code>efi.img</code>,
+  and <code>lb_binary_iso</code> emits a single El Torito BIOS entry. The <code>--uefi</code> arm of the QEMU test cannot pass
+  today; it will stop at the OVMF shell with <code>BdsDxe: failed to load Boot0001</code>.</li>
+</ul>
+<h2 id="5-missing-pieces-for-an-installable-not-just-live-iso">5. Missing pieces for an installable (not just live) ISO<a class="headerlink" href="#5-missing-pieces-for-an-installable-not-just-live-iso" title="Permanent link">&para;</a></h2>
+<p>Every path below is relative to <code>iso/config/</code> unless stated otherwise. None of these exist today.</p>
+<ol>
+<li><code>package-lists/installer.list.chroot</code> — <code>calamares</code> (noble universe ships
+   <code>calamares 3.3.5-0ubuntu4</code>), plus <code>calamares-settings-ubuntu-common</code> as a <strong>reference only</strong>, plus
+   the filesystem/bootloader tools listed in F-14. Do not depend on another distro's settings package in
+   the final image.</li>
+<li><code>includes.chroot/etc/calamares/settings.conf</code> — the module sequence. ADR-0002 §3 maps onto Calamares
+   3.3 modules as: <code>show: welcome, locale, keyboard, partition, users, summary</code> /
+   <code>exec: partition, mount, unpackfs, machineid, fstab, locale, keyboard, localecfg, luksbootkeyfile,
+   luksopenswaphookcfg, initcpiocfg, dracut|initramfs, grubcfg, bootloader, packages, removeuser,
+   shellprocess@gateos-post-install, services-systemd, umount</code> / <code>show: finished</code>. Set
+   <code>branding: gateos</code>, <code>prompt-install: true</code>, <code>dont-chroot: false</code>, <code>oem-setup: false</code>.</li>
+<li><code>includes.chroot/etc/calamares/modules/unpackfs.conf</code> — source
+   <code>/cdrom/casper/filesystem.squashfs</code>, destination <code>/</code>. This is the file that makes the install
+   actually copy the system; it is medium-layout specific and the most common thing to get wrong.</li>
+<li><code>includes.chroot/etc/calamares/modules/partition.conf</code> — <code>efiSystemPartition: /EFI/boot</code>,
+   <code>userSwapChoices: [none, small, suspend]</code>, <code>defaultFileSystemType: ext4</code>,
+   <code>enableLuksAutomatedPartitioning: true</code>.</li>
+<li><code>includes.chroot/etc/calamares/modules/users.conf</code> — <code>defaultGroups</code> including <code>sudo</code>, <code>adm</code>,
+   <code>cdrom</code>, <code>dip</code>, <code>plugdev</code>, <code>lpadmin</code>; <code>setRootPassword: false</code>; <code>doAutologin: false</code>;
+   <code>userShell: /bin/bash</code>.</li>
+<li><code>includes.chroot/etc/calamares/modules/bootloader.conf</code> — <code>efiBootLoader: grub</code>,
+   <code>grubInstall: grub-install</code>, <code>grubMkconfig: grub-mkconfig</code>, <code>grubCfg: /boot/grub/grub.cfg</code>,
+   <code>efiBootloaderId: gateos</code>.</li>
+<li><code>includes.chroot/etc/calamares/modules/{locale,keyboard,machineid,fstab,packages,
+   services-systemd,removeuser,welcome,finished,summary}.conf</code> — one small file each; <code>removeuser.conf</code>
+   must delete the live user (<code>username: gateos</code>), and <code>packages.conf</code> should use the <code>apt</code> backend with
+   <code>try_remove: [calamares, calamares-settings-gateos, casper, live-boot]</code> so the installed system is not
+   left carrying the installer.</li>
+<li><code>includes.chroot/etc/calamares/branding/gateos/branding.desc</code> plus <code>logo.png</code>, <code>sidebar.png</code>,
+   <code>welcome.png</code>, <code>stylesheet.qss</code> — ADR-0002 and S4 require a standalone branding package; drive the
+   colours from <code>docs/design/tokens.json</code> so the installer matches the shell.</li>
+<li><code>includes.chroot/usr/share/applications/gateos-install.desktop</code> — <code>Exec=pkexec calamares -d</code>,
+   <code>Icon=calamares</code>, <code>Categories=System;</code>, <code>NoDisplay=false</code>. Calamares ships its own polkit policy
+   (<code>com.github.calamares.calamares.policy</code>), so no extra rule is needed.</li>
+<li><code>includes.chroot/usr/share/plasma/plasmoids</code>/panel layout or
+    <code>includes.chroot/etc/xdg/autostart/gateos-install-prompt.desktop</code> — a desktop icon the live user can
+    actually see. A live ISO with an installer nobody can launch fails the I1 gate just as hard.</li>
+<li><code>includes.chroot/usr/libexec/gateos/gateos-post-install</code> + the matching
+    <code>includes.chroot/etc/calamares/modules/shellprocess@gateos-post-install.conf</code> — runs in the target
+    root: enable <code>gateos-api.service</code>, seed the environment registry, create the <code>gateos</code> system user
+    (F-17), remove casper leftovers, <code>update-initramfs -u</code>.</li>
+<li><code>includes.chroot/etc/casper.conf</code> — <code>export USERNAME="gateos"</code>,
+    <code>export USERFULLNAME="Gate-OS Live"</code>, <code>export HOST="gate-os"</code>, <code>export BUILD_SYSTEM="Ubuntu"</code>.
+    Without this the live account is <code>ubuntu</code> and F-03 stands.</li>
+<li><code>includes.chroot/etc/sddm.conf.d/10-gateos-autologin.conf</code> — <code>[Autologin]</code> with <code>User=gateos</code>,
+    <code>Session=plasmawayland</code>, <code>Relogin=false</code>. Do not rely on casper's autologin hook recognising SDDM.</li>
+<li><code>includes.chroot/etc/skel/.config/</code> seeds (<code>kwinrc</code>, <code>plasma-org.kde.plasma.desktop-appletsrc</code>,
+    <code>kdeglobals</code>) — the live session's look-and-feel, and the only way the I3 screenshot gate becomes
+    reproducible.</li>
+<li><code>includes.chroot/var/lib/gateos/environments/*.yaml</code> + <code>registry.json</code> — the environment registry
+    seeding required by ADR-0001 §5, populated from <code>examples/environments/*.yaml</code> and validated by
+    <code>scripts/validate-manifests.sh</code> <strong>before</strong> staging.</li>
+<li><code>includes.binary/.disk/info</code>, <code>includes.binary/.disk/release_notes_url</code>,
+    <code>includes.binary/.disk/casper-uuid-&lt;flavour&gt;</code> — <code>lb_binary_disk</code> writes <code>.disk/info</code> in ubuntu mode,
+    but the casper UUID file (F-04) and a Gate-OS-worded <code>info</code> string are ours to provide.</li>
+<li><code>includes.binary/EFI/boot/{bootx64.efi,grubx64.efi}</code> + <code>includes.binary/boot/grub/grub.cfg</code> +
+    a FAT <code>efi.img</code> assembled by a new <code>hooks/0200-efi.binary</code>, consumed by an xorriso mastering step
+    (F-34). Use <code>shim-signed</code> as <code>bootx64.efi</code> and <code>grub-efi-amd64-signed</code> as <code>grubx64.efi</code> if Secure
+    Boot is a goal; otherwise <code>grub-efi-amd64-bin</code>'s <code>grubx64.efi</code> alone.</li>
+</ol>
+<h2 id="6-makefile-targets">6. <code>Makefile</code> targets<a class="headerlink" href="#6-makefile-targets" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Target</th>
+<th>What it does</th>
+<th>ADR-0002 alignment</th>
+<th>Required change</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>iso</code></td>
+<td><code>bash scripts/build-iso.sh --output dist/iso</code></td>
+<td>contradicts it (v1 repack)</td>
+<td>point at <code>sudo bash iso/build.sh</code>; keep <code>iso-v1</code> as an explicitly deprecated alias</td>
+</tr>
+<tr>
+<td><code>qemu-boot</code></td>
+<td><code>bash scripts/qemu-boot-test.sh "$(ISO)" $(MODE)</code></td>
+<td>right idea, weak test</td>
+<td>keep the interface; rewrite the script (§7)</td>
+</tr>
+<tr>
+<td><code>docs</code></td>
+<td><code>mkdocs build --strict --site-dir site</code></td>
+<td>n/a</td>
+<td>none</td>
+</tr>
+<tr>
+<td><code>check</code></td>
+<td><code>lint validate test</code></td>
+<td>n/a</td>
+<td>add an <code>iso-lint</code> target: <code>shellcheck iso/build.sh iso/config/hooks/*</code> and an <code>lb config --dry-run</code> style preflight</td>
+</tr>
+</tbody>
+</table>
+<p><code>ISO ?= $(firstword $(wildcard dist/iso/*.iso))</code> is a nice touch and keeps working after F-10 is fixed.</p>
+<h2 id="7-scriptsbuild-isosh-and-scriptsqemu-boot-testsh">7. <code>scripts/build-iso.sh</code> and <code>scripts/qemu-boot-test.sh</code><a class="headerlink" href="#7-scriptsbuild-isosh-and-scriptsqemu-boot-testsh" title="Permanent link">&para;</a></h2>
+<h3 id="71-scriptsbuild-isosh-v1-repack">7.1 <code>scripts/build-iso.sh</code> (v1 repack)<a class="headerlink" href="#71-scriptsbuild-isosh-v1-repack" title="Permanent link">&para;</a></h3>
+<p>What it does: downloads <code>ubuntu-24.04.1-desktop-amd64.iso</code> (~6 GiB), verifies it against the official
+<code>SHA256SUMS</code>, loop-mounts it, copies the tree, <code>unsquashfs</code>, chroots in and <code>pip3 install
+--break-system-packages /opt/gateos-src/</code>, <code>mksquashfs -comp xz</code>, rewrites GRUB strings with <code>sed</code>,
+then re-masters with <code>xorriso</code> and writes a <code>.sha256</code>.</p>
+<p>ADR-0002 §Decision 1 retires this approach, and S9 already documented gaps G1-G8. Beyond the
+architectural mismatch, it has concrete defects that matter if anyone keeps using it as a fallback:</p>
+<ul>
+<li><strong>F-35 (S1) <code>download_base_iso</code> only honours <code>--skip-download</code> when the file exists</strong>, and
+  <code>verify_base_iso</code> runs <em>after</em> <code>download_base_iso</code>, so a cached-but-corrupt ISO is re-downloaded
+  rather than verified first — and the workflow's <code>actions/cache</code> step restores exactly that file.</li>
+<li><strong>F-36 (S2) the chroot keeps GNOME.</strong> It inherits Ubuntu's desktop squashfs, which is the opposite of
+  ADR-0002 §2; <code>sed s/Ubuntu/Gate-OS/g</code> on <code>grub.cfg</code> is branding theatre.</li>
+<li><strong>F-37 (S2) <code>-e boot/grub/efi.img</code> assumes Ubuntu's 24.04 layout</strong>, which uses
+  <code>EFI/boot/bootx64.efi</code> inside an <code>efi.img</code> that the desktop ISO no longer places at that path in all
+  point releases; <code>-eltorito-catalog isolinux/boot.cat</code> likewise assumes an <code>isolinux/</code> directory that
+  the 24.04 desktop ISO does not ship (it is GRUB-only for BIOS). This re-master very likely produces a
+  non-bootable hybrid image.</li>
+<li><strong>F-38 (S3) <code>pip3 install --break-system-packages</code></strong> into the system Python is exactly what the venv in
+  the new hook avoids; and <code>filesystem.size</code> is written with <code>printf $(du …)</code> (unquoted, format-string
+  injection on a leading <code>-</code>).</li>
+<li><strong>F-39 (S3) no cleanup trap</strong>: a failure between <code>mount</code> and <code>umount</code> leaves a loop mount and bind
+  mounts behind, which on a self-hosted runner leaks; on GitHub runners it merely fails the next step.</li>
+</ul>
+<p>Recommendation: do not fix it. Move it to <code>scripts/legacy/build-iso-v1.sh</code>, add a banner that it is
+superseded by ADR-0002, and remove it from <code>make iso</code> and from CI.</p>
+<h3 id="72-scriptsqemu-boot-testsh-quality-assessment">7.2 <code>scripts/qemu-boot-test.sh</code> — quality assessment<a class="headerlink" href="#72-scriptsqemu-boot-testsh-quality-assessment" title="Permanent link">&para;</a></h3>
+<p>It is a shallow grep, not a boot proof. Specifics:</p>
+<ul>
+<li><strong>F-40 (S1) <code>-nographic</code> and <code>-serial stdio</code> together.</strong> <code>-nographic</code> already multiplexes the monitor
+  and the first serial port onto stdio; adding an explicit <code>-serial stdio</code> makes QEMU exit with
+  <code>cannot use stdio by multiple character devices</code>. The script then sees a non-zero, non-124 status and
+  fails — which is the <em>correct</em> outcome for the wrong reason, and it means this test has probably never
+  passed against a real ISO. Use <code>-display none -serial file:"$LOG_PATH" -monitor none -no-reboot</code>.</li>
+<li><strong>F-41 (S1) nothing selects a serial console.</strong> Without <code>console=ttyS0,115200</code> on the kernel command
+  line, the serial log contains SeaBIOS and isolinux output only; the kernel and systemd write to
+  <code>tty0</code>. No serial assertion about the live session is possible. Needs a dedicated boot entry (F-24) or
+  <code>-kernel</code>/<code>-initrd</code> direct boot.</li>
+<li><strong>F-42 (S2) exit 124 is treated as success.</strong> Combined with <code>timeout 0</code> in <code>isolinux.cfg</code> (F-32), the
+  test passes on an ISO that boots nothing at all. A boot test must assert a positive marker.</li>
+<li><strong>F-43 (S2) 90 s with <code>-accel tcg</code> is far too short.</strong> GitHub hosted runners have no KVM, so a Plasma
+  casper boot runs fully emulated: expect 8-20 minutes to reach a session. <code>-m 2048</code> is also tight for a
+  casper overlay plus Plasma; use <code>-m 4096 -smp 4</code>.</li>
+<li><strong>F-44 (S2) the UEFI invocation is wrong.</strong> <code>-bios /usr/share/OVMF/OVMF_CODE_4M.fd</code> passes a split
+  firmware <em>code</em> image with no variable store. Use either <code>-bios /usr/share/ovmf/OVMF.fd</code>, or the
+  correct split form: two <code>-drive if=pflash,format=raw</code> entries, the second a writable <strong>copy</strong> of
+  <code>OVMF_VARS_4M.fd</code>.</li>
+<li><strong>F-45 (S3) no screenshot and no QMP.</strong> ADR-0002 §Consequences asks for screenshot needles. Add
+  <code>-qmp unix:$DIR/qmp.sock,server,nowait</code> and issue <code>screendump</code> at fixed intervals, then compare against
+  a needle with ImageMagick <code>compare -metric AE</code> or a small Python SSIM check.</li>
+<li><strong>F-46 (S3) the fatal-marker grep is both over- and under-broad.</strong> <code>-i "fatal"</code> matches benign
+  firmware chatter; nothing matches the real failure strings
+  <code>Unable to find a medium containing a live file system</code>, <code>Kernel panic - not syncing: VFS</code>,
+  <code>Failed to load COM32 file</code>, <code>BdsDxe: failed to load Boot0001</code>.</li>
+</ul>
+<p>Target design for the rewrite: boot the <code>live-serial</code> entry, stream serial to a file, assert the ordered
+appearance of <code>casper</code> mounting the squashfs, <code>systemd[1]: Reached target graphical.target</code>, a
+Gate-OS-specific marker printed to <code>/dev/console</code> by a tiny <code>gateos-ci-marker.service</code>, and
+<code>gateos-api.service: Succeeded|Started</code>, each with its own deadline; take a screendump at the end;
+fail on any of the four failure strings above; return distinct exit codes per stage so the CI log names
+the failing stage.</p>
+<h2 id="8-github-actions-review">8. GitHub Actions review<a class="headerlink" href="#8-github-actions-review" title="Permanent link">&para;</a></h2>
+<h3 id="81-build-isoyml">8.1 <code>build-iso.yml</code><a class="headerlink" href="#81-build-isoyml" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Aspect</th>
+<th>Current</th>
+<th>Assessment</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Triggers</td>
+<td>push <code>main</code>, push <code>feat/phase6-security-hardening</code>, tags <code>v*.*.*</code>, dispatch</td>
+<td>the stale feature branch should go; a 3 GiB artifact on every <code>main</code> push is wasteful</td>
+</tr>
+<tr>
+<td>Runner</td>
+<td><code>ubuntu-24.04</code></td>
+<td>correct, and required (noble host for a noble chroot)</td>
+</tr>
+<tr>
+<td>Timeout</td>
+<td>90 min</td>
+<td>too low once live-build + two TCG boots are real; use 180</td>
+</tr>
+<tr>
+<td>Deps</td>
+<td><code>squashfs-tools xorriso grub-efi-amd64-bin grub-pc-bin mtools debootstrap isolinux syslinux-utils wget qemu-system-x86 ovmf</code></td>
+<td>missing <code>live-build</code>, <code>genisoimage</code>, <code>cpio</code>, <code>syslinux-common</code>, <code>dosfstools</code>, <code>rsync</code>; <code>wget</code> only serves the v1 script</td>
+</tr>
+<tr>
+<td>Cache</td>
+<td><code>actions/cache</code> on a 6 GiB <code>/tmp/ubuntu-base-24.04.iso</code></td>
+<td>near the 10 GB per-repo cache ceiling and pointless under live-build; delete</td>
+</tr>
+<tr>
+<td>Build step</td>
+<td><code>sudo -E bash scripts/build-iso.sh</code></td>
+<td><strong>the gap</strong>: <code>iso/build.sh</code> is never invoked</td>
+</tr>
+<tr>
+<td>Root</td>
+<td><code>sudo -E</code></td>
+<td>correct; <code>lb build</code> needs real root (debootstrap, mknod, mount)</td>
+</tr>
+<tr>
+<td>Checksum</td>
+<td><code>sha256sum -c dist/iso/*.iso.sha256</code></td>
+<td>works only because the v1 script writes absolute paths</td>
+</tr>
+<tr>
+<td>QEMU</td>
+<td>BIOS then UEFI, sequential</td>
+<td>should be a <code>matrix: [bios, uefi]</code> so one firmware failure does not mask the other</td>
+</tr>
+<tr>
+<td>Artifacts</td>
+<td>ISO + <code>.sha256</code>, 30 days</td>
+<td>drop retention to 7 days for branch builds; attach to the Release for tags</td>
+</tr>
+<tr>
+<td>Signing</td>
+<td>none</td>
+<td>no <code>SHA256SUMS</code>, no detached signature; see §9</td>
+</tr>
+<tr>
+<td>Release</td>
+<td><code>softprops/action-gh-release@v2</code></td>
+<td>pin to a commit SHA; tag refs are mutable</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Can the ISO job succeed today?</strong> Only in the sense that the v1 repack path might produce a file. It
+would be a GNOME Ubuntu ISO with <code>gateos-manager</code> pip-installed, almost certainly not bootable after the
+xorriso re-master (F-37), and the QEMU step would fail on F-40 before proving anything.</p>
+<p>Concrete changes, in the order they belong in the job:</p>
+<ol>
+<li>Add a <code>free space</code> step before anything else: <code>df -h /</code> and <code>/mnt</code>, then
+   <code>sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /usr/local/.ghcup</code> (frees ~25 GB), and
+   set <code>BUILD_DIR=/mnt/gateos-lb-build</code> so the build lands on the large ephemeral disk.
+   Space arithmetic for this package set: <code>.deb</code> cache ~3.5 GiB (removable via <code>--cache-packages false</code>),
+   chroot ~9-10 GiB, <code>binary/</code> ~3.2 GiB, ISO ~3.2 GiB built <em>inside the chroot</em> by <code>lb_binary_iso</code> before
+   being moved out. Peak is therefore ~16-20 GiB. <code>lb_binary_chroot</code> takes the <code>cache/bootstrap</code> branch
+   (<code>mv chroot chroot.tmp</code> + copy of the small bootstrap cache), so the 9 GiB tree is <strong>moved</strong>, not
+   duplicated — otherwise peak would be ~28 GiB and hopeless. Instrument <code>df -h</code> after each stage for the
+   first few runs.</li>
+<li><code>sudo apt-get install -y --no-install-recommends live-build debootstrap genisoimage xorriso
+   squashfs-tools isolinux syslinux-common syslinux-utils mtools dosfstools cpio rsync
+   qemu-system-x86 ovmf</code>.</li>
+<li><code>sudo -E BUILD_DIR=/mnt/gateos-lb-build MKSQUASHFS_OPTIONS='-comp xz -Xbcj x86 -b 1M'
+   bash iso/build.sh --output dist/iso --version "$GATEOS_VERSION"</code>.</li>
+<li>A size gate step: fail if <code>binary/casper/filesystem.squashfs</code> exceeds <code>3221225472</code> bytes, and write the
+   measured size plus the top-20 packages by installed size into <code>$GITHUB_STEP_SUMMARY</code>.</li>
+<li>Upload <code>chroot.packages.live</code>, <code>binary/casper/filesystem.manifest</code>, the live-build log and
+   <code>df</code> output as a <code>gate-os-iso-evidence</code> artifact even on failure (<code>if: always()</code>).</li>
+<li>Replace the two QEMU steps with <code>strategy: matrix: firmware: [bios, uefi]</code> in a <strong>separate job</strong> that
+   downloads the ISO artifact, so a boot-test failure does not force a 40-minute rebuild.</li>
+<li>Keep <code>dry_run</code>; make it call <code>iso/build.sh --dry-run</code>, which already prints the staged file list — a
+   useful, cheap PR-time check that costs no disk.</li>
+</ol>
+<h3 id="82-other-workflows">8.2 Other workflows<a class="headerlink" href="#82-other-workflows" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Workflow</th>
+<th>Relevance to the ISO</th>
+<th>Needed change</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ci.yml</code></td>
+<td>lints and tests the Python package; <code>markdownlint-cli2 "**/*.md"</code> lints this report</td>
+<td>add <code>shellcheck</code> for <code>iso/**</code> and a <code>yamllint</code>-style gate on <code>iso/config/package-lists/*</code></td>
+</tr>
+<tr>
+<td><code>ci.yml</code> (<code>sbom-and-scan</code>)</td>
+<td>Syft/Grype over the <strong>repo</strong>, not the image</td>
+<td>add an image-level SBOM in the ISO job (§9)</td>
+</tr>
+<tr>
+<td><code>dev-check.yml</code></td>
+<td>pushes a coverage badge back to <code>main</code></td>
+<td>unrelated; note it needs <code>contents: write</code> and can race the ISO job</td>
+</tr>
+<tr>
+<td><code>docs-and-design.yml</code></td>
+<td><code>mkdocs build --strict</code> plus Playwright design shots</td>
+<td>this file is not in <code>mkdocs.yml</code> <code>nav</code>, which is fine (unlisted pages are informational, like <code>docs/decisions/**</code>)</td>
+</tr>
+<tr>
+<td><code>publish.yml</code></td>
+<td>PyPI on tags</td>
+<td>should not run before the ISO job on the same tag; consider <code>needs:</code> or a release gate</td>
+</tr>
+<tr>
+<td><code>release-preflight.yml</code></td>
+<td>version/CHANGELOG checks</td>
+<td><code>$PY_VERSION</code> is used in the CHANGELOG step but defined in a different step's shell, so it is empty there: the grep silently passes. Add the ISO checksum/signature presence to this preflight</td>
+</tr>
+</tbody>
+</table>
+<p>Nothing in any workflow currently references <code>iso/</code>, so no ISO change is validated on PRs today.</p>
+<h2 id="9-determinism-and-supply-chain">9. Determinism and supply chain<a class="headerlink" href="#9-determinism-and-supply-chain" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Control</th>
+<th>State</th>
+<th>Concrete action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Suite pinning</td>
+<td><code>noble</code> only</td>
+<td>add <code>--mirror-bootstrap</code>, <code>--mirror-chroot</code>, <code>--mirror-binary</code> pointing at <code>https://snapshot.ubuntu.com/ubuntu/&lt;YYYYMMDDTHHMMSSZ&gt;</code> and record the stamp in <code>iso/SNAPSHOT</code></td>
+</tr>
+<tr>
+<td>Security pocket</td>
+<td><code>--security true</code> (moving)</td>
+<td>pin the same snapshot stamp, or accept drift and record it</td>
+</tr>
+<tr>
+<td>Package manifest</td>
+<td>not captured</td>
+<td>copy live-build's <code>chroot.packages.live</code> and <code>binary/casper/filesystem.manifest</code> next to the ISO; diff them between builds as the determinism test</td>
+</tr>
+<tr>
+<td>Python deps</td>
+<td>unpinned PyPI at build time (F-18)</td>
+<td><code>requirements.lock</code> with hashes + vendored wheelhouse + <code>pip install --no-index</code></td>
+</tr>
+<tr>
+<td>Input verification</td>
+<td>none in <code>iso/build.sh</code></td>
+<td>apt already verifies via <code>ubuntu-keyring</code>; add explicit SHA-256 checks for any hand-fetched blob (there are none today — keep it that way)</td>
+</tr>
+<tr>
+<td>ISO SBOM</td>
+<td>missing</td>
+<td><code>syft dir:/mnt/gateos-lb-build/chroot -o spdx-json &gt; dist/iso/gate-os-&lt;ver&gt;.spdx.json</code> before the chroot is consumed, plus <code>grype</code> with <code>--fail-on critical</code></td>
+</tr>
+<tr>
+<td>Checksums</td>
+<td>per-file <code>.sha256</code> with absolute paths</td>
+<td>emit <code>dist/iso/SHA256SUMS</code> covering ISO + SBOM + manifest, generated from inside the directory</td>
+</tr>
+<tr>
+<td>Signature</td>
+<td>none</td>
+<td><code>gpg --batch --armor --detach-sign --local-user "$GATEOS_SIGNING_KEY_ID" dist/iso/SHA256SUMS</code></td>
+</tr>
+<tr>
+<td>Key custody</td>
+<td>n/a</td>
+<td><strong>human-only step.</strong> Generating the release key, storing it in <code>secrets.GATEOS_SIGNING_KEY</code> + <code>secrets.GATEOS_SIGNING_PASSPHRASE</code>, and publishing the public key must be done by a maintainer; an agent must not create or handle the private key. A keyless alternative that needs no secret is <code>cosign sign-blob</code> with <code>permissions: id-token: write</code></td>
+</tr>
+<tr>
+<td>Reproducibility ceiling</td>
+<td>not achievable yet</td>
+<td><code>genisoimage</code>/<code>mksquashfs</code> timestamps and the <code>splash.svg</code> date substitution in <code>lb_binary_syslinux</code> make byte-identical ISOs impossible; target <em>manifest</em> reproducibility, not byte reproducibility, and say so in the ADR</td>
+</tr>
+</tbody>
+</table>
+<h2 id="10-risk-register-the-ten-most-likely-first-ci-failures">10. Risk register: the ten most likely first-CI failures<a class="headerlink" href="#10-risk-register-the-ten-most-likely-first-ci-failures" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Risk</th>
+<th>Log symptom you would see</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>R1</td>
+<td><code>auto/config</code> not executable (F-01)</td>
+<td>no <code>Automatically populating config tree.</code> line; later <code>E: Unknown distribution</code> or a Debian mirror 404</td>
+<td><code>chmod +x</code>, run <code>lb config</code> explicitly</td>
+</tr>
+<tr>
+<td>R2</td>
+<td>Workflow still runs v1 script (confirmed)</td>
+<td><code>Gate-OS ISO Builder v0.0.6</code> banner and a 6 GiB download</td>
+<td>call <code>iso/build.sh</code></td>
+</tr>
+<tr>
+<td>R3</td>
+<td>Binary hook no-ops (F-22)</td>
+<td><code>P: Begin executing hooks...</code> then no <code>gateos.cfg</code>; QEMU shows an empty menu</td>
+<td>prefix paths with <code>binary/</code>, add <code>set -eu</code></td>
+</tr>
+<tr>
+<td>R4</td>
+<td>Runner out of disk</td>
+<td><code>write error: No space left on device</code> during <code>mksquashfs</code> or <code>genisoimage</code></td>
+<td>build on <code>/mnt</code>, free preinstalled SDKs, <code>--cache-packages false</code></td>
+</tr>
+<tr>
+<td>R5</td>
+<td>casper cannot find the medium (F-04)</td>
+<td><code>(initramfs) Unable to find a medium containing a live file system</code></td>
+<td>add <code>ignore_uuid</code> / ship <code>.disk/casper-uuid-*</code></td>
+</tr>
+<tr>
+<td>R6</td>
+<td>QEMU argument conflict (F-40)</td>
+<td><code>cannot use stdio by multiple character devices</code></td>
+<td><code>-display none -serial file:… -monitor none</code></td>
+</tr>
+<tr>
+<td>R7</td>
+<td>Boot test proves nothing (F-32/F-42)</td>
+<td>job green, serial log contains only SeaBIOS lines</td>
+<td><code>timeout 50</code>, positive serial markers, fail on 124</td>
+</tr>
+<tr>
+<td>R8</td>
+<td>Size budget blown (F-12)</td>
+<td>squashfs ~3.4-3.8 GiB in the step summary</td>
+<td><code>MKSQUASHFS_OPTIONS='-comp xz -Xbcj x86'</code>, trim F-15 packages</td>
+</tr>
+<tr>
+<td>R9</td>
+<td><code>gateos-api.service</code> dead on first boot (F-17)</td>
+<td><code>Failed to determine user credentials: No such process</code></td>
+<td>ship <code>sysusers.d</code> or use <code>DynamicUser</code></td>
+</tr>
+<tr>
+<td>R10</td>
+<td>UEFI leg cannot pass (F-34/F-44)</td>
+<td><code>BdsDxe: failed to load Boot0001 … Not Found</code>, OVMF shell prompt</td>
+<td>build the ESP tree and master with xorriso; fix the OVMF invocation</td>
+</tr>
+</tbody>
+</table>
+<p>Honourable mentions: <code>pip install</code> reaching PyPI fails behind a transient 503 and kills a 40-minute
+build (F-18); <code>apt-get install genisoimage</code> fails in the binary stage if the apt lists were purged and
+not refreshed (F-19); <code>vesamenu.c32</code> missing a COM32 dependency shows <code>Failed to load COM32 file</code>
+(F-23); a Windows-side commit introducing CRLF yields <code>/bin/sh^M: bad interpreter</code> (F-31).</p>
+<h2 id="11-ordered-task-list-to-first-booting-iso">11. Ordered task list to first booting ISO<a class="headerlink" href="#11-ordered-task-list-to-first-booting-iso" title="Permanent link">&para;</a></h2>
+<p>Each task names the exact files, an acceptance criterion, and where it can be verified. "CI" means a
+GitHub Actions run can prove it; "hardware" means real metal is required.</p>
+<ol>
+<li><strong>Make the live-build config actually load.</strong>
+   Edit: <code>iso/auto/config</code> (git mode → <code>100755</code>), <code>iso/build.sh</code> (add <code>chmod +x "$BUILD_DIR/auto/config"</code>,
+   add an explicit <code>lb config</code> before <code>lb build</code>, fix the stale <code>config/hooks/normal/</code> comment, add
+   <code>lb config noauto "${@}"</code>).
+   Acceptance: the build log contains <code>P: Begin config…</code>, and
+   <code>grep LB_DISTRIBUTION $BUILD_DIR/config/bootstrap</code> prints <code>noble</code> while
+   <code>grep LB_MODE $BUILD_DIR/config/common</code> prints <code>ubuntu</code>.
+   Verify: CI (a <code>--dry-run</code> + <code>lb config</code>-only job, ~2 minutes, no disk pressure).</li>
+<li><strong>Fix the binary hook so the boot menu exists.</strong>
+   Edit: <code>iso/config/hooks/0100-isolinux-finalize.binary</code> — paths become <code>binary/isolinux</code>,
+   <code>binary/casper</code>, <code>chroot/usr/lib/syslinux/modules/bios</code>; add <code>set -eu</code>; <code>exit 1</code> if
+   <code>binary/casper/vmlinuz-*</code> is missing; append <code>ignore_uuid</code>; add a third label <code>live-serial</code> carrying
+   <code>console=tty0 console=ttyS0,115200</code>.
+   Acceptance: <code>binary/isolinux/gateos.cfg</code> exists and names the real kernel version; the build fails
+   loudly if it cannot.
+   Verify: CI.</li>
+<li><strong>Make the menu auto-boot and clean the theme.</strong>
+   Edit: <code>iso/config/bootloaders/isolinux/isolinux.cfg</code> (<code>timeout 50</code>, <code>default live</code>),
+   <code>iso/config/bootloaders/isolinux/menu.cfg</code> (remove the <code>0x07</code> byte, resolve the <code>menu end</code>),
+   add a preflight that fails when <code>isolinux.bin</code>/<code>vesamenu.c32</code> are not symlinks.
+   Acceptance: QEMU reaches a kernel without any keystroke; serial log shows <code>Linux version 6.8</code>.
+   Verify: CI.</li>
+<li><strong>Give the live session its identity.</strong>
+   Create: <code>iso/config/includes.chroot/etc/casper.conf</code>,
+   <code>iso/config/includes.chroot/etc/sddm.conf.d/10-gateos-autologin.conf</code>;
+   create <code>iso/config/package-lists/base.list.chroot</code> with <code>locales</code>, <code>language-pack-en</code>,
+   <code>console-setup</code>, <code>keyboard-configuration</code>, <code>tzdata</code>, <code>xwayland</code>, <code>xserver-xorg</code>,
+   <code>xserver-xorg-video-all</code>, <code>cpio</code>, <code>desktop-file-utils</code>; edit
+   <code>iso/config/package-lists/desktop.list.chroot</code> to drop <code>live-boot</code>, <code>ovmf</code>, <code>usb-creator-gtk</code> and to
+   swap PulseAudio for PipeWire.
+   Acceptance: live boot logs in as <code>gateos</code> into a Plasma Wayland session without a password prompt.
+   Verify: CI for the serial/journal evidence; hardware for GPU-dependent session start.</li>
+<li><strong>Rewrite the boot proof.</strong>
+   Edit: <code>scripts/qemu-boot-test.sh</code> per §7.2 (<code>-display none -serial file: -monitor none -no-reboot
+   -m 4096 -smp 4</code>, QMP screendump, ordered positive markers, per-stage exit codes, <code>QEMU_BOOT_TIMEOUT</code>
+   default 900, correct OVMF handling); create
+   <code>iso/config/includes.chroot/lib/systemd/system/gateos-ci-marker.service</code> (one <code>echo</code> to
+   <code>/dev/console</code> after <code>graphical.target</code>) and its <code>multi-user.target.wants</code> symlink.
+   Acceptance: the script exits non-zero on a deliberately broken ISO and zero on a good one, with a
+   <code>dist/qemu-boot/*.serial.log</code> containing the marker and a PNG screendump.
+   Verify: CI.</li>
+<li><strong>Wire CI to the live-build tree.</strong>
+   Edit: <code>.github/workflows/build-iso.yml</code> per §8.1 (disk-freeing step, corrected apt list, call
+   <code>iso/build.sh</code>, drop the base-ISO cache, timeout 180, evidence artifacts, separate matrix boot-test
+   job); edit <code>Makefile</code> (<code>iso</code> target → <code>iso/build.sh</code>).
+   Acceptance: a <code>workflow_dispatch</code> run produces <code>gate-os-&lt;version&gt;-amd64.iso</code> plus
+   <code>SHA256SUMS</code>, <code>chroot.packages.live</code> and the boot evidence as artifacts.
+   Verify: CI. This is the first task whose green run means "we have an ISO".</li>
+<li><strong>Harden the Gate-OS payload and its service.</strong>
+   Edit: <code>iso/config/hooks/0100-gateos-manager.chroot</code> (drop the duplicate <code>apt-get install</code>, drop the
+   apt-list purge and the <code>/etc/hostname</code> write, install from a vendored wheelhouse with
+   <code>--no-index --find-links</code>); create <code>iso/requirements.lock</code>,
+   <code>iso/config/includes.chroot/usr/lib/sysusers.d/gateos.conf</code>,
+   <code>iso/config/includes.chroot/lib/systemd/system/gateos-api.service</code> plus its
+   <code>multi-user.target.wants</code> symlink, and
+   <code>iso/config/includes.chroot/usr/share/applications/gate-os-manager.desktop</code>; add
+   <code>--apt-indices false</code> in <code>iso/auto/config</code>; retire
+   <code>iso/config/includes.chroot/usr/share/gateos-units/</code>.
+   Acceptance: in the live session <code>systemctl is-active gateos-api</code> is <code>active</code> and
+   <code>curl -s 127.0.0.1:8088/health</code> answers; no network access occurs during the chroot hook.
+   Verify: CI (serial assertions).</li>
+<li><strong>Hold the size budget.</strong>
+   Edit: <code>iso/build.sh</code> (export <code>MKSQUASHFS_OPTIONS</code>), <code>.github/workflows/build-iso.yml</code> (fail above
+   3.0 GiB, publish the measurement and the top-20 packages to the step summary).
+   Acceptance: <code>binary/casper/filesystem.squashfs</code> ≤ 3221225472 bytes, recorded in the run summary.
+   Verify: CI.</li>
+<li><strong>Add the UEFI half of the boot chain.</strong>
+   Create: <code>iso/config/hooks/0200-efi.binary</code> (assemble <code>binary/EFI/boot/{bootx64.efi,grubx64.efi}</code>,
+   <code>binary/boot/grub/grub.cfg</code>, and a FAT <code>binary/boot/grub/efi.img</code> via <code>mtools</code>), add
+   <code>grub-efi-amd64-signed</code>, <code>shim-signed</code>, <code>grub-efi-amd64-bin</code> to a package list, and replace the final
+   mastering in <code>iso/build.sh</code> with an explicit <code>xorriso -as mkisofs</code> carrying both El Torito entries
+   plus <code>-isohybrid-mbr</code>/<code>-isohybrid-gpt-basdat</code>.
+   Acceptance: the same ISO boots under both SeaBIOS and OVMF in the matrix job.
+   Verify: CI for OVMF; hardware for one real UEFI machine with Secure Boot on and off.</li>
+<li><strong>Make it installable (Calamares).</strong>
+    Create: everything in §5 items 1-11 and 14-15.
+    Acceptance: the live session launches the installer from a visible icon; an automated QEMU run
+    installs to a 20 GiB virtual disk, reboots from that disk, reaches Plasma as the created user, and
+    <code>gateos-api.service</code> is active on the installed system.
+    Verify: CI (long-running job, 60-90 minutes under TCG); hardware for real-disk partitioning,
+    NVMe and dual-boot cases.</li>
+<li><strong>Lock determinism and sign the release.</strong>
+    Edit: <code>iso/auto/config</code> (snapshot mirrors), <code>iso/build.sh</code> (emit <code>SHA256SUMS</code>, SBOM, manifest),
+    <code>.github/workflows/build-iso.yml</code> (SBOM step, signing step, release attachment, action pinning by
+    SHA); create <code>iso/SNAPSHOT</code>.
+    Acceptance: two builds against the same snapshot stamp produce identical <code>chroot.packages.live</code>;
+    <code>gpg --verify SHA256SUMS.asc</code> (or <code>cosign verify-blob</code>) succeeds for a published artifact.
+    Verify: CI for the manifest diff and SBOM; <strong>human-only</strong> for key creation and secret provisioning.</li>
+<li><strong>Retire the v1 builder.</strong>
+    Move <code>scripts/build-iso.sh</code> to <code>scripts/legacy/build-iso-v1.sh</code> with a deprecation banner; remove its
+    last references from <code>Makefile</code> and the workflow; update <code>docs/re/findings/s9-gateos-v1-builder.md</code>
+    and ADR-0002's status to Accepted once task 6 has gone green.
+    Acceptance: <code>grep -r "scripts/build-iso.sh"</code> matches only documentation.
+    Verify: CI.</li>
+</ol>
+
+
+
+
+
+
+
+  
+    
+  
+  
+    
+  
+
+
+  <aside class="md-source-file">
+    
+      
+  <span class="md-source-file__fact">
+    <span class="md-icon" title="Last update">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
+    </span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="November 28, 2026 20:15:29 UTC">November 28, 2026</span>
+  </span>
+
+    
+    
+      
+  <span class="md-source-file__fact">
+    <span class="md-icon" title="Created">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M14.47 15.08 11 13V7h1.5v5.25l3.08 1.83c-.41.28-.79.62-1.11 1m-1.39 4.84c-.36.05-.71.08-1.08.08-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8c0 .37-.03.72-.08 1.08.69.1 1.33.32 1.92.64.1-.56.16-1.13.16-1.72 0-5.5-4.5-10-10-10S2 6.5 2 12s4.47 10 10 10c.59 0 1.16-.06 1.72-.16-.32-.59-.54-1.23-.64-1.92M18 15v3h-3v2h3v3h2v-3h3v-2h-3v-3z"/></svg>
+    </span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="November 28, 2026 20:15:29 UTC">November 28, 2026</span>
+  </span>
+
+    
+    
+    
+  </aside>
+
+
+  
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      Created by <a href="https://github.com/Fadhel-SH" target="_blank" rel="noopener noreferrer">Fadhel (@Fadhel-SH)</a> · Built by <a href="https://github.com/ucubetech" target="_blank" rel="noopener noreferrer">Ultra Cube Tech (@ucubetech)</a> · Developed with the <a href="https://github.com/Ultra-Zone" target="_blank" rel="noopener noreferrer">Ultra Zone team (@Ultra-Zone)</a> and the <a href="https://github.com/UltraCube-AI" target="_blank" rel="noopener noreferrer">UltraCube-AI agent (@UltraCube-AI)</a><br> <a href="https://github.com/orgs/Ultra-Cube" target="_blank" rel="noopener noreferrer">Organization: Ultra-Cube</a> · <a href="https://github.com/orgs/Ultra-Cube/teams/ultra-zone" target="_blank" rel="noopener noreferrer">Team: ultra-zone</a> · <a href="https://gate-os.ucubetech.com/" target="_blank" rel="noopener noreferrer">Official site: gate-os.ucubetech.com</a>
+    </div>
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+        
+<div class="md-social">
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://github.com/Ultra-Cube/Gate-OS" target="_blank" rel="noopener" title="github.com" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "navigation.sections", "navigation.top", "navigation.instant", "navigation.tracking", "toc.integrate", "search.suggest", "search.highlight", "content.code.copy", "content.code.annotate"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"provider": "mike"}}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>

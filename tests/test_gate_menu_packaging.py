@@ -30,8 +30,10 @@ MAX_VERSION = {
     # button with a custom background needs an explicit IconLabel content item.
     "QtQuick.Controls.impl": (2, 15),
     "QtQuick.Layouts": (1, 15),
+    "QtQuick.Window": (2, 15),
     "QtQml": (2, 15),
     "org.kde.plasma.plasmoid": (2, 0),
+    "org.kde.plasma.core": (2, 0),
 }
 ALLOWED_UNVERSIONED = {"gatemenu"}  # relative directory import written as a string
 

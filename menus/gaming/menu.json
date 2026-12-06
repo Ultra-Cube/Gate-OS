@@ -1,7 +1,7 @@
 {
-  "schemaVersion": "gateos.menu.v1",
+  "schemaVersion": "gateos.menu.v1.1",
   "environment": "gaming",
-  "revision": 1,
+  "revision": 2,
   "meta": {
     "title": {
       "key": "env.gaming.title",
@@ -474,8 +474,8 @@
         "en": "System status",
         "ar": "حالة النظام"
       },
-      "status": "placeholder",
-      "enabled": false,
+      "status": "builtin",
+      "enabled": true,
       "privacyClass": "public"
     },
     {
@@ -488,6 +488,414 @@
       "status": "placeholder",
       "enabled": false,
       "privacyClass": "sensitive"
+    },
+    {
+      "id": "games-lastplayed",
+      "title": {
+        "key": "prov.games-lastplayed",
+        "en": "Last played",
+        "ar": "آخر لعبة"
+      },
+      "status": "builtin",
+      "enabled": true,
+      "privacyClass": "public",
+      "permissions": [
+        "network"
+      ],
+      "offlineFallback": "cache"
+    },
+    {
+      "id": "games-recent",
+      "title": {
+        "key": "prov.games-recent",
+        "en": "Recently played",
+        "ar": "لعبت مؤخراً"
+      },
+      "status": "builtin",
+      "enabled": true,
+      "privacyClass": "personal",
+      "offlineFallback": "cache"
+    },
+    {
+      "id": "games-continue",
+      "title": {
+        "key": "prov.games-continue",
+        "en": "Continue playing",
+        "ar": "متابعة اللعب"
+      },
+      "status": "builtin",
+      "enabled": true,
+      "privacyClass": "personal",
+      "offlineFallback": "cache"
+    },
+    {
+      "id": "games-sources",
+      "title": {
+        "key": "prov.games-sources",
+        "en": "Game sources",
+        "ar": "مصادر الألعاب"
+      },
+      "status": "builtin",
+      "enabled": true,
+      "privacyClass": "public"
+    },
+    {
+      "id": "sys-stats",
+      "title": {
+        "key": "prov.sys-stats",
+        "en": "System stats",
+        "ar": "إحصاءات النظام"
+      },
+      "status": "builtin",
+      "enabled": true,
+      "privacyClass": "public",
+      "refresh": {
+        "interval_s": 2,
+        "on_focus": true
+      }
+    }
+  ],
+  "header": {
+    "title": {
+      "key": "env.gaming.title",
+      "en": "Gaming",
+      "ar": "الألعاب"
+    },
+    "estimate": {
+      "ramGb": [
+        4,
+        8
+      ],
+      "gpu": "recommended"
+    },
+    "enter": {
+      "label": {
+        "key": "menu.gaming.enter",
+        "en": "Enter Gaming",
+        "ar": "الدخول إلى الألعاب"
+      },
+      "setupLabel": {
+        "key": "menu.gaming.setup",
+        "en": "Set up Gaming",
+        "ar": "إعداد الألعاب"
+      },
+      "confirm": {
+        "starts": [
+          "gaming-session"
+        ],
+        "pauses": [
+          "office-suite"
+        ],
+        "stops": []
+      }
+    }
+  },
+  "views": [
+    "pinned",
+    "all-apps",
+    "widgets"
+  ],
+  "search": {
+    "enabled": true,
+    "scopes": [
+      "environment",
+      "everywhere"
+    ],
+    "askUltraAI": false
+  },
+  "pinnedToTaskbar": [
+    "steam",
+    "lutris",
+    "retroarch"
+  ],
+  "userOverrides": "~/.local/share/gateos/menu/gaming.user.json",
+  "sections": [
+    {
+      "id": "hero",
+      "type": "hero"
+    },
+    {
+      "id": "recent",
+      "type": "posterRow",
+      "title": {
+        "key": "sec.recent",
+        "en": "Recently played",
+        "ar": "لعبت مؤخراً"
+      },
+      "provider": "games-recent",
+      "seeAll": {
+        "key": "sa.recent",
+        "en": "See all",
+        "ar": "عرض الكل"
+      },
+      "items": [
+        {
+          "id": "g-1",
+          "kind": "game",
+          "label": {
+            "key": "item.g-1",
+            "en": "Game",
+            "ar": "لعبة"
+          }
+        },
+        {
+          "id": "g-2",
+          "kind": "game",
+          "label": {
+            "key": "item.g-2",
+            "en": "Game",
+            "ar": "لعبة"
+          }
+        },
+        {
+          "id": "g-3",
+          "kind": "game",
+          "label": {
+            "key": "item.g-3",
+            "en": "Game",
+            "ar": "لعبة"
+          }
+        },
+        {
+          "id": "g-4",
+          "kind": "game",
+          "label": {
+            "key": "item.g-4",
+            "en": "Game",
+            "ar": "لعبة"
+          }
+        }
+      ]
+    },
+    {
+      "id": "continue",
+      "type": "posterRow",
+      "title": {
+        "key": "sec.continue",
+        "en": "Continue where you left off",
+        "ar": "متابعة من حيث توقفت"
+      },
+      "provider": "games-continue",
+      "items": [
+        {
+          "id": "c-1",
+          "kind": "game",
+          "label": {
+            "key": "item.c-1",
+            "en": "Continue",
+            "ar": "متابعة"
+          }
+        },
+        {
+          "id": "c-2",
+          "kind": "game",
+          "label": {
+            "key": "item.c-2",
+            "en": "Continue",
+            "ar": "متابعة"
+          }
+        },
+        {
+          "id": "c-3",
+          "kind": "game",
+          "label": {
+            "key": "item.c-3",
+            "en": "Continue",
+            "ar": "متابعة"
+          }
+        }
+      ]
+    },
+    {
+      "id": "feature",
+      "type": "tileGroup"
+    },
+    {
+      "id": "sources",
+      "type": "appGrid",
+      "title": {
+        "key": "sec.sources",
+        "en": "Game sources",
+        "ar": "مصادر الألعاب"
+      },
+      "provider": "games-sources",
+      "items": [
+        {
+          "id": "src-steam",
+          "kind": "app",
+          "label": {
+            "key": "item.src-steam",
+            "en": "Steam",
+            "ar": "Steam للألعاب"
+          },
+          "action": "open:steam",
+          "sub": {
+            "key": "s.user",
+            "en": "user-installed",
+            "ar": "يثبّته المستخدم"
+          }
+        },
+        {
+          "id": "src-lutris",
+          "kind": "app",
+          "label": {
+            "key": "item.src-lutris",
+            "en": "Lutris",
+            "ar": "لوتريس"
+          },
+          "action": "open:lutris"
+        },
+        {
+          "id": "src-heroic",
+          "kind": "app",
+          "label": {
+            "key": "item.src-heroic",
+            "en": "Heroic",
+            "ar": "هيرويك"
+          },
+          "action": "open:heroic"
+        },
+        {
+          "id": "src-retro",
+          "kind": "app",
+          "label": {
+            "key": "item.src-retro",
+            "en": "RetroArch",
+            "ar": "ريتروآرشم"
+          },
+          "action": "open:retroarch"
+        },
+        {
+          "id": "src-android",
+          "kind": "app",
+          "label": {
+            "key": "item.src-android",
+            "en": "Android games",
+            "ar": "ألعاب أندرويد"
+          },
+          "action": "open:android-games"
+        }
+      ]
+    },
+    {
+      "id": "last-played",
+      "type": "posterRow",
+      "title": {
+        "key": "sec.lastPlayed",
+        "en": "Last played",
+        "ar": "لُعبت آخر مرة"
+      },
+      "provider": "games-lastplayed",
+      "items": [
+        {
+          "id": "lp-1",
+          "kind": "game",
+          "label": {
+            "key": "item.lp-1",
+            "en": "Game",
+            "ar": "لعبة"
+          }
+        },
+        {
+          "id": "lp-2",
+          "kind": "game",
+          "label": {
+            "key": "item.lp-2",
+            "en": "Game",
+            "ar": "لعبة"
+          }
+        },
+        {
+          "id": "lp-3",
+          "kind": "game",
+          "label": {
+            "key": "item.lp-3",
+            "en": "Game",
+            "ar": "لعبة"
+          }
+        }
+      ]
+    }
+  ],
+  "controlStrip": [
+    {
+      "id": "perf",
+      "type": "segmented",
+      "label": {
+        "key": "ctl.perf",
+        "en": "Performance",
+        "ar": "الأداء"
+      },
+      "options": [
+        "balanced",
+        "performance"
+      ],
+      "action": "profile.apply"
+    },
+    {
+      "id": "overlay",
+      "type": "toggle",
+      "label": {
+        "key": "ctl.overlay",
+        "en": "Overlay (FPS)",
+        "ar": "تراكب الأداء"
+      },
+      "action": "overlay.toggle",
+      "requires": "sys-stats"
+    },
+    {
+      "id": "fps-cap",
+      "type": "segmented",
+      "label": {
+        "key": "ctl.fps-cap",
+        "en": "FPS cap",
+        "ar": "حد الإطارات"
+      },
+      "options": [
+        "off",
+        "30",
+        "60",
+        "120",
+        "uncapped"
+      ],
+      "action": "display.fpscap.set"
+    },
+    {
+      "id": "upscaling",
+      "type": "segmented",
+      "label": {
+        "key": "ctl.upscaling",
+        "en": "Upscaling",
+        "ar": "تحسين الدقة"
+      },
+      "options": [
+        "native",
+        "fsr",
+        "xess"
+      ],
+      "action": "gpu.upscaling.set"
+    },
+    {
+      "id": "controller",
+      "type": "menuButton",
+      "label": {
+        "key": "ctl.controller",
+        "en": "Controller",
+        "ar": "وحدة التحكم"
+      },
+      "action": "input.controller",
+      "requires": "sys-stats"
+    },
+    {
+      "id": "display",
+      "type": "menuButton",
+      "label": {
+        "key": "ctl.display",
+        "en": "Display",
+        "ar": "الشاشة"
+      },
+      "action": "display.mode",
+      "requires": "sys-stats"
     }
   ]
 }

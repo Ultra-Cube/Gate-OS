@@ -8,6 +8,8 @@ These files are concept artifacts for the Steel Gate shell and are not implement
 - `tokens.css`: generated-style CSS variables for mockups.
 - `mockup.css`: responsive concept styling with reduced-motion support.
 - `index.html`: main desktop concept with persistent seven-environment sidebar.
+- The HTML concept includes the shared English and Arabic attribution footer.
+- `screenshots/gate-os-concept-shell.png`: browser rendering of this concept, not a product or ISO screenshot.
 
 ## Directions
 
