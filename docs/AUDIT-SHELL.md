@@ -1,6 +1,6 @@
 # Gate Shell v2 — Phase S0 Audit (what the ISO actually runs)
 
-**Updated:** 2026-12-06 · **Branch:** `feat/gate-shell-v2-menus` · **Status:** stack audit complete; current Gate Menu screenshot gate fails on an optional-header QML error
+**Updated:** 2026-12-06 · **Branch:** `feat/gate-shell-v2-menus` · **Status:** stack audit complete; ISO run 99 boot/install pass, but the panel click did not open Gate Menu
 
 ## 1. The real shell stack (verified from repo, not assumptions)
 
@@ -14,30 +14,35 @@
 | Data model | `schemas/menu.schema.json` (`gateos.menu.v1`), `schemas/menu-overrides.schema.json`, `schemas/ui-spec.schema.json`; **7 files** `menus/{business,design,development,everyday,gaming,media,security}/menu.json` | `schemas/`, `menus/` |
 | Website simulator | `web/gate-menu/` (vanilla JS: `app.js`, `index.html`, `style.css`) consuming the same menu files | `web/gate-menu/` |
 | Backend | `gateos_manager` Python (FastAPI `gateos-api.service`), orchestrator `switch_environment`, manifests `examples/environments/*.yaml` with `spec.menu.ref` | `gateos_manager/` |
-| Tests | Current full suite: 902 passed, 9 skipped on Windows; QML coverage is static because target Qt tools are unavailable locally | `pytest -q`, `tests/test_gate_menu_qml_static.py` |
+| Tests | Current full suite: 917 passed, 9 skipped on Windows; QML coverage is static because target Qt tools are unavailable locally | `uv run --frozen --extra dev pytest -q`, `tests/test_gate_menu_qml_static.py` |
 
 ## 2. Verified vs unverified (claims vs reality)
 
-- **Verified in CI:** ISO build; BIOS+UEFI unattended boot markers and lit desktop; scripted install to a virtual disk on both firmware paths. The latest menu capture gate failed on a QML runtime error (run 94 below).
-- **Partially verified in CI:** the Gate Menu probe found the plasmoid installed and in-panel, with seven menus available. The same boot recorded a null `header` QML error; clean rendering, tile actions, RTL, environment-switch confirmation, and rollback are unverified on the ISO.
+- **Verified in CI (run 99):** ISO build/checksum, squashfs budget, SBOM, ownership scan, BIOS+UEFI unattended boot markers, and scripted install to virtual disk on both firmware paths. The early boot probe reported zero QML errors before menu interaction.
+- **Partially verified in CI:** the Gate Menu probe found the plasmoid installed and in-panel, with seven menus available. The separate screenshot job showed the wallpaper and panel, but no Gate Menu icon; clicking the assumed location moved only the cursor. Menu rendering, tile actions, RTL, environment-switch confirmation, and rollback therefore remain unverified on the ISO.
 - **Placeholder / safety posture:** environment container images are still placeholders or mutable tags (11 image references, no digests in the seven manifests). Signature enforcement and digest enforcement are relaxed in the live image; signed manifest files in the repository do not change that runtime limitation.
 - **Missing vs spec §2:** source code now supports tile long-press edit and an upward swipe on the 48 dp launcher button; these touch paths have not been exercised on the ISO/device, and the system-wide bottom-edge gesture is not implemented. Tablet-mode detection, auto-rotation, on-screen keyboard, gamepad navigation, and the complete accessibility matrix remain open. The provider runtime, Kodi skin/bridge, and upstream adapters now exist in code, but live external-service behavior and end-to-end ISO validation remain open. ISO size remains above the ≤1.5 GiB target.
 
-### Latest real-ISO evidence (CI run 94, commit `5a6b52f`)
+### Latest completed real-ISO evidence (CI run 99, commit `3d2d15c`)
 
-- BIOS and UEFI boot probes passed all boot markers and measured a lit 1280×800
-  desktop. The non-gating Gate Menu probe reported the applet installed,
-  `plasmashell` running, the applet in-panel, and seven menus available.
-- Both menu screenshot jobs failed (exit 21). The probe recorded
-  `GateMenu.qml:1090: Cannot read property 'header' of null`; therefore this
-  run does **not** prove a clean Gate Menu render or any interaction behavior.
-- The current worktree guards the optional `current/header/estimate` values and
-  adds a static regression check. It has not yet been included in a rebuilt ISO,
-  so visual behavior remains **UNVERIFIED** pending a new BIOS/UEFI run.
-- The CI install-proof jobs passed on BIOS and UEFI. This does not verify the
-  graphical Calamares path or real hardware.
+- ISO build, checksum, squashfs budget, SBOM, ownership scan, BIOS/UEFI boot,
+  and BIOS/UEFI scripted disk-install proofs all passed. The Gate Menu probe
+  reported the applet installed, `plasmashell` running, the applet in-panel,
+  seven menus, and `qml-errors 0` before opening the menu.
+- Both screenshot jobs failed their evidence gate (exit 21). Their desktop
+  screenshots showed the wallpaper and panel, but no visible Gate Menu button.
+  The hard-coded click changed only 0.27% of pixels (cursor movement) and did
+  not open the overlay. The menu screenshot artifact was inspected directly;
+  this run does **not** prove menu rendering or environment browsing.
+- Serial logs from the menu-loading point exposed optional values assigned to
+  QML bool/string properties and binding-loop warnings. The local QML bindings
+  and self-shadowed provider-runtime ID have fixes. The capture now waits for
+  the desktop and uses the seeded Meta+Alt+G shortcut after session readiness;
+  that trigger awaits a new ISO run. Gate Menu rendering remains unverified.
+- Passing scripted install proofs do not verify the graphical Calamares path
+  or real hardware.
 
-Evidence: [CI run 94](https://github.com/Ultra-Cube/Gate-OS/actions/runs/47580237510).
+Evidence: [ISO run 99](https://github.com/Ultra-Cube/Gate-OS/actions/runs/47612812475).
 
 ## 3. Gap list vs PROMPT-2 spec (E0–E8)
 
@@ -54,7 +59,7 @@ Evidence: [CI run 94](https://github.com/Ultra-Cube/Gate-OS/actions/runs/4758023
 | Upstream-untouched adapters / manifest v2 / contract tests / ownership-scan CI | Implemented in code and CI; live upstream contract validation remains open |
 | Kodi skin + bridge add-on, TV mode | Kodi skin and JSON-RPC bridge exist; actual shell-host launch and session credentials remain unverified |
 | Tablet/10-foot/accessibility | Not implemented |
-| Screenshot matrix `docs/qa/screens/` | Partial CI capture path exists; latest ISO run failed its menu screenshot gate, and the full theme/locale/device/state matrix is open |
+| Screenshot matrix `docs/qa/screens/` | Partial CI capture path exists; run 99 proved the panel click hit empty space. A post-readiness shortcut trigger awaits a new ISO run; full theme/locale/device/state matrix remains open |
 
 ## 4. Technology decision status (PROMPT-1 §3)
 

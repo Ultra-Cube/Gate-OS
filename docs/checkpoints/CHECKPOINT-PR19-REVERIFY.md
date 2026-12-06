@@ -1,9 +1,9 @@
 # PR #19 re-verification checkpoint
 
 **Date:** 2026-12-06
-**Branch:** `feat/gate-shell-v2-menus` at local `e8c46bd` plus pending QEMU/QML fixes (remote head was `e2253fb` at review time)
+**Branch:** `feat/gate-shell-v2-menus` at remote `3d2d15c`; local follow-up capture fix awaits verification
 **Local main:** synchronized to `origin/main` at `a7e2d1b`
-**History:** no commits rewritten. Attribution, documentation, and initial DDE adapter seam changes are pushed. Five additional shell/DDE commits and the QEMU/QML fixes described below are local; no unrelated workspace changes are included.
+**History:** no commits rewritten. Attribution, documentation, and initial DDE adapter seam changes are pushed. Five shell/DDE commits and the first QEMU/QML screenshot fix are pushed; a keyboard-trigger follow-up is local. No unrelated workspace changes are included.
 
 ## Phase S0 — actual desktop and build state
 
@@ -13,23 +13,21 @@ because a supported, signed Ubuntu 24.04 package source and session integration
 have not been proven. The current shell stack and gaps are recorded in
 [`AUDIT-SHELL.md`](../AUDIT-SHELL.md).
 
-ISO workflow run 98 built and checksummed the ISO, passed the squashfs budget,
+ISO workflow run 99 built and checksummed the ISO, passed the squashfs budget,
 SBOM, ownership scan, BIOS/UEFI boot, and BIOS/UEFI install proofs. The live
-probe reported `qml-errors 0` before menu interaction. Both menu screenshot
-jobs correctly failed: their first frame showed a black screen with only a
-mouse cursor; the attempted Meta+Alt+G activation did not show Gate Menu; later
-frames showed the desktop wallpaper and panel, not the menu. Thus the prior
-lit-pixel-only screenshot check could accept false desktop evidence. The
-artifact was inspected directly. See [ISO run 98](https://github.com/Ultra-Cube/Gate-OS/actions/runs/47610355035).
+probe reported `qml-errors 0` before menu interaction. Both screenshot jobs
+failed after the desktop rendered. Artifact inspection showed only the default
+Kickoff launcher; the panel click moved the cursor but did not open Gate Menu
+(0.27% pixel change). This run does not prove menu rendering. See [ISO run
+99](https://github.com/Ultra-Cube/Gate-OS/actions/runs/47612812475).
 
-The local QEMU harness now waits for a rendered desktop, clicks the seeded
-Gate Menu panel icon, and waits for the frame to become both visible and
-different from the desktop baseline. The screenshot validator rejects a
-repeated desktop frame. Runtime log inspection also found optional QML values
-assigned directly to bool/string properties and a self-shadowed
-`providerRuntime` id; those bindings and a tile icon size binding were
-corrected, with static regressions added. These changes still need a fresh ISO
-run; no successful menu rendering is claimed yet.
+The prior local harness used an assumed panel coordinate. It now waits for a
+rendered desktop and sends the seeded Meta+Alt+G shortcut, then requires the
+frame to be visible and differ from the desktop baseline. Runtime log
+inspection also found optional QML values assigned to bool/string properties
+and a self-shadowed `providerRuntime` id; those bindings and a tile icon size
+binding were corrected with static regressions. This updated capture trigger
+needs another ISO run; menu rendering remains **UNVERIFIED**.
 
 ## Commit attribution and reusable commit skill
 
@@ -74,10 +72,10 @@ unapproved and untouched.
 
 ```text
 uv run --frozen --extra dev pytest -q
-916 passed, 9 skipped, 1 warning
+917 passed, 9 skipped, 1 warning
 
-uv run --frozen --extra dev pytest tests/test_menu_screenshot_validation.py tests/test_gate_menu_qml_static.py -q
-focused screenshot/QML checks included in the full suite above
+uv run --frozen --extra dev pytest tests/test_menu_screenshot_validation.py -q
+14 passed
 
 bash -n scripts/qemu-menu-shots.sh
 All checks passed
@@ -107,7 +105,7 @@ uv run --frozen --extra docs mkdocs build --strict --site-dir <temporary-directo
 Documentation built successfully; 113 HTML pages; missing footers: 0
 ```
 
-Remote checks for `75bfb15`:
+Remote checks for ISO run 99 / head `3d2d15c`:
 
 ```text
 Gate-OS CI: success
@@ -116,9 +114,10 @@ Docs and design evidence: success
 ISO preflight/build/size/SBOM/ownership scan: success
 BIOS/UEFI boot and scripted install proofs: success
 Gate Menu runtime QML probe: 0 errors
+BIOS/UEFI boot proofs: success
 BIOS/UEFI install proofs: success
-BIOS/UEFI menu screenshots: failed; inspected images show black startup and desktop-only later frames
-Desktop wait, launcher click, menu-vs-desktop comparison, and QML binding fixes: local and awaiting CI
+BIOS/UEFI menu screenshot jobs: failed; desktop rendered but assumed launcher coordinate was empty
+Post-readiness Meta+Alt+G capture trigger and desktop-difference check: local, awaiting a new ISO run
 ```
 
 The changed Python files pass Ruff. A whole-repository Ruff invocation still

@@ -110,14 +110,22 @@ that access and explicitly binding Repeater indices, ISO run 97 reported
 on intermittent/too-dark captures; see the current harness update and
 [workflow run 97](https://github.com/Ultra-Cube/Gate-OS/actions/runs/47607604373).
 
-**Current feature-branch update:** the null-header and delegate-index runtime
-errors are fixed; ISO run 97 reports zero QML errors. Tile long-press enters
-EditMode and suppresses its paired click. A 48 dp launcher button also opens
-the menu on an upward swipe that begins on the button; this is not yet a
-system-wide bottom-edge gesture. Static regression checks cover these paths.
-Real touch input behavior remains **UNVERIFIED**. Screenshot capture now retries
-black frames and accepts low-luminance UI only when the sampled palette also
-shows varied content; that harness change awaits ISO run 98.
+**Current feature-branch update (ISO run 99):** the boot probe reported zero
+QML errors before menu interaction. BIOS/UEFI boot and install proofs and the
+ISO build all passed. Direct artifact inspection showed a rendered wallpaper
+and panel, but no visible Gate Menu launcher; the panel click changed only
+0.27% of pixels (cursor movement), and the overlay did not open. Run 99
+therefore does **not** verify menu rendering. The local QEMU capture now waits
+for a painted desktop, sends the seeded Meta+Alt+G shortcut after session
+readiness, and requires a visible frame that differs from the desktop baseline.
+Runtime inspection also found optional QML values and provider/icon binding
+warnings; their local fixes have static regressions. This updated capture
+awaits a new ISO run.
+
+Tile long-press enters EditMode and suppresses its paired click. A 48 dp
+launcher button also opens the menu on an upward swipe that begins on the
+button; this is not yet a system-wide bottom-edge gesture. Static regression
+checks cover these paths. Real touch input behavior remains **UNVERIFIED**.
 
 The script does **not** yet cover the full matrix below; in particular it does
 not switch theme, locale, viewport, or EnterButton state.

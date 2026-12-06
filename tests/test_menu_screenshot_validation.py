@@ -182,3 +182,13 @@ def test_validate_all_rejects_menu_frame_that_repeats_desktop(tmp_path: Path) ->
     problems = mod.validate_all(png_dir, ppm_dir)
 
     assert any('matches desktop baseline' in problem for problem in problems)
+
+
+def test_qemu_capture_waits_for_desktop_before_sending_menu_shortcut() -> None:
+    script = Path('scripts/qemu-menu-shots.sh').read_text(encoding='utf-8')
+
+    assert script.index("grep -q 'GATEOS-CI-OK'") < script.index('desktop ready after')
+    assert script.index('desktop ready after') < script.index('\nchord meta_l alt g')
+    assert script.index('\nchord meta_l alt g') < script.index('MENU_READY=0')
+    assert 'mouse_click_relative' not in script
+    assert '--diff' in script

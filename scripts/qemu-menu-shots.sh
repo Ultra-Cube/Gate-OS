@@ -188,9 +188,6 @@ shot() {  # shot <name>
         "$ppm" "${OUT_DIR}/$1.png"
     echo "captured $1.png from QEMU PPM screendump"
 }
-mouse_click_relative() {  # mouse_click_relative <dx> <dy>
-    qmp "{\"execute\":\"input-send-event\",\"arguments\":{\"events\":[{\"type\":\"rel\",\"data\":{\"axis\":\"x\",\"value\":$1}},{\"type\":\"rel\",\"data\":{\"axis\":\"y\",\"value\":$2}},{\"type\":\"btn\",\"data\":{\"down\":true,\"button\":\"left\"}},{\"type\":\"btn\",\"data\":{\"down\":false,\"button\":\"left\"}}]}}"
-}
 key() {  # key <qcode> [hold-ms]
     local hold="${2:-150}"
     qmp "{\"execute\":\"send-key\",\"arguments\":{\"keys\":[{\"type\":\"qcode\",\"data\":\"$1\"}],\"hold-time\":$hold}}"
@@ -281,11 +278,12 @@ done
 
 shot 01-desktop
 
-# Click the actual Gate Menu launcher in the seeded panel. QMP's Meta+Alt+G
-# probe only proved the screen stayed lit; it did not prove the overlay opened.
-# The standard 1280x800 CI display places the Gate Menu icon at (225,780), with
-# the virtual mouse initially centered at (640,400).
-mouse_click_relative -415 380
+# Open Gate Menu with the seeded global shortcut after Plasma is ready. Run 99
+# showed that a hard-coded panel click hit an empty section of the default
+# panel, so it changed only the cursor; the shortcut can target the registered
+# applet regardless of its panel geometry. Earlier runs sent this shortcut
+# before the session had painted, so this capture waits for a real desktop.
+chord meta_l alt g
 MENU_READY=0
 for attempt in $(seq 1 "${MENU_READY_ATTEMPTS:-36}"); do
     MENU_PPM="${VALIDATION_DIR}/.menu-open.ppm"
