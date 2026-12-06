@@ -929,12 +929,12 @@ Item {
             // Menu is on screen: kick off explicit provider fetches (visibility-driven,
             // never polling while closed).
             if (envId === menu.browsedEnv && menu.current)
-                providerRuntime.sync(menu.current.providers || [])
+                providerRuntimeObject.sync(menu.current.providers || [])
         }
     }
 
     ProviderRuntime {
-        id: providerRuntime
+        id: providerRuntimeObject
         apiClient: api
         envId: menu.browsedEnv
     }
@@ -992,7 +992,7 @@ Item {
     }
 
     Component.onCompleted: {
-        providerRuntime.attach(api)
+        providerRuntimeObject.attach(api)
         store.load(browsedEnv)
         api.fetchEnterState(browsedEnv)
         api.fetchInstalledApps()
@@ -1059,8 +1059,9 @@ Item {
                                     opacity: 0.8
                                 }
                                 Label {
-                                    visible: menu.current && menu.current.header && menu.current.header.subtitle
-                                    text: menu.current ? menu.tr(menu.current.header.subtitle) : ""
+                                    visible: !!(menu.current && menu.current.header && menu.current.header.subtitle)
+                                    text: menu.current && menu.current.header && menu.current.header.subtitle
+                                          ? menu.tr(menu.current.header.subtitle) : ""
                                     color: menu.theme.onSurface
                                     opacity: 0.65
                                     font.pixelSize: 12
@@ -1103,7 +1104,8 @@ Item {
                             // Optional status chip (e.g. "not installed",
                             // "update available") declared in header.statusChip.
                             Rectangle {
-                                visible: menu.current && menu.current.header && menu.current.header.statusChip
+                                visible: !!(menu.current && menu.current.header
+                                            && menu.current.header.statusChip)
                                 implicitWidth: chipText.implicitWidth + 16
                                 implicitHeight: 24
                                 radius: 12
@@ -1113,7 +1115,8 @@ Item {
                                 Text {
                                     id: chipText
                                     anchors.centerIn: parent
-                                    text: menu.current ? menu.tr(menu.current.header.statusChip) : ""
+                                    text: menu.current && menu.current.header && menu.current.header.statusChip
+                                          ? menu.tr(menu.current.header.statusChip) : ""
                                     color: menu.theme.accentStrong
                                     font.pixelSize: 11
                                 }
@@ -1265,7 +1268,7 @@ Item {
                                 theme: menu.theme
                                 localeName: menu.localeName
                                 iconBase: menu.iconBase
-                                providerRuntime: providerRuntime
+                                providerRuntime: providerRuntimeObject
                                 rtl: menu.rtl
                                 editMode: menu.editMode
                                 squircleSource: menu.squircleUrlFor(menu.browsedEnv)
@@ -1287,7 +1290,7 @@ Item {
                     sections: menu.current ? menu.current.sections : []
                     controlStrip: menu.current ? (menu.current.controlStrip || []) : []
                     providers: menu.current ? (menu.current.providers || []) : []
-                    providerRuntime: providerRuntime
+                    providerRuntime: providerRuntimeObject
                     menuData: menu.current
                     theme: menu.theme
                     localeName: menu.localeName
@@ -1331,7 +1334,7 @@ Item {
                                 theme: menu.theme
                                 localeName: menu.localeName
                                 iconBase: menu.iconBase
-                                providerRuntime: providerRuntime
+                                providerRuntime: providerRuntimeObject
                                 rtl: menu.rtl
                                 editMode: menu.editMode
                                 squircleSource: menu.squircleUrlFor(modelData._envId || menu.browsedEnv)

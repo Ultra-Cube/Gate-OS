@@ -50,6 +50,19 @@ def test_desktop_like_screen_is_mostly_lit(tmp_path):
     assert colours > 5
 
 
+def test_difference_percent_ignores_cursor_sized_changes():
+    baseline = (100, 100, bytes((0, 0, 0)) * 10_000)
+    changed = bytearray(baseline[2])
+    changed[:3] = bytes((255, 255, 255))
+
+    assert mod.difference_percent(baseline, (100, 100, bytes(changed))) == 0.01
+
+
+def test_difference_percent_requires_matching_dimensions():
+    with pytest.raises(ValueError, match='dimensions differ'):
+        mod.difference_percent((1, 1, b'\x00\x00\x00'), (2, 1, b'\x00' * 6))
+
+
 def test_cli_reports_and_rejects_bad_input(tmp_path, capsys):
     good = tmp_path / 'g.ppm'
     good.write_bytes(_ppm(4, 4, lambda x, y: (200, 200, 200)))

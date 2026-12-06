@@ -230,8 +230,9 @@ Item {
                     }
                     Item { Layout.fillWidth: true }
                     Label {
-                        visible: sec.sectionData && sec.sectionData.seeAll
-                        text: view.tr(sec.sectionData.seeAll) + " ›"
+                        visible: !!(sec.sectionData && sec.sectionData.seeAll)
+                        text: sec.sectionData && sec.sectionData.seeAll
+                              ? view.tr(sec.sectionData.seeAll) + " ›" : ""
                         color: view.theme.accentStrong
                         font.pixelSize: 12
                     }
@@ -248,7 +249,8 @@ Item {
                     // Provider placeholder badge while the bound provider has
                     // no ok/stale result yet (loading, unconfigured, error).
                     Rectangle {
-                        visible: sec.sectionData && sec.sectionData.provider && !view.providerHasData(sec.sectionData.provider)
+                        visible: !!(sec.sectionData && sec.sectionData.provider
+                                    && !view.providerHasData(sec.sectionData.provider))
                         anchors.top: parent.top
                         anchors.right: parent.right
                         anchors.margins: 6
@@ -262,7 +264,8 @@ Item {
                             spacing: 4
                             Text { text: "◌"; color: view.theme.onSurface; opacity: 0.6; font.pixelSize: 10 }
                             Text {
-                                text: sec.sectionData.provider
+                                text: sec.sectionData && sec.sectionData.provider
+                                      ? sec.sectionData.provider : ""
                                 color: view.theme.onSurface
                                 opacity: 0.6
                                 font.pixelSize: 10
@@ -325,8 +328,8 @@ Item {
                                         }
                                         Text {
                                             width: parent.width
-                                            visible: card.modelData.sub
-                                            text: view.tr(card.modelData.sub)
+                                            visible: !!card.modelData.sub
+                                            text: card.modelData.sub ? view.tr(card.modelData.sub) : ""
                                             color: view.theme.onSurface
                                             opacity: 0.6
                                             font.pixelSize: 10

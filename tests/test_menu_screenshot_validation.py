@@ -148,7 +148,7 @@ def test_validate_shot_rejects_png_crc_corruption_and_dimension_mismatch(
 def test_validate_all_reports_each_missing_required_shot(tmp_path: Path) -> None:
     problems = mod.validate_all(tmp_path / 'png', tmp_path / 'ppm')
 
-    assert len(problems) == len(mod.REQUIRED_SHOTS) * 2
+    assert len(problems) == len(mod.REQUIRED_SHOTS) * 2 + 1
     assert '01-desktop.png' in '\n'.join(problems)
     assert '04-menu-esc.ppm' in '\n'.join(problems)
 
@@ -163,7 +163,22 @@ def test_validate_all_accepts_the_complete_required_matrix(
     ppm_dir.mkdir()
     for name in mod.REQUIRED_SHOTS:
         (png_dir / f'{name}.png').write_bytes(_png(2, 2))
-        (ppm_dir / f'{name}.ppm').write_bytes(_ppm(2, 2, (200, 150, 100)))
+        color = (80, 120, 200) if name == '02-menu-everyday' else (200, 150, 100)
+        (ppm_dir / f'{name}.ppm').write_bytes(_ppm(2, 2, color))
 
     assert mod.validate_all(png_dir, ppm_dir) == []
     assert '01-desktop: lit=100.00' in capsys.readouterr().out
+
+
+def test_validate_all_rejects_menu_frame_that_repeats_desktop(tmp_path: Path) -> None:
+    png_dir = tmp_path / 'png'
+    ppm_dir = tmp_path / 'ppm'
+    png_dir.mkdir()
+    ppm_dir.mkdir()
+    for name in mod.REQUIRED_SHOTS:
+        (png_dir / f'{name}.png').write_bytes(_png(2, 2))
+        (ppm_dir / f'{name}.ppm').write_bytes(_ppm(2, 2, (200, 150, 100)))
+
+    problems = mod.validate_all(png_dir, ppm_dir)
+
+    assert any('matches desktop baseline' in problem for problem in problems)

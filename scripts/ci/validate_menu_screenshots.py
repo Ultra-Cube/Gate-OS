@@ -3,8 +3,9 @@
 
 The PNGs are the human-viewable evidence. Matching PPM screendumps are read by
 the existing standard-library screen_stats helper to reject effectively black
-frames. This checks capture integrity/content only; it cannot identify Gate
-Menu or prove that a particular UI state is visible.
+frames. The first menu frame must also differ from the desktop baseline, so a
+lit wallpaper cannot be mistaken for a successful menu capture. Pixel changes
+alone do not prove a particular environment's semantics.
 """
 from __future__ import annotations
 
@@ -21,6 +22,7 @@ PNG_SIGNATURE = b'\x89PNG\r\n\x1a\n'
 # brightness threshold that rejects valid dark menus.
 MIN_LIT_PERCENT = 0.1
 MIN_COLOURS = 8
+MIN_MENU_CHANGE_PERCENT = 1.0
 REQUIRED_SHOTS = (
     '01-desktop',
     '02-menu-everyday',
@@ -223,6 +225,31 @@ def validate_all(png_dir: Path, ppm_dir: Path) -> list[str]:
         if stats_text:
             print(f'{name}: {stats_text}')
         problems.extend(shot_problems)
+
+    # A lit wallpaper is not evidence that the menu opened. Require its first
+    # capture to differ substantially from the desktop baseline, ignoring
+    # cursor-sized changes and per-pixel compression noise.
+    try:
+        desktop = screen_stats.parse_ppm((ppm_dir / '01-desktop.ppm').read_bytes())
+        menu = screen_stats.parse_ppm((ppm_dir / '02-menu-everyday.ppm').read_bytes())
+        desktop_width, desktop_height, desktop_pixels = desktop
+        menu_width, menu_height, menu_pixels = menu
+        if (desktop_width, desktop_height) != (menu_width, menu_height):
+            problems.append('02-menu-everyday: dimensions differ from desktop baseline')
+        else:
+            changed_percent = screen_stats.difference_percent(
+                (desktop_width, desktop_height, desktop_pixels),
+                (menu_width, menu_height, menu_pixels),
+            )
+            print(f'02-menu-everyday: changed from desktop={changed_percent:.2f}%')
+            if changed_percent < MIN_MENU_CHANGE_PERCENT:
+                problems.append(
+                    '02-menu-everyday: capture matches desktop baseline '
+                    f'({changed_percent:.2f}% changed; need '
+                    f'{MIN_MENU_CHANGE_PERCENT:.2f}%)'
+                )
+    except (OSError, ValueError, ZeroDivisionError, IndexError) as exc:
+        problems.append(f'02-menu-everyday: cannot compare against desktop baseline: {exc}')
     return problems
 
 

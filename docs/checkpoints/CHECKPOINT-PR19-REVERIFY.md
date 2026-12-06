@@ -1,9 +1,9 @@
 # PR #19 re-verification checkpoint
 
 **Date:** 2026-12-06
-**Branch:** `feat/gate-shell-v2-menus` at `75bfb15567cff1a2572e46661f7264887108c388` (latest pushed head)
+**Branch:** `feat/gate-shell-v2-menus` at local `e8c46bd` plus pending QEMU/QML fixes (remote head was `e2253fb` at review time)
 **Local main:** synchronized to `origin/main` at `a7e2d1b`
-**History:** no commits rewritten. Attribution, documentation, QML, and DDE adapter changes are pushed to the feature branch; the newest screenshot-harness fix is local only.
+**History:** no commits rewritten. Attribution, documentation, and initial DDE adapter seam changes are pushed. Five additional shell/DDE commits and the QEMU/QML fixes described below are local; no unrelated workspace changes are included.
 
 ## Phase S0 — actual desktop and build state
 
@@ -13,16 +13,23 @@ because a supported, signed Ubuntu 24.04 package source and session integration
 have not been proven. The current shell stack and gaps are recorded in
 [`AUDIT-SHELL.md`](../AUDIT-SHELL.md).
 
-ISO workflow run 97 built and checksummed the ISO, passed the squashfs budget
-and ownership scan, and passed BIOS/UEFI boot and install proofs. Its runtime
-probe reported `qml-errors 0`, confirming the previous null-header and
-unbound-index QML errors are gone. The QEMU menu screenshot gate still failed:
-some captures were blank/intermittently black, while dark menu captures with
-real content fell below the old 1% brightness threshold. A local screenshot
-harness update now retries transient captures and accepts dark frames only
-when both brightness and sampled color variation show visible content. That
-harness update still needs a fresh remote run. See [ISO run 97](https://github.com/Ultra-Cube/Gate-OS/actions/runs/47607604373)
-and [CI run 94](https://github.com/Ultra-Cube/Gate-OS/actions/runs/47580237510).
+ISO workflow run 98 built and checksummed the ISO, passed the squashfs budget,
+SBOM, ownership scan, BIOS/UEFI boot, and BIOS/UEFI install proofs. The live
+probe reported `qml-errors 0` before menu interaction. Both menu screenshot
+jobs correctly failed: their first frame showed a black screen with only a
+mouse cursor; the attempted Meta+Alt+G activation did not show Gate Menu; later
+frames showed the desktop wallpaper and panel, not the menu. Thus the prior
+lit-pixel-only screenshot check could accept false desktop evidence. The
+artifact was inspected directly. See [ISO run 98](https://github.com/Ultra-Cube/Gate-OS/actions/runs/47610355035).
+
+The local QEMU harness now waits for a rendered desktop, clicks the seeded
+Gate Menu panel icon, and waits for the frame to become both visible and
+different from the desktop baseline. The screenshot validator rejects a
+repeated desktop frame. Runtime log inspection also found optional QML values
+assigned directly to bool/string properties and a self-shadowed
+`providerRuntime` id; those bindings and a tile icon size binding were
+corrected, with static regressions added. These changes still need a fresh ISO
+run; no successful menu rendering is claimed yet.
 
 ## Commit attribution and reusable commit skill
 
@@ -67,13 +74,19 @@ unapproved and untouched.
 
 ```text
 uv run --frozen --extra dev pytest -q
-906 passed, 9 skipped, 1 warning
+916 passed, 9 skipped, 1 warning
 
 uv run --frozen --extra dev pytest tests/test_menu_screenshot_validation.py tests/test_gate_menu_qml_static.py -q
-63 passed
+focused screenshot/QML checks included in the full suite above
 
 bash -n scripts/qemu-menu-shots.sh
 All checks passed
+
+uv run --frozen --extra dev ruff check scripts/ci/screen_stats.py scripts/ci/validate_menu_screenshots.py tests/test_screen_stats.py tests/test_menu_screenshot_validation.py tests/test_gate_menu_qml_static.py
+All checks passed!
+
+uv run --frozen --extra docs mkdocs build --strict --site-dir <temporary-directory>
+Documentation built successfully
 
 uv run --frozen --extra dev pytest tests/test_commit_attribution.py -q
 10 passed, 8 skipped
@@ -103,8 +116,14 @@ Docs and design evidence: success
 ISO preflight/build/size/SBOM/ownership scan: success
 BIOS/UEFI boot and scripted install proofs: success
 Gate Menu runtime QML probe: 0 errors
-Menu screenshot validation: failed; capture retry and dark-frame threshold fix is local and awaits CI
+BIOS/UEFI install proofs: success
+BIOS/UEFI menu screenshots: failed; inspected images show black startup and desktop-only later frames
+Desktop wait, launcher click, menu-vs-desktop comparison, and QML binding fixes: local and awaiting CI
 ```
+
+The changed Python files pass Ruff. A whole-repository Ruff invocation still
+reports 48 pre-existing findings across unrelated Kodi, scripts, and tests;
+those files were not changed to hide or broaden this work's scope.
 
 The pushed QML adds long-press-to-edit interaction and suppresses the click
 paired with a hold. Static checks, the full test suite, and Ruff pass locally.

@@ -13,6 +13,7 @@ A black screen with a cursor is about 0.05% lit. A Plasma desktop with a
 wallpaper and a panel is tens of percent.
 
 Usage: screen_stats.py <file.ppm>     prints "lit=<pct> colours=<n> size=<w>x<h>"
+       screen_stats.py --diff <baseline.ppm> <candidate.ppm>
 Exit codes: 0 ok, 2 usage, 3 not a P6 PPM.
 """
 from __future__ import annotations
@@ -84,6 +85,27 @@ def stats(width: int, height: int, pixels: bytes) -> tuple[float, int]:
     return 100.0 * lit / total, len(colours)
 
 
+def difference_percent(
+    first: tuple[int, int, bytes], second: tuple[int, int, bytes], threshold: int = 16
+) -> float:
+    """Return the percentage of pixels changed by at least threshold/channel."""
+    first_width, first_height, first_pixels = first
+    second_width, second_height, second_pixels = second
+    if (first_width, first_height) != (second_width, second_height):
+        raise ValueError('screen dimensions differ')
+    if len(first_pixels) != len(second_pixels) or len(first_pixels) != first_width * first_height * 3:
+        raise ValueError('screen pixel data has wrong size')
+    changed = sum(
+        1
+        for offset in range(0, len(first_pixels), 3)
+        if max(
+            abs(first_pixels[offset + channel] - second_pixels[offset + channel])
+            for channel in range(3)
+        ) >= threshold
+    )
+    return 100.0 * changed / (first_width * first_height)
+
+
 def ppm_to_png(data: bytes) -> bytes:
     """Encode an 8-bit RGB P6 screendump as a standards-compliant PNG."""
     width, height, pixels = parse_ppm(data)
@@ -125,9 +147,19 @@ def main(argv: list[str]) -> int:
             return 3
         print(f'PNG written: {argv[3]}')
         return 0
+    if len(argv) == 4 and argv[1] == '--diff':
+        try:
+            first = parse_ppm(Path(argv[2]).read_bytes())
+            second = parse_ppm(Path(argv[3]).read_bytes())
+            print(f'changed={difference_percent(first, second):.2f}')
+        except (OSError, ValueError) as exc:
+            print(f'screen_stats: cannot compare PPMs: {exc}', file=sys.stderr)
+            return 3
+        return 0
     if len(argv) != 2:
         print(
             'usage: screen_stats.py <file.ppm> | '
+            'screen_stats.py --diff <baseline.ppm> <candidate.ppm> | '
             'screen_stats.py --write-png <file.ppm> <output.png>',
             file=sys.stderr,
         )

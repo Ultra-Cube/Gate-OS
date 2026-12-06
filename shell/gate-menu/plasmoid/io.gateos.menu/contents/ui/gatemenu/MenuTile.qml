@@ -45,6 +45,7 @@ Button {
     readonly property bool isFolder: tile.kind === "folder"
     readonly property bool proprietary: tile.kind === "app" && tile.provenance === "proprietary"
     readonly property string label: L10n.text(tile.label, localeName)
+    readonly property int iconSize: rowMode ? 24 : Math.min(48, Math.max(24, unit / 2))
     readonly property var liveResult: isLive && providerRuntime ? providerRuntime.resultFor(tile.providerId) : null
     readonly property bool liveOk: liveResult !== null &&
         (liveResult.state === "ok" || liveResult.state === "stale")
@@ -71,8 +72,8 @@ Button {
     icon.source: Icons.source(tile.icon, iconBase)
     icon.name: Icons.themeName(tile.icon, tile.desktopId)
     icon.color: Icons.isMask(tile.icon) ? theme.onSurface : "transparent"
-    icon.width: rowMode ? 24 : Math.min(48, Math.max(24, unit / 2))
-    icon.height: icon.width
+    icon.width: iconSize
+    icon.height: iconSize
 
     Accessible.name: label
     ToolTip.visible: hovered && proprietary

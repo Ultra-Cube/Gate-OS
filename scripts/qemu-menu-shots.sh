@@ -188,6 +188,9 @@ shot() {  # shot <name>
         "$ppm" "${OUT_DIR}/$1.png"
     echo "captured $1.png from QEMU PPM screendump"
 }
+mouse_click_relative() {  # mouse_click_relative <dx> <dy>
+    qmp "{\"execute\":\"input-send-event\",\"arguments\":{\"events\":[{\"type\":\"rel\",\"data\":{\"axis\":\"x\",\"value\":$1}},{\"type\":\"rel\",\"data\":{\"axis\":\"y\",\"value\":$2}},{\"type\":\"btn\",\"data\":{\"down\":true,\"button\":\"left\"}},{\"type\":\"btn\",\"data\":{\"down\":false,\"button\":\"left\"}}]}}"
+}
 key() {  # key <qcode> [hold-ms]
     local hold="${2:-150}"
     qmp "{\"execute\":\"send-key\",\"arguments\":{\"keys\":[{\"type\":\"qcode\",\"data\":\"$1\"}],\"hold-time\":$hold}}"
@@ -254,14 +257,55 @@ while :; do
 done
 echo "boot markers complete (${ACCEL})"
 
-# Let the desktop settle, then run the shot list.
+# The CI marker means the API and login session started; Plasma can still take
+# tens of seconds to paint its first frame under TCG. Wait for a real desktop
+# before recording the baseline or sending input.
 sleep "${MENU_SETTLE:-12}"
+DESKTOP_READY=0
+for attempt in $(seq 1 "${DESKTOP_READY_ATTEMPTS:-36}"); do
+    READY_PPM="${VALIDATION_DIR}/.desktop-ready.ppm"
+    qmp "{\"execute\":\"screendump\",\"arguments\":{\"filename\":\"${READY_PPM}\"}}"
+    READY_STATS="$(python3 "$(dirname "$0")/ci/screen_stats.py" "$READY_PPM")"
+    READY_LIT="$(sed -n 's/^lit=\([0-9.]*\).*/\1/p' <<<"$READY_STATS")"
+    READY_COLOURS="$(sed -n 's/.*colours=\([0-9]*\).*/\1/p' <<<"$READY_STATS")"
+    if awk -v lit="${READY_LIT:-0}" -v colours="${READY_COLOURS:-0}" \
+        'BEGIN { exit !(lit >= 1.0 && colours >= 16) }'; then
+        DESKTOP_READY=1
+        echo "desktop ready after ${attempt} probe(s): ${READY_STATS}"
+        break
+    fi
+    echo "desktop not painted yet (${attempt}/${DESKTOP_READY_ATTEMPTS:-36}: ${READY_STATS})"
+    sleep 5
+done
+[[ "$DESKTOP_READY" == 1 ]] || { echo "desktop did not render before timeout" >&2; exit 21; }
 
 shot 01-desktop
 
-# Open the Gate Menu (Meta+Alt+G, seeded by gate-menu-seed.sh).
-chord meta_l alt g
-sleep "${MENU_OPEN_SETTLE:-12}"
+# Click the actual Gate Menu launcher in the seeded panel. QMP's Meta+Alt+G
+# probe only proved the screen stayed lit; it did not prove the overlay opened.
+# The standard 1280x800 CI display places the Gate Menu icon at (225,780), with
+# the virtual mouse initially centered at (640,400).
+mouse_click_relative -415 380
+MENU_READY=0
+for attempt in $(seq 1 "${MENU_READY_ATTEMPTS:-36}"); do
+    MENU_PPM="${VALIDATION_DIR}/.menu-open.ppm"
+    qmp "{\"execute\":\"screendump\",\"arguments\":{\"filename\":\"${MENU_PPM}\"}}"
+    MENU_STATS="$(python3 "$(dirname "$0")/ci/screen_stats.py" "$MENU_PPM")"
+    MENU_DIFF="$(python3 "$(dirname "$0")/ci/screen_stats.py" --diff \
+        "${VALIDATION_DIR}/01-desktop.ppm" "$MENU_PPM" | sed -n 's/^changed=//p')"
+    MENU_LIT="$(sed -n 's/^lit=\([0-9.]*\).*/\1/p' <<<"$MENU_STATS")"
+    MENU_COLOURS="$(sed -n 's/.*colours=\([0-9]*\).*/\1/p' <<<"$MENU_STATS")"
+    if awk -v lit="${MENU_LIT:-0}" -v colours="${MENU_COLOURS:-0}" \
+        -v changed="${MENU_DIFF:-0}" \
+        'BEGIN { exit !(lit >= 1.0 && colours >= 16 && changed >= 1.0) }'; then
+        MENU_READY=1
+        echo "Gate Menu changed the desktop after ${attempt} probe(s): ${MENU_STATS}, changed=${MENU_DIFF}%"
+        break
+    fi
+    echo "Gate Menu not visible yet (${attempt}/${MENU_READY_ATTEMPTS:-36}: ${MENU_STATS}, changed=${MENU_DIFF:-0}%)"
+    sleep 5
+done
+[[ "$MENU_READY" == 1 ]] || { echo "Gate Menu did not become visible after launcher activation" >&2; exit 21; }
 shot 02-menu-everyday
 
 # Browse each sidebar environment via Ctrl+Alt+<digit> (GateMenu.qml

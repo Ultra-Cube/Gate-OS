@@ -90,6 +90,27 @@ def test_repeater_keyboard_navigation_binds_delegate_indices_explicitly():
     assert 'KeyNavigation.left: {' in group
 
 
+def test_optional_section_fields_are_safe_qt_visible_and_text_values():
+    sections = (QML_DIR / 'gatemenu' / 'SectionsView.qml').read_text(encoding='utf-8')
+    gate_menu = (QML_DIR / 'gatemenu' / 'GateMenu.qml').read_text(encoding='utf-8')
+
+    assert 'visible: !!(sec.sectionData && sec.sectionData.seeAll)' in sections
+    assert 'visible: !!card.modelData.sub' in sections
+    assert 'visible: !!(menu.current && menu.current.header && menu.current.header.subtitle)' in gate_menu
+    assert 'visible: !!(menu.current && menu.current.header' in gate_menu
+
+
+def test_provider_runtime_binding_uses_unambiguous_id_and_tile_icon_size():
+    gate_menu = (QML_DIR / 'gatemenu' / 'GateMenu.qml').read_text(encoding='utf-8')
+    tile = (QML_DIR / 'gatemenu' / 'MenuTile.qml').read_text(encoding='utf-8')
+
+    assert 'id: providerRuntimeObject' in gate_menu
+    assert 'providerRuntime: providerRuntimeObject' in gate_menu
+    assert 'providerRuntime: providerRuntime\n' not in gate_menu
+    assert 'icon.width: iconSize' in tile
+    assert 'icon.height: iconSize' in tile
+
+
 def test_compact_launcher_opens_menu_on_upward_swipe_and_keeps_tap_toggle():
     host = (QML_DIR / 'main.qml').read_text(encoding='utf-8')
 
