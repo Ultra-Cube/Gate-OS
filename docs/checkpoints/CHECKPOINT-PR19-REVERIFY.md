@@ -1,8 +1,8 @@
 # PR #19 re-verification checkpoint
 
-**Date:** 2026-12-06  
-**Branch:** `feat/gate-shell-v2-menus` with local commits `08623d0` and `d7f9eea` on top of `5a6b52f`  
-**Local main:** synchronized to `origin/main` at `a7e2d1b`  
+**Date:** 2026-12-06
+**Branch:** `feat/gate-shell-v2-menus` with local follow-up commits on top of `5a6b52f`
+**Local main:** synchronized to `origin/main` at `a7e2d1b`
 **History:** no commits rewritten; nothing pushed.
 
 ## Phase S0 — actual desktop and build state
