@@ -104,18 +104,20 @@ after merging the latest `main`; the strict documentation build
 **Observed (CI run 94, commit `5a6b52f`):** BIOS and UEFI boot probes passed,
 and both reported the Gate Menu applet installed, in-panel, and exposing seven
 menus. The menu screenshot step failed on both firmware paths because QML read
-`menu.current.header.estimate` while `menu.current` was null. The current
-worktree guards the optional header/estimate and has a static regression test;
-the fix still requires a fresh ISO build and BIOS/UEFI screenshot run. The
-non-gating probe is evidence of applet placement and menu data only, not proof
-of a clean render or successful interaction. See
-[the workflow run](https://github.com/Ultra-Cube/Gate-OS/actions/runs/47580237510).
+`menu.current.header.estimate` while `menu.current` was null. After guarding
+that access and explicitly binding Repeater indices, ISO run 97 reported
+`qml-errors 0` in both firmware paths. The screenshot validation still failed
+on intermittent/too-dark captures; see the current harness update and
+[workflow run 97](https://github.com/Ultra-Cube/Gate-OS/actions/runs/47607604373).
 
-**Current worktree update:** the QML guard for that null-header failure is now
-committed on the feature branch. Tile long-press now requests EditMode and
-suppresses the corresponding click activation. Static regression checks cover
-both paths. Touch behavior is still **UNVERIFIED** until a real ISO run or
-device input test exercises it.
+**Current feature-branch update:** the null-header and delegate-index runtime
+errors are fixed; ISO run 97 reports zero QML errors. Tile long-press enters
+EditMode and suppresses its paired click. A 48 dp launcher button also opens
+the menu on an upward swipe that begins on the button; this is not yet a
+system-wide bottom-edge gesture. Static regression checks cover these paths.
+Real touch input behavior remains **UNVERIFIED**. Screenshot capture now retries
+black frames and accepts low-luminance UI only when the sampled palette also
+shows varied content; that harness change awaits ISO run 98.
 
 The script does **not** yet cover the full matrix below; in particular it does
 not switch theme, locale, viewport, or EnterButton state.

@@ -90,6 +90,15 @@ def test_repeater_keyboard_navigation_binds_delegate_indices_explicitly():
     assert 'KeyNavigation.left: {' in group
 
 
+def test_compact_launcher_opens_menu_on_upward_swipe_and_keeps_tap_toggle():
+    host = (QML_DIR / 'main.qml').read_text(encoding='utf-8')
+
+    assert 'implicitWidth: 48' in host
+    assert 'gestureStartY - mouse.y >= 24' in host
+    assert 'root.menuOpen = true' in host
+    assert 'root.menuOpen = !root.menuOpen' in host
+
+
 @pytest.mark.parametrize('path', QML_FILES, ids=lambda p: p.name)
 def test_no_property_shadows_a_qt_quick_controls_property(path: Path):
     declared = DECL.findall(path.read_text(encoding='utf-8'))

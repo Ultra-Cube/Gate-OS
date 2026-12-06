@@ -39,13 +39,31 @@ Item {
 
     Plasmoid.compactRepresentation: Component {
         MouseArea {
-            implicitWidth: 32
-            implicitHeight: 32
+            id: launcherButton
+            implicitWidth: 48
+            implicitHeight: 48
             acceptedButtons: Qt.LeftButton
-            onClicked: root.menuOpen = !root.menuOpen
+            property real gestureStartY: 0
+            property bool gestureOpened: false
+
+            onPressed: function (mouse) {
+                gestureStartY = mouse.y
+                gestureOpened = false
+            }
+            onPositionChanged: function (mouse) {
+                if (pressed && !gestureOpened && gestureStartY - mouse.y >= 24) {
+                    gestureOpened = true
+                    root.menuOpen = true
+                }
+            }
+            onClicked: {
+                if (!gestureOpened)
+                    root.menuOpen = !root.menuOpen
+                gestureOpened = false
+            }
             Image {
                 anchors.fill: parent
-                anchors.margins: 4
+                anchors.margins: 8
                 source: Qt.resolvedUrl("../icons/menu.svg")
                 fillMode: Image.PreserveAspectFit
             }
