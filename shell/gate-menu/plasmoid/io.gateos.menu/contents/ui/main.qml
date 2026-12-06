@@ -56,6 +56,7 @@ Item {
                     root.menuOpen = true
                 }
             }
+            onCanceled: gestureOpened = false
             onClicked: {
                 if (!gestureOpened)
                     root.menuOpen = !root.menuOpen

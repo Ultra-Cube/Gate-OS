@@ -96,6 +96,7 @@ def test_compact_launcher_opens_menu_on_upward_swipe_and_keeps_tap_toggle():
     assert 'implicitWidth: 48' in host
     assert 'gestureStartY - mouse.y >= 24' in host
     assert 'root.menuOpen = true' in host
+    assert 'onCanceled: gestureOpened = false' in host
     assert 'root.menuOpen = !root.menuOpen' in host
 
 
