@@ -33,7 +33,7 @@ confirmed `Fadhel-SH`, the verified noreply address, `.githooks`, and
 The first local PR-range check found an old commit with required trailers
 separated by blank lines. The attribution checker now normalizes that legacy
 layout before parsing and makes new trailers contiguous. The repository
-workflow is documented in [the `git-commit` skill](../../.github/skills/git-commit/SKILL.md).
+workflow is documented in `.github/skills/git-commit/SKILL.md`.
 
 Manual Git Bash hook checks passed for editor, `-m`, `-F`, merge, squash,
 amend, rebase, and cherry-pick message sources. Each ran prepare twice and
