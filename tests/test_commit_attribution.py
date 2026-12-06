@@ -127,6 +127,35 @@ def test_prepare_message_is_idempotent_for_primary_author(
     assert trailers.count(('Organization', 'Example Org <https://example.org>')) == 1
 
 
+def test_prepare_message_normalizes_legacy_blank_separated_trailers(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    repo = tmp_path / 'repo'
+    repo.mkdir()
+    _init_repo(repo)
+    config_path = repo / '.github' / 'commit-identities.yml'
+    config = _config()
+    _write_config(config_path, config)
+    message_path = repo / 'COMMIT_EDITMSG'
+    message_path.write_text(
+        'fix: retain legacy attribution\n\n'
+        'Co-authored-by: AI Agent <ai-agent@example.org>\n\n'
+        'Organization: Example Org <https://example.org>\n',
+        encoding='utf-8',
+    )
+    monkeypatch.setattr(attribution, 'REPOSITORY_ROOT', repo)
+    monkeypatch.setattr(attribution, 'CONFIG_PATH', config_path)
+    monkeypatch.setattr(attribution, '_current_author_email', lambda: PRIMARY['email'])
+
+    assert attribution.prepare_message(message_path)
+    assert attribution.prepare_message(message_path)
+    message = message_path.read_text(encoding='utf-8')
+    assert message.count('\n\n') == 1
+    assert attribution._parse_trailers(message) == attribution._trailer_values(
+        config, include_ai=True
+    )
+
+
 @pytest.mark.skipif(
     os.name == 'nt',
     reason='POSIX hook integration runs in CI; Git Bash flows are verified manually on Windows.',

@@ -17,6 +17,11 @@ REPOSITORY_ROOT = Path(__file__).resolve().parents[1]
 CONFIG_PATH = REPOSITORY_ROOT / '.github' / 'commit-identities.yml'
 GIT_TIMEOUT_SECONDS = 10
 _TRAILER_KEY = re.compile(r'^[A-Za-z][A-Za-z0-9-]*$')
+_TRAILER_LINE = re.compile(r'^([A-Za-z][A-Za-z0-9-]*):\s*.*$')
+_KNOWN_TRAILER_KEYS = {
+    'acked-by', 'co-authored-by', 'closes', 'fixes', 'organization', 'refs',
+    'reviewed-by', 'signed-off-by', 'team', 'tested-by',
+}
 _EMAIL = re.compile(r'^[^<>\s@]+@[^<>\s@]+$')
 
 
@@ -178,6 +183,37 @@ def _current_author_email() -> str:
     return match.group(1)
 
 
+def _normalize_trailer_block(message: str) -> str:
+    """Collapse legacy blank-separated trailing trailers into one Git trailer block."""
+    lines = message.splitlines()
+    end = len(lines)
+    while end and not lines[end - 1].strip():
+        end -= 1
+
+    start = end
+    found_trailer = False
+    while start:
+        line = lines[start - 1]
+        match = _TRAILER_LINE.fullmatch(line)
+        if match and match.group(1).casefold() in _KNOWN_TRAILER_KEYS:
+            found_trailer = True
+            start -= 1
+        elif found_trailer and not line.strip():
+            start -= 1
+        else:
+            break
+
+    if not found_trailer:
+        return message
+
+    body = '\n'.join(lines[:start]).rstrip()
+    trailer_lines = [line for line in lines[start:end] if line.strip()]
+    normalized = f'{body}\n\n' + '\n'.join(trailer_lines)
+    if message.endswith(('\n', '\r')):
+        normalized += '\n'
+    return normalized
+
+
 def prepare_message(message_path: Path, *, ai_used: bool = False) -> bool:
     """Add required trailers if the current Git author is the configured primary author."""
     config = load_config()
@@ -185,6 +221,7 @@ def prepare_message(message_path: Path, *, ai_used: bool = False) -> bool:
     if _current_author_email().casefold() != config['primary_author']['email'].strip().casefold():
         return False
 
+    message = _normalize_trailer_block(message)
     include_ai = _ai_is_required(config) or ai_used
     trailers = _trailer_values(config, include_ai=include_ai)
     arguments = [
@@ -202,7 +239,8 @@ def prepare_message(message_path: Path, *, ai_used: bool = False) -> bool:
 
 
 def _parse_trailers(message: str) -> list[tuple[str, str]]:
-    parsed = _run_git(['interpret-trailers', '--parse'], input_text=message).stdout
+    normalized = _normalize_trailer_block(message)
+    parsed = _run_git(['interpret-trailers', '--parse'], input_text=normalized).stdout
     trailers: list[tuple[str, str]] = []
     for line in parsed.splitlines():
         if ':' not in line:
