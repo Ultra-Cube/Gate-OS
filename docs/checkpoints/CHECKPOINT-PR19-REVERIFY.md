@@ -1,9 +1,9 @@
 # PR #19 re-verification checkpoint
 
 **Date:** 2026-12-06
-**Branch:** `feat/gate-shell-v2-menus` at `bfd7ff201c932f8f77be9a4545c4f0305d34512c` (latest pushed head)
+**Branch:** `feat/gate-shell-v2-menus` at `75bfb15567cff1a2572e46661f7264887108c388` (latest pushed head)
 **Local main:** synchronized to `origin/main` at `a7e2d1b`
-**History:** no commits rewritten. Attribution, documentation, and CI dependency fixes are pushed to the feature branch; tablet long-press work is local only.
+**History:** no commits rewritten. Attribution, documentation, QML, and DDE adapter changes are pushed to the feature branch; the newest screenshot-harness fix is local only.
 
 ## Phase S0 — actual desktop and build state
 
@@ -13,16 +13,16 @@ because a supported, signed Ubuntu 24.04 package source and session integration
 have not been proven. The current shell stack and gaps are recorded in
 [`AUDIT-SHELL.md`](../AUDIT-SHELL.md).
 
-CI run 94 built the ISO successfully. BIOS and UEFI boot probes passed and
-reported a lit desktop; both scripted install proofs passed. The Gate Menu
-probe saw the applet installed and in-panel with seven menus, but the menu
-screenshot jobs failed because `GateMenu.qml` dereferenced a null `header`.
-The optional header and estimate are guarded in the pushed feature branch.
-The current ISO workflow (run 96) has passed preflight and is still building;
-checksum, size, artifact, and post-build probes have not completed. A fresh
-QEMU screenshot result is not available yet, so the real-shell fix remains
-unverified. See [CI run 94](https://github.com/Ultra-Cube/Gate-OS/actions/runs/47580237510)
-and [current ISO run 96](https://github.com/Ultra-Cube/Gate-OS/actions/runs/47589647595).
+ISO workflow run 97 built and checksummed the ISO, passed the squashfs budget
+and ownership scan, and passed BIOS/UEFI boot and install proofs. Its runtime
+probe reported `qml-errors 0`, confirming the previous null-header and
+unbound-index QML errors are gone. The QEMU menu screenshot gate still failed:
+some captures were blank/intermittently black, while dark menu captures with
+real content fell below the old 1% brightness threshold. A local screenshot
+harness update now retries transient captures and accepts dark frames only
+when both brightness and sampled color variation show visible content. That
+harness update still needs a fresh remote run. See [ISO run 97](https://github.com/Ultra-Cube/Gate-OS/actions/runs/47607604373)
+and [CI run 94](https://github.com/Ultra-Cube/Gate-OS/actions/runs/47580237510).
 
 ## Commit attribution and reusable commit skill
 
@@ -48,7 +48,7 @@ locally after the legacy trailer normalization.
 
 The English and Arabic READMEs already include the requested linked credits.
 The MkDocs global footer uses safe external-link attributes. A strict build to
-a temporary directory produced 112 HTML pages; all 112 contained the
+a temporary directory produced 113 HTML pages; all 113 contained the
 organization footer and `rel="noopener noreferrer"`. The separate public
 product website source is not present in this checkout, so its shared footer,
 JSON-LD, and Arabic page coverage remain unverified here.
@@ -67,7 +67,13 @@ unapproved and untouched.
 
 ```text
 uv run --frozen --extra dev pytest -q
-903 passed, 9 skipped, 1 warning
+906 passed, 9 skipped, 1 warning
+
+uv run --frozen --extra dev pytest tests/test_menu_screenshot_validation.py tests/test_gate_menu_qml_static.py -q
+63 passed
+
+bash -n scripts/qemu-menu-shots.sh
+All checks passed
 
 uv run --frozen --extra dev pytest tests/test_commit_attribution.py -q
 10 passed, 8 skipped
@@ -85,20 +91,23 @@ scripts/check_commit_attribution.py check-pr-description --author-login Fadhel-S
 PR description attribution: PASS
 
 uv run --frozen --extra docs mkdocs build --strict --site-dir <temporary-directory>
-Documentation built successfully; 112 HTML pages; missing footers: 0
+Documentation built successfully; 113 HTML pages; missing footers: 0
 ```
 
-Remote checks for `bfd7ff2`:
+Remote checks for `75bfb15`:
 
 ```text
 Gate-OS CI: success
 Commit attribution: success
 Docs and design evidence: success
-ISO preflight: success
-ISO build: in progress; no artifact or QEMU conclusions yet
+ISO preflight/build/size/SBOM/ownership scan: success
+BIOS/UEFI boot and scripted install proofs: success
+Gate Menu runtime QML probe: 0 errors
+Menu screenshot validation: failed; capture retry and dark-frame threshold fix is local and awaits CI
 ```
 
-The live worktree adds long-press-to-edit interaction and suppresses the click
+The pushed QML adds long-press-to-edit interaction and suppresses the click
 paired with a hold. Static checks, the full test suite, and Ruff pass locally.
 Touch-device behavior remains unverified pending ISO/QEMU or real-device input
-evidence.
+evidence. The screenshot harness update is local only and must pass the next
+remote ISO run before it can close that visual capture gate.

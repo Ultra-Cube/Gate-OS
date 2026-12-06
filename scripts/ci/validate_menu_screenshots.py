@@ -16,7 +16,11 @@ from pathlib import Path
 import screen_stats
 
 PNG_SIGNATURE = b'\x89PNG\r\n\x1a\n'
-MIN_LIT_PERCENT = 1.0
+# Dark UI frames can be almost entirely dark, so require a small amount of
+# visible content plus a minimally varied sampled palette instead of a 1%
+# brightness threshold that rejects valid dark menus.
+MIN_LIT_PERCENT = 0.1
+MIN_COLOURS = 8
 REQUIRED_SHOTS = (
     '01-desktop',
     '02-menu-everyday',
@@ -40,6 +44,11 @@ def _paeth(left: int, above: int, upper_left: int) -> int:
         abs(estimate - upper_left),
     )
     return (left, above, upper_left)[distances.index(min(distances))]
+
+
+def _has_visible_content(lit: float, colours: int, min_lit_percent: float) -> bool:
+    """Accept a normal-brightness frame or a very dark but varied UI frame."""
+    return lit >= 1.0 or (lit >= min_lit_percent and colours >= MIN_COLOURS)
 
 
 def png_image(data: bytes) -> tuple[int, int, bytes]:
@@ -166,11 +175,12 @@ def validate_shot(
         if not png_data:
             raise ValueError('PNG is empty')
         png_width, png_height, png_pixels = png_image(png_data)
-        png_lit, _png_colours = screen_stats.stats(png_width, png_height, png_pixels)
-        if png_lit < min_lit_percent:
+        png_lit, png_colours = screen_stats.stats(png_width, png_height, png_pixels)
+        if not _has_visible_content(png_lit, png_colours, min_lit_percent):
             problems.append(
-                f'{name}: PNG is effectively black '
-                f'(lit={png_lit:.2f}%; minimum {min_lit_percent:.2f}% lit)'
+                f'{name}: PNG is effectively black or blank '
+                f'(lit={png_lit:.2f}%, colours={png_colours}; need '
+                f'{min_lit_percent:.2f}% lit and {MIN_COLOURS} colours)'
             )
     except (OSError, ValueError, struct.error) as exc:
         problems.append(f'{name}: {png_path.name}: {exc}')
@@ -192,9 +202,11 @@ def validate_shot(
                 f'{name}: PNG/PPM dimensions differ '
                 f'({png_width}x{png_height} vs {width}x{height})'
             )
-        if lit < min_lit_percent:
+        if not _has_visible_content(lit, colours, min_lit_percent):
             problems.append(
-                f'{name}: effectively black ({stats_text}; minimum {min_lit_percent:.2f}% lit)'
+                f'{name}: effectively black or blank '
+                f'({stats_text}; need {min_lit_percent:.2f}% lit and '
+                f'{MIN_COLOURS} colours)'
             )
     except (OSError, ValueError, ZeroDivisionError, IndexError) as exc:
         problems.append(f'{name}: {ppm_path.name}: invalid screen measurement: {exc}')

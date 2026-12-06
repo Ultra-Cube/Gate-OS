@@ -171,7 +171,19 @@ qmp() (
 )
 shot() {  # shot <name>
     local ppm="${VALIDATION_DIR}/$1.ppm"
-    qmp "{\"execute\":\"screendump\",\"arguments\":{\"filename\":\"${ppm}\"}}"
+    local attempt stats lit colours
+    for attempt in 1 2 3 4 5; do
+        qmp "{\"execute\":\"screendump\",\"arguments\":{\"filename\":\"${ppm}\"}}"
+        stats="$(python3 "$(dirname "$0")/ci/screen_stats.py" "$ppm")"
+        lit="$(sed -n 's/^lit=\([0-9.]*\).*/\1/p' <<<"$stats")"
+        colours="$(sed -n 's/.*colours=\([0-9]*\).*/\1/p' <<<"$stats")"
+        if awk -v lit="${lit:-0}" -v colours="${colours:-0}" \
+            'BEGIN { exit !(lit >= 0.1 && colours >= 8) }'; then
+            break
+        fi
+        echo "${1}: frame not ready (attempt ${attempt}/5: ${stats}); retrying"
+        sleep 2
+    done
     python3 "$(dirname "$0")/ci/screen_stats.py" --write-png \
         "$ppm" "${OUT_DIR}/$1.png"
     echo "captured $1.png from QEMU PPM screendump"

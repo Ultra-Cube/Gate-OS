@@ -11,6 +11,8 @@ import pytest
 
 CI_DIR = Path('scripts/ci').resolve()
 sys.path.insert(0, str(CI_DIR))
+import screen_stats
+
 _SPEC = importlib.util.spec_from_file_location(
     'validate_menu_screenshots', CI_DIR / 'validate_menu_screenshots.py'
 )
@@ -51,6 +53,25 @@ def test_validate_shot_accepts_well_formed_nonblack_matching_images(tmp_path: Pa
     stats, problems = mod.validate_shot('frame', png, ppm)
 
     assert stats == 'lit=100.00 colours=1 size=8x6'
+    assert problems == []
+
+
+def test_validate_shot_accepts_dark_ui_with_visible_varied_content(tmp_path: Path) -> None:
+    width = height = 100
+    pixels = bytearray(width * height * 3)
+    for sample in range(64):
+        offset = sample * 10 * 3
+        shade = 64 + (sample % 8) * 16
+        pixels[offset:offset + 3] = bytes((shade, shade, shade))
+    ppm_data = f'P6\n{width} {height}\n255\n'.encode() + pixels
+    ppm = tmp_path / 'dark.ppm'
+    png = tmp_path / 'dark.png'
+    ppm.write_bytes(ppm_data)
+    png.write_bytes(screen_stats.ppm_to_png(ppm_data))
+
+    stats, problems = mod.validate_shot('dark', png, ppm)
+
+    assert stats == 'lit=0.64 colours=9 size=100x100'
     assert problems == []
 
 
