@@ -688,7 +688,7 @@ jobs:
           PY
 
       - name: Attest ISO provenance
-        uses: actions/attest-build-provenance@v2
+        uses: actions/attest-build-provenance@v4
         with:
           subject-path: dist/iso/*.iso
 
