@@ -51,6 +51,8 @@ plugins:
   - search
   - git-revision-date-localized:
       enable_creation_date: true
+      # Files added only by a merge commit have no git log; without a fallback mkdocs build --strict aborts.
+      fallback_to_build_date: true
 
 markdown_extensions:
   - pymdownx.highlight:
