@@ -72,6 +72,8 @@ manifest (releases-manifest.json) --Ed25519 sig--> releases-manifest.json.sig
   exists for manifest keys; release keys are generated with
   `cryptography`/`openssl` and never touch the repo.
 
+If `RELEASE_SIGNING_KEY` is not set, the ISO workflow does not fail. It prints a warning, skips the signature step, publishes without `SHA256SUMS.sig`, and writes "NOT signed" into the release notes. The updater rejects unsigned builds, so install an unsigned build only for manual testing.
+
 ## Yank / rollback
 
 Mark the GitHub release as **pre-release** (or delete it) — the nightly

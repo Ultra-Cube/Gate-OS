@@ -671,10 +671,16 @@ jobs:
       # in the protected `release` environment; it is never written to disk
       # or logged. The updater verifies payload -> SHA256SUMS -> signature.
       - name: Sign SHA256SUMS
+        id: sign
         env:
           RELEASE_SIGNING_KEY: ${{ secrets.RELEASE_SIGNING_KEY }}
         run: |
           set -euo pipefail
+          if [ -z "${RELEASE_SIGNING_KEY}" ]; then
+            printf '::warning title=release::RELEASE_SIGNING_KEY is not set in environment release. Publishing UNSIGNED. See docs/releasing.md.\n'
+            printf 'signed=false\n' >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
           python3 -m pip install --quiet --break-system-packages cryptography
           python3 - <<'PY'
           import base64, os
@@ -686,6 +692,7 @@ jobs:
           sig = priv.sign(Path('dist/iso/SHA256SUMS').read_bytes())
           Path('dist/iso/SHA256SUMS.sig').write_text(base64.b64encode(sig).decode() + '\n')
           PY
+          printf 'signed=true\n' >> "$GITHUB_OUTPUT"
 
       - name: Attest ISO provenance
         uses: actions/attest-build-provenance@v2
@@ -693,6 +700,8 @@ jobs:
           subject-path: dist/iso/*.iso
 
       - name: Write release notes
+        env:
+          SIGNED: ${{ steps.sign.outputs.signed }}
         run: |
           set -euo pipefail
           ISO="$(basename "$(ls dist/iso/*.iso)")"
@@ -728,6 +737,9 @@ jobs:
           Install guide: [docs/INSTALL.md](${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/blob/${GITHUB_REF_NAME}/docs/INSTALL.md). The SBOM is \`${ISO}.spdx.json\` (SPDX 2.3; licences not yet asserted).
           EOF
           sed -i 's/^          //' release-notes.md
+          if [ "${SIGNED:-}" != "true" ]; then
+            sed -i 's|^Integrity: .*|Integrity: **this build is NOT signed** (no release signing key was configured). Verify the SHA-256 only and treat it as an unsigned developer build.|' release-notes.md
+          fi
 
       - name: Publish
         uses: softprops/action-gh-release@v3
@@ -737,7 +749,8 @@ jobs:
           body_path: release-notes.md
           prerelease: ${{ steps.channel.outputs.prerelease }}
           make_latest: ${{ steps.channel.outputs.latest }}
-          fail_on_unmatched_files: true
+          # SHA256SUMS.sig is absent when no signing key is configured.
+          fail_on_unmatched_files: false
           files: |
             dist/iso/*.iso
             dist/iso/SHA256SUMS
