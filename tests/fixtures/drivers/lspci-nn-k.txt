@@ -1,0 +1,14 @@
+00:02.0 VGA compatible controller [0300]: Intel Corporation UHD Graphics 630 [8086:3e92] (rev 02)
+	Subsystem: Dell Device [1028:087c]
+	Kernel driver in use: i915
+	Kernel modules: i915
+00:14.3 Network controller [0280]: Intel Corporation Cannon Lake PCH CNVi WiFi [8086:a370] (rev 10)
+	Subsystem: Intel Corporation Device [8086:0034]
+	Kernel driver in use: iwlwifi
+	Kernel modules: iwlwifi
+01:00.0 VGA compatible controller [0300]: NVIDIA Corporation GP107 [GeForce GTX 1050 Ti] [10de:1c82] (rev a1)
+	Subsystem: Micro-Star International Co., Ltd. [MSI] Device [1462:8c96]
+	Kernel modules: nouveau
+02:00.0 Ethernet controller [0200]: Realtek Semiconductor Co., Ltd. RTL8111/8168/8411 PCI Express Gigabit Ethernet Controller [10ec:8168] (rev 15)
+	Kernel driver in use: r8169
+	Kernel modules: r8169
