@@ -1,0 +1,131 @@
+name: packages
+
+# Packages the Kodi add-ons under addons/ as reproducible zips and publishes
+# them to GHCR as OCI artifacts (ORAS). Pull requests only build and validate.
+# Publishing happens only for a tag ref (tag push `v*`, or a manual run
+# started against a tag).
+
+on:
+  push:
+    tags: ['v*']
+  pull_request:
+    paths:
+      - 'addons/**'
+      - 'scripts/packages/**'
+      - '.github/workflows/packages.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: packages-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  REGISTRY: ghcr.io
+  IMAGE_PREFIX: ghcr.io/ultra-cube/gate-os/addons
+
+jobs:
+  build:
+    name: build and validate add-ons
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - name: Validate and build zips
+        run: python scripts/packages/build_addons.py --addons-dir addons --out-dir dist/addons
+      - name: Verify checksums
+        working-directory: dist/addons
+        run: sha256sum --check SHA256SUMS
+      - name: Upload add-on zips
+        uses: actions/upload-artifact@v7
+        with:
+          name: addon-zips
+          path: dist/addons/
+          if-no-files-found: error
+
+  publish:
+    name: publish to GHCR
+    needs: build
+    # Never runs for pull requests, and never for branch refs.
+    if: github.event_name != 'pull_request' && startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: addon-zips
+          path: dist/addons
+      - uses: oras-project/setup-oras@v1
+        with:
+          version: 1.2.0
+      - name: Log in to GHCR
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_ACTOR: ${{ github.actor }}
+        run: printf '%s' "$GH_TOKEN" | oras login "$REGISTRY" --username "$GH_ACTOR" --password-stdin
+      - name: Push add-ons
+        env:
+          REF_NAME: ${{ github.ref_name }}
+          REVISION: ${{ github.sha }}
+          SOURCE_URL: ${{ github.server_url }}/${{ github.repository }}
+        run: |
+          set -euo pipefail
+          cd dist/addons
+          # A tag with a hyphen (v2.0.0-alpha2, v1.0.0-rc1) is a prerelease.
+          case "$REF_NAME" in
+            *-*) latest=false ;;
+            *) latest=true ;;
+          esac
+          created="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          python3 - <<'PY' > addons.tsv
+          import json
+          for row in json.load(open("index.json"))["addons"]:
+              print(row["id"], row["version"], row["file"], sep="\t")
+          PY
+          while IFS=$'\t' read -r id version file; do
+            repo="$IMAGE_PREFIX/$id"
+            tags="$version"
+            if [ "$latest" = true ]; then tags="$version,latest"; fi
+            oras push "$repo:$tags" \
+              --artifact-type application/vnd.gateos.kodi.addon.v1+zip \
+              --annotation "org.opencontainers.image.source=$SOURCE_URL" \
+              --annotation "org.opencontainers.image.licenses=GPL-2.0-or-later" \
+              --annotation "org.opencontainers.image.version=$version" \
+              --annotation "org.opencontainers.image.revision=$REVISION" \
+              --annotation "org.opencontainers.image.title=$id" \
+              --annotation "org.opencontainers.image.created=$created" \
+              "$file:application/zip"
+          done < addons.tsv
+
+  release-assets:
+    name: attach to existing release
+    needs: build
+    if: github.event_name != 'pull_request' && startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: addon-zips
+          path: dist/addons
+      - name: Upload zips if the release exists
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" dist/addons/*.zip dist/addons/SHA256SUMS dist/addons/index.json --clobber
+          else
+            echo "No release for $TAG; not creating one. Skipping asset upload."
+          fi
