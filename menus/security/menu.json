@@ -13,6 +13,7 @@
       "en": "A terminal-style console for analysis tools",
       "ar": "واجهة بنمط الطرفية لأدوات التحليل"
     },
+    "brand": "Sentinel-Security-Environment",
     "author": "Ultra-Cube Tech",
     "license": "GPL-3.0-or-later"
   },

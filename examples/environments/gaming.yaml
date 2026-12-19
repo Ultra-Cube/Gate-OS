@@ -2,6 +2,7 @@ apiVersion: gateos.ultracube.v1alpha1
 kind: Environment
 metadata:
   name: gaming
+  brand: StickBox-Gaming-Environment
   description: Gaming focused environment
 spec:
   profile:

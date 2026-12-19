@@ -5,6 +5,7 @@ apiVersion: gateos.ultracube.v1alpha1
 kind: Environment
 metadata:
   name: everyday
+  brand: Stream-Everyday-Environment
   description: Calm workspace for daily browsing, mail and documents
 spec:
   profile:

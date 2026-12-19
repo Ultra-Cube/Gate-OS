@@ -15,6 +15,7 @@
       "properties": {
         "title": {"$ref": "#/$defs/text"},
         "description": {"$ref": "#/$defs/text"},
+        "brand": {"type": "string", "maxLength": 80, "description": "Optional environment brand name (additive). Display falls back to title when absent."},
         "author": {"type": "string", "maxLength": 120},
         "license": {"type": "string", "maxLength": 64, "description": "SPDX identifier of this menu definition."}
       }

@@ -2,6 +2,7 @@ apiVersion: gateos.ultracube.v1alpha1
 kind: Environment
 metadata:
   name: security
+  brand: Sentinel-Security-Environment
   description: Offensive security & diagnostics toolset
 spec:
   profile:

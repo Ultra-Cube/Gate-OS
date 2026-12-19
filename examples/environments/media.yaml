@@ -4,6 +4,7 @@ apiVersion: gateos.ultracube.v1alpha1
 kind: Environment
 metadata:
   name: media
+  brand: StageHubMedia-Environment
   description: Playback, listening and light media editing
 spec:
   profile:
