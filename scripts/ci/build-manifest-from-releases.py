@@ -38,7 +38,7 @@ import os
 import re
 import sys
 import urllib.request
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 API = "https://api.github.com"
@@ -168,6 +168,9 @@ def channel_info(release: dict, assets: list[dict]) -> dict:
         "minUpgradeFrom": None,
         "securityFix": False,
         "tag": tag,
+        # Host requirements the in-system updater checks before offering the
+        # release. Only facts that are true of every Gate-OS ISO today.
+        "compat": {"arch": ["amd64"], "api": 1},
         "assets": assets,
     }
 
@@ -225,9 +228,13 @@ def main() -> int:
             continue
         channels[ch] = channel_info(rel, assets)
 
+    now = datetime.now(timezone.utc)
     manifest = {
         "schemaVersion": 1,
-        "generatedAt": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
+        "generatedAt": now.isoformat().replace("+00:00", "Z"),
+        # The nightly repair pass rebuilds this daily; clients reject a feed
+        # that has not been refreshed for a month (stale-mirror replay).
+        "expiresAt": (now + timedelta(days=30)).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "channels": channels,
         "publicKeyFingerprint": fingerprint(args.public_key),
     }

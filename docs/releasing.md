@@ -115,3 +115,24 @@ link or mirror breaks.
 | `SITE_REVALIDATE_SECRET` | secret (HMAC key shared with the site) | `release` environment |
 | `MIRROR_URLS_JSON` | variable | repository variables |
 | `DISCUSSION_CATEGORY_ID` | variable | repository variables |
+
+## In-system updater contract
+
+`gateos update` (see [updates.md](updates.md)) trusts the manifest only if its
+detached signature verifies against a key in the image. What CI must keep true:
+
+- `releases-manifest.json.sig` is the Ed25519 signature over the exact bytes of
+  `releases-manifest.json`, made with the release key.
+- The manifest carries `expiresAt` (30 days after `generatedAt`). The nightly
+  repair pass of `release-manifest.yml` refreshes it daily; if that pass stops
+  for a month, clients reject the feed as expired and see no updates.
+- Each channel entry may declare `minUpgradeFrom`, `maxUpgradeFrom`,
+  `blockedFrom`, `channel` and `compat` (`arch`, `minPython`, `api`, `os`).
+  `build-manifest-from-releases.py` writes `compat.arch` and `compat.api` for
+  every release; set stricter values in `channels.json` for
+  `gen-release-manifest.py` when a release needs them (for example
+  `minUpgradeFrom` for a release that cannot upgrade from old versions).
+- The ISO is installable only through its signed `SHA256SUMS`, so every
+  release must keep publishing `SHA256SUMS` and `SHA256SUMS.sig`.
+- Rotating the release key means shipping the new public key in the image
+  (`/etc/gateos/keys/release.pub`) before releases are signed with it.

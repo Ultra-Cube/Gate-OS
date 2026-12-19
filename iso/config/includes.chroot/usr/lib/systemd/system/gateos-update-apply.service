@@ -1,0 +1,24 @@
+[Unit]
+Description=Gate-OS staged update: apply at boot (auto mode only)
+Documentation=https://github.com/Ultra-Cube/Gate-OS/blob/main/docs/updates.md
+# Boot is the safe point: nothing has started a session yet. The command is a
+# no-op unless the mode is `auto`, an update is staged for boot-time apply,
+# it re-verifies and is compatible, and no inhibitor is set.
+ConditionPathExists=/var/lib/gateos/update/state.json
+Before=gateos-api.service
+After=local-fs.target
+
+[Service]
+Type=oneshot
+ExecStart=/opt/gateos-venv/bin/gateos update apply --at-boot --yes
+Environment=GATEOS_UPDATE_STATE_DIR=/var/lib/gateos/update
+Environment=GATEOS_UPDATE_DIR=/var/cache/gateos/updates
+TimeoutStartSec=2h
+# A failed apply must not block boot; the failure is recorded in state.json.
+SuccessExitStatus=0 1
+NoNewPrivileges=true
+LockPersonality=true
+RestrictRealtime=true
+
+[Install]
+WantedBy=multi-user.target

@@ -36,7 +36,7 @@ import urllib.request
 from dataclasses import dataclass
 from pathlib import Path
 
-from gateos_manager import __version__
+from gateos_manager import __version__, semver
 from gateos_manager.security import posture
 
 _DEFAULT_FEED = 'https://api.github.com/repos/Ultra-Cube/Gate-OS/releases/latest'
@@ -96,7 +96,16 @@ def _parse_version(v: str) -> tuple[int, ...]:
 
 
 def is_newer(candidate: str, current: str = __version__) -> bool:
-    """Return True if *candidate* version is newer than *current* version."""
+    """Return True if *candidate* version is newer than *current* version.
+
+    Uses SemVer precedence including pre-releases (``2.0.0-alpha.2 <
+    2.0.0-beta.1 < 2.0.0``) and accepts the PEP 440 spelling of the installed
+    version (``2.0.0a2``). Strings that are not versions fall back to the
+    legacy numeric-tuple comparison.
+    """
+    cand, cur = semver.try_parse(candidate), semver.try_parse(current)
+    if cand is not None and cur is not None:
+        return cand > cur
     return _parse_version(candidate) > _parse_version(current)
 
 

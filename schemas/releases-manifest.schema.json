@@ -9,6 +9,11 @@
   "properties": {
     "schemaVersion": { "type": "integer", "const": 1 },
     "generatedAt": { "type": "string", "format": "date-time" },
+    "expiresAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Optional. Clients reject the manifest after this instant (replay protection for stale feeds)."
+    },
     "publicKeyFingerprint": {
       "type": "string",
       "pattern": "^sha256:[0-9a-f]{64}$",
@@ -46,11 +51,37 @@
           "description": "Lowest version this release can upgrade from; null means any."
         },
         "securityFix": { "type": "boolean" },
+        "maxUpgradeFrom": {
+          "type": ["string", "null"],
+          "description": "Optional. Highest version this release can upgrade from; null or absent means no upper bound."
+        },
+        "blockedFrom": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Optional. Exact versions that must not upgrade directly to this release."
+        },
+        "channel": {
+          "type": "string",
+          "enum": ["stable", "beta", "nightly"],
+          "description": "Optional. Channel this release was built for; clients refuse it on any other channel."
+        },
+        "compat": { "$ref": "#/$defs/compat" },
         "tag": { "type": "string", "description": "Git tag, e.g. v2.0.0 or nightly-20261204." },
         "assets": {
           "type": "array",
           "items": { "$ref": "#/$defs/asset" }
         }
+      }
+    },
+    "compat": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Optional host requirements. Every declared requirement must be met; one the host cannot answer counts as unmet.",
+      "properties": {
+        "arch": { "type": "array", "minItems": 1, "items": { "type": "string" }, "description": "CPU architectures, Debian naming (amd64, arm64)." },
+        "minPython": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+$", "description": "Minimum Python major.minor of the installed manager." },
+        "api": { "type": "integer", "minimum": 1, "description": "Control-API contract version the release needs; the installed manager must support at least this." },
+        "os": { "type": "array", "minItems": 1, "items": { "type": "string" }, "description": "Accepted base systems as <ID>-<VERSION_ID> from os-release, e.g. ubuntu-24.04." }
       }
     },
     "asset": {
