@@ -51,6 +51,15 @@ plugins:
   - search
   - git-revision-date-localized:
       enable_creation_date: true
+      # These pages were added only by a merge commit, so git has no log for them and
+      # mkdocs build --strict aborts on the plugin's 'no git logs' warning.
+      exclude:
+        - ai-workspace/RE-BUNDLE.md
+        - re/TOOLCHAIN.md
+        - re/tool-verification.md
+        - re/findings/s1-web-os-simulators.md
+        - re/findings/s10-shell-customization.md
+        - re/findings/s4-calamares-branding.md
 
 markdown_extensions:
   - pymdownx.highlight:
