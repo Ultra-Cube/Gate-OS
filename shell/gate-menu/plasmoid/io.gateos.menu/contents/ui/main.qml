@@ -19,7 +19,10 @@ Item {
     // it when the QML applet loads. The one-time panel seed also sets this for
     // existing sessions, but a script-side assignment alone was not enough to
     // make the shortcut fire in the live ISO (CI run 100).
-    Plasmoid.globalShortcut: "Meta+Alt+G"
+    // Declaring the shortcut as a property binding fails on Plasma 5.27 with
+    // 'unsupported type QKeySequence' and the whole applet does not load (CI
+    // screenshot, run 119). A script assignment converts the string correctly.
+    Component.onCompleted: Plasmoid.globalShortcut = "Meta+Alt+G"
     Plasmoid.toolTipMainText: "Gate Menu"
     Plasmoid.toolTipSubText: root.activeEnv
 
