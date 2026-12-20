@@ -6,6 +6,7 @@ apiVersion: gateos.ultracube.v1alpha1
 kind: Environment
 metadata:
   name: design
+  brand: Studio-Design-Environment
   description: "Creative workstation: 3D + raster + vector + media preview"
 spec:
   profile:

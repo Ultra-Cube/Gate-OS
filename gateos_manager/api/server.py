@@ -93,6 +93,7 @@ app.include_router(ws_router)
 class EnvironmentSummary(BaseModel):
     name: str
     category: str
+    brand: str | None = None
 
 
 class SwitchResponse(BaseModel):
@@ -127,7 +128,7 @@ def _load_all(schema_path: Path) -> None:
 
 @app.get("/environments", response_model=list[EnvironmentSummary], dependencies=[Depends(require_auth)])
 def list_environments() -> list[EnvironmentSummary]:  # pragma: no cover - thin wrapper
-    return [EnvironmentSummary(name=k, category=v["spec"]["profile"]["category"]) for k, v in sorted(_ENV_CACHE.items())]
+    return [EnvironmentSummary(name=k, category=v["spec"]["profile"]["category"], brand=(v.get("metadata") or {}).get("brand")) for k, v in sorted(_ENV_CACHE.items())]
 
 
 @app.get("/environments/{name}", dependencies=[Depends(require_auth)])

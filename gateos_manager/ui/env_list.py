@@ -59,7 +59,8 @@ class EnvRow(Adw.ActionRow):
         )
         category: str = env.get("spec", {}).get("category", "")
 
-        self.set_title(name.replace("-", " ").title())
+        brand = (env.get("metadata") or {}).get("brand")
+        self.set_title(brand if brand else name.replace("-", " ").title())
         if desc:
             self.set_subtitle(desc[:80])
 

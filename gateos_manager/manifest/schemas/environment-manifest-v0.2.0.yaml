@@ -24,6 +24,9 @@ properties:
     properties:
       name:
         type: string
+      brand:
+        type: string
+        description: Optional brand display name (additive; falls back to name).
       description:
         type: string
       labels:

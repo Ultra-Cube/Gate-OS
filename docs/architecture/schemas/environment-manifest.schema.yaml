@@ -26,6 +26,9 @@ properties:
       name:
         type: string
         pattern: "^[a-z0-9-]{3,32}$"
+      brand:
+        type: string
+        description: Optional brand display name (additive; falls back to name).
       description:
         type: string
       tags:

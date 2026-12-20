@@ -27,6 +27,19 @@ SUPPORTED_SCHEMA_VERSIONS = ["2.0", "1.0", "0.2.0"]  # 2.0 adds spec.components 
 _DIGEST_RE = re.compile(r".+@sha256:[a-fA-F0-9]{64}$")
 
 
+def display_name(manifest: dict[str, Any]) -> str:
+    """Return the environment's display name.
+
+    Prefers the additive ``metadata.brand`` field and falls back to
+    ``metadata.name`` (then ``name``) so manifests without a brand keep working.
+    """
+    meta = manifest.get("metadata") or {}
+    brand = meta.get("brand")
+    if isinstance(brand, str) and brand.strip():
+        return brand.strip()
+    return str(meta.get("name") or manifest.get("name") or "unknown")
+
+
 def _check_digest_pins(data: dict[str, Any]) -> list[str]:
     """Return a list of unpinned image warnings (Phase 13.3 supply chain).
 

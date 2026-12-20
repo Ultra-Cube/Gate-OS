@@ -5,6 +5,7 @@ apiVersion: gateos.ultracube.v1alpha1
 kind: Environment
 metadata:
   name: business
+  brand: Office-Business-Environment
   description: Documents, accounting and calendar for office work
 spec:
   profile:
