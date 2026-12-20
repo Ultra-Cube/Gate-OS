@@ -1,0 +1,37 @@
+[Unit]
+Description=Gate-OS update check (signed manifest, no apply)
+Documentation=https://github.com/Ultra-Cube/Gate-OS/blob/main/docs/updates.md
+# Wanted, not required: with no network the job still exits 0 ("offline").
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=gateosd
+Group=gateosd
+# Default mode is `notify`: check, surface a badge, download nothing.
+# `gateos update mode auto` additionally stages (never applies) the update;
+# applying is the job of gateos-update-apply.service at the next boot.
+ExecStart=/opt/gateos-venv/bin/gateos update tick
+# `tick` always exits 0 when the network is down or the manifest is rejected
+# (the result is recorded in state.json), so a laptop on a train does not
+# turn into a failed unit.
+Environment=GATEOS_UPDATE_STATE_DIR=/var/lib/gateos/update
+Environment=GATEOS_UPDATE_DIR=/var/cache/gateos/updates
+StateDirectory=gateos
+CacheDirectory=gateos/updates
+TimeoutStartSec=2h
+
+# Hardening: network client only, no privileges.
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+NoNewPrivileges=true
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+RestrictNamespaces=true
+LockPersonality=true
+RestrictRealtime=true
+SystemCallFilter=@system-service
+UMask=0077

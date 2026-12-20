@@ -1,0 +1,15 @@
+[Unit]
+Description=Periodic Gate-OS update check
+Documentation=https://github.com/Ultra-Cube/Gate-OS/blob/main/docs/updates.md
+
+[Timer]
+OnBootSec=10min
+OnUnitActiveSec=6h
+# Spread the load on the manifest host across installations.
+RandomizedDelaySec=30min
+# Catch up after the machine was off at the scheduled time.
+Persistent=true
+Unit=gateos-update-check.service
+
+[Install]
+WantedBy=timers.target

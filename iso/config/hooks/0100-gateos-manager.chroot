@@ -74,6 +74,12 @@ fi
 
 # ── Units ───────────────────────────────────────────────────────────────────
 systemctl enable gateos-api.service || fail "could not enable gateos-api.service"
+# Update detection: a timer checks the signed manifest (default mode `notify`:
+# badge only, no download); the apply unit is inert unless mode is `auto`.
+if [ -f /usr/lib/systemd/system/gateos-update-check.timer ]; then
+    systemctl enable gateos-update-check.timer || log "WARNING: could not enable gateos-update-check.timer"
+    systemctl enable gateos-update-apply.service || log "WARNING: could not enable gateos-update-apply.service"
+fi
 if [ -f /usr/lib/systemd/system/gateos-ci-marker.service ]; then
     systemctl enable gateos-ci-marker.service || log "WARNING: could not enable gateos-ci-marker.service — the boot proof will see no markers"
 fi

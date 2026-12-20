@@ -1,0 +1,10 @@
+# Gate-OS release signing key (Ed25519, public half).
+#
+# The matching private key is NEVER committed. It lives only as the
+# RELEASE_SIGNING_KEY secret in the protected `release` GitHub Environment.
+# Rotation procedure: docs/releasing.md#key-rotation.
+# Generated: 2026-12-04. Fingerprint (SHA-256 of raw key):
+#   see `gateos` manifest publicKeyFingerprint / releases-manifest.json
+-----BEGIN PUBLIC KEY-----
+MCowBQYDK2VwAyEAlinJJztJbRJnHqRtu5roYuJOjZ/S8yK6sLewqEuNtLA=
+-----END PUBLIC KEY-----

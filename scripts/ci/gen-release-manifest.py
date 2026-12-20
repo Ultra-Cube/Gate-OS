@@ -9,7 +9,8 @@ Usage:
         --public-key keys/release-signing.pub --out releases-manifest.json
 
 channels.json maps channel -> {version, codename, releasedAt, notesUrl,
-minUpgradeFrom, securityFix, tag} or null for "no release yet".
+minUpgradeFrom, securityFix, tag, and optionally maxUpgradeFrom,
+blockedFrom, channel, compat} or null for "no release yet".
 Asset kinds are inferred from file names:
     *.iso            -> iso
     SHA256SUMS       -> checksums
@@ -26,7 +27,7 @@ import argparse
 import hashlib
 import json
 import sys
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 
@@ -113,6 +114,12 @@ def main() -> int:
         '--signing-key', type=Path, help='PEM Ed25519 private key; when set, writes .sig'
     )
     ap.add_argument('--out', required=True, type=Path)
+    ap.add_argument(
+        '--valid-days',
+        type=int,
+        default=30,
+        help='Days until clients reject the manifest (expiresAt); 0 omits the field',
+    )
     args = ap.parse_args()
 
     cfg = json.loads(args.channels.read_text())
@@ -142,12 +149,15 @@ def main() -> int:
         info['assets'] = assets
         channels[name] = info
 
+    now = datetime.now(timezone.utc)
     manifest = {
         'schemaVersion': 1,
-        'generatedAt': datetime.now(timezone.utc).isoformat().replace('+00:00', 'Z'),
+        'generatedAt': now.isoformat().replace('+00:00', 'Z'),
         'channels': channels,
         'publicKeyFingerprint': public_key_fingerprint(args.public_key),
     }
+    if args.valid_days > 0:
+        manifest['expiresAt'] = (now + timedelta(days=args.valid_days)).strftime('%Y-%m-%dT%H:%M:%SZ')
 
     text = json.dumps(manifest, indent=2) + '\n'
     args.out.write_text(text)

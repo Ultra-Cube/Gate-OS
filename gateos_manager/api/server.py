@@ -199,6 +199,10 @@ def switch_environment(
     return SwitchResponse(status=result["status"], environment=name, correlation_id=correlation_id)
 
 
+from gateos_manager.api.update_routes import build_router as _build_update_router  # noqa: E402
+
+app.include_router(_build_update_router(require_auth))
+
 # ---------------------------------------------------------------- Gate Menu
 # The menu documents are data, not code: GET /menu/{env} serves the merged
 # shipped+user-override document; GET /menu/{env}/enter-state serves the

@@ -87,6 +87,9 @@ def _build_parser() -> argparse.ArgumentParser:
     )
     au.add_argument('--yes', action='store_true', help='Actually download the update package')
 
+    from .update_cli import add_parser as _add_update_parser
+
+    _add_update_parser(sub)
     return p
 
 
@@ -160,6 +163,10 @@ def main(argv: list[str] | None = None) -> int:
         except SigningError as e:
             print(f'Error: {e}', file=sys.stderr)
             return 1
+    if args.cmd == 'update':
+        from .update_cli import run as _run_update
+
+        return _run_update(args)
     if args.cmd == 'check-update':
         from gateos_manager import __version__ as _ver
 
