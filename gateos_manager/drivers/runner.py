@@ -6,6 +6,7 @@ data (``status != "ok"``), never raised to the caller.
 """
 from __future__ import annotations
 
+import re
 import shutil
 import subprocess
 from dataclasses import dataclass
@@ -17,6 +18,10 @@ MAX_OUTPUT_BYTES = 4 * 1024 * 1024
 ALLOWED_TOOLS = frozenset(
     {"lspci", "lsusb", "ubuntu-drivers", "fwupdmgr", "apt-get"}
 )
+
+# Every argument after the tool name must be a plain option or identifier, so a
+# caller-supplied value cannot carry spaces, shell metacharacters or option tricks.
+_SAFE_ARG = re.compile(r"(?:--?[A-Za-z][A-Za-z0-9-]*|--|[A-Za-z0-9][A-Za-z0-9._:+@/-]{0,127})")
 
 
 @dataclass(frozen=True)
@@ -45,11 +50,16 @@ def run(argv: list[str], timeout: float = DEFAULT_TIMEOUT_S) -> CommandResult:
     key = tuple(argv)
     if not argv or argv[0] not in ALLOWED_TOOLS:
         return CommandResult(key, "refused", stderr="executable not allowed")
-    if shutil.which(argv[0]) is None:
-        return CommandResult(key, "unavailable", stderr=f"{argv[0]} not found")
+    safe_args = [a for a in argv[1:] if isinstance(a, str) and _SAFE_ARG.fullmatch(a)]
+    if len(safe_args) != len(argv) - 1:
+        return CommandResult(key, "refused", stderr="unsafe argument")
+    # Take the executable name from the constant allow-list, not from the caller.
+    tool = next(name for name in sorted(ALLOWED_TOOLS) if name == argv[0])
+    if shutil.which(tool) is None:
+        return CommandResult(key, "unavailable", stderr=f"{tool} not found")
     try:
         proc = subprocess.run(  # noqa: S603 - list argv, allow-listed tool, no shell
-            argv,
+            [tool, *safe_args],
             capture_output=True,
             timeout=timeout,
             shell=False,

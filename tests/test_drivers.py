@@ -406,3 +406,10 @@ def test_api_apply(permissive_auth, api):
     r = client.post("/drivers/apply", json={"kind": "firmware", "target": "deadbeef01", "confirm": True})
     assert r.json()["executed"] is True
     assert client.post("/drivers/apply", json={"kind": "x", "target": "y"}).status_code == 422
+
+def test_runner_refuses_unsafe_arguments():
+    from gateos_manager.drivers import runner
+    for bad in ('pkg; rm -rf /', 'a b', '$(id)', '', '-x=$y'):
+        res = runner.run(['apt-get', 'install', bad])
+        assert res.status == 'refused'
+        assert res.stderr == 'unsafe argument'
