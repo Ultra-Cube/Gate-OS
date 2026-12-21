@@ -2,6 +2,9 @@
 name: adr-and-checkpoint-reporting
 description: "Use when recording an architecture decision, phase handoff, checkpoint report, risk, or unresolved choice in Gate-OS."
 ---
+<!--
+[UCUBETECH-COPYRIGHT] Gate OS · Ultra Cube Tech · ucubetech.com · github.com/Ultra-Cube/Gate-OS
+-->
 
 ## Procedure
 

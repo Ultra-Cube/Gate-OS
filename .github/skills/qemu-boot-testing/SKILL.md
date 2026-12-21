@@ -2,6 +2,9 @@
 name: qemu-boot-testing
 description: "Use when boot-testing Gate-OS ISO artifacts in QEMU/OVMF, capturing serial logs, screenshots, and install evidence."
 ---
+<!--
+[UCUBETECH-COPYRIGHT] Gate OS · Ultra Cube Tech · ucubetech.com · github.com/Ultra-Cube/Gate-OS
+-->
 
 ## Procedure
 

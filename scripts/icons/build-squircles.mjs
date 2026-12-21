@@ -1,4 +1,25 @@
 #!/usr/bin/env node
+/*
+╔══════════════════════════════════════════════════════════════════════════╗
+║                                                                          ║
+║   ██████╗  █████╗ ████████╗███████╗     ██████╗ ███████╗                 ║
+║  ██╔════╝ ██╔══██╗╚══██╔══╝██╔════╝    ██╔═══██╗██╔════╝                 ║
+║  ██║  ███╗███████║   ██║   █████╗      ██║   ██║███████╗                 ║
+║  ██║   ██║██╔══██║   ██║   ██╔══╝      ██║   ██║╚════██║                 ║
+║  ╚██████╔╝██║  ██║   ██║   ███████╗    ╚██████╔╝███████║                 ║
+║   ╚═════╝ ╚═╝  ╚═╝   ╚═╝   ╚══════╝     ╚═════╝ ╚══════╝                 ║
+║                                                                          ║
+║ Project   : Gate OS — Modular Operating System                           ║
+║ Developer : Ultra Cube Tech — ucubetech.com                              ║
+║ Team      : Ultra Zone Team — ultra-zone.ucubetech.com                   ║
+║ GitHub Org: github.com/Ultra-Cube                                        ║
+║ Repository: github.com/Ultra-Cube/Gate-OS                                ║
+║ Copyright : (c) Ultra Cube Tech — All rights reserved                    ║
+║ [UCUBETECH-COPYRIGHT]                                                    ║
+║                                                                          ║
+╚══════════════════════════════════════════════════════════════════════════╝
+*/
+
 // Squircle icon-background pipeline (S5/E5).
 //
 // Generates one tinted squircle SVG per environment from the accent colors

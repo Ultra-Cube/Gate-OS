@@ -2,6 +2,9 @@
 name: qemu-input-injection-and-screenshots
 description: "Drive QEMU Gate-OS ISO tests with injected touch/keyboard/gamepad input and capture screenshot matrices for menu verification."
 ---
+<!--
+[UCUBETECH-COPYRIGHT] Gate OS · Ultra Cube Tech · ucubetech.com · github.com/Ultra-Cube/Gate-OS
+-->
 
 ## Procedure
 

@@ -2,6 +2,9 @@
 name: gaming-stack
 description: "Use when designing or testing Gate-OS gaming integration: Proton, Wine, GameMode, MangoHud, controllers, emulators, and GPU profiles."
 ---
+<!--
+[UCUBETECH-COPYRIGHT] Gate OS · Ultra Cube Tech · ucubetech.com · github.com/Ultra-Cube/Gate-OS
+-->
 
 ## Procedure
 

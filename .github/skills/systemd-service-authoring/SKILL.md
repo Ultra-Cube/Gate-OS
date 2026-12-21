@@ -2,6 +2,9 @@
 name: systemd-service-authoring
 description: "Use when adding or hardening Gate-OS systemd units, sockets, timers, or service lifecycle behavior."
 ---
+<!--
+[UCUBETECH-COPYRIGHT] Gate OS · Ultra Cube Tech · ucubetech.com · github.com/Ultra-Cube/Gate-OS
+-->
 
 ## Procedure
 

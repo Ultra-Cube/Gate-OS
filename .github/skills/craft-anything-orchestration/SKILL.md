@@ -2,6 +2,9 @@
 name: craft-anything-orchestration
 description: Install, doctor, tool allowlists, MCP use, project-folder layout, modes, flags, and how to read evidence records for Craft Anything.
 ---
+<!--
+[UCUBETECH-COPYRIGHT] Gate OS · Ultra Cube Tech · ucubetech.com · github.com/Ultra-Cube/Gate-OS
+-->
 
 # craft-anything-orchestration
 

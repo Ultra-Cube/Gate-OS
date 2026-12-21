@@ -2,6 +2,9 @@
 name: iso-build-test-fix-loop
 description: The continuous loop — build → boot test → collect evidence → classify failure → fix → re-test, with caps and escalation.
 ---
+<!--
+[UCUBETECH-COPYRIGHT] Gate OS · Ultra Cube Tech · ucubetech.com · github.com/Ultra-Cube/Gate-OS
+-->
 
 # iso-build-test-fix-loop
 

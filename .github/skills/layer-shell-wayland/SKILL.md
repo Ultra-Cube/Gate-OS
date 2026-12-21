@@ -2,6 +2,9 @@
 name: layer-shell-wayland
 description: "Use when building or evaluating standalone Wayland layer-shell surfaces for Gate Shell (menu overlay, taskbar, dock, notifications) on KWin."
 ---
+<!--
+[UCUBETECH-COPYRIGHT] Gate OS · Ultra Cube Tech · ucubetech.com · github.com/Ultra-Cube/Gate-OS
+-->
 
 ## Procedure
 

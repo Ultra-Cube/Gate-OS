@@ -2,6 +2,9 @@
 name: squircle-icon-pipeline
 description: "Generate squircle-masked, per-environment-tinted app icons for Gate Menu from open-licensed sources, with caching and license records."
 ---
+<!--
+[UCUBETECH-COPYRIGHT] Gate OS · Ultra Cube Tech · ucubetech.com · github.com/Ultra-Cube/Gate-OS
+-->
 
 ## Procedure
 

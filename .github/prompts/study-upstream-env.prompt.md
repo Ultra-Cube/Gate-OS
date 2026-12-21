@@ -2,6 +2,9 @@
 description: Runtime study of an upstream environment (Kodi, Waydroid, Odoo, eDEX-UI fork) — integration points, config, resources.
 agent: compat-analyst
 ---
+<!--
+[UCUBETECH-COPYRIGHT] Gate OS · Ultra Cube Tech · ucubetech.com · github.com/Ultra-Cube/Gate-OS
+-->
 
 Run the compat-analyst charter for the named upstream environment:
 

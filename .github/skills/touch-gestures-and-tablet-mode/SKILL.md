@@ -2,6 +2,9 @@
 name: touch-gestures-and-tablet-mode
 description: "Implement tablet-first input for Gate Shell: gestures, tablet-mode detection, auto-rotation, on-screen keyboard, and 10-foot controller navigation."
 ---
+<!--
+[UCUBETECH-COPYRIGHT] Gate OS · Ultra Cube Tech · ucubetech.com · github.com/Ultra-Cube/Gate-OS
+-->
 
 ## Procedure
 

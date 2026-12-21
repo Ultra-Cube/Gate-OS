@@ -2,6 +2,9 @@
 name: menu-json-schema
 description: "Maintain schemas/menu.schema.json and per-environment menu.json files, the user-override overlay, and their validators/tests."
 ---
+<!--
+[UCUBETECH-COPYRIGHT] Gate OS · Ultra Cube Tech · ucubetech.com · github.com/Ultra-Cube/Gate-OS
+-->
 
 ## Procedure
 

@@ -1,3 +1,22 @@
+# ╔══════════════════════════════════════════════════════════════════════════╗
+# ║                                                                          ║
+# ║   ██████╗  █████╗ ████████╗███████╗     ██████╗ ███████╗                 ║
+# ║  ██╔════╝ ██╔══██╗╚══██╔══╝██╔════╝    ██╔═══██╗██╔════╝                 ║
+# ║  ██║  ███╗███████║   ██║   █████╗      ██║   ██║███████╗                 ║
+# ║  ██║   ██║██╔══██║   ██║   ██╔══╝      ██║   ██║╚════██║                 ║
+# ║  ╚██████╔╝██║  ██║   ██║   ███████╗    ╚██████╔╝███████║                 ║
+# ║   ╚═════╝ ╚═╝  ╚═╝   ╚═╝   ╚══════╝     ╚═════╝ ╚══════╝                 ║
+# ║                                                                          ║
+# ║ Project   : Gate OS — Modular Operating System                           ║
+# ║ Developer : Ultra Cube Tech — ucubetech.com                              ║
+# ║ Team      : Ultra Zone Team — ultra-zone.ucubetech.com                   ║
+# ║ GitHub Org: github.com/Ultra-Cube                                        ║
+# ║ Repository: github.com/Ultra-Cube/Gate-OS                                ║
+# ║ Copyright : (c) Ultra Cube Tech — All rights reserved                    ║
+# ║ [UCUBETECH-COPYRIGHT]                                                    ║
+# ║                                                                          ║
+# ╚══════════════════════════════════════════════════════════════════════════╝
+
 """Tests for tools/headers/apply_headers.py (hidden copyright banner)."""
 
 from __future__ import annotations
@@ -199,6 +218,17 @@ def test_markdown_front_matter_stays_first(tmp_path):
     assert out.startswith('---\nname: x\n---\n<!--\n')
     assert out.endswith('# Title\n')
     assert yaml.safe_load(out.split('---\n')[1]) == {'name': 'x'}
+
+
+def test_no_double_blank_line_after_banner(tmp_path):
+    p = put(tmp_path, 'doc.md', '---\nname: x\n---\n\n# Title\n')
+    apply(tmp_path, 'doc.md')
+    out = text_of(p)
+    assert '-->\n\n# Title\n' in out
+    assert '\n\n\n' not in out
+    q = put(tmp_path, 'plain.md', '# Title\n')
+    apply(tmp_path, 'plain.md')
+    assert '-->\n\n# Title\n' in text_of(q)
 
 
 def test_markdown_without_front_matter_and_unterminated_front_matter(tmp_path):

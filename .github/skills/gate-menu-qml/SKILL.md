@@ -2,6 +2,9 @@
 name: gate-menu-qml
 description: "Implement Gate Menu views in the Plasma-free gatemenu QML module: rail, tiles, app grid, widgets, hero, poster rows, and the EnterButton state machine."
 ---
+<!--
+[UCUBETECH-COPYRIGHT] Gate OS · Ultra Cube Tech · ucubetech.com · github.com/Ultra-Cube/Gate-OS
+-->
 
 ## Procedure
 

@@ -3,6 +3,9 @@ name: visual-qa-engineer
 description: Screenshot/visual-regression gates against design tokens and concept mockups; accessibility checks (RTL/LTR, light/dark, keyboard, gamepad, touch).
 tools: [read, search, execute]
 ---
+<!--
+[UCUBETECH-COPYRIGHT] Gate OS · Ultra Cube Tech · ucubetech.com · github.com/Ultra-Cube/Gate-OS
+-->
 
 # visual-qa-engineer
 

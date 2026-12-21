@@ -2,6 +2,9 @@
 name: reverse-engineering-security-hygiene
 description: Sandboxing, secret hygiene, handling malicious inputs, dependency-install risks, and prompt-injection from captured content.
 ---
+<!--
+[UCUBETECH-COPYRIGHT] Gate OS · Ultra Cube Tech · ucubetech.com · github.com/Ultra-Cube/Gate-OS
+-->
 
 # reverse-engineering-security-hygiene
 
