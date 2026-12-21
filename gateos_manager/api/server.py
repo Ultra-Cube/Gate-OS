@@ -88,6 +88,9 @@ def metrics_endpoint() -> Response:
 
 
 app.include_router(ws_router)
+from gateos_manager.drivers.api import build_router as _drivers_router  # noqa: E402
+
+app.include_router(_drivers_router(require_auth))
 
 
 class EnvironmentSummary(BaseModel):

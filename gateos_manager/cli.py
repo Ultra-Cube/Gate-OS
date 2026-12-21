@@ -90,6 +90,9 @@ def _build_parser() -> argparse.ArgumentParser:
     from .update_cli import add_parser as _add_update_parser
 
     _add_update_parser(sub)
+    from .drivers.cli import add_subparser as _add_drivers_parser
+
+    _add_drivers_parser(sub)
     return p
 
 
@@ -188,6 +191,10 @@ def main(argv: list[str] | None = None) -> int:
         except UpdateError as e:
             print(f'Update check failed: {e}', file=sys.stderr)
             return 1
+    if args.cmd == 'drivers':
+        from .drivers.cli import run_command as _run_drivers
+
+        return _run_drivers(args)
     if args.cmd == 'apply-update':
         from .updater import UpdateError, apply_update, check_for_update
 

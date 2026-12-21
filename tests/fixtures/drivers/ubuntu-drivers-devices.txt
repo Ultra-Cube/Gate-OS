@@ -1,0 +1,13 @@
+== /sys/devices/pci0000:00/0000:00:01.0/0000:01:00.0 ==
+modalias : pci:v000010DEd00001C82sv00001462sd00008C96bc03sc00i00
+vendor   : NVIDIA Corporation
+model    : GP107 [GeForce GTX 1050 Ti]
+driver   : nvidia-driver-535 - distro non-free recommended
+driver   : nvidia-driver-470 - distro non-free
+driver   : xserver-xorg-video-nouveau - distro free builtin
+
+== /sys/devices/pci0000:00/0000:00:14.3 ==
+modalias : pci:v00008086d0000A370
+vendor   : Intel Corporation
+model    : Cannon Lake PCH CNVi WiFi
+driver   : some-oddity - third-party

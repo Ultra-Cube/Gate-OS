@@ -1,0 +1,81 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://gate-os.ucubetech.com/schemas/drivers-inventory.v1.json",
+  "title": "Gate-OS drivers inventory",
+  "description": "Output of `gateos drivers list --json` and GET /drivers.",
+  "type": "object",
+  "required": ["schema", "devices", "drivers", "firmware", "tools"],
+  "additionalProperties": false,
+  "properties": {
+    "schema": { "const": "gateos.drivers-inventory.v1" },
+    "devices": { "type": "array", "items": { "$ref": "#/$defs/device" } },
+    "drivers": { "type": "array", "items": { "$ref": "#/$defs/driver" } },
+    "firmware": { "type": "array", "items": { "$ref": "#/$defs/firmware" } },
+    "tools": { "type": "array", "items": { "$ref": "#/$defs/tool" } }
+  },
+  "$defs": {
+    "hex4": { "type": "string", "pattern": "^[0-9a-f]{4}$" },
+    "device": {
+      "type": "object",
+      "required": ["bus", "address", "vendor_id", "device_id"],
+      "additionalProperties": false,
+      "properties": {
+        "bus": { "enum": ["pci", "usb"] },
+        "address": { "type": "string" },
+        "vendor_id": { "$ref": "#/$defs/hex4" },
+        "device_id": { "$ref": "#/$defs/hex4" },
+        "name": { "type": "string" },
+        "class_name": { "type": "string" },
+        "kernel_driver": { "type": ["string", "null"] },
+        "kernel_modules": { "type": "array", "items": { "type": "string" } },
+        "source": { "enum": ["", "lspci", "lsusb", "sysfs"] }
+      }
+    },
+    "driver": {
+      "type": "object",
+      "required": ["package", "license", "opt_in_required"],
+      "additionalProperties": false,
+      "properties": {
+        "package": { "type": "string", "pattern": "^[a-z0-9][a-z0-9+.\\-]*$" },
+        "device_path": { "type": "string" },
+        "vendor": { "type": "string" },
+        "model": { "type": "string" },
+        "license": { "enum": ["free", "non-free", "unknown"] },
+        "recommended": { "type": "boolean" },
+        "builtin": { "type": "boolean" },
+        "origin": { "type": "string" },
+        "opt_in_required": { "type": "boolean" }
+      },
+      "if": { "properties": { "license": { "const": "free" } } },
+      "then": {},
+      "else": { "properties": { "opt_in_required": { "const": true } } }
+    },
+    "firmware": {
+      "type": "object",
+      "required": ["device_id", "device_name", "requires_confirmation"],
+      "additionalProperties": false,
+      "properties": {
+        "device_id": { "type": "string" },
+        "device_name": { "type": "string" },
+        "version_current": { "type": "string" },
+        "version_new": { "type": "string" },
+        "summary": { "type": "string" },
+        "vendor": { "type": "string" },
+        "remote": { "type": "string" },
+        "uri": { "type": "string" },
+        "urgency": { "type": "string" },
+        "requires_confirmation": { "const": true }
+      }
+    },
+    "tool": {
+      "type": "object",
+      "required": ["tool", "status"],
+      "additionalProperties": false,
+      "properties": {
+        "tool": { "type": "string" },
+        "status": { "enum": ["ok", "unavailable", "timeout", "error", "refused"] },
+        "detail": { "type": "string" }
+      }
+    }
+  }
+}

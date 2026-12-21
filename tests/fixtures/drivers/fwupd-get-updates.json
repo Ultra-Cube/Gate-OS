@@ -1,0 +1,26 @@
+{
+  "Devices" : [
+    {
+      "Name" : "UEFI dbx",
+      "DeviceId" : "362301da643102b9f38477387e2193e57abaa590",
+      "Guid" : ["6fe1d6b0-d9e0-4c5d-a8a2-5a6a1b3c0f2e"],
+      "Plugin" : "uefi_dbx",
+      "Flags" : ["internal", "updatable", "needs-reboot"],
+      "Vendor" : "UEFI:Linux Foundation",
+      "Version" : "217",
+      "Releases" : [
+        {
+          "Version" : "371",
+          "Summary" : "Update the list of revoked UEFI signatures",
+          "Vendor" : "UEFI Forum",
+          "RemoteId" : "lvfs",
+          "Uri" : "https://fwupd.org/downloads/dbx-371.cab",
+          "Urgency" : "high"
+        }
+      ]
+    },
+    { "Name" : "No releases device", "DeviceId" : "abc", "Releases" : [] },
+    { "Name" : "System Firmware", "DeviceId" : "deadbeef01", "Version" : "1.0.0",
+      "Releases" : [ { "Version" : "1.2.0" } ] }
+  ]
+}
