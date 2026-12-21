@@ -1,4 +1,34 @@
-# Branch cleanup record — 2026-11-30
+# Branch cleanup record
+
+Every remote branch is compared with `origin/main` before deletion. A branch with zero commits that are not in `main` loses nothing when deleted. Restore any branch from its tip SHA:
+
+```bash
+git push origin <sha>:refs/heads/<name>
+```
+
+## Cleanup — 2026-12-20
+
+`delete_branch_on_merge` is now on, so GitHub deletes a PR branch when the PR merges. Branch protection on `main` requires a PR and the checks `lint-and-validate`, `Build documentation` and `api-tests`, and blocks force-push and deletion.
+
+| Branch | Tip SHA | Commits not in main | How it went |
+|---|---|---|---|
+| `feat/gate-shell-v2-menus` | `27a54f6` | 0 | Merged in PR #19; deleted by hand |
+| `feat/release-manifest-pipeline` | `a7e2d1b` | 0 | Never used; deleted by hand |
+| `dependabot/github_actions/actions/attest-build-provenance-4` | `9f3923f` | 0 | PR #20 merged; deleted on merge |
+| `dependabot/pip/cryptography-gte-42-and-lt-52` | `bdadf24` | 0 | PR #21 merged; deleted on merge |
+| `fix/nightly-optional-signing` | `3ae896b` | 0 | PR #23 merged; deleted on merge |
+| `feat/packages` | `7b2f4d5` | 0 | PR #28 merged; deleted on merge |
+| `fix/docs-strict-dates` | `b8bca43` | 0 | PR #29 merged; deleted on merge |
+
+Kept on purpose:
+
+| Branch | Why |
+|---|---|
+| `main` | The code branch |
+| `release-manifest` | Data branch: signed `releases-manifest.json` read by `gateos update check` |
+| `gh-pages` | Data branch: the published documentation site |
+
+## Earlier cleanup — 2026-11-30
 
 Every remote branch was checked against `origin/main` before the cleanup. A branch with zero unique commits loses nothing when deleted. To restore any branch from this table:
 

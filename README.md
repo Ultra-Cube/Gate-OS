@@ -75,8 +75,13 @@ The documentation index is [docs/README.md](docs/README.md). Main documents:
 | Install, verify and boot the ISO | [docs/INSTALL.md](docs/INSTALL.md) |
 | Build the ISO | [docs/BUILDING.md](docs/BUILDING.md) |
 | Scripted install test | [docs/INSTALL-TEST.md](docs/INSTALL-TEST.md) |
+| Plan versus reality, every phase with status | [plane-stauts.md](plane-stauts.md) |
 | Roadmap (plan of record) | [docs/ROADMAP.md](docs/ROADMAP.md) |
 | Audit (what is verified) | [docs/AUDIT.md](docs/AUDIT.md) |
+| Updates, drivers, add-on packages | [docs/updates.md](docs/updates.md), [docs/drivers.md](docs/drivers.md), [docs/packages.md](docs/packages.md) |
+| Environment brand names | [docs/environments-brand-names.md](docs/environments-brand-names.md) |
+| Deepin (dde-launcher) interface plan | [docs/design/deepin-interface.md](docs/design/deepin-interface.md) |
+| Copyright banner tool | [docs/headers.md](docs/headers.md) |
 | Changelog | [CHANGELOG.md](CHANGELOG.md) |
 | Architecture | [docs/architecture/overview.md](docs/architecture/overview.md), [docs/architecture/INTEGRATION.md](docs/architecture/INTEGRATION.md) |
 | Decisions (ADRs) | [ADR-0001](docs/decisions/ADR-0001-ubuntu-wayland-installer.md), [ADR-0002](docs/decisions/ADR-0002-i0-base-stack.md), [ADR-0003](docs/decisions/ADR-0003-gate-menu-shell.md) |
@@ -732,12 +737,43 @@ Latest local result: 673 passed, 1 skipped, coverage 93%. The CI coverage gate i
 
 ### Contribution workflow
 
-1. Fork and branch: `feature/<topic>`.
+1. Fork and branch from `main` with a typed prefix (`feat/`, `fix/`, `docs/`, `ci/`, `chore/`, `sec/`). See [Branch model](#branch-model).
 2. Change code or a manifest, and add tests. Re-sign any edited manifest.
 3. Run `ruff` and `pytest`.
 4. Update `CHANGELOG.md` under Unreleased.
 5. Open a PR (the template applies automatically) with rationale and risk notes.
 6. Merge on approval and passing CI.
+
+### Branch model
+
+`main` is the only long-lived code branch. All work lands through a short-lived branch and a pull request; nobody pushes to `main` directly.
+
+```mermaid
+gitGraph
+    commit id: "main"
+    branch feat/topic
+    checkout feat/topic
+    commit id: "work"
+    commit id: "tests"
+    checkout main
+    merge feat/topic id: "PR merged"
+    branch fix/bug
+    checkout fix/bug
+    commit id: "fix"
+    checkout main
+    merge fix/bug id: "PR merged "
+    commit id: "tag v2.0.0-alpha.N" tag: "v2.0.0-alpha.N"
+```
+
+| Branch | Kind | Purpose | Rule |
+|---|---|---|---|
+| `main` | permanent | Source of truth; every release tag is cut from it | Protected: PR required, checks `lint-and-validate`, `Build documentation`, `api-tests` must pass, no force-push, no deletion |
+| `feat/*`, `fix/*`, `docs/*`, `ci/*`, `chore/*`, `sec/*`, `refactor/*` | short-lived | One topic per branch and per PR | Branch from `main`, rebase on `main` before merge; deleted automatically when the PR merges |
+| `dependabot/*` | short-lived | Dependency bumps opened by Dependabot | Merged or closed after CI; deleted on merge |
+| `release-manifest` | permanent data branch | Holds the signed `releases-manifest.json` and `.sig` that `gateos update check` reads | Written only by `.github/workflows/release-manifest.yml`; never merged into `main` |
+| `gh-pages` | permanent data branch | Built documentation site served by GitHub Pages | Written only by the docs deploy; never merged into `main` |
+
+Releases are tags on `main` (`vMAJOR.MINOR.PATCH[-pre]`). A tag push builds the ISO, the release assets and the add-on packages. Nightly builds publish the rolling `nightly-YYYYMMDD` pre-release. The record of deleted branches and their restore SHAs is [docs/review/BRANCH-CLEANUP.md](docs/review/BRANCH-CLEANUP.md).
 
 ### Code quality tenets
 
