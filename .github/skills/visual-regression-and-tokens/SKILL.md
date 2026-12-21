@@ -2,6 +2,9 @@
 name: visual-regression-and-tokens
 description: Screenshot baselines, perceptual diff thresholds (tunable, recorded), and token conformance checks for Gate-OS UI.
 ---
+<!--
+[UCUBETECH-COPYRIGHT] Gate OS · Ultra Cube Tech · ucubetech.com · github.com/Ultra-Cube/Gate-OS
+-->
 
 # visual-regression-and-tokens
 

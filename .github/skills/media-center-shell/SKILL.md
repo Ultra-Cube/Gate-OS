@@ -2,6 +2,9 @@
 name: media-center-shell
 description: "Use when integrating Kodi or another legal media shell, local libraries, official services, remotes, CEC, or living-room mode."
 ---
+<!--
+[UCUBETECH-COPYRIGHT] Gate OS · Ultra Cube Tech · ucubetech.com · github.com/Ultra-Cube/Gate-OS
+-->
 
 ## Procedure
 

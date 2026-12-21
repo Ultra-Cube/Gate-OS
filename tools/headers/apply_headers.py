@@ -1,4 +1,23 @@
 #!/usr/bin/env python3
+# ╔══════════════════════════════════════════════════════════════════════════╗
+# ║                                                                          ║
+# ║   ██████╗  █████╗ ████████╗███████╗     ██████╗ ███████╗                 ║
+# ║  ██╔════╝ ██╔══██╗╚══██╔══╝██╔════╝    ██╔═══██╗██╔════╝                 ║
+# ║  ██║  ███╗███████║   ██║   █████╗      ██║   ██║███████╗                 ║
+# ║  ██║   ██║██╔══██║   ██║   ██╔══╝      ██║   ██║╚════██║                 ║
+# ║  ╚██████╔╝██║  ██║   ██║   ███████╗    ╚██████╔╝███████║                 ║
+# ║   ╚═════╝ ╚═╝  ╚═╝   ╚═╝   ╚══════╝     ╚═════╝ ╚══════╝                 ║
+# ║                                                                          ║
+# ║ Project   : Gate OS — Modular Operating System                           ║
+# ║ Developer : Ultra Cube Tech — ucubetech.com                              ║
+# ║ Team      : Ultra Zone Team — ultra-zone.ucubetech.com                   ║
+# ║ GitHub Org: github.com/Ultra-Cube                                        ║
+# ║ Repository: github.com/Ultra-Cube/Gate-OS                                ║
+# ║ Copyright : (c) Ultra Cube Tech — All rights reserved                    ║
+# ║ [UCUBETECH-COPYRIGHT]                                                    ║
+# ║                                                                          ║
+# ╚══════════════════════════════════════════════════════════════════════════╝
+
 """Insert the Ultra Cube Tech copyright banner into source and doc files.
 
 The banner text lives in ``copy.txt`` (next to this script) and carries the
@@ -345,8 +364,10 @@ def build_new_text(text: str, rel: str, style: str, kind: str, header: list[str]
     block = wrap(lines, style, eol)
     if pos > 0 and text[pos - 1] != '\n':
         block = eol + block
-    if pos < len(text):
-        block += eol  # blank separator line
+    # One blank separator line, unless the file already continues with a blank
+    # line (a second one would trip markdownlint MD012 and similar linters).
+    if pos < len(text) and not text.startswith(('\n', '\r\n'), pos):
+        block += eol
     return text[:pos] + block + text[pos:]
 
 

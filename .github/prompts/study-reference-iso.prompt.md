@@ -2,6 +2,9 @@
 description: Forensic study of a reference Linux ISO (Class A) — boot chain, packages, installer, budgets.
 agent: image-forensics-analyst
 ---
+<!--
+[UCUBETECH-COPYRIGHT] Gate OS · Ultra Cube Tech · ucubetech.com · github.com/Ultra-Cube/Gate-OS
+-->
 
 Run the `iso-forensics` skill on the named ISO:
 

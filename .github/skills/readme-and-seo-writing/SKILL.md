@@ -2,6 +2,9 @@
 name: readme-and-seo-writing
 description: "Use when rewriting Gate-OS README, project metadata, docs-site SEO, release notes, or community onboarding."
 ---
+<!--
+[UCUBETECH-COPYRIGHT] Gate OS · Ultra Cube Tech · ucubetech.com · github.com/Ultra-Cube/Gate-OS
+-->
 
 ## Procedure
 

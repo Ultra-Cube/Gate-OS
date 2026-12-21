@@ -2,6 +2,9 @@
 name: qt-qml-or-gtk-ui
 description: "Use when implementing Gate-OS sidebar, launcher, settings, or shell UI in Qt6/QML or GTK4/Libadwaita."
 ---
+<!--
+[UCUBETECH-COPYRIGHT] Gate OS · Ultra Cube Tech · ucubetech.com · github.com/Ultra-Cube/Gate-OS
+-->
 
 ## Procedure
 

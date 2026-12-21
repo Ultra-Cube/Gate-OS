@@ -2,6 +2,9 @@
 description: Run one iteration of the ISO build→test→fix gate loop for a given phase.
 agent: ci-fix-loop-engineer
 ---
+<!--
+[UCUBETECH-COPYRIGHT] Gate OS · Ultra Cube Tech · ucubetech.com · github.com/Ultra-Cube/Gate-OS
+-->
 
 Execute `iso-build-test-fix-loop` for phase <I#>:
 

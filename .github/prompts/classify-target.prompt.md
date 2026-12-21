@@ -2,6 +2,9 @@
 description: Classify a study target A/B/C/D and log it in the target register before any analysis.
 agent: re-lead
 ---
+<!--
+[UCUBETECH-COPYRIGHT] Gate OS · Ultra Cube Tech · ucubetech.com · github.com/Ultra-Cube/Gate-OS
+-->
 
 Classify the target described below (or named in the request) per `docs/re/TARGET-REGISTER.md` rules:
 

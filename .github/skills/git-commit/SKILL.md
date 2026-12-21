@@ -3,6 +3,9 @@ name: git-commit
 description: "Create Gate-OS commits with the repository's permanent Conventional Commit template and verified attribution hooks."
 disable-model-invocation: false
 ---
+<!--
+[UCUBETECH-COPYRIGHT] Gate OS · Ultra Cube Tech · ucubetech.com · github.com/Ultra-Cube/Gate-OS
+-->
 
 # Gate-OS Git commits
 

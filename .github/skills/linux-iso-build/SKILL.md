@@ -2,6 +2,9 @@
 name: linux-iso-build
 description: "Use when building or reviewing a bootable Gate-OS hybrid ISO with live-build, debootstrap, or an equivalent reproducible flow."
 ---
+<!--
+[UCUBETECH-COPYRIGHT] Gate OS · Ultra Cube Tech · ucubetech.com · github.com/Ultra-Cube/Gate-OS
+-->
 
 ## Procedure
 

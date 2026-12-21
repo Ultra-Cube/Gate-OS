@@ -2,6 +2,9 @@
 name: iso-size-budgeting
 description: "Keep the Gate-OS core ISO within the size budget (target ≤1.5 GiB, GitHub asset limit 2 GiB) with environments delivered on demand."
 ---
+<!--
+[UCUBETECH-COPYRIGHT] Gate OS · Ultra Cube Tech · ucubetech.com · github.com/Ultra-Cube/Gate-OS
+-->
 
 ## Procedure
 

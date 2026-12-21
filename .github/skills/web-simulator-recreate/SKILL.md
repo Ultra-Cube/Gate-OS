@@ -2,6 +2,9 @@
 name: web-simulator-recreate
 description: Use craft-anything-cli rebuild for web targets (the Gate-OS "Live" OS-simulator page) — request wording, rounds, approvals, project folder, safe dependency installs.
 ---
+<!--
+[UCUBETECH-COPYRIGHT] Gate OS · Ultra Cube Tech · ucubetech.com · github.com/Ultra-Cube/Gate-OS
+-->
 
 # web-simulator-recreate
 

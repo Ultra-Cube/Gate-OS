@@ -2,6 +2,9 @@
 name: ultra-ai-integration
 description: "Use when specifying or implementing Gate-OS integration with Ultra AI: UI specs, connectors, generated apps, policy gates, and routing."
 ---
+<!--
+[UCUBETECH-COPYRIGHT] Gate OS · Ultra Cube Tech · ucubetech.com · github.com/Ultra-Cube/Gate-OS
+-->
 
 ## Procedure
 

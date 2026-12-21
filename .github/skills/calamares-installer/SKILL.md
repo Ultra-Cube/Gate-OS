@@ -2,6 +2,9 @@
 name: calamares-installer
 description: "Use when configuring or testing the Gate-OS Calamares installer, branding, partitioning, users, bootloader, or post-install hooks."
 ---
+<!--
+[UCUBETECH-COPYRIGHT] Gate OS · Ultra Cube Tech · ucubetech.com · github.com/Ultra-Cube/Gate-OS
+-->
 
 ## Procedure
 

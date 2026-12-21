@@ -2,6 +2,9 @@
 name: security-env-terminal-ui
 description: "Use when building or evaluating the Security environment terminal-first UI and isolated offensive-security tools."
 ---
+<!--
+[UCUBETECH-COPYRIGHT] Gate OS · Ultra Cube Tech · ucubetech.com · github.com/Ultra-Cube/Gate-OS
+-->
 
 ## Procedure
 
