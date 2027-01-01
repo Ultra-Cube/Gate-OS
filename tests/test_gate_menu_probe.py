@@ -80,7 +80,7 @@ def test_probe_emits_the_five_documented_line_kinds() -> None:
     kinds = re.findall(r'^\s*say "GATEOS-MENU: ([a-z-]+)', text, re.M)
     # qml-errors is said from two branches (with and without a first message).
     assert list(dict.fromkeys(kinds)) == [
-        "installed", "plasmashell", "in-panel", "menus", "qml-errors",
+        "installed", "plasmashell", "in-panel", "menus", "qml-errors", "shortcut",
     ]
     assert "GATEOS-BOOT" not in text and "GATEOS-CI-OK" not in text
 
@@ -115,7 +115,7 @@ def test_probe_runs_and_emits_five_lines(tmp_path: Path) -> None:
     assert res.returncode == 0
     lines = [ln.strip() for ln in serial.read_text(encoding="utf-8").splitlines() if ln.strip()]
     assert [ln.split(" ")[1] for ln in lines] == [
-        "installed", "plasmashell", "in-panel", "menus", "qml-errors",
+        "installed", "plasmashell", "in-panel", "menus", "qml-errors", "shortcut",
     ]
     assert lines[0] == "GATEOS-MENU: installed yes"
     assert lines[3] == "GATEOS-MENU: menus 1"
@@ -151,7 +151,8 @@ def test_qml_errors_zero_when_log_is_clean(tmp_path: Path) -> None:
         # Unrelated Plasma noise must not count.
         "file:///usr/share/plasma/plasmoids/org.kde.plasma.kickoff/contents/ui/main.qml:12: TypeError: x\n",
     )
-    assert lines[-1] == "GATEOS-MENU: qml-errors 0"
+    assert lines[-2] == "GATEOS-MENU: qml-errors 0"
+    assert lines[-1] == "GATEOS-MENU: shortcut unknown"
 
 
 @pytest.mark.skipif(_git_bash() is None, reason="no usable bash")
@@ -163,6 +164,6 @@ def test_qml_errors_counts_lines_naming_the_plasmoid(tmp_path: Path) -> None:
         "file:///usr/share/plasma/plasmoids/io.gateos.menu/contents/ui/gatemenu/MenuTile.qml:40: "
         "ReferenceError: palette is not defined\n",
     )
-    last = lines[-1]
+    last = lines[-2]
     assert last.startswith("GATEOS-MENU: qml-errors 2 ")
     assert "contents/ui/main.qml:7:1" in last

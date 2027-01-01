@@ -62,6 +62,12 @@ Item {
                 plasmoid.expanded = false
             }
         }
+        // The global shortcut emits activated(); handle it directly as well, so
+        // the menu opens even if Plasma does not toggle "expanded" for an applet
+        // whose full representation is a placeholder.
+        // Open only (not toggle): Plasma may also set expanded for the same key
+        // press, and a toggle here would then close what that handler opened.
+        onActivated: root.menuOpen = true
     }
 
     Plasmoid.compactRepresentation: Component {
@@ -119,9 +125,14 @@ Item {
             }
         }
 
+        // PlasmaCore.Dialog sizes its window from mainItem, so mainItem must not
+        // anchor to the dialog: that is a size loop ("Possible anchor loop
+        // detected on fill", CI run 139 serial log) and the window stays empty.
+        // Give the menu the screen size explicitly instead.
         GateMenu {
             id: menu
-            anchors.fill: parent
+            width: Screen.width
+            height: Screen.height
             mode: "fullscreen"
             activeEnv: root.activeEnv
             onCloseRequested: root.menuOpen = false

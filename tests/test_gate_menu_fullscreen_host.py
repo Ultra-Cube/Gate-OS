@@ -59,3 +59,15 @@ def test_full_screen_host_preserves_menu_focus_and_close_flow() -> None:
     assert "onCloseRequested: root.menuOpen = false" in source
     assert "root.menuOpen = false" in source
     assert "root.activeEnv = envId" in source
+
+def test_dialog_main_item_has_explicit_size_not_anchor_fill() -> None:
+    # PlasmaCore.Dialog sizes itself from mainItem; anchors.fill there is a size
+    # loop and leaves an empty window (CI run 139: 'Possible anchor loop').
+    source = MAIN_QML.read_text(encoding="utf-8")
+    dialog = source[source.index("PlasmaCore.Dialog {"):]
+    menu = dialog[dialog.index("GateMenu {"):]
+    block = menu[: menu.index("mode:")]
+    assert "anchors.fill" not in block
+    assert "width: Screen.width" in block
+    assert "height: Screen.height" in block
+    assert "onActivated: root.menuOpen = true" in source
