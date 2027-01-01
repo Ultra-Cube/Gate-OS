@@ -126,8 +126,8 @@ Item {
             activeEnv: root.activeEnv
             onCloseRequested: root.menuOpen = false
             onLaunchRequested: function (desktopId) {
-                // TODO: launch through the launch service (GM-15), never via a command string.
-                console.log("gate-menu: launch", desktopId)
+                // Launch through the Control API launch service (GM-15); only the id is sent.
+                menu.controlApi.launchDesktop(desktopId)
                 root.menuOpen = false
             }
             onActionRequested: function (action, target) {

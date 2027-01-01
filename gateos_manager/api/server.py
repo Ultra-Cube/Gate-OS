@@ -601,6 +601,25 @@ def refresh_menu_provider(env: str, provider_id: str) -> dict[str, Any]:
     return {"environment": env, "provider": provider_id, "result": result_to_wire(result)}
 
 
+class MenuLaunchRequest(BaseModel):
+    desktop_id: str
+
+
+@app.post("/menu/launch", tags=["Menu"], dependencies=[Depends(require_auth)])
+def launch_menu_app(body: MenuLaunchRequest) -> dict[str, Any]:
+    """Launch an installed application by .desktop id (GM-15). The id is
+    validated and resolved from XDG application dirs; no command string is
+    accepted."""
+    from gateos_manager.menu.launch import launch_desktop_id
+
+    result = launch_desktop_id(body.desktop_id)
+    if result["reason"] == "invalid":
+        raise HTTPException(status_code=400, detail="Invalid desktop id")
+    if result["reason"] == "not_found":
+        raise HTTPException(status_code=404, detail="Application not found")
+    return result
+
+
 @app.post("/shutdown", response_model=ShutdownResponse, tags=["Control"], summary="Graceful shutdown (token required)",
           description="Flushes telemetry batches and emits a shutdown event. Intended for controlled test/CI usage.",
           responses={401: {"description": "Unauthorized"}})

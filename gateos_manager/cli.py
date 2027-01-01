@@ -106,6 +106,11 @@ def _build_parser() -> argparse.ArgumentParser:
     )
     au.add_argument('--yes', action='store_true', help='Actually download the update package')
 
+    mn = sub.add_parser('menu', help='Gate Menu utilities')
+    mn_sub = mn.add_subparsers(dest='menu_cmd', required=True)
+    ml = mn_sub.add_parser('launch', help='Launch an installed application by .desktop id')
+    ml.add_argument('desktop_id', help='Desktop entry id, for example org.kde.okular.desktop')
+
     from .update_cli import add_parser as _add_update_parser
 
     _add_update_parser(sub)
@@ -185,6 +190,15 @@ def main(argv: list[str] | None = None) -> int:
         except SigningError as e:
             print(f'Error: {e}', file=sys.stderr)
             return 1
+    if args.cmd == 'menu':
+        from .menu.launch import launch_desktop_id
+
+        res = launch_desktop_id(args.desktop_id)
+        if res['ok']:
+            print(f"Launched: {res['desktop_id']} ({res['launcher']})")
+            return 0
+        print(f"Launch failed: {res['error']}", file=sys.stderr)
+        return 1
     if args.cmd == 'update':
         from .update_cli import run as _run_update
 
