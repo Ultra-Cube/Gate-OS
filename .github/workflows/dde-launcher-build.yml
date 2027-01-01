@@ -1,0 +1,64 @@
+# ╔══════════════════════════════════════════════════════════════════════════╗
+# ║                                                                          ║
+# ║   ██████╗  █████╗ ████████╗███████╗     ██████╗ ███████╗                 ║
+# ║  ██╔════╝ ██╔══██╗╚══██╔══╝██╔════╝    ██╔═══██╗██╔════╝                 ║
+# ║  ██║  ███╗███████║   ██║   █████╗      ██║   ██║███████╗                 ║
+# ║  ██║   ██║██╔══██║   ██║   ██╔══╝      ██║   ██║╚════██║                 ║
+# ║  ╚██████╔╝██║  ██║   ██║   ███████╗    ╚██████╔╝███████║                 ║
+# ║   ╚═════╝ ╚═╝  ╚═╝   ╚═╝   ╚══════╝     ╚═════╝ ╚══════╝                 ║
+# ║                                                                          ║
+# ║ Project   : Gate OS — Modular Operating System                           ║
+# ║ Developer : Ultra Cube Tech — ucubetech.com                              ║
+# ║ Team      : Ultra Zone Team — ultra-zone.ucubetech.com                   ║
+# ║ GitHub Org: github.com/Ultra-Cube                                        ║
+# ║ Repository: github.com/Ultra-Cube/Gate-OS                                ║
+# ║ Copyright : (c) Ultra Cube Tech — All rights reserved                    ║
+# ║ [UCUBETECH-COPYRIGHT]                                                    ║
+# ║                                                                          ║
+# ╚══════════════════════════════════════════════════════════════════════════╝
+
+name: dde-launcher build probe
+# Non-gating probe: does Ultra-Cube/dde-launcher (fork of linuxdeepin/dde-launcher)
+# build on Ubuntu 24.04 noble? A missing noble package makes the job fail with
+# "GATEOS-DDE: missing-build-dep <name>" lines. See docs/design/deepin-interface.md.
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: Branch, tag or SHA of Ultra-Cube/dde-launcher to build
+        required: false
+        default: master
+  pull_request:
+    paths:
+      - .github/workflows/dde-launcher-build.yml
+      - scripts/dde/**
+  schedule:
+    - cron: '17 4 * * 1'
+permissions:
+  contents: read
+concurrency:
+  group: dde-launcher-build-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - name: Check out the dde-launcher fork
+        uses: actions/checkout@v7
+        with:
+          repository: Ultra-Cube/dde-launcher
+          ref: ${{ inputs.ref || 'master' }}
+          path: dde-launcher
+      - name: Install build dependencies
+        run: bash scripts/dde/install-build-deps.sh
+      - name: Build dde-launcher
+        run: bash scripts/dde/build-launcher.sh
+      - name: Upload build results
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: dde-launcher-noble-build
+          path: dist/dde/
+          if-no-files-found: warn

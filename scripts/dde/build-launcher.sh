@@ -1,0 +1,63 @@
+#!/usr/bin/env bash
+# ╔══════════════════════════════════════════════════════════════════════════╗
+# ║                                                                          ║
+# ║   ██████╗  █████╗ ████████╗███████╗     ██████╗ ███████╗                 ║
+# ║  ██╔════╝ ██╔══██╗╚══██╔══╝██╔════╝    ██╔═══██╗██╔════╝                 ║
+# ║  ██║  ███╗███████║   ██║   █████╗      ██║   ██║███████╗                 ║
+# ║  ██║   ██║██╔══██║   ██║   ██╔══╝      ██║   ██║╚════██║                 ║
+# ║  ╚██████╔╝██║  ██║   ██║   ███████╗    ╚██████╔╝███████║                 ║
+# ║   ╚═════╝ ╚═╝  ╚═╝   ╚═╝   ╚══════╝     ╚═════╝ ╚══════╝                 ║
+# ║                                                                          ║
+# ║ Project   : Gate OS — Modular Operating System                           ║
+# ║ Developer : Ultra Cube Tech — ucubetech.com                              ║
+# ║ Team      : Ultra Zone Team — ultra-zone.ucubetech.com                   ║
+# ║ GitHub Org: github.com/Ultra-Cube                                        ║
+# ║ Repository: github.com/Ultra-Cube/Gate-OS                                ║
+# ║ Copyright : (c) Ultra Cube Tech — All rights reserved                    ║
+# ║ [UCUBETECH-COPYRIGHT]                                                    ║
+# ║                                                                          ║
+# ╚══════════════════════════════════════════════════════════════════════════╝
+
+# Configure and build dde-launcher, then record ldd output and the D-Bus
+# service names the sources reference. Always writes logs to dist/dde/.
+# Env: DDE_SRC (default dde-launcher), DDE_DIST (default dist/dde).
+set -euo pipefail
+
+SRC="${DDE_SRC:-dde-launcher}"
+DIST="${DDE_DIST:-dist/dde}"
+BUILD="$SRC/build"
+mkdir -p "$DIST"
+LOG="$DIST/build.log"
+
+# D-Bus names referenced by the sources (service and interface names).
+grep -rhoE --include='*.cpp' --include='*.h' --include='*.xml' --include='*.service' \
+  '(com|org)\.deepin\.[A-Za-z0-9_]+(\.[A-Za-z0-9_]+)*' "$SRC" 2>/dev/null \
+  | sort -u > "$DIST/dbus-services.txt" || true
+: > "$DIST/dbus-services-missing.txt"
+while IFS= read -r name; do
+  [ -n "$name" ] || continue
+  if ! grep -rqs -F "$name" /usr/share/dbus-1 /etc/dbus-1 2>/dev/null; then
+    echo "$name" >> "$DIST/dbus-services-missing.txt"
+  fi
+done < "$DIST/dbus-services.txt"
+
+status=0
+{
+  cmake -S "$SRC" -B "$BUILD" -DCMAKE_BUILD_TYPE=Release &&
+    cmake --build "$BUILD" --parallel "$(nproc)"
+} 2>&1 | tee "$LOG" || status=$?
+# With pipefail the pipeline status is the first failing command.
+if [ "$status" -ne 0 ]; then
+  echo "GATEOS-DDE: build failed"
+  exit 1
+fi
+
+BIN="$BUILD/dde-launcher"
+if [ ! -x "$BIN" ]; then
+  echo "GATEOS-DDE: build failed (binary not found at $BIN)"
+  exit 1
+fi
+echo "GATEOS-DDE: build ok"
+ldd "$BIN" > "$DIST/ldd.txt" 2>&1 || true
+grep 'not found' "$DIST/ldd.txt" | sed 's/^/GATEOS-DDE: ldd /' || true
+cp "$BIN" "$DIST/dde-launcher"

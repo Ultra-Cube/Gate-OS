@@ -21,11 +21,11 @@
 
 # Deepin interface tasks
 
-Checklist for [deepin-interface.md](deepin-interface.md). Nothing here is done yet.
+Checklist for [deepin-interface.md](deepin-interface.md). Status: fork created, build probe implemented and awaiting its first CI run.
 
 ## Phase 0: decisions and legal
 
-- [ ] Owner decides fork location (`Ultra-Cube/dde-launcher` or `shell/dde/`).
+- [x] Fork created in 2026 at <https://github.com/Ultra-Cube/dde-launcher> (GPL-3.0, default branch `master`).
 - [ ] Owner decides base (Ubuntu 24.04 or Debian 13) and ISO size policy.
 - [ ] Owner decides `dde-launcher` (Qt5) versus `dde-launchpad`.
 - [ ] Run a REUSE scan on tag `6.0.19`; record per-file licenses.
@@ -33,6 +33,9 @@ Checklist for [deepin-interface.md](deepin-interface.md). Nothing here is done y
 - [ ] Write an ADR superseding or amending ADR-0003.
 
 ## Phase 1: build probe on noble
+
+Implemented, awaiting first CI run: `.github/workflows/dde-launcher-build.yml`, `scripts/dde/`,
+dependency table in [dde-noble-deps.md](dde-noble-deps.md).
 
 - [ ] Install the debian/control build dependencies in a noble container.
 - [ ] Build upstream with `cmake` and `make`; attach the log.
