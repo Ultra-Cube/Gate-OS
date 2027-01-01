@@ -2,6 +2,9 @@
 name: container-environments
 description: "Use when designing Gate-OS OCI environment images, rootless Podman runtimes, cgroup limits, GPU access, SBOMs, or image pinning."
 ---
+<!--
+[UCUBETECH-COPYRIGHT] Gate OS · Ultra Cube Tech · ucubetech.com · github.com/Ultra-Cube/Gate-OS
+-->
 
 ## Procedure
 

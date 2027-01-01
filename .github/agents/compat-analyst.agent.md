@@ -3,6 +3,9 @@ name: compat-analyst
 description: Studies runtime behavior of upstream environments (Kodi, Waydroid, Odoo, eDEX-UI fork, Steam/Proton behavior only): integration points, config, ports, resource use.
 tools: [read, search, execute]
 ---
+<!--
+[UCUBETECH-COPYRIGHT] Gate OS · Ultra Cube Tech · ucubetech.com · github.com/Ultra-Cube/Gate-OS
+-->
 
 # compat-analyst
 

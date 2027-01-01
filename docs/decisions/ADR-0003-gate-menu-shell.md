@@ -1,3 +1,24 @@
+<!--
+╔══════════════════════════════════════════════════════════════════════════╗
+║                                                                          ║
+║   ██████╗  █████╗ ████████╗███████╗     ██████╗ ███████╗                 ║
+║  ██╔════╝ ██╔══██╗╚══██╔══╝██╔════╝    ██╔═══██╗██╔════╝                 ║
+║  ██║  ███╗███████║   ██║   █████╗      ██║   ██║███████╗                 ║
+║  ██║   ██║██╔══██║   ██║   ██╔══╝      ██║   ██║╚════██║                 ║
+║  ╚██████╔╝██║  ██║   ██║   ███████╗    ╚██████╔╝███████║                 ║
+║   ╚═════╝ ╚═╝  ╚═╝   ╚═╝   ╚══════╝     ╚═════╝ ╚══════╝                 ║
+║                                                                          ║
+║ Project   : Gate OS — Modular Operating System                           ║
+║ Developer : Ultra Cube Tech — ucubetech.com                              ║
+║ Team      : Ultra Zone Team — ultra-zone.ucubetech.com                   ║
+║ GitHub Org: github.com/Ultra-Cube                                        ║
+║ Repository: github.com/Ultra-Cube/Gate-OS                                ║
+║ Copyright : (c) Ultra Cube Tech — All rights reserved                    ║
+║ [UCUBETECH-COPYRIGHT]                                                    ║
+║                                                                          ║
+╚══════════════════════════════════════════════════════════════════════════╝
+-->
+
 # ADR-0003: Gate Menu shell, a Plasma plasmoid with a Plasma-free QML module
 
 - **Status:** Proposed. Depends on [ADR-0002](ADR-0002-i0-base-stack.md), which is itself pending its I0 checkpoint.

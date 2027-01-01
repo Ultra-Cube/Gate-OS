@@ -2,6 +2,9 @@
 name: qemu-and-openqa-testing
 description: QEMU/KVM with OVMF (UEFI) and BIOS, serial-console assertions, QMP screenshots, openQA-style needles for UI assertions.
 ---
+<!--
+[UCUBETECH-COPYRIGHT] Gate OS · Ultra Cube Tech · ucubetech.com · github.com/Ultra-Cube/Gate-OS
+-->
 
 # qemu-and-openqa-testing
 

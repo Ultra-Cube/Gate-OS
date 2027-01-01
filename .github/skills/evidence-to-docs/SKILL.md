@@ -2,6 +2,9 @@
 name: evidence-to-docs
 description: Turn evidence records into findings docs, ADRs, and README/doc updates with confidence labels.
 ---
+<!--
+[UCUBETECH-COPYRIGHT] Gate OS · Ultra Cube Tech · ucubetech.com · github.com/Ultra-Cube/Gate-OS
+-->
 
 # evidence-to-docs
 

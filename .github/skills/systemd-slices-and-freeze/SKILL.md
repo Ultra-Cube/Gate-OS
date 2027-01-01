@@ -2,6 +2,9 @@
 name: systemd-slices-and-freeze
 description: "Author per-environment systemd slice/unit sets and keep|freeze|stop background policies for Gate-OS environments."
 ---
+<!--
+[UCUBETECH-COPYRIGHT] Gate OS · Ultra Cube Tech · ucubetech.com · github.com/Ultra-Cube/Gate-OS
+-->
 
 ## Procedure
 

@@ -2,6 +2,9 @@
 name: apparmor-seccomp-profiles
 description: "Use when creating or reviewing AppArmor profiles, seccomp filters, or container syscall and filesystem restrictions."
 ---
+<!--
+[UCUBETECH-COPYRIGHT] Gate OS · Ultra Cube Tech · ucubetech.com · github.com/Ultra-Cube/Gate-OS
+-->
 
 ## Procedure
 

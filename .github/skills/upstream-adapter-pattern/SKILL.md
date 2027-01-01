@@ -2,6 +2,9 @@
 name: upstream-adapter-pattern
 description: "Write Gate-OS adapters and launch wrappers for upstream programs under the upstream-untouched rules (manifest v2, integration surfaces, contract tests)."
 ---
+<!--
+[UCUBETECH-COPYRIGHT] Gate OS · Ultra Cube Tech · ucubetech.com · github.com/Ultra-Cube/Gate-OS
+-->
 
 ## Procedure
 

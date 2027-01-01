@@ -2,6 +2,9 @@
 name: waydroid-integration
 description: "Use when integrating Waydroid for Everyday or Gaming, including images, GApps boundaries, Wayland, input, sharing, and AppArmor."
 ---
+<!--
+[UCUBETECH-COPYRIGHT] Gate OS · Ultra Cube Tech · ucubetech.com · github.com/Ultra-Cube/Gate-OS
+-->
 
 ## Procedure
 

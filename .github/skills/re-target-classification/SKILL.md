@@ -2,6 +2,9 @@
 name: re-target-classification
 description: The A/B/C/D target rules, how to read EULAs/licenses, and how to log decisions in TARGET-REGISTER.md.
 ---
+<!--
+[UCUBETECH-COPYRIGHT] Gate OS · Ultra Cube Tech · ucubetech.com · github.com/Ultra-Cube/Gate-OS
+-->
 
 # re-target-classification
 

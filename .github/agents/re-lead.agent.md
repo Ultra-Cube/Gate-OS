@@ -3,6 +3,9 @@ name: re-lead
 description: Owns the reverse-engineering target register, legal A/B/C/D classification, study plans, and evidence quality. Vetoes any study of Class D targets.
 tools: [read, search, execute]
 ---
+<!--
+[UCUBETECH-COPYRIGHT] Gate OS · Ultra Cube Tech · ucubetech.com · github.com/Ultra-Cube/Gate-OS
+-->
 
 # re-lead
 

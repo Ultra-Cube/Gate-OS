@@ -2,6 +2,9 @@
 name: ai-workspace-maintenance
 description: "Use when adding, reviewing, or validating Gate-OS agent instructions, custom agents, prompts, skills, MCP configuration, or extension recommendations."
 ---
+<!--
+[UCUBETECH-COPYRIGHT] Gate OS · Ultra Cube Tech · ucubetech.com · github.com/Ultra-Cube/Gate-OS
+-->
 
 ## Procedure
 

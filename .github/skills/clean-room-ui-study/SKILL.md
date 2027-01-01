@@ -2,6 +2,9 @@
 name: clean-room-ui-study
 description: Capture visible UI at multiple widths, measure spacing/colors/fonts, and produce tokens and specs without copying assets or text.
 ---
+<!--
+[UCUBETECH-COPYRIGHT] Gate OS · Ultra Cube Tech · ucubetech.com · github.com/Ultra-Cube/Gate-OS
+-->
 
 # clean-room-ui-study
 

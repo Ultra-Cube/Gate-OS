@@ -3,6 +3,9 @@ name: ui-clean-room-analyst
 description: Studies visible UI/UX of Class A/C targets (layout, spacing, motion, interaction patterns) and converts evidence into our own design tokens and component specs.
 tools: [read, search, execute]
 ---
+<!--
+[UCUBETECH-COPYRIGHT] Gate OS · Ultra Cube Tech · ucubetech.com · github.com/Ultra-Cube/Gate-OS
+-->
 
 # ui-clean-room-analyst
 

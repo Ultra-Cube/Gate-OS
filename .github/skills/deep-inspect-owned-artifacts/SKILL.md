@@ -2,6 +2,9 @@
 name: deep-inspect-owned-artifacts
 description: Safe Deep-mode procedure for Class A/B targets only — source reading, binary inspection of our own builds, runtime baselines.
 ---
+<!--
+[UCUBETECH-COPYRIGHT] Gate OS · Ultra Cube Tech · ucubetech.com · github.com/Ultra-Cube/Gate-OS
+-->
 
 # deep-inspect-owned-artifacts
 

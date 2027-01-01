@@ -2,6 +2,9 @@
 name: iso-forensics
 description: Unpack ISO/squashfs, inspect boot chain, initramfs, package manifests, systemd units, installer config; diff two images; output size/package budgets.
 ---
+<!--
+[UCUBETECH-COPYRIGHT] Gate OS · Ultra Cube Tech · ucubetech.com · github.com/Ultra-Cube/Gate-OS
+-->
 
 # iso-forensics
 

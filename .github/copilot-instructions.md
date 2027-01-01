@@ -1,3 +1,7 @@
+<!--
+[UCUBETECH-COPYRIGHT] Gate OS · Ultra Cube Tech · ucubetech.com · github.com/Ultra-Cube/Gate-OS
+-->
+
 # Gate-OS Copilot Instructions
 
 ## Mission

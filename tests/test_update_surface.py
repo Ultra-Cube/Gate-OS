@@ -1,3 +1,22 @@
+# ╔══════════════════════════════════════════════════════════════════════════╗
+# ║                                                                          ║
+# ║   ██████╗  █████╗ ████████╗███████╗     ██████╗ ███████╗                 ║
+# ║  ██╔════╝ ██╔══██╗╚══██╔══╝██╔════╝    ██╔═══██╗██╔════╝                 ║
+# ║  ██║  ███╗███████║   ██║   █████╗      ██║   ██║███████╗                 ║
+# ║  ██║   ██║██╔══██║   ██║   ██╔══╝      ██║   ██║╚════██║                 ║
+# ║  ╚██████╔╝██║  ██║   ██║   ███████╗    ╚██████╔╝███████║                 ║
+# ║   ╚═════╝ ╚═╝  ╚═╝   ╚═╝   ╚══════╝     ╚═════╝ ╚══════╝                 ║
+# ║                                                                          ║
+# ║ Project   : Gate OS — Modular Operating System                           ║
+# ║ Developer : Ultra Cube Tech — ucubetech.com                              ║
+# ║ Team      : Ultra Zone Team — ultra-zone.ucubetech.com                   ║
+# ║ GitHub Org: github.com/Ultra-Cube                                        ║
+# ║ Repository: github.com/Ultra-Cube/Gate-OS                                ║
+# ║ Copyright : (c) Ultra Cube Tech — All rights reserved                    ║
+# ║ [UCUBETECH-COPYRIGHT]                                                    ║
+# ║                                                                          ║
+# ╚══════════════════════════════════════════════════════════════════════════╝
+
 # ruff: noqa: F811  (pytest fixtures imported from test_updates)
 """CLI (`gateos update ...`), control API (`/update/*`), units, schema and CI scripts."""
 
@@ -235,9 +254,9 @@ def test_api_download_conflict_when_nothing_available(client, env):
 
 
 def test_timer_and_service_defaults():
-    timer = (UNITS / 'gateos-update-check.timer').read_text()
-    svc = (UNITS / 'gateos-update-check.service').read_text()
-    apply_ = (UNITS / 'gateos-update-apply.service').read_text()
+    timer = (UNITS / 'gateos-update-check.timer').read_text(encoding='utf-8')
+    svc = (UNITS / 'gateos-update-check.service').read_text(encoding='utf-8')
+    apply_ = (UNITS / 'gateos-update-apply.service').read_text(encoding='utf-8')
     assert 'OnUnitActiveSec=6h' in timer and 'Persistent=true' in timer and 'RandomizedDelaySec' in timer
     assert 'WantedBy=timers.target' in timer
     assert 'ExecStart=/opt/gateos-venv/bin/gateos update tick' in svc
@@ -249,7 +268,7 @@ def test_timer_and_service_defaults():
 
 
 def test_units_enabled_by_image_hook():
-    hook = (ROOT / 'iso/config/hooks/0100-gateos-manager.chroot').read_text()
+    hook = (ROOT / 'iso/config/hooks/0100-gateos-manager.chroot').read_text(encoding='utf-8')
     assert 'systemctl enable gateos-update-check.timer' in hook
     assert 'systemctl enable gateos-update-apply.service' in hook
 

@@ -3,6 +3,9 @@ name: image-forensics-analyst
 description: Studies reference ISOs/images (Class A): boot chain, partition layout, squashfs contents, package set, installer config, size budget; produces diffs against Gate-OS builds.
 tools: [read, search, execute]
 ---
+<!--
+[UCUBETECH-COPYRIGHT] Gate OS · Ultra Cube Tech · ucubetech.com · github.com/Ultra-Cube/Gate-OS
+-->
 
 # image-forensics-analyst
 

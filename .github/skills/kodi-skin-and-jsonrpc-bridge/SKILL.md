@@ -2,6 +2,9 @@
 name: kodi-skin-and-jsonrpc-bridge
 description: "Author the Gate-OS Kodi skin add-on and JSON-RPC bridge add-on that connects Kodi (Media shell-host) to the Gate-OS control API."
 ---
+<!--
+[UCUBETECH-COPYRIGHT] Gate OS · Ultra Cube Tech · ucubetech.com · github.com/Ultra-Cube/Gate-OS
+-->
 
 ## Procedure
 

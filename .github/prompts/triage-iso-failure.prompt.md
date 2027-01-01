@@ -2,6 +2,9 @@
 description: Triage a failing ISO check — collect evidence, classify, propose minimal fix.
 agent: ci-fix-loop-engineer
 ---
+<!--
+[UCUBETECH-COPYRIGHT] Gate OS · Ultra Cube Tech · ucubetech.com · github.com/Ultra-Cube/Gate-OS
+-->
 
 For the failing check/issue described:
 

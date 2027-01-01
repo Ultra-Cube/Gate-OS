@@ -2,6 +2,9 @@
 description: Clean-room UI/UX study of a Class A/C target producing tokens and component specs.
 agent: ui-clean-room-analyst
 ---
+<!--
+[UCUBETECH-COPYRIGHT] Gate OS · Ultra Cube Tech · ucubetech.com · github.com/Ultra-Cube/Gate-OS
+-->
 
 Run the `clean-room-ui-study` skill for the named target:
 

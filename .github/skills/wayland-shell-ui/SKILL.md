@@ -2,6 +2,9 @@
 name: wayland-shell-ui
 description: "Use when evaluating or building a Gate-OS Wayland shell, panel, dock, launcher, compositor integration, or layer-shell UI."
 ---
+<!--
+[UCUBETECH-COPYRIGHT] Gate OS · Ultra Cube Tech · ucubetech.com · github.com/Ultra-Cube/Gate-OS
+-->
 
 ## Procedure
 

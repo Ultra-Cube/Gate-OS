@@ -2,6 +2,9 @@
 name: secure-boot-shim-grub
 description: "Keep and verify the Canonical-signed shim+GRUB chain in the Gate-OS ISO/ESP for Secure Boot, and document MOK enrollment for DKMS drivers."
 ---
+<!--
+[UCUBETECH-COPYRIGHT] Gate OS · Ultra Cube Tech · ucubetech.com · github.com/Ultra-Cube/Gate-OS
+-->
 
 ## Procedure
 

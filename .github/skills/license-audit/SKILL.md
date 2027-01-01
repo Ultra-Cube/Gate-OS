@@ -2,6 +2,9 @@
 name: license-audit
 description: "Use when reviewing dependencies, fonts, icons, images, container layers, upstream projects, or ISO redistribution rights."
 ---
+<!--
+[UCUBETECH-COPYRIGHT] Gate OS · Ultra Cube Tech · ucubetech.com · github.com/Ultra-Cube/Gate-OS
+-->
 
 ## Procedure
 

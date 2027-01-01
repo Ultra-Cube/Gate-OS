@@ -2,6 +2,9 @@
 name: release-signing-and-ota
 description: "Use when preparing signed Gate-OS ISOs, checksums, SBOMs, manifests, release notes, or OTA channels."
 ---
+<!--
+[UCUBETECH-COPYRIGHT] Gate OS · Ultra Cube Tech · ucubetech.com · github.com/Ultra-Cube/Gate-OS
+-->
 
 ## Procedure
 

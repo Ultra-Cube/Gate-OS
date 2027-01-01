@@ -2,6 +2,9 @@
 name: linux-image-customization
 description: "Use when unpacking and customizing an Ubuntu/Debian ISO, chroot, initramfs, GRUB, autoinstall, or package layer."
 ---
+<!--
+[UCUBETECH-COPYRIGHT] Gate OS · Ultra Cube Tech · ucubetech.com · github.com/Ultra-Cube/Gate-OS
+-->
 
 ## Procedure
 

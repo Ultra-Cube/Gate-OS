@@ -2,6 +2,9 @@
 name: business-env-odoo
 description: "Use when integrating Odoo Community and business services into the Gate-OS Business environment."
 ---
+<!--
+[UCUBETECH-COPYRIGHT] Gate OS · Ultra Cube Tech · ucubetech.com · github.com/Ultra-Cube/Gate-OS
+-->
 
 ## Procedure
 

@@ -1,3 +1,22 @@
+// ╔══════════════════════════════════════════════════════════════════════════╗
+// ║                                                                          ║
+// ║   ██████╗  █████╗ ████████╗███████╗     ██████╗ ███████╗                 ║
+// ║  ██╔════╝ ██╔══██╗╚══██╔══╝██╔════╝    ██╔═══██╗██╔════╝                 ║
+// ║  ██║  ███╗███████║   ██║   █████╗      ██║   ██║███████╗                 ║
+// ║  ██║   ██║██╔══██║   ██║   ██╔══╝      ██║   ██║╚════██║                 ║
+// ║  ╚██████╔╝██║  ██║   ██║   ███████╗    ╚██████╔╝███████║                 ║
+// ║   ╚═════╝ ╚═╝  ╚═╝   ╚═╝   ╚══════╝     ╚═════╝ ╚══════╝                 ║
+// ║                                                                          ║
+// ║ Project   : Gate OS — Modular Operating System                           ║
+// ║ Developer : Ultra Cube Tech — ucubetech.com                              ║
+// ║ Team      : Ultra Zone Team — ultra-zone.ucubetech.com                   ║
+// ║ GitHub Org: github.com/Ultra-Cube                                        ║
+// ║ Repository: github.com/Ultra-Cube/Gate-OS                                ║
+// ║ Copyright : (c) Ultra Cube Tech — All rights reserved                    ║
+// ║ [UCUBETECH-COPYRIGHT]                                                    ║
+// ║                                                                          ║
+// ╚══════════════════════════════════════════════════════════════════════════╝
+
 // Plasma shim for the Gate Menu, written for Plasma 5.27 / Qt 5.15 (Ubuntu 24.04 noble).
 // Everything that is not Plasma-specific lives in ./gatemenu (no org.kde.* imports there).
 // To move to another host (or Plasma 6, which uses a PlasmoidItem root and unversioned imports), replace only this file.

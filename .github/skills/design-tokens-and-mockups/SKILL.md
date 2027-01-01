@@ -2,6 +2,9 @@
 name: design-tokens-and-mockups
 description: "Use when creating Gate-OS design tokens, concept mockups, icon choices, theme variants, or rendered design documentation."
 ---
+<!--
+[UCUBETECH-COPYRIGHT] Gate OS · Ultra Cube Tech · ucubetech.com · github.com/Ultra-Cube/Gate-OS
+-->
 
 ## Procedure
 

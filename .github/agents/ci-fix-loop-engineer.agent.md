@@ -3,6 +3,9 @@ name: ci-fix-loop-engineer
 description: Runs the continuous build→test→fix loop for Gate-OS ISO phases — builds, triages failures, proposes minimal fixes, opens PRs/issues with evidence bundles.
 tools: [read, search, execute]
 ---
+<!--
+[UCUBETECH-COPYRIGHT] Gate OS · Ultra Cube Tech · ucubetech.com · github.com/Ultra-Cube/Gate-OS
+-->
 
 # ci-fix-loop-engineer
 
