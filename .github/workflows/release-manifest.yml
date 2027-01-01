@@ -39,6 +39,7 @@ on:
 
 permissions:
   contents: write
+  id-token: write
 
 env:
   MANIFEST_BRANCH: release-manifest
