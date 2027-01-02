@@ -47,6 +47,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import logging
 import os
 import re
 import urllib.error
@@ -57,6 +58,8 @@ from pathlib import Path
 
 from gateos_manager import __version__, semver
 from gateos_manager.security import posture
+
+logger = logging.getLogger(__name__)
 
 _DEFAULT_FEED = 'https://api.github.com/repos/Ultra-Cube/Gate-OS/releases/latest'
 # Signed releases-manifest.json feed (schemaVersion 1). The canonical copy
@@ -158,6 +161,15 @@ def _release_info_from_manifest(data: dict, channel: str) -> ReleaseInfo | None:
     def pick(kind: str):
         return next((a for a in assets if a.get('kind') == kind), None)
 
+    if info.get('prerelease') and channel == 'stable':
+        logger.info('Skipping %s on the stable channel: marked prerelease', remote_ver)
+        return None
+    if not any(
+        isinstance(a, dict) and a.get('kind') == 'iso' and a.get('urls') for a in assets
+    ):
+        logger.info('Skipping %s on %s: no installable ISO asset', remote_ver, channel)
+        return None
+
     def best_url(asset) -> str:
         if not asset:
             return ''
@@ -225,7 +237,7 @@ def check_for_update(
             data = _fetch_json(explicit, timeout)
             if data.get('schemaVersion') == 1 and 'channels' in data:
                 return _release_info_from_manifest(data, channel)
-            return _release_info_from_github(data)
+            return _release_info_from_github(data, channel)
         if manifest_url:
             try:
                 data = _fetch_json(manifest_url, timeout)
@@ -241,24 +253,40 @@ def check_for_update(
                     raise UpdateError('Unsupported update manifest schema')
                 data = None  # not a manifest; try the legacy feed
         data = _fetch_json(os.getenv('GATEOS_UPDATE_FEED', _DEFAULT_FEED), timeout)
-        return _release_info_from_github(data)
+        return _release_info_from_github(data, channel)
     except urllib.error.URLError as exc:
         raise UpdateError(f'Update feed unavailable: {exc}') from exc
     except json.JSONDecodeError as exc:
         raise UpdateError(f'Malformed update feed response: {exc}') from exc
 
 
-def _release_info_from_github(data: dict) -> ReleaseInfo | None:
+_INSTALLABLE_SUFFIXES = ('.iso', '.deb')
+
+
+def _release_info_from_github(data: dict, channel: str = 'stable') -> ReleaseInfo | None:
     tag = data.get('tag_name', '')
     remote_ver = tag.lstrip('v')
-
     if not is_newer(remote_ver):
         return None
-
-    # Find the .deb asset
-    assets = data.get('assets', [])
-    deb_asset = next((a for a in assets if a['name'].endswith('.deb')), None)
-    download_url = deb_asset['browser_download_url'] if deb_asset else ''
+    if data.get('draft'):
+        logger.info('Skipping %s: draft release', tag)
+        return None
+    if data.get('prerelease') and channel == 'stable':
+        logger.info('Skipping %s on the stable channel: marked prerelease', tag)
+        return None
+    assets = [
+        a for a in data.get('assets', [])
+        if isinstance(a, dict) and a.get('name') and a.get('browser_download_url')
+    ]
+    # Only an installable artifact (.iso image or .deb package) makes a release
+    # an update; a source-only or notes-only release is skipped.
+    deb_asset = next(
+        (a for a in assets if a['name'].lower().endswith(_INSTALLABLE_SUFFIXES)), None
+    )
+    if deb_asset is None:
+        logger.info('Skipping %s: release has no installable (.iso/.deb) asset', tag)
+        return None
+    download_url = deb_asset['browser_download_url']
     sha256_url = next(
         (a['browser_download_url'] for a in assets if a['name'].endswith('.sha256')),
         '',

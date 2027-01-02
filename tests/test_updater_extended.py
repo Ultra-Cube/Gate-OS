@@ -267,3 +267,85 @@ def test_schedule_apply_strategy2_flag_file(tmp_path):
     flag = tmp_path / 'apply-at-boot.flag'
     assert flag.exists()
     assert str(deb) in flag.read_text()
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Releases without an installable asset are never offered
+# ─────────────────────────────────────────────────────────────────────────────
+
+def _gh_release(assets, **over):
+    data = {'tag_name': 'v99.0.0', 'prerelease': False, 'body': 'notes', 'assets': assets}
+    data.update(over)
+    return data
+
+
+def _gh_asset(name):
+    return {'name': name, 'browser_download_url': f'https://example.com/{name}'}
+
+
+def test_github_release_without_assets_is_skipped(caplog):
+    with caplog.at_level('INFO', logger='gateos_manager.updater'):
+        assert _upd._release_info_from_github(_gh_release([])) is None
+    assert 'no installable' in caplog.text
+
+
+def test_github_release_with_only_source_or_notes_assets_is_skipped():
+    assets = [_gh_asset('source.tar.gz'), _gh_asset('CHANGES.txt'), _gh_asset('gateos-99.0.0.sha256')]
+    assert _upd._release_info_from_github(_gh_release(assets)) is None
+
+
+def test_github_release_with_iso_or_deb_is_offered():
+    iso = _upd._release_info_from_github(_gh_release([_gh_asset('gate-os-99.0.0-amd64.iso')]))
+    deb = _upd._release_info_from_github(_gh_release([_gh_asset('gateos-99.0.0.deb')]))
+    assert iso is not None and iso.download_url.endswith('.iso')
+    assert deb is not None and deb.download_url.endswith('.deb')
+
+
+def test_github_asset_entries_missing_fields_are_ignored():
+    assets = [{'name': 'gateos.deb'}, {'browser_download_url': 'https://example.com/x'}]
+    assert _upd._release_info_from_github(_gh_release(assets)) is None
+
+
+def test_github_prerelease_only_on_non_stable_channels(caplog):
+    data = _gh_release([_gh_asset('gateos-99.0.0.deb')], prerelease=True)
+    with caplog.at_level('INFO', logger='gateos_manager.updater'):
+        assert _upd._release_info_from_github(data) is None
+        assert _upd._release_info_from_github(data, 'stable') is None
+    assert 'prerelease' in caplog.text
+    assert _upd._release_info_from_github(data, 'beta') is not None
+    assert _upd._release_info_from_github(data, 'nightly') is not None
+
+
+def test_github_draft_release_is_skipped():
+    data = _gh_release([_gh_asset('gateos-99.0.0.deb')], draft=True)
+    assert _upd._release_info_from_github(data) is None
+
+
+def _manifest(entry_):
+    return {'schemaVersion': 1, 'channels': {'stable': entry_, 'beta': entry_}}
+
+
+def _iso_entry(**over):
+    e = {
+        'version': '99.0.0',
+        'assets': [{'kind': 'iso', 'name': 'a.iso', 'urls': [{'provider': 'github', 'url': 'https://example.com/a.iso'}]}],
+    }
+    e.update(over)
+    return e
+
+
+def test_manifest_entry_without_iso_is_skipped(caplog):
+    with caplog.at_level('INFO', logger='gateos_manager.updater'):
+        assert _upd._release_info_from_manifest(_manifest(_iso_entry(assets=[])), 'stable') is None
+        no_url = _iso_entry(assets=[{'kind': 'iso', 'name': 'a.iso', 'urls': []}])
+        assert _upd._release_info_from_manifest(_manifest(no_url), 'stable') is None
+        sums_only = _iso_entry(assets=[{'kind': 'checksums', 'name': 'SHA256SUMS', 'urls': [{'url': 'https://x/y'}]}])
+        assert _upd._release_info_from_manifest(_manifest(sums_only), 'stable') is None
+    assert 'no installable ISO' in caplog.text
+
+
+def test_manifest_entry_with_iso_is_offered_and_prerelease_gated():
+    assert _upd._release_info_from_manifest(_manifest(_iso_entry()), 'stable') is not None
+    pre = _manifest(_iso_entry(prerelease=True))
+    assert _upd._release_info_from_manifest(pre, 'stable') is None
+    assert _upd._release_info_from_manifest(pre, 'beta') is not None

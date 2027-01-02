@@ -584,7 +584,7 @@ def test_download_is_idempotent_for_same_version(env):
         ('sig-hash', 'SHA-256 mismatch'),
         ('iso-not-listed', 'not listed'),
         ('manifest-disagrees', 'disagree'),
-        ('no-sig-asset', 'lacks'),
+        ('no-sig-asset', 'no installable signature'),
         ('bad-name', 'Unsafe asset name'),
         ('no-urls', 'No download URL'),
         ('iso-404', '404'),
@@ -1046,3 +1046,46 @@ def test_status_shape(env):
     assert st['mode'] == 'notify' and st['badge'] is False and st['can_rollback'] is False
     assert st['last_check'] is None and st['history'] == []
     assert os.path.basename(st['manifest_url']) == 'releases-manifest.json'
+
+
+# ------------------------------------------- releases without installable assets
+
+
+def _publish_entry(env, channel='stable', mutate=None, **over):
+    e, net = entry('2.0.0', key=env.key, **over)
+    if mutate:
+        mutate(e)
+    env.files.update(net)
+    env.publish({'stable': e if channel == 'stable' else None, 'beta': e if channel == 'beta' else None, 'nightly': None})
+    return updates.UpdateConfig(channel=channel, manifest_url=MANIFEST_URL)
+
+
+@pytest.mark.parametrize(
+    ('kind', 'needle'),
+    [('iso', 'ISO image'), ('checksums', 'checksums file'), ('signature', 'signature')],
+)
+def test_check_skips_release_missing_required_asset(env, kind, needle):
+    cfg = _publish_entry(env, mutate=lambda e: e.__setitem__('assets', [a for a in e['assets'] if a['kind'] != kind]))
+    res = updates.check(cfg, installed='1.9.0', now=NOW)
+    assert res.status == 'no-release' and res.compatible is None
+    assert needle in res.reason and 'skipped' in res.reason
+
+
+def test_check_skips_release_with_no_assets_or_empty_urls(env):
+    cfg = _publish_entry(env, mutate=lambda e: e.__setitem__('assets', []))
+    assert updates.check(cfg, installed='1.9.0', now=NOW).status == 'no-release'
+    cfg = _publish_entry(env, mutate=lambda e: [a.__setitem__('urls', []) for a in e['assets']])
+    assert updates.check(cfg, installed='1.9.0', now=NOW).status == 'no-release'
+
+
+def test_check_prerelease_entry_skipped_on_stable_only(env):
+    cfg = _publish_entry(env, prerelease=True)
+    res = updates.check(cfg, installed='1.9.0', now=NOW)
+    assert res.status == 'no-release' and 'prerelease' in res.reason
+    beta = _publish_entry(env, channel='beta', prerelease=True)
+    assert updates.check(beta, installed='1.9.0', now=NOW).status == 'available'
+
+
+def test_up_to_date_is_reported_even_without_assets(env):
+    cfg = _publish_entry(env, mutate=lambda e: e.__setitem__('assets', []))
+    assert updates.check(cfg, installed='2.0.0', now=NOW).status == 'up-to-date'

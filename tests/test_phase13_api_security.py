@@ -183,6 +183,7 @@ class TestSwitchWithOIDCBearer:
 class TestWebSocketAuth:
     def test_ws_accepts_valid_token_as_query_param(self, monkeypatch):
         monkeypatch.setenv("GATEOS_API_TOKEN", "wstoken")
+        monkeypatch.setenv("GATEOS_WS_ALLOW_QUERY_TOKEN", "1")
         monkeypatch.delenv("GATEOS_OIDC_ISSUER", raising=False)
         client = TestClient(app)
         with client.websocket_connect("/ws/status?token=wstoken") as ws:

@@ -582,6 +582,22 @@ def fetch_manifest(cfg: UpdateConfig, *, now: datetime | None = None) -> Verifie
     return verify_manifest(raw, sig, now=now)
 
 
+def _uninstallable_reason(entry: dict, channel: str, version: str) -> str | None:
+    """Why *entry* must not be offered, or None when it is installable.
+
+    A release is skipped when it is a prerelease on the stable channel, or when
+    it lacks any of the three assets staging needs: the ISO, the checksums file
+    and its detached signature (each with at least one URL).
+    """
+    if entry.get('prerelease') is True and channel == 'stable':
+        return f'Release {version} is a prerelease; skipped on the stable channel'
+    assets = [a for a in entry.get('assets', []) if isinstance(a, dict)]
+    for kind, label in (('iso', 'ISO image'), ('checksums', 'checksums file'), ('signature', 'signature')):
+        if not any(a.get('kind') == kind and a.get('urls') for a in assets):
+            return f'Release {version} skipped: no installable {label} asset published'
+    return None
+
+
 def evaluate(
     vm: VerifiedManifest, cfg: UpdateConfig, installed: str, *, now: datetime | None = None
 ) -> tuple[CheckResult, dict | None]:
@@ -611,6 +627,9 @@ def evaluate(
     if cur is not None and new <= cur:
         why = 'Already on the latest version' if new == cur else f'Installed {installed} is newer than channel release {latest}'
         return CheckResult(status='up-to-date', compatible=True, reason=why, **base), entry
+    skip = _uninstallable_reason(entry, cfg.channel, latest)
+    if skip:
+        return CheckResult(status='no-release', reason=skip, **base), entry
     compat = evaluate_compat(entry, cfg.channel, installed)
     status = 'available' if compat.ok else 'incompatible'
     return CheckResult(status=status, compatible=compat.ok, reason=compat.reason, **base), entry

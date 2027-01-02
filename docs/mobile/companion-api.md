@@ -97,6 +97,18 @@ setInterval(() => ws.send(JSON.stringify({ type: "ping" })), 30000);
 
 ---
 
+## WebSocket authentication
+
+Send the API token in the handshake, never in the URL:
+
+- Browsers: offer the subprotocols `gateos.v1, token.<value>`. The server
+  selects `gateos.v1`. Example: `new WebSocket(url, ["gateos.v1", "token." + token])`.
+- Other clients: send an `x-token` or `Authorization: Bearer` header.
+
+The `?token=` query parameter is rejected by default because URLs end up in
+proxy and access logs. Set `GATEOS_WS_ALLOW_QUERY_TOKEN=1` to accept it again.
+This flag is deprecated and will be removed.
+
 ## REST: Remote Switch
 
 Trigger an environment switch from the mobile app:
