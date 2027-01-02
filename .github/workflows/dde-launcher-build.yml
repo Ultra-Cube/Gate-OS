@@ -23,11 +23,6 @@ name: dde-launcher build probe
 # "GATEOS-DDE: missing-build-dep <name>" lines. See docs/design/deepin-interface.md.
 on:
   workflow_dispatch:
-    inputs:
-      ref:
-        description: Branch, tag or SHA of Ultra-Cube/dde-launcher to build
-        required: false
-        default: master
   pull_request:
     paths:
       - .github/workflows/dde-launcher-build.yml
@@ -49,7 +44,7 @@ jobs:
         uses: actions/checkout@v7
         with:
           repository: Ultra-Cube/dde-launcher
-          ref: ${{ inputs.ref || 'master' }}
+          ref: master
           path: dde-launcher
       - name: Install build dependencies
         run: bash scripts/dde/install-build-deps.sh
