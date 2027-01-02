@@ -30,7 +30,8 @@ mkdir -p "$DIST"
 LOG="$DIST/build.log"
 
 # Ubuntu Noble's DTK package configs expose library variables, not imported targets.
-DTK_COMPAT="$DIST/dtk-cmake-compat.cmake"
+# Absolute: CMake resolves a relative CMAKE_PROJECT_INCLUDE from the source dir.
+DTK_COMPAT="$(cd "$DIST" && pwd)/dtk-cmake-compat.cmake"
 cat > "$DTK_COMPAT" <<'CMAKE'
 find_package(Dtk REQUIRED COMPONENTS Core Gui)
 
@@ -38,12 +39,16 @@ if(NOT TARGET Dtk::Core)
     add_library(Dtk::Core INTERFACE IMPORTED)
     set_property(TARGET Dtk::Core PROPERTY
         INTERFACE_LINK_LIBRARIES "${DtkCore_LIBRARIES}")
+    set_property(TARGET Dtk::Core PROPERTY
+        INTERFACE_INCLUDE_DIRECTORIES "${DtkCore_INCLUDE_DIRS}")
 endif()
 
 if(NOT TARGET Dtk::Gui)
     add_library(Dtk::Gui INTERFACE IMPORTED)
     set_property(TARGET Dtk::Gui PROPERTY
         INTERFACE_LINK_LIBRARIES "${DtkGui_LIBRARIES}")
+    set_property(TARGET Dtk::Gui PROPERTY
+        INTERFACE_INCLUDE_DIRECTORIES "${DtkGui_INCLUDE_DIRS}")
 endif()
 CMAKE
 
