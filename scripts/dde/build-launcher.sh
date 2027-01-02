@@ -78,10 +78,17 @@ if [ -z "$XML2CPP" ]; then
   exit 1
 fi
 echo "GATEOS-DDE: xml2cpp $XML2CPP"
+
+# The generated interfaces include DBusExtendedAbstractInterface from
+# libdframeworkdbus (dde-qt-dbus-factory). Add its include path, and link it at
+# the end of the link line so --as-needed keeps it.
+DBUS_CFLAGS="$(pkg-config --cflags dframeworkdbus 2>/dev/null || echo -I/usr/include/libdframeworkdbus-2.0)"
+DBUS_LIBS="$(pkg-config --libs dframeworkdbus 2>/dev/null || echo -ldframeworkdbus)"
 status=0
 {
   cmake -S "$SRC" -B "$BUILD" -DCMAKE_BUILD_TYPE=Release \
-    "-DCMAKE_PROJECT_INCLUDE=$DTK_COMPAT" "-DDTK_XML2CPP=$XML2CPP" &&
+    "-DCMAKE_PROJECT_INCLUDE=$DTK_COMPAT" "-DDTK_XML2CPP=$XML2CPP" \
+    "-DCMAKE_CXX_FLAGS=$DBUS_CFLAGS" "-DCMAKE_CXX_STANDARD_LIBRARIES=$DBUS_LIBS" &&
     cmake --build "$BUILD" --parallel "$(nproc)"
 } 2>&1 | tee "$LOG" || status=$?
 # With pipefail the pipeline status is the first failing command.
