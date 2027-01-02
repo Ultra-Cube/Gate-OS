@@ -140,6 +140,21 @@ the standard Community apps and need a live audit — UNVERIFIED.
 Still `placeholder`: `asset-export`, `design-render` (need a render
 backend), `ultra-ai` (sensitive AI backend).
 
+## Menu settings, update badge and Super key
+
+- `settings.env_tap_behavior` (optional top-level block in `menu.json`): `browse`
+  (default) only previews the tapped environment; `switch` previews it and opens
+  the same confirmation sheet as the Go button. The value is read from the menu
+  of the environment that is running. Unavailable or not-installed targets stay
+  browse-only. `sidebar.selectionBehavior` remains `browse` only.
+- Update badge: when the menu becomes visible it calls `GET /update/status`. If
+  `badge` is true, the bottom bar shows a dot and "Update available"; a click
+  emits `actionRequested("update-open", version)`. There is no timer.
+- Super key: the plasmoid declares `X-Plasma-Provides: org.kde.plasma.launchermenu`,
+  `etc/xdg/kwinrc` maps a bare Meta press to `activateLauncherMenu`, and the
+  panel seed script removes the stock Kickoff widget so Gate Menu is the only
+  provider.
+
 ## Rules that must not regress
 
 - Rail tap = **browse only**; switch requires EnterButton or confirmed app launch.

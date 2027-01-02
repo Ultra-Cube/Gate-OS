@@ -30,6 +30,11 @@
 # Verified in CI (run 47094295711): the widget appears at the right end of the
 # first panel. If seeding ever fails, the panel is simply unchanged.
 #
+# Super key (P5-11): the plasmoid metadata declares X-Plasma-Provides
+# org.kde.plasma.launchermenu and this script removes the stock Kickoff widget,
+# so the kwin ModifierOnlyShortcuts Meta binding (see etc/xdg/kwinrc) activates
+# the Gate Menu. Not yet verified on an ISO.
+#
 # The widget also gets the global shortcut Meta+Alt+G. It opens the Gate Menu
 # from the keyboard, which is also how the boot test opens the menu to take a
 # screenshot of it.
@@ -52,7 +57,19 @@ for (var i = 0; i < ps.length; i++) {
     }
 }
 if (!menu && ps.length > 0) { menu = ps[0].addWidget('${PLASMOID_ID}'); }
-if (menu) { menu.globalShortcut = '${SHORTCUT}'; }"
+if (menu) {
+    menu.globalShortcut = '${SHORTCUT}';
+    /* A bare Super press asks plasmashell for the first applet that provides
+       org.kde.plasma.launchermenu. Gate Menu declares it; the stock Kickoff
+       also does, so remove Kickoff from the panels to make Super open Gate Menu
+       every time. Only done once the Gate Menu widget exists. */
+    for (var k = 0; k < ps.length; k++) {
+        var pw = ps[k].widgets();
+        for (var m = 0; m < pw.length; m++) {
+            if (pw[m].type == 'org.kde.plasma.kickoff') { pw[m].remove(); }
+        }
+    }
+}"
 
 tries=0
 while [ "$tries" -lt 30 ]; do

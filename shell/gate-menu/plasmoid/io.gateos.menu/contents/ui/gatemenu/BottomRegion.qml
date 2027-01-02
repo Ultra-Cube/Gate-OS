@@ -37,6 +37,10 @@ Rectangle {
 
     signal actionTriggered(string action)
     signal powerTriggered(string action)
+    // Update badge (N8-05): dot plus text, shown only while the Control API reports one.
+    property bool updateBadge: false
+    property string updateText: ""
+    signal updateClicked()
 
     implicitHeight: 56
     color: theme.surface
@@ -91,5 +95,26 @@ Rectangle {
         }
 
         Item { Layout.fillWidth: true }
+        Button {
+            id: updateButton
+            visible: region.updateBadge
+            flat: true
+            text: region.updateText
+            Accessible.name: region.updateText
+            onClicked: region.updateClicked()
+            contentItem: RowLayout {
+                spacing: 6
+                Rectangle {
+                    Layout.preferredWidth: 8
+                    Layout.preferredHeight: 8
+                    radius: 4
+                    color: region.theme.accent
+                }
+                Label {
+                    text: updateButton.text
+                    color: region.theme.onSurface
+                }
+            }
+        }
     }
 }
