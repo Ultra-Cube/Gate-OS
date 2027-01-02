@@ -2916,6 +2916,9 @@ be complete before the first bootable Gate-OS v2 ISO ships; "Later" means it can
 - **GM-15 — Application launch service**
   - Owner: backend-python-engineer (reviewer: security-engineer)
   - Depends on: GM-12
+  - Status: **implemented, not yet verified on ISO** (`gateos_manager/menu/launch.py`,
+    `POST /menu/launch`, `gateos menu launch`, QML `launchDesktop`). Single-instance
+    focus-raise and `args` passing are not implemented yet.
   - Deliverable: launch path in `gateos_manager/menu/` plus the QML binding
   - Acceptance: launching goes through `.desktop` activation (`KIO::ApplicationLauncherJob` or
     `gio launch` equivalent); no command string is ever built from `menu.json`; `args` are passed as

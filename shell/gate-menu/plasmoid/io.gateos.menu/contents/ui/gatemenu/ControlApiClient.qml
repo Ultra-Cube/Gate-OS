@@ -166,6 +166,22 @@ QtObject {
         _send("POST", path, undefined, onOk)
     }
 
+    // Launch an installed application through the Control API launch service
+    // (POST /menu/launch, GM-15). Only a .desktop id is sent, never a command
+    // string; the server validates and resolves it again. The id is checked
+    // here with the same pattern so obviously bad input never leaves QML.
+    function launchDesktop(desktopId) {
+        var id = String(desktopId)
+        if (!/^[A-Za-z0-9][A-Za-z0-9._-]*(\.desktop)?$/.test(id)) {
+            requestFailed("/menu/launch", "invalid desktop id")
+            return
+        }
+        _send("POST", "/menu/launch", {desktop_id: id}, function (body) {
+            if (!body || body.ok !== true)
+                requestFailed("/menu/launch", body && body.error ? String(body.error) : "launch failed")
+        })
+    }
+
     function fetchInstalledApps() {
         _get("/apps/installed", function (body) {
             installedAppsReceived(body.installed || [])
