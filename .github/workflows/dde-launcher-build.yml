@@ -44,7 +44,9 @@ jobs:
         uses: actions/checkout@v7
         with:
           repository: Ultra-Cube/dde-launcher
-          ref: master
+          # Fixed: dde-launcher 6.0.15 (last release without DTK 5.6's DDBusInterface,
+          # which noble's DTK 5.5 lacks) plus the Gate-OS CMake compatibility patch.
+          ref: gateos/noble
           path: dde-launcher
       - name: Install build dependencies
         run: bash scripts/dde/install-build-deps.sh

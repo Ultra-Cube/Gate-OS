@@ -51,6 +51,8 @@ PACKAGES=(
   libdtkcommon-dev
   libdtkwidget-dev
   libdtkcore5-bin
+  # DBusExtendedAbstractInterface, used by the generated D-Bus interfaces
+  libdframeworkdbus-dev
   libdtkcore-dev
   libdtkgui-dev
   libgsettings-qt-dev
