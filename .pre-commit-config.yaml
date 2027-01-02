@@ -34,3 +34,11 @@ repos:
     rev: v0.15.0
     hooks:
       - id: markdownlint-cli2
+  - repo: local
+    hooks:
+      - id: copyright-header-check
+        name: copyright header banner (apply_headers --check)
+        entry: python tools/headers/apply_headers.py --check
+        language: python
+        pass_filenames: false
+        always_run: true

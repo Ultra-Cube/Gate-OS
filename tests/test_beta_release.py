@@ -148,7 +148,7 @@ def test_check_for_update_prerelease_flag():
     from gateos_manager.updater import check_for_update
     pre = dict(_MOCK_RELEASE, prerelease=True)
     with patch("urllib.request.urlopen", return_value=_fake_response(pre)):
-        release = check_for_update()
+        release = check_for_update(channel="beta")
     assert release is not None
     assert release.prerelease is True
 

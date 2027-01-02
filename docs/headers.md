@@ -51,6 +51,15 @@ bytes stay untouched. Writes go to a temporary file in the same directory and
 replace the original atomically. File mode, line endings (LF or CRLF) and a
 UTF-8 BOM are preserved.
 
+## CI and pre-commit check
+
+The `header-banner` job in `.github/workflows/ci.yml` runs
+`python tools/headers/apply_headers.py --check` on every push and pull request
+to `main`. It fails when an eligible tracked file lacks the banner. The
+`copyright-header-check` hook in `.pre-commit-config.yaml` runs the same
+command locally. To fix a failure, run the tool with `--apply` and commit the
+result.
+
 ## Where the banner goes
 
 | File type | Wrapper | Placement |

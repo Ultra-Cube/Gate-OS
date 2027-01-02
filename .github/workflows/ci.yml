@@ -125,6 +125,21 @@ jobs:
             grype-report.json
           if-no-files-found: warn
 
+  header-banner:
+    name: Copyright header check
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - name: Verify every eligible tracked file carries the banner
+        run: python tools/headers/apply_headers.py --check
+
   api-tests:
     runs-on: ubuntu-latest
     needs: lint-and-validate
