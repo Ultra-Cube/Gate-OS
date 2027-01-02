@@ -617,7 +617,13 @@ def launch_menu_app(body: MenuLaunchRequest) -> dict[str, Any]:
         raise HTTPException(status_code=400, detail="Invalid desktop id")
     if result["reason"] == "not_found":
         raise HTTPException(status_code=404, detail="Application not found")
-    return result
+    # Reply with fixed fields only; internal error text stays in the audit log.
+    return {
+        "ok": bool(result["ok"]),
+        "launcher": result["launcher"],
+        "desktop_id": result["desktop_id"],
+        "reason": str(result["reason"]),
+    }
 
 
 @app.post("/shutdown", response_model=ShutdownResponse, tags=["Control"], summary="Graceful shutdown (token required)",
