@@ -153,6 +153,20 @@ if [ -d "$MENUS_DIR" ]; then
     menus=$(find "$MENUS_DIR" -name menu.json 2>/dev/null | wc -l | tr -d ' ')
 fi
 
+# shortcut: is a plasmashell "activate widget" action registered with
+# kglobalaccel? Separates "the key never reached the applet" from "the menu
+# opened but drew nothing".
+shortcut=unknown
+if [ "$shell" = running ] && command -v qdbus >/dev/null 2>&1; then
+    names=$(qdbus org.kde.kglobalaccel /component/plasmashell \
+        org.kde.kglobalaccel.Component.shortcutNames 2>/dev/null || true)
+    if printf '%s\n' "$names" | grep -q '^activate widget'; then
+        shortcut="registered $(printf '%s\n' "$names" | grep '^activate widget' | head -1)"
+    elif [ -n "$names" ]; then
+        shortcut=none
+    fi
+fi
+
 say "GATEOS-MENU: installed ${installed}"
 say "GATEOS-MENU: plasmashell ${shell}"
 say "GATEOS-MENU: in-panel ${inpanel}"
@@ -162,4 +176,5 @@ if [ -n "$first_error" ]; then
 else
     say "GATEOS-MENU: qml-errors ${qml_errors}"
 fi
+say "GATEOS-MENU: shortcut ${shortcut}"
 exit 0
