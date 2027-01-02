@@ -20,6 +20,7 @@
 import QtQuick 2.15
 import QtQml 2.15
 import QtQuick.Controls 2.15
+import QtQuick.Controls.impl 2.15
 import QtQuick.Layouts 1.15
 import "L10n.js" as L10n
 import "Icons.js" as Icons
@@ -70,6 +71,25 @@ Rectangle {
                 icon.color: region.theme.onSurface
                 display: region.showLabels ? AbstractButton.TextBesideIcon : AbstractButton.IconOnly
                 Accessible.name: text
+                // Label colour comes from the menu theme, not the Qt style palette: the desktop
+                // style drew dark text on the dark Gaming surface (CI art43 env-02).
+                palette.buttonText: region.theme.onSurface
+                palette.windowText: region.theme.onSurface
+                contentItem: IconLabel {
+                    spacing: 6
+                    mirrored: item.mirrored
+                    display: item.display
+                    icon: item.icon
+                    text: item.text
+                    font: item.font
+                    color: region.theme.onSurface
+                }
+                background: Rectangle {
+                    radius: 6
+                    color: item.hovered ? Qt.rgba(0, 0, 0, 0.08) : "transparent"
+                    border.width: item.visualFocus ? 2 : 0
+                    border.color: region.theme.accentStrong
+                }
                 onClicked: {
                     if (modelData.action === "power")
                         powerMenu.popup()
@@ -100,6 +120,7 @@ Rectangle {
             visible: region.updateBadge
             flat: true
             text: region.updateText
+            palette.buttonText: region.theme.onSurface
             Accessible.name: region.updateText
             onClicked: region.updateClicked()
             contentItem: RowLayout {

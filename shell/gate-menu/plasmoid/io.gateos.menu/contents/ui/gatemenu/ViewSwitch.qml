@@ -33,13 +33,18 @@ Rectangle {
 
     signal viewSelected(string view)
 
+    // Without an implicit width the switch had width 0 inside the header RowLayout, so its
+    // segments were drawn outside it, over the Edit button and past the right edge (CI art43).
+    implicitWidth: segments.implicitWidth + 6
     implicitHeight: 36
+    Layout.minimumWidth: implicitWidth
     radius: 18
     color: Qt.rgba(0, 0, 0, 0.06)
     border.color: sw.theme.line
     border.width: 1
 
     Row {
+        id: segments
         anchors.fill: parent
         anchors.margins: 3
         spacing: 2
@@ -51,7 +56,7 @@ Rectangle {
                 id: seg
                 required property var modelData
                 readonly property bool active: modelData === sw.currentView
-                width: Math.max(64, label.implicitWidth + 20)
+                width: Math.max(44, label.implicitWidth + 20)
                 height: parent.height
                 radius: 15
                 color: active ? sw.theme.accentStrong : "transparent"

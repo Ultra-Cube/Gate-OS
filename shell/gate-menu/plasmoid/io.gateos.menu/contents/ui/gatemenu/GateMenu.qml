@@ -1008,8 +1008,9 @@ Item {
             // The API credential arrived after startup: any menus already
             // fetched over file:// lack the server-side override merge, so
             // drop the cache and reload through the API.
-            store.clear()
-            store.load(menu.browsedEnv)
+            // reload() keeps the already-loaded document visible until the merged one arrives
+            // (clear() blanked the body right after the menu opened).
+            store.reload(menu.browsedEnv)
             api.fetchEnterState(menu.browsedEnv)
             api.fetchInstalledApps()
             api.getUpdateStatus()
@@ -1100,22 +1101,32 @@ Item {
 
                             ColumnLayout {
                                 Layout.fillWidth: true
+                                // Allow the title block to shrink below its text width so the
+                                // header fits at 800 px; long titles elide instead of pushing
+                                // the EnterButton/Edit button off the right edge.
+                                Layout.minimumWidth: 0
                                 spacing: 2
                                 Label {
+                                    Layout.fillWidth: true
+                                    elide: Text.ElideRight
                                     text: menu.current && menu.current.header && menu.current.header.title
                                           ? menu.tr(menu.current.header.title)
-                                          : (menu.current ? menu.tr(menu.current.meta.title) : menu.browsedEnv)
+                                          : (menu.current ? menu.tr(menu.current.meta.title) : "")
                                     color: menu.theme.onSurface
                                     font.pixelSize: 24
                                     font.bold: true
                                 }
                                 Label {
-                                    visible: menu.phase === "previewing"
+                                    Layout.fillWidth: true
+                                    elide: Text.ElideRight
+                                    visible: menu.phase === "previewing" && !!menu.current
                                     text: menu.chrome("stillIn", menu.envLabel(menu.activeEnv))
                                     color: menu.theme.onSurface
                                     opacity: 0.8
                                 }
                                 Label {
+                                    Layout.fillWidth: true
+                                    elide: Text.ElideRight
                                     visible: !!(menu.current && menu.current.header && menu.current.header.subtitle)
                                     text: menu.current && menu.current.header && menu.current.header.subtitle
                                           ? menu.tr(menu.current.header.subtitle) : ""
@@ -1181,6 +1192,8 @@ Item {
 
                             EnterButton {
                                 id: enterBtn
+                                visible: !!menu.current
+                                Layout.alignment: Qt.AlignVCenter
                                 buttonState: menu.enterState
                                 label: menu.enterLabel
                                 detail: menu.enterDetail
@@ -1198,6 +1211,7 @@ Item {
 
                             SearchBar {
                                 Layout.fillWidth: true
+                                Layout.minimumWidth: 120
                                 enabled: !menu.editMode
                                 placeholder: menu.chrome("searchPlaceholder")
                                 searchText: menu.searchQuery
@@ -1221,6 +1235,8 @@ Item {
                             // the button stays hidden rather than dead.
                             Button {
                                 visible: menu.editAvailable && !menu.editMode && !menu.searching
+                                Layout.alignment: Qt.AlignVCenter
+                                palette.buttonText: menu.theme.onSurface
                                 text: menu.chrome("edit")
                                 Accessible.name: menu.chrome("edit")
                                 onClicked: menu.startEdit()
@@ -1251,6 +1267,24 @@ Item {
                             wrapMode: Text.WordWrap
                             Layout.fillWidth: true
                         }
+                    }
+                }
+
+                // First-frame placeholder: the menu document loads asynchronously, so until it
+                // arrives the body shows a loading (or failure) message instead of staying blank.
+                Item {
+                    id: loadingBody
+                    Layout.fillWidth: true
+                    Layout.fillHeight: true
+                    visible: !menu.current
+                    Label {
+                        anchors.centerIn: parent
+                        width: parent.width - 32
+                        horizontalAlignment: Text.AlignHCenter
+                        wrapMode: Text.WordWrap
+                        text: menu.failure !== "" ? menu.failure : menu.chrome("loading")
+                        color: menu.theme.onSurface
+                        opacity: 0.7
                     }
                 }
 

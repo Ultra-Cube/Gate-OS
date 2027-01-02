@@ -49,6 +49,13 @@ QtObject {
             next[k] = menus[k]
         next[envId] = doc
         menus = next
+        if (reloading[envId]) {
+            var r = {}
+            for (var rk in reloading)
+                if (rk !== envId)
+                    r[rk] = true
+            reloading = r
+        }
         loaded(envId)
     }
 
@@ -75,6 +82,23 @@ QtObject {
         menus = next
     }
 
+    // Environments being refetched while their previous document stays on screen.
+    property var reloading: ({})
+    // Refetch without dropping the cached document: clear() made `current` null for the
+    // round trip, so a menu opened right after the API session arrived showed only the header
+    // (CI art43 02-menu-everyday.png). The stale document is replaced when the new one lands,
+    // and kept if the refetch fails.
+    function reload(envId) {
+        var next = {}
+        for (var k in reloading)
+            next[k] = true
+        next[envId] = true
+        reloading = next
+        if (apiClient && apiClient.baseUrl !== "")
+            apiClient.fetchMenu(envId)
+        else
+            _loadFromFile(envId)
+    }
     function load(envId) {
         if (menus[envId] !== undefined) {
             loaded(envId)
@@ -118,7 +142,7 @@ QtObject {
     Component.onCompleted: {
         if (apiClient) {
             apiClient.menuReceived.connect(function (envId, doc) {
-                if (envId === "" || menus[envId] !== undefined)
+                if (envId === "" || (menus[envId] !== undefined && !reloading[envId]))
                     return
                 _accept(envId, doc)
             })
@@ -129,7 +153,7 @@ QtObject {
                 var parts = path.split("/")
                 if (parts.length === 3 && parts[1] === "menu") {
                     var envId = decodeURIComponent(parts[2])
-                    if (menus[envId] === undefined)
+                    if (menus[envId] === undefined || reloading[envId])
                         _loadFromFile(envId)
                 }
             })
