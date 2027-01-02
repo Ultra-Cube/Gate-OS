@@ -55,6 +55,7 @@ var chrome = {
     confirmStops: {en: "Stops: %1", ar: "يوقف: %1"},
     rollbackNote: {en: "If the switch fails, everything is rolled back automatically.", ar: "إذا فشل التبديل، يُستعاد كل شيء تلقائياً."},
     backToDesktop: {en: "Back to main desktop", ar: "العودة إلى سطح المكتب الرئيسي"},
+    loading: {en: "Loading…", ar: "جارٍ التحميل…"},
     searchEmpty: {en: "No matches", ar: "لا توجد نتائج"},
     searchResults: {en: "Results", ar: "النتائج"},
     close: {en: "Close", ar: "إغلاق"},

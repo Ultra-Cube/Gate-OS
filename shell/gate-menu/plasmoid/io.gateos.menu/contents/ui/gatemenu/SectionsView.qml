@@ -225,12 +225,17 @@ Item {
             readonly property string stype: sectionData ? sectionData.type : ""
             readonly property bool live: sectionData && sectionData.provider ? view.providerHasData(sectionData.provider) : false
 
-            implicitHeight: {
+            // Body height plus the title row (~26 px + spacing) when the section has a title.
+            // Cells are 84 px high inside 10 px margins, so widgetRow needs 104 and appGrid
+            // rows 94 px each; the old values clipped cells through the frame (CI art43).
+            readonly property int titleH: sectionData && sectionData.title ? 30 : 0
+            implicitHeight: titleH + bodyHeight
+            readonly property int bodyHeight: {
                 if (stype === "hero") return 180
                 if (stype === "statStrip") return 56
-                if (stype === "widgetRow") return 96
+                if (stype === "widgetRow") return 108
                 if (stype === "searchBar") return 44
-                if (stype === "appGrid") return Math.ceil(view.sectionItems(sectionData).length / 6) * 96 + 24
+                if (stype === "appGrid") return Math.max(1, Math.ceil(view.sectionItems(sectionData).length / 6)) * 94 + 20
                 return 140   // posterRow / mediaRow / tileGroup default
             }
 
@@ -242,12 +247,13 @@ Item {
                     Layout.fillWidth: true
                     visible: sec.sectionData && sec.sectionData.title
                     Label {
+                        Layout.fillWidth: true
+                        elide: Text.ElideRight
                         text: view.tr(sec.sectionData.title)
                         color: view.theme.onSurface
                         font.bold: true
                         font.pixelSize: 15
                     }
-                    Item { Layout.fillWidth: true }
                     Label {
                         visible: !!(sec.sectionData && sec.sectionData.seeAll)
                         text: sec.sectionData && sec.sectionData.seeAll
@@ -389,6 +395,9 @@ Item {
                                 Column {
                                     anchors.centerIn: parent
                                     spacing: 2
+                                    // Explicit width: a Column with no width gave its Text children width 0,
+                                    // so cells rendered as empty rounded rectangles.
+                                    width: cell.width - 8
                                     Text {
                                         width: parent.width
                                         text: view.tr(cell.modelData.label)

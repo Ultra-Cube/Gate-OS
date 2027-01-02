@@ -20,6 +20,7 @@
 import QtQuick 2.15
 import QtQuick.Controls 2.15
 import QtQuick.Controls.impl 2.15
+import QtQuick.Layouts 1.15
 import "L10n.js" as L10n
 import "Icons.js" as Icons
 
@@ -120,42 +121,97 @@ Button {
 
     // In the org.kde.desktop style a Button's label and icon are painted by its default
     // background. Overriding background (for the rounded tile/sidebar look) therefore removed
-    // them: CI screenshot 47108350946 showed empty tiles and an empty sidebar. IconLabel is the
-    // content item Qt's own styles use, so the text and icon are drawn regardless of style.
-    contentItem: IconLabel {
-        spacing: 6
-        mirrored: root.mirrored
-        display: root.display
-        icon: root.icon
-        text: root.text
-        font: root.font
-        color: root.theme.onSurface
+    // them: CI screenshot 47108350946 showed empty tiles and an empty sidebar.
+    //
+    // The content item is laid out by one GridLayout so the squircle plate, the icon and the
+    // label can never overlap: the icon sits INSIDE the plate box (one icon item, drawn over the
+    // plate) and the label is its own row. Earlier builds drew the plate in the background at a
+    // guessed offset, which stacked two images on large tiles and put the label over the plate
+    // on tiles whose icon did not resolve (CI art43 env-01/02/03). When the icon cannot be
+    // resolved (no gateos: file, theme name not installed) a letter glyph is drawn on the plate
+    // instead of leaving an empty squircle.
+    contentItem: Item {
+        id: body
+        readonly property bool hasPlate: !root.rowMode && root.squircleSource !== ""
+        readonly property int plateSize: Math.round(Math.min(56, Math.max(root.iconSize, root.unit * 0.6)))
+        readonly property int boxSize: root.rowMode ? root.iconSize : (hasPlate ? plateSize : root.iconSize)
+        readonly property bool iconReady: tileIcon.status === Image.Ready
+        implicitWidth: layout.implicitWidth
+        implicitHeight: layout.implicitHeight
         opacity: root.enabled ? 1.0 : 0.6
-    }
-    background: Item {
-        Rectangle {
-            anchors.fill: parent
-            radius: 8
-            color: root.hovered ? Qt.rgba(0, 0, 0, 0.06) : "transparent"
-            border.width: root.visualFocus || root.editMode ? 2 : 1
-            border.color: root.editMode ? root.theme.accentStrong
-                                        : (root.visualFocus ? root.theme.accentStrong : root.theme.line)
-        }
-        // Squircle icon plate, centered on the icon area (grid mode only).
-        Image {
-            visible: !root.rowMode && root.squircleSource !== "" && status === Image.Ready
-            source: root.squircleSource
-            width: Math.min(56, root.unit * 0.7)
-            height: width
-            anchors.centerIn: parent
-            // IconLabel stacks icon-over-label, so the glyph sits above the
-            // tile's vertical center; nudge the plate up to meet it.
-            anchors.verticalCenterOffset: -parent.height * 0.16
-            fillMode: Image.PreserveAspectFit
-            asynchronous: true
-        }
-    }
 
+        GridLayout {
+            id: layout
+            anchors.centerIn: parent
+            width: Math.min(implicitWidth, body.width - 8)
+            columns: root.rowMode ? 2 : 1
+            columnSpacing: 8
+            rowSpacing: 4
+
+            Item {
+                id: iconBox
+                Layout.alignment: Qt.AlignHCenter | Qt.AlignVCenter
+                Layout.preferredWidth: body.boxSize
+                Layout.preferredHeight: body.boxSize
+
+                Image {
+                    id: plate
+                    anchors.fill: parent
+                    visible: body.hasPlate && status === Image.Ready
+                    source: body.hasPlate ? root.squircleSource : ""
+                    fillMode: Image.PreserveAspectFit
+                    asynchronous: true
+                }
+                // Fallback chip: shown only while the icon is unresolved.
+                Rectangle {
+                    anchors.fill: parent
+                    visible: !body.iconReady && !plate.visible
+                    radius: width * 0.25
+                    color: root.theme.line
+                }
+                Text {
+                    anchors.centerIn: parent
+                    visible: !body.iconReady
+                    text: root.label.length > 0 ? root.label.charAt(0).toUpperCase() : "?"
+                    color: root.theme.onSurface
+                    font.bold: true
+                    font.pixelSize: Math.round(body.boxSize * 0.42)
+                }
+                // The single icon item for the tile (theme:/app: via icon.name, gateos: via
+                // icon.source). It is inset inside the plate box, never stacked below it.
+                IconImage {
+                    id: tileIcon
+                    anchors.centerIn: parent
+                    width: root.iconSize
+                    height: root.iconSize
+                    name: root.icon.name
+                    source: root.icon.source
+                    color: root.icon.color
+                    sourceSize: Qt.size(root.iconSize, root.iconSize)
+                }
+            }
+
+            Label {
+                id: tileLabel
+                Layout.fillWidth: true
+                Layout.alignment: root.rowMode ? (Qt.AlignLeft | Qt.AlignVCenter) : Qt.AlignHCenter
+                text: root.text
+                font: root.font
+                color: root.theme.onSurface
+                elide: Text.ElideRight
+                wrapMode: Text.Wrap
+                maximumLineCount: root.span[1] > 1 && !root.rowMode ? 3 : 1
+                horizontalAlignment: root.rowMode ? Text.AlignLeft : Text.AlignHCenter
+            }
+        }
+    }
+    background: Rectangle {
+        radius: 8
+        color: root.hovered ? Qt.rgba(0, 0, 0, 0.06) : "transparent"
+        border.width: root.visualFocus || root.editMode ? 2 : 1
+        border.color: root.editMode ? root.theme.accentStrong
+                                    : (root.visualFocus ? root.theme.accentStrong : root.theme.line)
+    }
     // EditMode badge (top-right corner in LTR; LayoutMirroring flips it).
     Rectangle {
         visible: root.editMode
