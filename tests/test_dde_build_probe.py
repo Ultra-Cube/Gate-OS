@@ -91,9 +91,11 @@ def test_install_reports_missing_with_stubbed_apt(tmp_path: Path) -> None:
     cache.write_text(
         '#!/usr/bin/env bash\n[ "$2" = "libdtkwidget-dev" ] && exit 100\nexit 0\n',
         encoding="utf-8", newline="\n")
+    cache.chmod(0o755)
     apt = tmp_path / "apt-get-stub"
     apt.write_text('#!/usr/bin/env bash\necho "apt-get $*" >> "$STUB_LOG"\nexit 0\n',
                    encoding="utf-8", newline="\n")
+    apt.chmod(0o755)
     log = tmp_path / "apt.log"
     env = dict(os.environ, GATEOS_APT_CACHE=cache.as_posix(), GATEOS_APT_GET=apt.as_posix(),
                GATEOS_SUDO="", STUB_LOG=log.as_posix())
@@ -112,6 +114,7 @@ def test_install_succeeds_when_all_available(tmp_path: Path) -> None:
         pytest.skip("no usable bash")
     stub = tmp_path / "ok-stub"
     stub.write_text("#!/usr/bin/env bash\nexit 0\n", encoding="utf-8", newline="\n")
+    stub.chmod(0o755)
     env = dict(os.environ, GATEOS_APT_CACHE=stub.as_posix(), GATEOS_APT_GET=stub.as_posix(),
                GATEOS_SUDO="")
     res = subprocess.run([bash, INSTALL.as_posix()], capture_output=True, text=True, env=env)
