@@ -1,0 +1,25 @@
+# ╔══════════════════════════════════════════════════════════════════════════╗
+# ║                                                                          ║
+# ║   ██████╗  █████╗ ████████╗███████╗     ██████╗ ███████╗                 ║
+# ║  ██╔════╝ ██╔══██╗╚══██╔══╝██╔════╝    ██╔═══██╗██╔════╝                 ║
+# ║  ██║  ███╗███████║   ██║   █████╗      ██║   ██║███████╗                 ║
+# ║  ██║   ██║██╔══██║   ██║   ██╔══╝      ██║   ██║╚════██║                 ║
+# ║  ╚██████╔╝██║  ██║   ██║   ███████╗    ╚██████╔╝███████║                 ║
+# ║   ╚═════╝ ╚═╝  ╚═╝   ╚═╝   ╚══════╝     ╚═════╝ ╚══════╝                 ║
+# ║                                                                          ║
+# ║ Project   : Gate OS — Modular Operating System                           ║
+# ║ Developer : Ultra Cube Tech — ucubetech.com                              ║
+# ║ Team      : Ultra Zone Team — ultra-zone.ucubetech.com                   ║
+# ║ GitHub Org: github.com/Ultra-Cube                                        ║
+# ║ Repository: github.com/Ultra-Cube/Gate-OS                                ║
+# ║ Copyright : (c) Ultra Cube Tech — All rights reserved                    ║
+# ║ [UCUBETECH-COPYRIGHT]                                                    ║
+# ║                                                                          ║
+# ╚══════════════════════════════════════════════════════════════════════════╝
+# Gate-OS system default for KWin (P5-11).
+# A bare Super (Meta) press asks plasmashell to activate the panel applet that
+# provides org.kde.plasma.launchermenu. The Gate Menu plasmoid declares it
+# (X-Plasma-Provides in metadata.json). This restates the Plasma 5.27 default so
+# the binding does not depend on it. User kwinrc values still win.
+[ModifierOnlyShortcuts]
+Meta=org.kde.plasmashell,/PlasmaShell,org.kde.PlasmaShell,activateLauncherMenu

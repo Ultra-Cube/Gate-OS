@@ -36,6 +36,13 @@
         "density": {"type": "string", "enum": ["compact", "regular", "roomy"], "default": "regular"}
       }
     },
+    "settings": {
+      "type": "object", "additionalProperties": false,
+      "description": "Optional presentation settings read by the renderer (additive; v1 documents stay valid).",
+      "properties": {
+        "env_tap_behavior": {"enum": ["browse", "switch"], "default": "browse", "description": "What tapping an environment in the sidebar does. browse (default): only previews that environment's menu. switch: starts a switch to it through the same confirmation sheet as the Go button. Read from the menu of the environment that is running."}
+      }
+    },
     "sidebar": {
       "type": "object", "required": ["selectionBehavior", "entries"], "additionalProperties": false,
       "properties": {

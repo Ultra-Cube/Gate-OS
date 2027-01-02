@@ -94,6 +94,17 @@ Item {
         surface: "#fffdf8", onSurface: "#17202a", line: "#d8d0c3"
     })
     readonly property var theme: current ? current.theme : fallbackTheme
+    // Setting menu.env_tap_behavior: "browse" | "switch". Lives in the
+    // `settings` block of the running environment's menu.json (there is no
+    // Plasmoid configuration page). Anything else falls back to "browse".
+    readonly property string envTapBehavior: {
+        var m = store.menus[activeEnv]
+        var v = m && m.settings ? m.settings.env_tap_behavior : "browse"
+        return v === "switch" ? "switch" : "browse"
+    }
+    // Update badge (GET /update/status), refreshed when the menu becomes visible.
+    property bool updateBadge: false
+    property string updateVersion: ""
     readonly property var menuViews: current && current.views ? current.views : ["pinned"]
     readonly property bool hasSections: current && current.sections && current.sections.length > 0
 
@@ -351,6 +362,20 @@ Item {
         api.fetchEnterState(envId)
         phase = envId === activeEnv ? "browsing" : "previewing"
         currentView = defaultViewFor(envId)
+    }
+
+    // Sidebar tap. "browse" (default) only previews. "switch" previews and then
+    // opens the same confirmation sheet as the Go button; it never switches
+    // without confirmation. Unavailable or not-installed targets stay browse-only.
+    function tapEnvironment(envId) {
+        var wasBusy = phase === "confirming" || phase === "switching"
+        selectEnvironment(envId)
+        if (wasBusy || envTapBehavior !== "switch" || envId === activeEnv)
+            return
+        var f = envFacts[envId] || {}
+        if (f.available === false || f.installed === false)
+            return
+        gotoEnvironment()
     }
 
     // The explicit "go to this environment" button.
@@ -975,6 +1000,10 @@ Item {
         onInstalledAppsReceived: function (ids) {
             menu.installedApps = ids
         }
+        onUpdateStatusReceived: function (badge, version) {
+            menu.updateBadge = badge
+            menu.updateVersion = version
+        }
         onSessionLoaded: function () {
             // The API credential arrived after startup: any menus already
             // fetched over file:// lack the server-side override merge, so
@@ -983,6 +1012,7 @@ Item {
             store.load(menu.browsedEnv)
             api.fetchEnterState(menu.browsedEnv)
             api.fetchInstalledApps()
+            api.getUpdateStatus()
         }
         onSwitchFailed: function (envId, reason) {
             // The orchestrator rolls back on its own. Stay on the previewed menu and say so.
@@ -1010,7 +1040,15 @@ Item {
         }
     }
 
+    // One status request each time the menu becomes visible. No timer: a
+    // closed menu never polls. Failures are ignored (badge stays as it was).
+    onVisibleChanged: {
+        if (visible)
+            api.getUpdateStatus()
+    }
+
     Component.onCompleted: {
+        api.getUpdateStatus()
         providerRuntimeObject.attach(api)
         store.load(browsedEnv)
         api.fetchEnterState(browsedEnv)
@@ -1036,7 +1074,7 @@ Item {
                 localeName: menu.localeName
                 iconBase: menu.iconBase
                 onToggleExpanded: menu.sidebarExpanded = !menu.sidebarExpanded
-                onEnvironmentSelected: function (envId) { menu.selectEnvironment(envId) }
+                onEnvironmentSelected: function (envId) { menu.tapEnvironment(envId) }
             }
 
             ColumnLayout {
@@ -1370,6 +1408,11 @@ Item {
                     theme: menu.theme
                     localeName: menu.localeName
                     iconBase: menu.iconBase
+                    updateBadge: menu.updateBadge
+                    updateText: menu.updateVersion !== ""
+                                ? menu.chrome("updateAvailableVersion", menu.updateVersion)
+                                : menu.chrome("updateAvailable")
+                    onUpdateClicked: menu.actionRequested("update-open", menu.updateVersion)
                     onActionTriggered: function (action) { menu.bottomAction(action) }
                     onPowerTriggered: function (action) { menu.powerAction(action) }
                 }

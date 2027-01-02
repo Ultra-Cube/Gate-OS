@@ -77,6 +77,9 @@ var chrome = {
     newName: {en: "New name", ar: "الاسم الجديد"},
     resizeTile: {en: "Resize tile", ar: "تغيير حجم البلاطة"},
     resetToDefault: {en: "Reset to default", ar: "استعادة الافتراضي"},
+    // Arabic for updateAvailable/updateAvailableVersion is a machine draft: native review pending.
+    updateAvailable: {en: "Update available", ar: "يتوفر تحديث"},
+    updateAvailableVersion: {en: "Update available: %1", ar: "يتوفر تحديث: %1"},
     providerConsent: {en: "Tap to allow access", ar: "المس للسماح بالوصول"}
 }
 

@@ -76,6 +76,7 @@ QtObject {
     signal providersReceived(string envId, var providers)
     signal providerDataReceived(string envId, string providerId, var result)
     signal installedAppsReceived(var ids)
+    signal updateStatusReceived(bool badge, string version)
     signal requestFailed(string path, string reason)
 
     // Generic authenticated GET. onOk receives the parsed JSON body.
@@ -179,6 +180,16 @@ QtObject {
         _send("POST", "/menu/launch", {desktop_id: id}, function (body) {
             if (!body || body.ok !== true)
                 requestFailed("/menu/launch", body && body.error ? String(body.error) : "launch failed")
+        })
+    }
+
+    // GET /update/status (no network on the server side). The menu reads only
+    // `badge` and `notification.version`; it never starts or applies an update.
+    function getUpdateStatus() {
+        _get("/update/status", function (body) {
+            var note = body && body.notification ? body.notification : null
+            updateStatusReceived(body && body.badge === true,
+                                 note && note.version ? String(note.version) : "")
         })
     }
 
