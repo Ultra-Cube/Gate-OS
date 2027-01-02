@@ -29,6 +29,24 @@ BUILD="$SRC/build"
 mkdir -p "$DIST"
 LOG="$DIST/build.log"
 
+# Ubuntu Noble's DTK package configs expose library variables, not imported targets.
+DTK_COMPAT="$DIST/dtk-cmake-compat.cmake"
+cat > "$DTK_COMPAT" <<'CMAKE'
+find_package(Dtk REQUIRED COMPONENTS Core Gui)
+
+if(NOT TARGET Dtk::Core)
+    add_library(Dtk::Core INTERFACE IMPORTED)
+    set_property(TARGET Dtk::Core PROPERTY
+        INTERFACE_LINK_LIBRARIES "${DtkCore_LIBRARIES}")
+endif()
+
+if(NOT TARGET Dtk::Gui)
+    add_library(Dtk::Gui INTERFACE IMPORTED)
+    set_property(TARGET Dtk::Gui PROPERTY
+        INTERFACE_LINK_LIBRARIES "${DtkGui_LIBRARIES}")
+endif()
+CMAKE
+
 # D-Bus names referenced by the sources (service and interface names).
 grep -rhoE --include='*.cpp' --include='*.h' --include='*.xml' --include='*.service' \
   '(com|org)\.deepin\.[A-Za-z0-9_]+(\.[A-Za-z0-9_]+)*' "$SRC" 2>/dev/null \
@@ -43,7 +61,8 @@ done < "$DIST/dbus-services.txt"
 
 status=0
 {
-  cmake -S "$SRC" -B "$BUILD" -DCMAKE_BUILD_TYPE=Release &&
+  cmake -S "$SRC" -B "$BUILD" -DCMAKE_BUILD_TYPE=Release \
+    "-DCMAKE_PROJECT_INCLUDE=$DTK_COMPAT" &&
     cmake --build "$BUILD" --parallel "$(nproc)"
 } 2>&1 | tee "$LOG" || status=$?
 # With pipefail the pipeline status is the first failing command.

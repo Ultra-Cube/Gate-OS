@@ -76,6 +76,19 @@ def test_message_formats() -> None:
     assert "-DCMAKE_BUILD_TYPE=Release" in build
     assert "dist/dde" in build
     assert "com|org" in build and "deepin" in build
+
+def test_build_uses_legacy_dtk_target_compatibility() -> None:
+    build = BUILD.read_text(encoding="utf-8")
+    assert "CMAKE_PROJECT_INCLUDE=$DTK_COMPAT" in build
+    assert "find_package(Dtk REQUIRED COMPONENTS Core Gui)" in build
+    for target, library_variable in (
+        ("Dtk::Core", "DtkCore_LIBRARIES"),
+        ("Dtk::Gui", "DtkGui_LIBRARIES"),
+    ):
+        assert f"if(NOT TARGET {target})" in build
+        assert f"add_library({target} INTERFACE IMPORTED)" in build
+        assert library_variable in build
+
 def test_scripts_bash_syntax() -> None:
     bash = _git_bash()
     if bash is None:
