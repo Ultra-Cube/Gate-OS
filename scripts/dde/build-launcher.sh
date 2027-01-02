@@ -64,10 +64,24 @@ while IFS= read -r name; do
   fi
 done < "$DIST/dbus-services.txt"
 
+# DTK 5.5 (noble) does not set DTK_XML2CPP, so the D-Bus interface headers
+# (e.g. imageeffect_interface.h) were silently not generated. Locate Deepin's
+# qdbusxml2cpp-fix (libdtkcore5-bin) and pass it explicitly; fall back to Qt's
+# qdbusxml2cpp only if the Deepin tool is absent.
+XML2CPP="$(find /usr/lib /usr/libexec /usr/bin -name qdbusxml2cpp-fix -type f 2>/dev/null | head -1 || true)"
+if [ -z "$XML2CPP" ]; then
+  XML2CPP="$(command -v qdbusxml2cpp || true)"
+fi
+if [ -z "$XML2CPP" ]; then
+  echo "GATEOS-DDE: missing-build-tool qdbusxml2cpp-fix"
+  echo "GATEOS-DDE: build failed"
+  exit 1
+fi
+echo "GATEOS-DDE: xml2cpp $XML2CPP"
 status=0
 {
   cmake -S "$SRC" -B "$BUILD" -DCMAKE_BUILD_TYPE=Release \
-    "-DCMAKE_PROJECT_INCLUDE=$DTK_COMPAT" &&
+    "-DCMAKE_PROJECT_INCLUDE=$DTK_COMPAT" "-DDTK_XML2CPP=$XML2CPP" &&
     cmake --build "$BUILD" --parallel "$(nproc)"
 } 2>&1 | tee "$LOG" || status=$?
 # With pipefail the pipeline status is the first failing command.
