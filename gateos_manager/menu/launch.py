@@ -78,10 +78,17 @@ def application_dirs() -> list[Path]:
 
 def resolve_desktop_file(desktop_id: str) -> Path | None:
     """Find an already-normalized id in the XDG application dirs."""
+    # Return a path built from the directory listing, not from the caller's
+    # string: the launcher argv then only ever contains a real file name that
+    # already exists in an application directory.
     for directory in application_dirs():
-        candidate = directory / desktop_id
-        if candidate.is_file():
-            return candidate
+        try:
+            entries = list(os.scandir(directory))
+        except OSError:
+            continue
+        for entry in entries:
+            if entry.name == desktop_id and entry.is_file():
+                return directory / entry.name
     return None
 
 
@@ -99,7 +106,7 @@ def _choose_launcher(path: Path, desktop_id: str) -> tuple[str, list[str]] | Non
         return "gio", [exe, "launch", str(path)]
     exe = _which("gtk-launch")
     if exe:
-        return "gtk-launch", [exe, desktop_id]
+        return "gtk-launch", [exe, path.name]
     return None
 
 
